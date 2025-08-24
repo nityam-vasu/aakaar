@@ -64,7 +64,6 @@ class CmbListView(Gtk.ListView):
         self.connect("activate", self.__on_activate)
 
         self.add_css_class("navigation-sidebar")
-        self.add_css_class("cmb-list-view")
 
     def __on_button_press(self, gesture, npress, x, y):
         expander = self.__get_tree_expander(x, y)

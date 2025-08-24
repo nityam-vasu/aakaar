@@ -23,7 +23,7 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import GObject, Gdk, Gtk, Graphene
+from gi.repository import GObject, Gdk, Gtk, Graphene, Pango
 
 from .cmb_ui import CmbUI
 from .cmb_object import CmbObject
@@ -40,7 +40,7 @@ class CmbTreeExpander(Gtk.TreeExpander):
         self.__project = None
         self.__drop_before = None
 
-        self.label = Gtk.Inscription(hexpand=True)
+        self.label = Gtk.Label(hexpand=True, halign=Gtk.Align.START)
         self.set_child(self.label)
 
         self.__parent = None
