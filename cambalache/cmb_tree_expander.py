@@ -23,7 +23,7 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import GObject, Gdk, Gtk, Graphene, Pango
+from gi.repository import GObject, Gdk, Gtk, Graphene
 
 from .cmb_ui import CmbUI
 from .cmb_object import CmbObject
