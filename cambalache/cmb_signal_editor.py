@@ -19,58 +19,33 @@
 #
 # Authors:
 #   Juan Pablo Ugarte <juanpablougarte@gmail.com>
+#   Matthieu Lorier <loriermatthieu@gmail.com>
 #
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import GObject, Gtk, Pango
+from gi.repository import Gtk, GObject, Gio
 
+from .cmb_base_objects import CmbSignalInfo
+from .cmb_connected_signal_row import CmbConnectedSignalRow
 from .cmb_object import CmbObject
+from .cmb_signal_row import CmbSignalRow
 from . import utils
-
-from enum import Enum
-
-
-class Col(Enum):
-    SIGNAL = 0
-    OWNER_ID = 1
-    SIGNAL_ID = 2
-    DETAIL = 3
-    HANDLER = 4
-    USER_DATA = 5
-    SWAP = 6
-    AFTER = 7
-    INFO = 8
-    WARNING_MESSAGE = 9
 
 
 @Gtk.Template(resource_path="/ar/xjuan/Cambalache/cmb_signal_editor.ui")
-class CmbSignalEditor(Gtk.Box):
+class CmbSignalEditor(Gtk.Stack):
     __gtype_name__ = "CmbSignalEditor"
 
-    treeview = Gtk.Template.Child()
-    treestore = Gtk.Template.Child()
-
-    signal_id_column = Gtk.Template.Child()
-    signal_id = Gtk.Template.Child()
-    handler_column = Gtk.Template.Child()
-    handler = Gtk.Template.Child()
-    user_data_column = Gtk.Template.Child()
-    user_data = Gtk.Template.Child()
-    swap_column = Gtk.Template.Child()
-    swap = Gtk.Template.Child()
-    after_column = Gtk.Template.Child()
-    after = Gtk.Template.Child()
+    available_signals_page = Gtk.Template.Child()
+    connected_signals_listbox = Gtk.Template.Child()
+    cancel_selection_button_revealer = Gtk.Template.Child()
+    connect_selected_signals_button_revealer = Gtk.Template.Child()
 
     def __init__(self, **kwargs):
-        self._object = None
         super().__init__(**kwargs)
-
-        self.signal_id_column.set_cell_data_func(self.signal_id, self.__signal_id_data_func, None)
-        self.handler_column.set_cell_data_func(self.handler, self.__data_func, Col.HANDLER.value)
-        self.user_data_column.set_cell_data_func(self.user_data, self.__data_func, Col.USER_DATA.value)
-        self.swap_column.set_cell_data_func(self.swap, self.__data_func, Col.SWAP.value)
-        self.after_column.set_cell_data_func(self.after, self.__data_func, Col.AFTER.value)
+        self._object = None
+        self.__types_groups = []
 
     @GObject.Property(type=CmbObject)
     def object(self):
@@ -79,7 +54,7 @@ class CmbSignalEditor(Gtk.Box):
     @object.setter
     def _set_object(self, obj):
         if self._object:
-            self.treestore.clear()
+            self.__clear()
             self._object.disconnect_by_func(self.__on_signal_added)
             self._object.disconnect_by_func(self.__on_signal_removed)
             self._object.disconnect_by_func(self.__on_signal_changed)
@@ -87,196 +62,190 @@ class CmbSignalEditor(Gtk.Box):
         self._object = obj
 
         if obj:
-            self.__populate_treestore()
+            self.__populate_available_signals()
             self._object.connect("signal-added", self.__on_signal_added)
             self._object.connect("signal-removed", self.__on_signal_removed)
             self._object.connect("signal-changed", self.__on_signal_changed)
 
-    @Gtk.Template.Callback("on_handler_edited")
-    def __on_handler_edited(self, renderer, path, new_text):
-        iter_ = self.treestore.get_iter(path)
-        signal = self.treestore[iter_][Col.SIGNAL.value]
-
-        if signal is None:
-            if len(new_text) > 0:
-                owner_id = self.treestore[iter_][Col.OWNER_ID.value]
-                signal_id = self.treestore[iter_][Col.SIGNAL_ID.value]
-                self._object.add_signal(owner_id, signal_id, new_text)
-        else:
-            self.treestore[iter_][Col.HANDLER.value] = new_text
-            if len(new_text) > 0:
-                signal.handler = new_text
-            else:
-                self._object.remove_signal(signal)
-
-    @Gtk.Template.Callback("on_detail_edited")
-    def __on_detail_edited(self, renderer, path, new_text):
-        iter_ = self.treestore.get_iter(path)
-        signal = self.treestore[iter_][Col.SIGNAL.value]
-
-        if signal is not None:
-            if len(new_text) > 0:
-                tokens = new_text.split("::")
-                if len(tokens) == 2 and len(tokens[1]) > 0:
-                    signal.detail = tokens[1]
-                else:
-                    signal.detail = None
-            else:
-                signal.detail = None
-
-            self.treestore[iter_][Col.DETAIL.value] = signal.detail
-
-    @Gtk.Template.Callback("on_user_data_edited")
-    def __on_user_data_edited(self, renderer, path, new_text):
-        iter_ = self.treestore.get_iter(path)
-        signal = self.treestore[iter_][Col.SIGNAL.value]
-
-        if signal is not None:
-            if len(new_text) > 0:
-                data_obj = self._object.project.get_object_by_name(signal.ui_id, new_text)
-
-                if data_obj:
-                    signal.user_data = data_obj.object_id
-                    name = data_obj.name
-                    signal.swap = True
-                else:
-                    signal.user_data = 0
-                    signal.swap = False
-                    self.treestore[iter_][Col.SWAP.value] = signal.swap
-                    name = ""
-
-                self.treestore[iter_][Col.USER_DATA.value] = name
-            else:
-                signal.user_data = 0
-                signal.swap = False
-                self.treestore[iter_][Col.USER_DATA.value] = ""
-
-    @Gtk.Template.Callback("on_swap_toggled")
-    def __on_swap_toggled(self, renderer, path):
-        iter_ = self.treestore.get_iter(path)
-        signal = self.treestore[iter_][Col.SIGNAL.value]
-
-        if signal is not None:
-            signal.swap = not self.treestore[iter_][Col.SWAP.value]
-            self.treestore[iter_][Col.SWAP.value] = signal.swap
-
-    @Gtk.Template.Callback("on_after_toggled")
-    def __on_after_toggled(self, renderer, path):
-        iter_ = self.treestore.get_iter(path)
-        signal = self.treestore[iter_][Col.SIGNAL.value]
-
-        if signal is not None:
-            signal.after = not self.treestore[iter_][Col.AFTER.value]
-            self.treestore[iter_][Col.AFTER.value] = signal.after
-
-    def __on_signal_added(self, obj, signal):
-        for row in self.treestore:
-            if row[Col.OWNER_ID.value] == signal.owner_id:
-                for child in row.iterchildren():
-                    if child[Col.SIGNAL.value] is None and child[Col.SIGNAL_ID.value] == signal.signal_id:
-                        self.treestore.insert_before(
-                            row.iter,
-                            child.iter,
-                            (
-                                signal,
-                                signal.owner_id,
-                                signal.signal_id,
-                                signal.detail,
-                                signal.handler,
-                                str(signal.user_data),
-                                signal.swap,
-                                signal.after,
-                                child[Col.INFO.value],
-                                None,
-                            ),
-                        )
-                break
-
-    def __on_signal_removed(self, obj, signal):
-        for row in self.treestore:
-            for child in row.iterchildren():
-                if child[Col.SIGNAL.value] == signal:
-                    self.treestore.remove(child.iter)
-                    return
-
-    def __on_signal_changed(self, obj, signal):
-        for row in self.treestore:
-            for child in row.iterchildren():
-                if child[Col.SIGNAL.value] == signal:
-                    child[Col.DETAIL.value] = signal.detail
-                    child[Col.HANDLER.value] = signal.handler
-                    child[Col.USER_DATA.value] = str(signal.user_data)
-                    child[Col.SWAP.value] = signal.swap
-                    child[Col.AFTER.value] = signal.after
-                    return
-
-    def __populate_from_type(self, info, target):
-        if len(info.signals) == 0:
-            return None
-
-        parent = self.treestore.append(None, (None, info.type_id, info.type_id, None, None, None, False, False, None, None))
-        for signal_id in info.signals:
-            signal = info.signals[signal_id]
-            msg = utils.get_version_warning(target, signal.version, signal.deprecated_version, signal.signal_id)
-            self.treestore.append(parent, (None, info.type_id, signal.signal_id, None, None, None, False, False, signal, msg))
-        return parent
-
-    def __populate_treestore(self):
+    def __populate_available_signals(self):
         target = self._object.ui.get_target(self._object.info.library_id)
 
-        # Populate object type signals
-        parent = self.__populate_from_type(self._object.info, target)
+        self.__populate_from_type(self._object.info, target)
 
-        # Expand object type signals
-        if parent:
-            self.treeview.expand_row(self.treestore.get_path(parent), True)
-
-        # Populate all hierarchy signals
         for type_id in self._object.info.hierarchy:
             info = self._object.project.type_info.get(type_id, None)
             if info:
                 self.__populate_from_type(info, target)
 
-        # Populate object signals
         for signal in self._object.signals:
             self.__on_signal_added(self._object, signal)
 
-    def __signal_id_data_func(self, tree_column, cell, tree_model, iter_, column):
-        info = tree_model[iter_][Col.INFO.value]
-        signal_id = tree_model[iter_][Col.SIGNAL_ID.value]
-        warning = tree_model[iter_][Col.WARNING_MESSAGE.value]
-
-        if info and info.detailed:
-            detail = tree_model[iter_][Col.DETAIL.value]
-            signal = tree_model[iter_][Col.SIGNAL.value]
-
-            cell.props.editable = False if signal is None else True
-            cell.props.text = f"{signal_id}::{detail}" if detail is not None else signal_id
-        else:
-            cell.props.editable = False
-            cell.props.text = signal_id
-
-        cell.props.underline = Pango.Underline.ERROR if warning else Pango.Underline.NONE
-
-    def __data_func(self, tree_column, cell, tree_model, iter_, column):
-        info = tree_model[iter_][Col.INFO.value]
-        signal = tree_model[iter_][Col.SIGNAL.value]
-
-        if info is None:
-            cell.props.visible = False
+    def __populate_from_type(self, info, target):
+        if len(info.signals) == 0:
             return
 
-        cell.props.visible = True
+        signals_liststore = self.__create_liststore_from_dict(info.signals)
 
-        if signal is None and column != Col.HANDLER.value:
-            cell.props.sensitive = False
-        else:
-            cell.props.sensitive = True
+        type_listbox = self.__add_listbox_from_type(info)
+        type_listbox.bind_model(signals_liststore, self.__create_signal_row, info.type_id, target)
 
-        if signal and column == Col.USER_DATA.value:
-            user_data = signal.user_data
-            if user_data:
-                data_obj = self._object.project.get_object_by_id(signal.ui_id, user_data)
-                cell.props.text = data_obj.name if data_obj else ""
-            else:
-                cell.props.text = ""
+    def __create_liststore_from_dict(self, dict_):
+        liststore = Gio.ListStore.new(CmbSignalInfo)
+
+        for signal_info in dict_.values():
+            liststore.append(signal_info)
+
+        return liststore
+
+    def __add_listbox_from_type(self, info):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        label = Gtk.Label(
+            label=info.type_id,
+            halign=Gtk.Align.START,
+            margin_top=30,
+            margin_bottom=10,
+            css_classes=["heading"]
+        )
+        listbox = Gtk.ListBox(
+            selection_mode=Gtk.SelectionMode.NONE,
+            css_classes=["boxed-list"]
+        )
+
+        controller = Gtk.GestureClick(button=3)
+        controller.connect("pressed", self.__on_signals_rows_right_click)
+        listbox.add_controller(controller)
+
+        box.append(label)
+        box.append(listbox)
+        box.listbox = listbox
+        self.__types_groups.append(box)
+        self.available_signals_page.append(box)
+
+        return listbox
+
+    def __on_signals_rows_right_click(self, gesture, n_press, x, y):
+        if self.cancel_selection_button_revealer.get_child_revealed():
+            return
+
+        self.cancel_selection_button_revealer.set_reveal_child(True)
+        self.connect_selected_signals_button_revealer.set_reveal_child(True)
+
+        for type_group in self.__types_groups:
+            for signal_row in type_group.listbox:
+                signal_row.disconnect_by_func(self.__on_signal_row_activated)
+                signal_row.is_select_button_revealed = True
+
+    def __create_signal_row(self, signal_info, type_id, target):
+        warning_message = self.__get_version_warning(signal_info)
+
+        signal_row = CmbSignalRow(signal_info, type_id, warning_message)
+        signal_row.connect("activated", self.__on_signal_row_activated)
+
+        return signal_row
+
+    def __on_signal_row_activated(self, signal_row):
+        type_id = signal_row.type_id
+        signal_id = signal_row.signal_info.signal_id
+
+        callback_suggestion = self.__create_callback_name_suggestion(signal_id)
+        self._object.add_signal(type_id, signal_id, callback_suggestion)
+
+    def __get_version_warning(self, signal_info):
+        target = self._object.ui.get_target(self._object.info.library_id)
+
+        warning_message = utils.get_version_warning(
+            target,
+            signal_info.version,
+            signal_info.deprecated_version,
+            signal_info.signal_id
+        )
+
+        return warning_message
+
+    def __on_signal_added(self, obj, signal):
+        type_info = self._object.project.type_info.get(signal.owner_id)
+        signal_info = type_info.signals.get(signal.signal_id)
+        warning_message = self.__get_version_warning(signal_info)
+
+        signal_row = CmbConnectedSignalRow(signal, self._object, warning_message)
+        signal_row.set_expanded(True)
+        signal_row.connect("delete-signal", self.__on_connected_signal_row_delete)
+        signal_row.connect("add-new-callback", self.__on_connected_signal_row_add_new_callback)
+
+        for connected_signal_row in self.connected_signals_listbox:
+            connected_signal_row.set_expanded(False)
+
+        self.connected_signals_listbox.append(signal_row)
+        self.set_visible_child_name("connected_signals_page")
+
+    def __on_signal_removed(self, obj, signal):
+        for signal_row in self.connected_signals_listbox:
+            if signal_row.signal == signal:
+                self.connected_signals_listbox.remove(signal_row)
+
+        if not self.connected_signals_listbox.get_row_at_index(0):
+            self.set_visible_child_name("available_signals_page")
+
+    def __on_signal_changed(self, obj, signal):
+        for signal_row in self.connected_signals_listbox:
+            if signal_row.signal == signal:
+                # FIXME: Corriger ces fichues boucles infinies
+                # signal_row.handler = signal.handler
+                # signal_row.user_data = signal.user_data
+                signal_row.swap = signal.swap
+                signal_row.after = signal.after
+
+    def __on_connected_signal_row_delete(self, signal_row, signal):
+        self._object.remove_signal(signal)
+
+    def __on_connected_signal_row_add_new_callback(self, signal_row, signal):
+        type_info = self._object.project.type_info.get(signal.owner_id)
+        signal_info = type_info.signals.get(signal.signal_id)
+        type_id = type_info.type_id
+        signal_id = signal_info.signal_id
+
+        callback_suggestion = self.__create_callback_name_suggestion(signal_id)
+        self._object.add_signal(type_id, signal_id, callback_suggestion)
+
+    def __create_callback_name_suggestion(self, signal_id):
+        # TODO: Utiliser également l'ID de l'objet s'il en a un
+        signal_id = signal_id.replace("-", "_")
+        return f"on_{signal_id}_activated"
+
+    @Gtk.Template.Callback("on_cancel_selection_clicked")
+    def __on_cancel_selection_clicked(self, button):
+        self.cancel_selection_button_revealer.set_reveal_child(False)
+        self.connect_selected_signals_button_revealer.set_reveal_child(False)
+
+        for type_group in self.__types_groups:
+            for signal_row in type_group.listbox:
+                signal_row.connect("activated", self.__on_signal_row_activated)
+                signal_row.is_select_button_revealed = False
+
+    @Gtk.Template.Callback("on_connect_selected_signals_clicked")
+    def __on_connect_selected_signals_clicked(self, row):
+        for type_group in self.__types_groups:
+            for signal_row in type_group.listbox:
+                if signal_row.is_signal_selected:
+                    type_id = signal_row.type_id
+                    signal_id = signal_row.signal_info.signal_id
+
+                    callback_suggestion = self.__create_callback_name_suggestion(signal_id)
+                    self._object.add_signal(type_id, signal_id, callback_suggestion)
+                    signal_row.connect("activated", self.__on_signal_row_activated)
+
+        self.__on_cancel_selection_clicked(row)
+
+    @Gtk.Template.Callback("on_connect_new_signal_activated")
+    def __on_connect_new_signal_activated(self, row):
+        self.set_visible_child_name("available_signals_page")
+
+    def __clear(self):
+        for type_group in self.__types_groups:
+            self.available_signals_page.remove(type_group)
+
+        for signal_row in list(self.connected_signals_listbox):
+            self.connected_signals_listbox.remove(signal_row)
+
+        self.__types_groups = []
+        self.set_visible_child_name("available_signals_page")

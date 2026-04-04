@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Cambalache 1.0 -->
+<interface>
+  <!-- interface-name cmb_signal_row.ui -->
+  <!-- interface-copyright Matthieu Lorier -->
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+
+  <template class="CmbSignalRow" parent="AdwActionRow">
+    <property name="activatable">True</property>
+    <property name="activatable-widget">select_button</property>
+
+    <child type="prefix">
+      <object class="GtkRevealer" id="select_button_revealer">
+        <property name="transition-type">slide-right</property>
+
+        <child>
+          <object class="GtkCheckButton" id="select_button">
+            <property name="valign">center</property>
+            <style>
+              <class name="selection-mode"/>
+            </style>
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkMenuButton" id="warning_button">
+        <property name="visible">False</property>
+        <property name="icon-name">info-outline-symbolic</property>
+        <property name="valign">center</property>
+        <style>
+          <class name="warning"/>
+        </style>
+      </object>
+    </child>
+
+  </template>
+
+  <object class="GtkPopover" id="warning_popover">
+    <child>
+      <object class="GtkLabel" id="warning_label">
+        <property name="hexpand">True</property>
+        <property name="vexpand">True</property>
+        <property name="margin-top">5</property>
+        <property name="margin-bottom">5</property>
+        <property name="margin-start">5</property>
+        <property name="margin-end">5</property>
+        <style>
+          <class name="heading"/>
+        </style>
+      </object>
+    </child>
+  </object>
+
+</interface>
