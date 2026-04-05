@@ -189,7 +189,7 @@ class CmbSignalEditor(Gtk.Stack):
     def __on_signal_changed(self, obj, signal):
         for signal_row in self.connected_signals_listbox:
             if signal_row.signal == signal:
-                # FIXME: Corriger ces fichues boucles infinies
+                # FIXME: Fix these two infinite loops
                 # signal_row.handler = signal.handler
                 # signal_row.user_data = signal.user_data
                 signal_row.swap = signal.swap
@@ -208,7 +208,7 @@ class CmbSignalEditor(Gtk.Stack):
         self._object.add_signal(type_id, signal_id, callback_suggestion)
 
     def __create_callback_name_suggestion(self, signal_id):
-        # TODO: Utiliser également l'ID de l'objet s'il en a un
+        # TODO: Also use object ID to create callback name suggestion
         signal_id = signal_id.replace("-", "_")
         return f"on_{signal_id}_activated"
 
