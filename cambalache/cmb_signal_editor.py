@@ -41,11 +41,15 @@ class CmbSignalEditor(Gtk.Stack):
     connected_signals_listbox = Gtk.Template.Child()
     cancel_selection_button_revealer = Gtk.Template.Child()
     connect_selected_signals_button_revealer = Gtk.Template.Child()
+    search_entry = Gtk.Template.Child()
+    available_signals_page_stack = Gtk.Template.Child()
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self._object = None
         self.__types_groups = []
+        self.__types_filtered_models = []
+        self.__search_filter = Gtk.CustomFilter.new(self.__filter_available_signals)
 
     @GObject.Property(type=CmbObject)
     def object(self):
@@ -80,14 +84,22 @@ class CmbSignalEditor(Gtk.Stack):
         for signal in self._object.signals:
             self.__on_signal_added(self._object, signal)
 
+        self.available_signals_page_stack.set_visible_child_name("results_page")
+
     def __populate_from_type(self, info, target):
         if len(info.signals) == 0:
             return
 
         signals_liststore = self.__create_liststore_from_dict(info.signals)
 
+        filtered_model = Gtk.FilterListModel(
+            model=signals_liststore,
+            filter=self.__search_filter
+        )
+        self.__types_filtered_models.append(filtered_model)
+
         type_listbox = self.__add_listbox_from_type(info)
-        type_listbox.bind_model(signals_liststore, self.__create_signal_row, info.type_id, target)
+        type_listbox.bind_model(filtered_model, self.__create_signal_row, info.type_id, target)
 
     def __create_liststore_from_dict(self, dict_):
         liststore = Gio.ListStore.new(CmbSignalInfo)
@@ -177,6 +189,7 @@ class CmbSignalEditor(Gtk.Stack):
 
         self.connected_signals_listbox.append(signal_row)
         self.set_visible_child_name("connected_signals_page")
+        self.search_entry.set_text("")
 
     def __on_signal_removed(self, obj, signal):
         for signal_row in self.connected_signals_listbox:
@@ -240,6 +253,33 @@ class CmbSignalEditor(Gtk.Stack):
     def __on_connect_new_signal_activated(self, row):
         self.set_visible_child_name("available_signals_page")
 
+    @Gtk.Template.Callback("on_search_changed")
+    def __on_search_changed(self, entry):
+        self.__search_filter.changed(Gtk.FilterChange.DIFFERENT)
+
+        for i, filtered_model in enumerate(self.__types_filtered_models):
+            if filtered_model.get_n_items() == 0:
+                self.__types_groups[i].set_visible(False)
+            else:
+                self.__types_groups[i].set_visible(True)
+
+        no_results = all(
+            filtered_model.get_n_items() == 0
+            for filtered_model in self.__types_filtered_models
+        )
+
+        if no_results:
+            self.available_signals_page_stack.set_visible_child_name("no_results_page")
+        else:
+            self.available_signals_page_stack.set_visible_child_name("results_page")
+
+    def __filter_available_signals(self, info):
+        search_text = self.search_entry.get_text()
+        if search_text.lower() in info.signal_id.lower():
+            return True
+        else:
+            return False
+
     def __clear(self):
         for type_group in self.__types_groups:
             self.available_signals_page.remove(type_group)
@@ -248,4 +288,6 @@ class CmbSignalEditor(Gtk.Stack):
             self.connected_signals_listbox.remove(signal_row)
 
         self.__types_groups = []
+        self.__types_filtered_models = []
         self.set_visible_child_name("available_signals_page")
+        self.search_entry.set_text("")
