@@ -39,6 +39,7 @@ class CmbSignalEditor(Gtk.Stack):
 
     available_signals_page = Gtk.Template.Child()
     connected_signals_listbox = Gtk.Template.Child()
+    cancel_action_button = Gtk.Template.Child()
     cancel_selection_button_revealer = Gtk.Template.Child()
     connect_selected_signals_button_revealer = Gtk.Template.Child()
     search_entry = Gtk.Template.Child()
@@ -145,6 +146,7 @@ class CmbSignalEditor(Gtk.Stack):
         for type_group in self.__types_groups:
             for signal_row in type_group.listbox:
                 signal_row.disconnect_by_func(self.__on_signal_row_activated)
+                signal_row.is_signal_selected = False
                 signal_row.is_select_button_revealed = True
 
     def __create_signal_row(self, signal_info, type_id, target):
@@ -161,6 +163,7 @@ class CmbSignalEditor(Gtk.Stack):
 
         callback_suggestion = self.__create_callback_name_suggestion(signal_id)
         self._object.add_signal(type_id, signal_id, callback_suggestion)
+        signal_row.is_select_button_revealed = False
 
     def __get_version_warning(self, signal_info):
         target = self._object.ui.get_target(self._object.info.library_id)
@@ -190,6 +193,7 @@ class CmbSignalEditor(Gtk.Stack):
         self.connected_signals_listbox.append(signal_row)
         self.set_visible_child_name("connected_signals_page")
         self.search_entry.set_text("")
+        self.cancel_action_button.set_visible(True)
 
     def __on_signal_removed(self, obj, signal):
         for signal_row in self.connected_signals_listbox:
@@ -198,6 +202,7 @@ class CmbSignalEditor(Gtk.Stack):
 
         if not self.connected_signals_listbox.get_row_at_index(0):
             self.set_visible_child_name("available_signals_page")
+            self.cancel_action_button.set_visible(False)
 
     def __on_signal_changed(self, obj, signal):
         for signal_row in self.connected_signals_listbox:
@@ -221,18 +226,24 @@ class CmbSignalEditor(Gtk.Stack):
         self._object.add_signal(type_id, signal_id, callback_suggestion)
 
     def __create_callback_name_suggestion(self, signal_id):
-        # TODO: Also use object ID to create callback name suggestion
+        object_id = self._object.name
+        if object_id is None:
+            object_id = self._object.info.type_id[3:]
+
+        object_id = object_id.replace("-", "_")
         signal_id = signal_id.replace("-", "_")
-        return f"on_{signal_id}_activated"
+
+        return f"on_{object_id.lower()}_{signal_id.lower()}"
 
     @Gtk.Template.Callback("on_cancel_selection_clicked")
-    def __on_cancel_selection_clicked(self, button):
+    def __on_cancel_selection_clicked(self, button, reconnect_rows=True):
         self.cancel_selection_button_revealer.set_reveal_child(False)
         self.connect_selected_signals_button_revealer.set_reveal_child(False)
 
         for type_group in self.__types_groups:
             for signal_row in type_group.listbox:
-                signal_row.connect("activated", self.__on_signal_row_activated)
+                if reconnect_rows:
+                    signal_row.connect("activated", self.__on_signal_row_activated)
                 signal_row.is_select_button_revealed = False
 
     @Gtk.Template.Callback("on_connect_selected_signals_clicked")
@@ -245,13 +256,19 @@ class CmbSignalEditor(Gtk.Stack):
 
                     callback_suggestion = self.__create_callback_name_suggestion(signal_id)
                     self._object.add_signal(type_id, signal_id, callback_suggestion)
-                    signal_row.connect("activated", self.__on_signal_row_activated)
 
         self.__on_cancel_selection_clicked(row)
 
     @Gtk.Template.Callback("on_connect_new_signal_activated")
     def __on_connect_new_signal_activated(self, row):
         self.set_visible_child_name("available_signals_page")
+        self.cancel_action_button.set_visible(True)
+
+    @Gtk.Template.Callback("on_cancel_action_clicked")
+    def on_cancel_action_clicked(self, button):
+        self.set_visible_child_name("connected_signals_page")
+        self.search_entry.set_text("")
+        self.__on_cancel_selection_clicked(button, False)
 
     @Gtk.Template.Callback("on_search_changed")
     def __on_search_changed(self, entry):
@@ -291,3 +308,4 @@ class CmbSignalEditor(Gtk.Stack):
         self.__types_filtered_models = []
         self.set_visible_child_name("available_signals_page")
         self.search_entry.set_text("")
+        self.cancel_action_button.set_visible(False)

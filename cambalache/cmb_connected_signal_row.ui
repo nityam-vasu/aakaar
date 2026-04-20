@@ -62,14 +62,14 @@
       <object class="AdwEntryRow" id="user_data_entry">
         <property name="title" translatable="yes">User Data</property>
         <signal name="notify::text" handler="on_user_data_edited"/>
-      </object>
-    </child>
-
-    <child>
-      <object class="AdwSwitchRow" id="swap_toggle">
-        <property name="title" translatable="yes">Swap</property>
-        <property name="sensitive">False</property>
-        <signal name="notify::active" handler="on_swap_toggled"/>
+        <child>
+          <object class="GtkSwitch" id="swap_toggle">
+            <property name="valign">center</property>
+            <property name="sensitive">False</property>
+            <property name="tooltip-text" translatable="yes">Swap</property>
+            <signal name="notify::active" handler="on_swap_toggled"/>
+          </object>
+        </child>
       </object>
     </child>
 

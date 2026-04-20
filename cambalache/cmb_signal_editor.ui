@@ -37,24 +37,19 @@
                         <property name="spacing">5</property>
 
                         <child>
-                          <object class="GtkSearchEntry" id="search_entry">
-                            <property name="hexpand">True</property>
-                            <property name="placeholder-text" translatable="yes">Search signals…</property>
-                            <signal name="search-changed" handler="on_search_changed"/>
+                          <object class="GtkButton" id="cancel_action_button">
+                            <property name="visible">False</property>
+                            <property name="icon-name">left-symbolic</property>
+                            <property name="tooltip-text" translatable="yes">Go back</property>
+                            <signal name="clicked" handler="on_cancel_action_clicked"/>
                           </object>
                         </child>
 
                         <child>
-                          <object class="GtkButton">
-                            <property name="hexpand">False</property>
-                            <property name="tooltip-text" translatable="yes">Create a new custom signal</property>
-                            <!-- <signal name="clicked" handler="on_create_custom_signal_clicked"/> -->
-                            <property name="child">
-                              <object class="AdwButtonContent">
-                                <property name="label" translatable="yes">Create Signal</property>
-                                <property name="icon-name">plus-symbolic</property>
-                              </object>
-                            </property>
+                          <object class="GtkSearchEntry" id="search_entry">
+                            <property name="hexpand">True</property>
+                            <property name="placeholder-text" translatable="yes">Search signals…</property>
+                            <signal name="search-changed" handler="on_search_changed"/>
                           </object>
                         </child>
 
@@ -187,21 +182,6 @@
                             <style>
                               <class name="spacer"/>
                             </style>
-                          </object>
-                        </child>
-
-                        <child>
-                          <object class="GtkButton">
-                            <property name="hexpand">False</property>
-                            <property name="valign">center</property>
-                            <property name="tooltip-text" translatable="yes">Create a custom signal</property>
-                            <!-- <signal name="clicked" handler="on_create_custom_signal_clicked"/> -->
-                            <property name="child">
-                              <object class="AdwButtonContent">
-                                <property name="label" translatable="yes">Create Signal</property>
-                                <property name="icon-name">plus-symbolic</property>
-                              </object>
-                            </property>
                           </object>
                         </child>
 

@@ -68,6 +68,10 @@ class CmbSignalRow(Adw.ActionRow):
     def is_select_button_revealed(self, state):
         self.select_button_revealer.set_reveal_child(state)
 
-    @GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READABLE)
+    @GObject.Property(type=bool, default=False)
     def is_signal_selected(self):
         return self.select_button.get_active()
+
+    @is_signal_selected.setter
+    def is_signal_selected(self, state):
+        self.select_button.set_active(state)

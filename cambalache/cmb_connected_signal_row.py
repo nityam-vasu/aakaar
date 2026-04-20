@@ -54,7 +54,7 @@ class CmbConnectedSignalRow(Adw.ExpanderRow):
         self.__signal = signal
         self.__object = object
 
-        self.set_title(self.__signal.signal_id)
+        self.set_title(f"{self.__signal.owner_id}::{self.__signal.signal_id}")
 
         self.__setup_detail_button()
         self.__setup_warning_message(warning_message)
@@ -170,6 +170,8 @@ class CmbConnectedSignalRow(Adw.ExpanderRow):
                 self.swap_toggle.set_sensitive(False)
                 self.__signal.swap = False
         else:
+            self.user_data_entry.remove_css_class("warning")
+            self.user_data_entry.set_tooltip_text(None)
             self.__signal.user_data = 0
             self.swap_toggle.set_sensitive(False)
             self.__signal.swap = False
@@ -197,7 +199,7 @@ class CmbConnectedSignalRow(Adw.ExpanderRow):
         else:
             self.__signal.detail = None
 
-        self.set_title(detail_text)
+        self.set_title(f"{self.__signal.owner_id}::{detail_text}")
 
     def __set_user_data_text(self, user_data):
         if user_data:
