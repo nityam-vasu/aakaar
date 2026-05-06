@@ -37,7 +37,7 @@
       <object class="GtkButton">
         <property name="tooltip-text" translatable="yes">Connect a new callback</property>
         <property name="valign">center</property>
-        <property name="icon-name">plus-symbolic</property>
+        <property name="icon-name">list-add-symbolic</property>
         <signal name="clicked" handler="on_add_new_callback_clicked"/>
       </object>
     </child>
@@ -45,7 +45,7 @@
     <child type="suffix">
       <object class="GtkMenuButton" id="detail_button">
         <property name="visible">False</property>
-        <property name="icon-name">edit-symbolic</property>
+        <property name="icon-name">document-edit-symbolic</property>
         <property name="tooltip-text" translatable="yes">Edit signal detail</property>
         <property name="valign">center</property>
       </object>

@@ -39,7 +39,7 @@
                         <child>
                           <object class="GtkButton" id="cancel_action_button">
                             <property name="visible">False</property>
-                            <property name="icon-name">left-symbolic</property>
+                            <property name="icon-name">go-previous-symbolic</property>
                             <property name="tooltip-text" translatable="yes">Go back</property>
                             <signal name="clicked" handler="on_cancel_action_clicked"/>
                           </object>
@@ -60,7 +60,7 @@
                             <child>
                               <object class="GtkButton">
                                 <property name="tooltip-text" translatable="yes">Cancel selection</property>
-                                <property name="icon-name">cross-large-symbolic</property>
+                                <property name="icon-name">edit-clear-all-symbolic</property>
                                 <signal name="clicked" handler="on_cancel_selection_clicked"/>
                                 <style>
                                   <class name="destructive-action"/>
@@ -85,7 +85,7 @@
                             </style>
                             <child>
                               <object class="AdwButtonRow">
-                                <property name="start-icon-name">plus-symbolic</property>
+                                <property name="start-icon-name">list-add-symbolic</property>
                                 <property name="title" translatable="yes">Connect Selected Signals</property>
                                 <signal name="activated" handler="on_connect_selected_signals_clicked"/>
                                 <style>
@@ -110,7 +110,7 @@
                                 <property name="hexpand">True</property>
                                 <property name="title" translatable="yes">No Results</property>
                                 <property name="description" translatable="yes">Try a different search</property>
-                                <property name="icon-name">cross-small-circle-outline-symbolic</property>
+                                <property name="icon-name">cross-large-symbolic</property>
                               </object>
                             </property>
                           </object>
@@ -207,7 +207,7 @@
                         <child>
                           <object class="AdwButtonRow">
                             <property name="title" translatable="yes">Connect New Signal</property>
-                            <property name="start-icon-name">plus-symbolic</property>
+                            <property name="start-icon-name">list-add-symbolic</property>
                             <signal name="activated" handler="on_connect_new_signal_activated"/>
                             <style>
                               <class name="accent"/>
