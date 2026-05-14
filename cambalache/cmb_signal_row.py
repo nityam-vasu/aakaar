@@ -26,6 +26,7 @@
 from gi.repository import Gtk, Adw, GObject
 
 from .cmb_base_objects import CmbSignalInfo
+from . import utils
 
 
 @Gtk.Template(resource_path="/ar/xjuan/Cambalache/cmb_signal_row.ui")
@@ -38,27 +39,36 @@ class CmbSignalRow(Adw.ActionRow):
     warning_popover = Gtk.Template.Child()
     warning_label = Gtk.Template.Child()
 
-    def __init__(self, signal_info, type_id, warning_message, **kwargs):
+    def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.__signal_info = signal_info
-        self.__type_id = type_id
-
         self.set_title(self.__signal_info.signal_id)
-        self.__setup_warning_message(warning_message)
+        self.__setup_warning_message()
 
-    def __setup_warning_message(self, warning_message):
+    def __setup_warning_message(self):
+        warning_message = self.__get_version_warning()
         if warning_message:
             self.warning_label.set_label(warning_message)
             self.warning_button.set_popover(self.warning_popover)
             self.warning_button.set_visible(True)
 
-    @GObject.Property(type=CmbSignalInfo, flags=GObject.ParamFlags.READABLE)
+    def __get_version_warning(self):
+        return None
+
+    @GObject.Property(type=CmbSignalInfo, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY)
     def signal_info(self):
         return self.__signal_info
 
-    @GObject.Property(type=str, flags=GObject.ParamFlags.READABLE)
+    @signal_info.setter
+    def _set_signal_info(self, signal_info):
+        self.__signal_info = signal_info
+
+    @GObject.Property(type=str, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY)
     def type_id(self):
         return self.__type_id
+
+    @type_id.setter
+    def _set_type_id(self, type_id):
+        self.__type_id = type_id
 
     @GObject.Property(type=bool, default=False)
     def is_select_button_revealed(self):

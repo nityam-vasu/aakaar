@@ -150,9 +150,10 @@ class CmbSignalEditor(Gtk.Stack):
                 signal_row.is_select_button_revealed = True
 
     def __create_signal_row(self, signal_info, type_id, target):
-        warning_message = self.__get_version_warning(signal_info)
-
-        signal_row = CmbSignalRow(signal_info, type_id, warning_message)
+        signal_row = CmbSignalRow(
+            signal_info=signal_info,
+            type_id=type_id
+        )
         signal_row.connect("activated", self.__on_signal_row_activated)
 
         return signal_row
@@ -165,24 +166,11 @@ class CmbSignalEditor(Gtk.Stack):
         self._object.add_signal(type_id, signal_id, callback_suggestion)
         signal_row.is_select_button_revealed = False
 
-    def __get_version_warning(self, signal_info):
-        target = self._object.ui.get_target(self._object.info.library_id)
-
-        warning_message = utils.get_version_warning(
-            target,
-            signal_info.version,
-            signal_info.deprecated_version,
-            signal_info.signal_id
-        )
-
-        return warning_message
-
     def __on_signal_added(self, obj, signal):
-        type_info = self._object.project.type_info.get(signal.owner_id)
-        signal_info = type_info.signals.get(signal.signal_id)
-        warning_message = self.__get_version_warning(signal_info)
-
-        signal_row = CmbConnectedSignalRow(signal, self._object, warning_message)
+        signal_row = CmbConnectedSignalRow(
+            signal=signal,
+            object=self._object
+        )
         signal_row.set_expanded(True)
         signal_row.connect("delete-signal", self.__on_connected_signal_row_delete)
         signal_row.connect("add-new-callback", self.__on_connected_signal_row_add_new_callback)
@@ -230,10 +218,7 @@ class CmbSignalEditor(Gtk.Stack):
         if object_id is None:
             object_id = self._object.info.type_id[3:]
 
-        object_id = object_id.replace("-", "_")
-        signal_id = signal_id.replace("-", "_")
-
-        return f"on_{object_id.lower()}_{signal_id.lower()}"
+        return f"on_{object_id}_{signal_id}".replace("-", "_").lower()
 
     @Gtk.Template.Callback("on_cancel_selection_clicked")
     def __on_cancel_selection_clicked(self, button, reconnect_rows=True):
@@ -309,3 +294,4 @@ class CmbSignalEditor(Gtk.Stack):
         self.set_visible_child_name("available_signals_page")
         self.search_entry.set_text("")
         self.cancel_action_button.set_visible(False)
+

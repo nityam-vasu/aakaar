@@ -26,7 +26,9 @@
 from gi.repository import Gtk, Adw, GObject
 
 from .cmb_base_objects import CmbSignal
+from .cmb_object import CmbObject
 from cambalache import _
+from . import utils
 
 
 @Gtk.Template(resource_path="/ar/xjuan/Cambalache/cmb_connected_signal_row.ui")
@@ -49,27 +51,27 @@ class CmbConnectedSignalRow(Adw.ExpanderRow):
     warning_popover = Gtk.Template.Child()
     warning_label = Gtk.Template.Child()
 
-    def __init__(self, signal, object, warning_message, **kwargs):
+    def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.__signal = signal
-        self.__object = object
-
         self.set_title(f"{self.__signal.owner_id}::{self.__signal.signal_id}")
 
         self.__setup_detail_button()
-        self.__setup_warning_message(warning_message)
-        self.__setup_signal_data()
+        self.__setup_warning_message()
 
     def __setup_detail_button(self):
         if "notify" in self.__signal.signal_id:
             self.detail_button.set_popover(self.edit_detail_popover)
             self.detail_button.set_visible(True)
 
-    def __setup_warning_message(self, warning_message):
+    def __setup_warning_message(self):
+        warning_message = self.__get_version_warning()
         if warning_message:
             self.warning_label.set_label(warning_message)
             self.warning_button.set_popover(self.warning_popover)
             self.warning_button.set_visible(True)
+
+    def __get_version_warning(self):
+        return None
 
     def __setup_signal_data(self):
         handler_text = self.__signal.handler
@@ -88,9 +90,21 @@ class CmbConnectedSignalRow(Adw.ExpanderRow):
         after_state = self.__signal.after
         self.after_toggle.set_active(after_state)
 
-    @GObject.Property(type=CmbSignal, flags=GObject.ParamFlags.READABLE)
+    @GObject.Property(type=CmbSignal, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY)
     def signal(self):
         return self.__signal
+
+    @signal.setter
+    def _set_signal(self, signal):
+        self.__signal = signal
+
+    @GObject.Property(type=CmbObject, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY)
+    def object(self):
+        return self.__object
+
+    @object.setter
+    def _set_object(self, object):
+        self.__object = object
 
     @GObject.Property(type=str)
     def handler(self):
@@ -220,3 +234,4 @@ class CmbConnectedSignalRow(Adw.ExpanderRow):
     def __set_detail_text(self, detail_text):
         if detail_text:
             self.detail_entry.set_text(f"notify::{detail_text}")
+
