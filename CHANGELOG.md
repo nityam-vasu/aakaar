@@ -8,7 +8,15 @@ packaging changes like new dependencies or build system changes.
 Cambalache used even/odd minor numbers to differentiate between stable and
 development releases.
 
-## Unreleased
+## 1.0.3
+
+ - Fix preview of large files
+
+### Issues
+
+ - #324 "Cambalache 1.0 fails to open large .ui files"
+
+## 1.0.2
 
  - Add support for translatable GStrv properties
  - Fix crash with some new gpu drivers

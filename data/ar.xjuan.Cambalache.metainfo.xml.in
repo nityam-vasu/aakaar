@@ -14,10 +14,12 @@
     </p>
   </description>
   <releases>
-    <release date="2026-05-23" version="1.0.2">
+    <release date="2026-06-22" version="1.0.3">
       <description>
-        <p>Second bugfix release!</p>
+        <p>Third bugfix release!</p>
         <ul>
+          <li>Fix preview of large files</li>
+          <li>1.0.2</li>
           <li>Add support for translatable GStrv properties</li>
           <li>Fix crash with some new gpu drivers</li>
           <li>Mark AdwAboutDialog translatable properties</li>
