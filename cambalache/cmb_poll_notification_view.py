@@ -78,7 +78,8 @@ class CmbPollNotificationView(Gtk.Box):
                 else:
                     button.set_group(first_check)
 
-            button.connect("toggled", self.__on_check_button_toggled, n_option)
+            if active:
+                button.connect("toggled", self.__on_check_button_toggled, n_option)
 
             self.__option_checks.append(button)
             self.option_box.append(button)
@@ -104,7 +105,7 @@ class CmbPollNotificationView(Gtk.Box):
                 if not_done:
                     check.set_sensitive(True)
                 elif not check.props.active:
-                    check.set_sensitive(False)
+                    check.set_sensitive(True)
 
         self.notification.center.poll_vote(self.notification, votes)
 
@@ -114,10 +115,11 @@ class CmbPollNotificationView(Gtk.Box):
 
     def __update_results(self):
         notification = self.notification
+        active = utils.utcnow() < notification.poll.end_date
         results = notification.results
-        my_votes = notification.my_votes
+        my_votes = notification.my_votes or []
 
-        if not results or not my_votes:
+        if not results:
             self.total_label.props.label = ""
             for check in self.__option_checks:
                 check.fraction = -1
@@ -129,7 +131,12 @@ class CmbPollNotificationView(Gtk.Box):
         total = results.total
 
         for i, check in enumerate(self.__option_checks):
-            check.set_active(i in my_votes)
+            if active:
+                check.set_active(i in my_votes)
+            else:
+                check.show_check = False
+                check.props.sensitive = True
+
             check.fraction = votes[i] / total if total else 0
 
         self.total_label.props.label = _("<small>• {total} vote</small>").format(total=results.total)
