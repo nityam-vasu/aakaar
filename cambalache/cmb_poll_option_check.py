@@ -74,3 +74,21 @@ class CmbPollOptionCheck(Gtk.CheckButton):
             return GLib.SOURCE_REMOVE
 
         return GLib.SOURCE_CONTINUE
+
+    def __get_check(self):
+        icon = self.get_first_child()
+        if icon.__gtype__.name == "GtkBuiltinIcon":
+            return icon
+
+        return None
+
+    @GObject.Property(type=bool, default=True)
+    def show_check(self):
+        check = self.__get_check()
+        return check.props.visible if check else False
+
+    @show_check.setter
+    def _set_show_check(self, show_check):
+        check = self.__get_check()
+        if check:
+            check.props.visible = show_check
