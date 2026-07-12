@@ -1289,7 +1289,8 @@ class CmbProject(GObject.Object, Gio.ListModel):
         finally:
             gresource = self.__add_gresource(True, gresource_id, resource_type)
             gresource._update_new_parent()
-            return gresource
+
+        return gresource
 
     def __remove_gresource(self, gresource):
         if gresource is None:
@@ -1415,7 +1416,8 @@ class CmbProject(GObject.Object, Gio.ListModel):
         finally:
             obj = self.__add_object(True, ui_id, object_id, obj_type, name, parent_id, position=position)
             obj._update_new_parent()
-            return obj
+
+        return obj
 
     def __remove_object(self, obj, template_ui=None, template_instances=None, inline_properties=None):
         ui_id = obj.ui_id
@@ -2423,7 +2425,11 @@ class CmbProject(GObject.Object, Gio.ListModel):
             # TODO: rollback whole transaction?
             pass
 
-    def add_parent(self, type_id, obj):
+    def add_parent(self, type_id, obj: CmbObject):
+        if not isinstance(obj, CmbObject):
+            raise Exception(f"Can not add parent to {obj}")
+            return
+
         try:
             self.history_push(_("Add {type_id} parent to {name}").format(name=obj.display_name, type_id=type_id))
 
@@ -2476,7 +2482,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
             self.history_pop()
             self.db.commit()
         except Exception as e:
-            print(f"Error adding parent {type_id} to object {obj} {e}")
+            raise Exception(f"Error adding parent {type_id} to object {obj} {e}")
         finally:
             new_parent = self.__add_object(False, ui_id, new_parent_id, type_id, None, grand_parent_id, position=position)
 
