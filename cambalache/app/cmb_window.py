@@ -604,13 +604,22 @@ class CmbWindow(Adw.ApplicationWindow):
         self.intro_button.set_visible(enabled)
 
     def __update_action_add_object(self):
-        has_project = self.__is_project_visible()
-        has_selection = True if self.project and len(self.project.get_selection()) > 0 else False
-        has_info = self.type_chooser.props.selected_type is not None
-        enabled = has_project and has_selection and has_info
+        object_selected = False
+
+        if self.project:
+            selection = self.project.get_selection()
+            has_project = self.__is_project_visible()
+            has_selection = len(selection) > 0
+            has_info = self.type_chooser.props.selected_type is not None
+            enabled = has_project and has_selection and has_info
+            object_selected = has_selection and isinstance(selection[0], CmbObject)
+        else:
+            enabled = False
 
         for action in ["add_object", "add_object_toplevel"]:
             self.actions[action].set_enabled(enabled)
+
+        self.actions["add_parent"].set_enabled(enabled and object_selected)
 
     def __update_action_remove_parent(self):
         if self.project is None:
