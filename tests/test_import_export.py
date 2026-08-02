@@ -31,6 +31,7 @@ from cambalache import CmbProject, config
     ("gtk+-3.0", "treestore.ui"),
     ("gtk+-3.0", "window.ui"),
     ("gtk-4.0", "accessibility.ui"),
+    ("gtk-4.0", "adwbreakpoint.ui"),
     ("gtk-4.0", "bindings.ui"),
     ("gtk-4.0", "children.ui"),
     ("gtk-4.0", "comboboxtext.ui"),
