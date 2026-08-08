@@ -331,7 +331,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
         return None
 
     def __load_ui_from_node(self, node):
-        filename, sha256 = utils.xml_node_get(node, ["filename", "sha256"])
+        filename, = utils.xml_node_get(node, ["filename"])
         if filename:
             try:
                 if filename.endswith(".blp"):
@@ -343,9 +343,6 @@ class CmbProject(GObject.Object, Gio.ListModel):
                 ui = self.__populate_ui(ui_id)
                 ui.file_status = FileStatus.NOT_FOUND
                 return
-
-            if sha256 != hexdigest:
-                logger.warning(f"{filename} hash mismatch, file was modified")
 
             ui_id = self.db.import_from_node(root, relpath)
 
@@ -421,7 +418,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
         self.__populate_ui(ui_id)
 
     def __load_css_from_node(self, node):
-        filename, sha256, priority, is_global = utils.xml_node_get(node, ["filename", "sha256", "priority", "is_global"])
+        filename, priority, is_global = utils.xml_node_get(node, ["filename", "priority", "is_global"])
 
         if filename:
             fullpath, relpath = self.get_abs_path(filename)
@@ -430,14 +427,6 @@ class CmbProject(GObject.Object, Gio.ListModel):
                     css_content = fd.read()
             except FileNotFoundError:
                 css_content = None
-
-            if css_content is not None:
-                m = hashlib.sha256()
-                m.update(css_content.encode())
-                hexdigest = m.hexdigest()
-
-                if sha256 != hexdigest:
-                    logger.warning(f"{filename} hash mismatch, file was modified")
         else:
             content = node.find("content")
             if content is not None:
@@ -452,7 +441,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
             css.file_status = FileStatus.NOT_FOUND
 
     def __load_gresource_from_node(self, node):
-        filename, sha256 = utils.xml_node_get(node, ["filename", "sha256"])
+        filename, = utils.xml_node_get(node, ["filename"])
 
         if filename:
             try:
@@ -462,9 +451,6 @@ class CmbProject(GObject.Object, Gio.ListModel):
                 gresource = self.__populate_gresource(gresource_id)
                 gresource.file_status = FileStatus.NOT_FOUND
                 return
-
-            if sha256 != hexdigest:
-                logger.warning(f"{filename} hash mismatch, file was modified")
 
             gresource_id = self.db.import_gresource_from_node(root, relpath)
 
@@ -698,7 +684,6 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
         # Store filename and hash in node
         utils.xml_node_set(node, "filename", filename)
-        utils.xml_node_set(node, "sha256", hexdigest)
 
     def __save_xml_in_node(self, node, root):
         xml_string = etree.tostring(root, pretty_print=True, encoding="UTF-8").decode("UTF-8")
@@ -799,11 +784,6 @@ class CmbProject(GObject.Object, Gio.ListModel):
             file_object.saving = True
             with open(fullpath, "w") as fd:
                 fd.write(css_text)
-
-                m = hashlib.sha256()
-                m.update(css_text.encode())
-
-                utils.xml_node_set(css, "sha256", m.hexdigest())
 
             file_object.saving = False
         else:
