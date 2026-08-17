@@ -587,6 +587,8 @@ class CmbWindow(Adw.ApplicationWindow):
 
         self.object_editor.object = obj
 
+        self.actions["add_parent"].set_enabled(obj is not None)
+
         self.__update_action_add_object()
         self.__update_action_remove_parent()
 
@@ -618,8 +620,6 @@ class CmbWindow(Adw.ApplicationWindow):
 
         for action in ["add_object", "add_object_toplevel"]:
             self.actions[action].set_enabled(enabled)
-
-        self.actions["add_parent"].set_enabled(enabled and object_selected)
 
     def __update_action_remove_parent(self):
         if self.project is None:
