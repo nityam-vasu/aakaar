@@ -2741,10 +2741,13 @@ class CmbDB(GObject.GObject):
             else:
                 node = E.property(name=property_id)
 
-            if value is not None:
+            if value:
                 node.text = value
             elif value_node is not None:
                 node.append(value_node)
+            elif not bind_source_id and not bind_owner_id and not bind_property_id:
+              # Skip property if value is none and there is no bind
+              continue
 
             if translatable:
                 utils.xml_node_set(node, "translatable", "yes")
