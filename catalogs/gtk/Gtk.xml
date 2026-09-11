@@ -142,7 +142,7 @@
         </columns>
         <data>
           <row>
-            <col id="gint">gchararray</col>
+            <col id="gint" Cmb:translatable="True">gchararray</col>
           </row>
         </data>
       </data>
