@@ -1776,7 +1776,7 @@
 	("GtkListStore",2,1,"column",None,None),
 	("GtkListStore",3,None,"data",None,None),
 	("GtkListStore",4,3,"row",None,None),
-	("GtkListStore",5,4,"col","gchararray",None),
+	("GtkListStore",5,4,"col","gchararray",1),
 	("GtkScale",1,None,"marks",None,None),
 	("GtkScale",2,1,"mark","gchararray",None),
 	("GtkSizeGroup",1,None,"widgets",None,None),
