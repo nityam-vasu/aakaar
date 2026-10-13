@@ -10,8 +10,10 @@ development releases.
 
 ## Unreleased
 
+ - Update widget catalogs to SDK 51
  - Add support for fractional scaling in workspace
  - Add casilda widget catalog
+ - Remove hash from project file
  - Fix cursor size in workspace
  - Disable layout properties for GtkEventController
  - Fix memory leak with some vulkan drivers
@@ -20,8 +22,16 @@ development releases.
 
 ### Packaging changes
 
- - Bump Casilda dependency to 1.2.4 (depends on wlroots 0.20)
- - Bump Gtk dependency to 4.22.2 (fix dmabuf leak with some vulkan drivers)
+ - Bump Casilda dependency to 1.6.0
+ - Bump hard dependencies to match Sdk 51 (needed to match catalog properties)
+     - libxml-2.0 >= 2.15.0
+     - pygobject-3.0 >= 3.58.0
+     - gtk4 >= 4.24.0
+     - libadwaita-1 >= 1.10.0
+     - gtksourceview-5 >= 5.21.0
+ - Bump optional dependencies to match Sdk 51
+     - webkitgtk-6.0 >= 2.53.0
+     - webkit2gtk-4.1 >= 2.53.0
 
 ### Issues
 
@@ -30,6 +40,9 @@ development releases.
  - #312 "GtkGestureClick causes Cambalache to act up"
  - #297 "Rapid memory allocation and lack of deallocation on resized window"
  - #314 "Opening a older project with the latest Cambalache gives errors."
+ - #321 "Make AdwAboutDialog.translator-credits multiline + translatable"
+ - #324 "Cambalache 1.0 fails to open large .ui files"
+ - #328 "UnboundLocalError: cannot access local variable 'new_parent_id' where it is not associated with a value"
 
 ## 1.0
 
