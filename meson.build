@@ -26,17 +26,17 @@ privatecambalachedir = join_paths(get_option('prefix'), get_option('libdir'), 'c
 privatecmb_catalog_gendir = join_paths(get_option('prefix'), get_option('libdir'), 'cmb_catalog_gen')
 
 # Hard dependencies
-libxml2_dep = dependency('libxml-2.0', version: '>= 2.9.0')
-pygobject_dep = dependency('pygobject-3.0', version: '>= 3.52.0')
-gtk4_dep = dependency('gtk4', version: '>= 4.22.2')
-casilda_dep = dependency('casilda-1.0', version: '>= 1.4.0', fallback: ['casilda', 'casilda_dep'])
-adw_dep = dependency('libadwaita-1', version: '>= 1.7.0')
-gtksource_dep = dependency('gtksourceview-5', version: '>= 5.16.0')
+libxml2_dep = dependency('libxml-2.0', version: '>= 2.15.0')
+pygobject_dep = dependency('pygobject-3.0', version: '>= 3.58.0')
+gtk4_dep = dependency('gtk4', version: '>= 4.24.0')
+casilda_dep = dependency('casilda-1.0', version: '>= 1.6.0', fallback: ['casilda', 'casilda_dep'])
+adw_dep = dependency('libadwaita-1', version: '>= 1.10.0')
+gtksource_dep = dependency('gtksourceview-5', version: '>= 5.21.0')
 
 gtk3_dep = dependency('gtk+-3.0', version: '>= 3.24.0', required: get_option('with-gtk-3'))
 handy_dep = dependency('libhandy-1', version: '>= 1.8.0', required: get_option('with-handy'))
-webkit_dep = dependency('webkitgtk-6.0', version: '>= 2.48.0', required: get_option('with-webkitgtk-6'))
-webkit2_dep = dependency('webkit2gtk-4.1', version: '>= 2.48.0', required: get_option('with-webkit2gtk-4_1'))
+webkit_dep = dependency('webkitgtk-6.0', version: '>= 2.53.0', required: get_option('with-webkitgtk-6'))
+webkit2_dep = dependency('webkit2gtk-4.1', version: '>= 2.53.0', required: get_option('with-webkit2gtk-4_1'))
 
 # Python requirements ['module', 'version', 'gi required version]
 modules = [

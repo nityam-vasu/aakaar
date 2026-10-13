@@ -133,7 +133,7 @@ gnome/libhandy-1.xml: gtk/gtk+-3.0.xml
 	${CMB_CATALOG_GEN} \
 		--gtk-version=3 \
 		--dependencies gtk+-3.0 \
-		--gir /usr/share/gir-1.0/Handy-1.gir \
+		--gir /app/share/gir-1.0/Handy-1.gir \
 		--external-catalogs ${GTK3_DEPS} gtk/gtk+-3.0.xml \
 		--extra-data gnome/Handy.xml \
 		--skip-types HdySwipeTracker HdyValueObject \
@@ -157,7 +157,7 @@ gnome/libadwaita-1.xml: gtk/gtk-4.0.xml
 		--gir /usr/share/gir-1.0/Adw-1.gir \
 		--external-catalogs ${GTK4_DEPS} gtk/gtk-4.0.xml \
 		--extra-data gnome/Adwaita.xml \
-		--skip-types AdwAnimation \
+		--skip-types AdwAnimation AdwCssClassBinding \
 		--output $@
 
 gnome/webkitgtk-6.0.xml: gtk/gtk-4.0.xml

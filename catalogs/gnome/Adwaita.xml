@@ -240,6 +240,7 @@
         <property id="license" translatable="True" type="CmbText"/>
         <property id="release-notes" translatable="True" type="CmbText"/>
         <property id="translator-credits" translatable="True" type="CmbText"/>
+        <property id="other-apps-title" translatable="True"/>
       </properties>
     </AdwAboutDialog>
 

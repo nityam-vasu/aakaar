@@ -1,4 +1,4 @@
-SDK_VERSION=50
+SDK_VERSION=51
 
 cambalache.flatpak: repo
 	flatpak build-bundle repo $@ ar.xjuan.Cambalache
