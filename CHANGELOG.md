@@ -11,14 +11,7 @@ development releases.
 ## Unreleased
 
  - Update widget catalogs to SDK 51
- - Add support for fractional scaling in workspace
- - Add casilda widget catalog
  - Remove hash from project file
- - Fix cursor size in workspace
- - Disable layout properties for GtkEventController
- - Fix memory leak with some vulkan drivers
- - Fix loading internal children that depend on a property
- - Update pt_BR translation. john peter sa
 
 ### Packaging changes
 
@@ -35,14 +28,8 @@ development releases.
 
 ### Issues
 
- - #319 "Syntax error while byte-compiling"
- - #310 "Widgets are rendered too big on Wayland + Fractional Scaling"
- - #312 "GtkGestureClick causes Cambalache to act up"
- - #297 "Rapid memory allocation and lack of deallocation on resized window"
- - #314 "Opening a older project with the latest Cambalache gives errors."
- - #321 "Make AdwAboutDialog.translator-credits multiline + translatable"
- - #324 "Cambalache 1.0 fails to open large .ui files"
  - #328 "UnboundLocalError: cannot access local variable 'new_parent_id' where it is not associated with a value"
+ - #329 "GtkListStore items get their translatable property removed"
 
 ## 1.0
 

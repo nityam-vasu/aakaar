@@ -14,19 +14,12 @@
     </p>
   </description>
   <releases>
-    <release date="2026-05-20" version="1.1.0">
+    <release date="2026-10-14" version="1.2.0">
       <description>
-        <p>Unreleased</p>
+        <p>GNOME 51 Release</p>
         <ul>
-          <li>Add translatable support for GStrv properties</li>
-          <li>Backport to stable:</li>
-          <li>Add fractional scaling support</li>
-          <li>Fix cursor size in workspace</li>
-          <li>Add casilda widget catalog</li>
-          <li>Disable layout properties for GtkEventController</li>
-          <li>Update pt_BR translation (john peter sa)</li>
-          <li>Fix loading internal children that depend on a property</li>
-          <li>Fix leak/crash with some vulkan drivers</li>
+          <li>Update widget catalogs to SDK 51</li>
+          <li>Remove hash from project file</li>
         </ul>
       </description>
     </release>
