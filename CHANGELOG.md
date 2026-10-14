@@ -8,7 +8,9 @@ packaging changes like new dependencies or build system changes.
 Cambalache used even/odd minor numbers to differentiate between stable and
 development releases.
 
-## Unreleased
+## 1.2
+
+2026-10-14 - GNOME 51 Release
 
  - Update widget catalogs to SDK 51
  - Remove hash from project file
