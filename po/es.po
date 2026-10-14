@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cambalache\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-19 22:00-0400\n"
-"PO-Revision-Date: 2026-03-20 11:17-0400\n"
+"POT-Creation-Date: 2026-10-14 15:05-0400\n"
+"PO-Revision-Date: 2026-10-14 15:19-0400\n"
 "Last-Translator: Juan Pablo Ugarte <juanpablougarte@gmail.com>\n"
 "Language-Team: Spanish; Castilian\n"
 "Language: es\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Gtranslator 49.0\n"
+"X-Generator: Gtranslator 51.0\n"
 
 #: cambalache/app/cmb_application.py:49
 msgid "Print version"
@@ -909,43 +909,43 @@ msgstr "El archivo ya existe, elija un nombre diferente."
 msgid "Select project location"
 msgstr "Selecciona un proyecto para continuar"
 
-#: cambalache/app/cmb_np_dialog.ui:20
+#: cambalache/app/cmb_np_dialog.ui:18
 msgid "Project Name"
 msgstr "Nombre del Proyecto"
 
-#: cambalache/app/cmb_np_dialog.ui:27
+#: cambalache/app/cmb_np_dialog.ui:25
 msgid "UI Filename"
 msgstr "Archivo de UI"
 
-#: cambalache/app/cmb_np_dialog.ui:33
+#: cambalache/app/cmb_np_dialog.ui:31
 msgid "Location"
 msgstr "Directorio"
 
-#: cambalache/app/cmb_np_dialog.ui:49
+#: cambalache/app/cmb_np_dialog.ui:47
 msgid "Toolkit Target"
 msgstr "Biblioteca"
 
-#: cambalache/app/cmb_np_dialog.ui:72
+#: cambalache/app/cmb_np_dialog.ui:70
 msgid "Gtk 3"
 msgstr "Gtk 3"
 
-#: cambalache/app/cmb_np_dialog.ui:78
+#: cambalache/app/cmb_np_dialog.ui:76
 msgid "Old stable version"
 msgstr "Versión estable vieja"
 
-#: cambalache/app/cmb_np_dialog.ui:98
+#: cambalache/app/cmb_np_dialog.ui:96
 msgid "Gtk 4"
 msgstr "Gtk 4"
 
-#: cambalache/app/cmb_np_dialog.ui:104
+#: cambalache/app/cmb_np_dialog.ui:102
 msgid "Recommended for new projects"
 msgstr "Recomendado para nuevos proyectos"
 
-#: cambalache/app/cmb_np_dialog.ui:120
+#: cambalache/app/cmb_np_dialog.ui:116
 msgid "Create"
 msgstr "Crear"
 
-#: cambalache/app/cmb_np_dialog.ui:140 cambalache/app/cmb_tutorial.py:38
+#: cambalache/app/cmb_np_dialog.ui:136 cambalache/app/cmb_tutorial.py:38
 #: cambalache/app/cmb_window.ui:12
 msgid "New Project"
 msgstr "Proyecto Nuevo"
@@ -1042,7 +1042,7 @@ msgstr "Donde se puede crear proyecto nuevo"
 msgid "Import UI files"
 msgstr "Importar archivos de UI"
 
-#: cambalache/app/cmb_tutorial.py:45 cambalache/app/cmb_window.py:1155
+#: cambalache/app/cmb_tutorial.py:45 cambalache/app/cmb_window.py:1165
 msgid "Import"
 msgstr "Importar"
 
@@ -1156,43 +1156,43 @@ msgstr "Sin titulo"
 msgid "Hold <alt> to create object in place"
 msgstr "Presiona <alt> para crear objeto en lugar"
 
-#: cambalache/app/cmb_window.py:602 cambalache/app/cmb_window.ui:183
+#: cambalache/app/cmb_window.py:604 cambalache/app/cmb_window.ui:183
 msgid "Start interactive introduction"
 msgstr "Comenzar introducción interactiva"
 
-#: cambalache/app/cmb_window.py:699
+#: cambalache/app/cmb_window.py:708
 msgid "Copy to clipboard"
 msgstr "Copiar al portapapeles"
 
-#: cambalache/app/cmb_window.py:700
+#: cambalache/app/cmb_window.py:709
 msgid "Close"
 msgstr "Cerrar"
 
-#: cambalache/app/cmb_window.py:782 cambalache/app/cmb_window.py:976
-#: cambalache/app/cmb_window.py:1119
+#: cambalache/app/cmb_window.py:792 cambalache/app/cmb_window.py:986
+#: cambalache/app/cmb_window.py:1129
 #, python-brace-format
 msgid "Error importing {filename}"
 msgstr "Error importando {filename}"
 
 #. Translators: This is used to create a unordered list of unsupported features to show the user
-#: cambalache/app/cmb_window.py:786 cambalache/app/cmb_window.py:1103
+#: cambalache/app/cmb_window.py:796 cambalache/app/cmb_window.py:1113
 #, python-brace-format
 msgid "    • {message}"
 msgstr "    • {message}"
 
 #. Translators: This will be the heading of a list of unsupported features
-#: cambalache/app/cmb_window.py:789 cambalache/app/cmb_window.py:1106
+#: cambalache/app/cmb_window.py:799 cambalache/app/cmb_window.py:1116
 msgid "Cambalache encounter the following issues:"
 msgstr "Cambalache encontró los siguientes problemas:"
 
 #. Translators: this is the last message after the list of unsupported features
-#: cambalache/app/cmb_window.py:792 cambalache/app/cmb_window.py:1109
+#: cambalache/app/cmb_window.py:802 cambalache/app/cmb_window.py:1119
 #, python-brace-format
 msgid "Your file will be saved as '{name}.cmb.ui' to avoid data loss."
 msgstr ""
 "El archivo sera guardado como '{name}.cmb.ui' para evitar perder datos."
 
-#: cambalache/app/cmb_window.py:802 cambalache/app/cmb_window.py:1115
+#: cambalache/app/cmb_window.py:812 cambalache/app/cmb_window.py:1125
 #, python-brace-format
 msgid ""
 "Cambalache encounter {unsupported_feature}\n"
@@ -1201,40 +1201,40 @@ msgstr ""
 "Cambalache encontró {unsupported_feature}\n"
 "El archivo sera giuardado como '{name}.cmb.ui' para evitar perder datos."
 
-#: cambalache/app/cmb_window.py:817
+#: cambalache/app/cmb_window.py:827
 #, python-brace-format
 msgid "Exception importing {filename}"
 msgstr "Eexcepción importando {filename}"
 
-#: cambalache/app/cmb_window.py:831
+#: cambalache/app/cmb_window.py:841
 #, python-brace-format
 msgid "Which is the target Gtk version of {filename}?"
 msgstr "¿Cual es la versión de Gtk de {filename}?"
 
-#: cambalache/app/cmb_window.py:877
+#: cambalache/app/cmb_window.py:887
 #, python-brace-format
 msgid "Unknown file type {content_type}"
 msgstr "Tipo de archivo {content_type} desconocido"
 
-#: cambalache/app/cmb_window.py:890
+#: cambalache/app/cmb_window.py:900
 #, python-brace-format
 msgid "Error loading {filename}"
 msgstr "Error cargando {filename}"
 
-#: cambalache/app/cmb_window.py:896
+#: cambalache/app/cmb_window.py:906
 #, python-brace-format
 msgid "Error opening {filename}"
 msgstr "Error abriendo {filename}"
 
-#: cambalache/app/cmb_window.py:911
+#: cambalache/app/cmb_window.py:921
 msgid "Choose project to open"
 msgstr "Elija un proyecto para abrir"
 
-#: cambalache/app/cmb_window.py:941
+#: cambalache/app/cmb_window.py:951
 msgid "Undo/Redo stack got corrupted"
 msgstr "La pila deshacer/rehacer se rompió"
 
-#: cambalache/app/cmb_window.py:942
+#: cambalache/app/cmb_window.py:952
 #, python-brace-format
 msgid ""
 "Please try to reproduce and file an issue\n"
@@ -1243,95 +1243,95 @@ msgstr ""
 "Por favor intente reproducir y cree un asunto en Gitlab\n"
 "Error: {msg}"
 
-#: cambalache/app/cmb_window.py:984 cambalache/app/cmb_window.py:1329
+#: cambalache/app/cmb_window.py:994 cambalache/app/cmb_window.py:1339
 msgid "Choose a new file to save the project"
 msgstr "Elija un nuevo archivo para guardar el proyecto"
 
-#: cambalache/app/cmb_window.py:1007
+#: cambalache/app/cmb_window.py:1017
 #, python-brace-format
 msgid "Do you really want to remove {name}?"
 msgstr "¿Realmente desea borrar {name}?"
 
-#: cambalache/app/cmb_window.py:1058
+#: cambalache/app/cmb_window.py:1068
 #, python-brace-format
 msgid "Error deleting {name}"
 msgstr "Error borrando {name}"
 
-#: cambalache/app/cmb_window.py:1153
+#: cambalache/app/cmb_window.py:1163
 msgid "Choose file to import"
 msgstr "Elija un archivo para importar"
 
-#: cambalache/app/cmb_window.py:1172
+#: cambalache/app/cmb_window.py:1182
 msgid "Loading directory contents"
 msgstr "Cargando contenidos del directorio"
 
-#: cambalache/app/cmb_window.py:1203
+#: cambalache/app/cmb_window.py:1213
 #, python-brace-format
 msgid "Import {n} directory \"{dirpath}\""
 msgstr "Importar {n} directorio \"{dirpath}\""
 
-#: cambalache/app/cmb_window.py:1223
+#: cambalache/app/cmb_window.py:1233
 #, python-brace-format
 msgid "{errors} files out of {n} had errors while loading"
 msgstr "{errors} archivos de {n} tuvieron errores al abrir"
 
-#: cambalache/app/cmb_window.py:1225
+#: cambalache/app/cmb_window.py:1235
 #, python-brace-format
 msgid "Error importing directory {basename}"
 msgstr "Error importando directorio {basename}"
 
-#: cambalache/app/cmb_window.py:1230
+#: cambalache/app/cmb_window.py:1240
 #, python-brace-format
 msgid "Imported {n} files"
 msgstr "{n} archivos importados"
 
-#: cambalache/app/cmb_window.py:1238
+#: cambalache/app/cmb_window.py:1248
 msgid "Choose directory to import"
 msgstr "Elija un directorio para importar"
 
-#: cambalache/app/cmb_window.py:1239 cambalache/app/cmb_window.ui:36
+#: cambalache/app/cmb_window.py:1249 cambalache/app/cmb_window.ui:36
 msgid "Import directory"
 msgstr "Importar directorio"
 
-#: cambalache/app/cmb_window.py:1258
+#: cambalache/app/cmb_window.py:1268
 msgid "Error saving project"
 msgstr "Error guardando proyecto"
 
-#: cambalache/app/cmb_window.py:1259 cambalache/cmb_view.py:242
+#: cambalache/app/cmb_window.py:1269 cambalache/cmb_view.py:242
 msgid "blueprintcompiler encounter the following error:"
 msgid_plural "blueprintcompiler encounter the following errors:"
 msgstr[0] "blueprintcompiler encontró el siguiente error:"
 msgstr[1] "blueprintcompiler encontró los siguientes errores:"
 
-#: cambalache/app/cmb_window.py:1274
+#: cambalache/app/cmb_window.py:1284
 msgid "Choose a file to save the project"
 msgstr "Elija un archivo para guardar el proyecto"
 
-#: cambalache/app/cmb_window.py:1284
+#: cambalache/app/cmb_window.py:1294
 msgid "Save changes before closing?"
 msgstr "Guardar cambios antes de cerrar?"
 
-#: cambalache/app/cmb_window.py:1295
+#: cambalache/app/cmb_window.py:1305
 msgid "Close without Saving"
 msgstr "Cerrar sin guardar"
 
-#: cambalache/app/cmb_window.py:1297
+#: cambalache/app/cmb_window.py:1307
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: cambalache/app/cmb_window.py:1299 cambalache/app/cmb_window.ui:46
+#: cambalache/app/cmb_window.py:1309 cambalache/app/cmb_window.ui:46
 msgid "Save"
 msgstr "Guardar"
 
-#: cambalache/app/cmb_window.py:1367
+#: cambalache/app/cmb_window.py:1377
 msgid "Supporters"
 msgstr "Seguidores"
 
-#: cambalache/app/cmb_window.py:1610
+#: cambalache/app/cmb_window.py:1620
 msgid "<Ctrl>+Ins/Del to add/remove placeholders"
 msgstr "<Ctrl>+Ins/Del para agregar/borrar marcadores de posición "
 
-#: cambalache/app/cmb_window.py:1612
+#: cambalache/app/cmb_window.py:1622
 msgid ""
 "<Ctrl>+Ins/Del to add/remove columns\n"
 "<Shift>+<Ctrl>+Ins/Del to add/remove rows"
@@ -1339,7 +1339,7 @@ msgstr ""
 "<Ctrl>+Ins/Del para agregar/borrar columnas\n"
 "<Shift>+<Ctrl>+Ins/Del para agregar/borrar/ filas"
 
-#: cambalache/app/cmb_window.py:1614
+#: cambalache/app/cmb_window.py:1624
 msgid "<Ctrl>+Ins/Del to add/remove pages"
 msgstr "<Ctrl>+Ins/Del para agregar/borrar paginas"
 
@@ -1583,13 +1583,13 @@ msgstr ""
 "<small>Nota: Los archivos CSS se tienen que cargar en tiempo de ejecución</"
 "small>"
 
-#: cambalache/cmb_db.py:2088 cambalache/cmb_db.py:2204
+#: cambalache/cmb_db.py:2096 cambalache/cmb_db.py:2212
 #, python-brace-format
 msgid "Unknown root tag {tag}"
 msgstr "Etiqueta raíz {tag} desconocida"
 
 #. Translators: This text will be used in the next two string as {convert}
-#: cambalache/cmb_db.py:2097
+#: cambalache/cmb_db.py:2105
 msgid ""
 "\n"
 "Use gtk4-builder-tool first to convert file."
@@ -1597,7 +1597,7 @@ msgstr ""
 "\n"
 "Use gtk4-builder-tool para convertir el archivo."
 
-#: cambalache/cmb_db.py:2102
+#: cambalache/cmb_db.py:2110
 #, python-brace-format
 msgid ""
 "Can not import what looks like a {lib}-{ver} file in a {target_tk} project."
@@ -1606,7 +1606,7 @@ msgstr ""
 "No se puede importar un archivo que parece ser de {lib}-{ver} en un proyecto "
 "de {target_tk}.{convert}"
 
-#: cambalache/cmb_db.py:2109
+#: cambalache/cmb_db.py:2117
 #, python-brace-format
 msgid "Can not import a {lib}-{ver} file in a {target_tk} project.{convert}"
 msgstr ""
@@ -1850,7 +1850,7 @@ msgstr "<small>• Cierra el {date}</small>"
 msgid "<small>• Closed on {date}</small>"
 msgstr "<small>• Cerrado desde {date}</small>"
 
-#: cambalache/cmb_poll_notification_view.py:135
+#: cambalache/cmb_poll_notification_view.py:142
 #, python-brace-format
 msgid "<small>• {total} vote</small>"
 msgstr "<small>• {total} votos</small>"
@@ -1859,17 +1859,17 @@ msgstr "<small>• {total} votos</small>"
 msgid "Either target_tk or filename are required"
 msgstr "Es requerido target_tk o filename"
 
-#: cambalache/cmb_project.py:360 cambalache/cmb_project.py:446
-#: cambalache/cmb_project.py:479
+#: cambalache/cmb_project.py:357 cambalache/cmb_project.py:435
+#: cambalache/cmb_project.py:465
 msgid "content tag is missing"
 msgstr "falta la etiqueta content"
 
-#: cambalache/cmb_project.py:496
+#: cambalache/cmb_project.py:482
 #, python-brace-format
 msgid "Can not load a {target} target in {project_target} project."
 msgstr "No se puede cargar {target} en un projecto {project_target}"
 
-#: cambalache/cmb_project.py:507
+#: cambalache/cmb_project.py:493
 #, python-brace-format
 msgid ""
 "File format {version} is not supported by this release,\n"
@@ -1878,7 +1878,7 @@ msgstr ""
 "El formato de archivo {version} no es soportada por esta versión,\n"
 "por favor actualice a la ultima para poder abrir este archivo."
 
-#: cambalache/cmb_project.py:513
+#: cambalache/cmb_project.py:499
 #, python-brace-format
 msgid ""
 "Project format {version} is not supported, Open/save with Cambalache 0.96.0 "
@@ -1887,400 +1887,400 @@ msgstr ""
 "El formato de projecto {version} no es soportado. Abra y guarde con "
 "Cambalache 0.96.0 para migrar al formato nuevo."
 
-#: cambalache/cmb_project.py:528
+#: cambalache/cmb_project.py:514
 #, python-brace-format
 msgid "Error parsing dependency {library}"
 msgstr "Error sintáctico en la dependencia {library}"
 
-#: cambalache/cmb_project.py:540
+#: cambalache/cmb_project.py:526
 #, python-brace-format
 msgid "Unknown dependencies found {depends}"
 msgstr "Se encontraron dependencias desconocidas: {depends}"
 
-#: cambalache/cmb_project.py:574
+#: cambalache/cmb_project.py:560
 #, python-brace-format
 msgid "Unknown tag {tag} in project file."
 msgstr "Etiqueta desconocida {tag} in proyecto."
 
-#: cambalache/cmb_project.py:592 cambalache/cmb_project.py:1057
+#: cambalache/cmb_project.py:578 cambalache/cmb_project.py:1037
 msgid "Could not load project because of dependency cycle"
 msgstr "No se pudo cargar el proyecto por una dependencia circular"
 
-#: cambalache/cmb_project.py:897
+#: cambalache/cmb_project.py:877
 #, python-brace-format
 msgid "one unknown class '{detail}'"
 msgstr "una clase desconocida '{detail}'"
 
-#: cambalache/cmb_project.py:897
+#: cambalache/cmb_project.py:877
 #, python-brace-format
 msgid "{n} unknown classes ({detail})"
 msgstr "{n} clases desconocidas ({detail})"
 
-#: cambalache/cmb_project.py:898
+#: cambalache/cmb_project.py:878
 #, python-brace-format
 msgid "one unknown property '{detail}'"
 msgstr "una propiedad desconocida '{detail}'"
 
-#: cambalache/cmb_project.py:898
+#: cambalache/cmb_project.py:878
 #, python-brace-format
 msgid "{n} unknown properties ({detail})"
 msgstr "{n} propiedades desconocidas ({detail})"
 
-#: cambalache/cmb_project.py:899
+#: cambalache/cmb_project.py:879
 #, python-brace-format
 msgid "one unknown signal '{detail}'"
 msgstr "una señal desconocida '{detail}'"
 
-#: cambalache/cmb_project.py:899
+#: cambalache/cmb_project.py:879
 #, python-brace-format
 msgid "{n} unknown signals ({detail})"
 msgstr "{n} señales desconocidas ({detail})"
 
-#: cambalache/cmb_project.py:900
+#: cambalache/cmb_project.py:880
 #, python-brace-format
 msgid "one unknown tag '{detail}'"
 msgstr "una etiqueta desconocida '{detail}'"
 
-#: cambalache/cmb_project.py:900
+#: cambalache/cmb_project.py:880
 #, python-brace-format
 msgid "{n} unknown tags ({detail})"
 msgstr "{n} etiquetas desconocidas ({detail})"
 
-#: cambalache/cmb_project.py:901
+#: cambalache/cmb_project.py:881
 #, python-brace-format
 msgid "one unknown attribute '{detail}'"
 msgstr "un atributo desconocido '{detail}'"
 
-#: cambalache/cmb_project.py:901
+#: cambalache/cmb_project.py:881
 #, python-brace-format
 msgid "{n} unknown attributes ({detail})"
 msgstr "{n} atributos desconocidos ({detail})"
 
-#: cambalache/cmb_project.py:902
+#: cambalache/cmb_project.py:882
 #, python-brace-format
 msgid "one missing attribute '{detail}'"
 msgstr "un atributo faltante '{detail}'"
 
-#: cambalache/cmb_project.py:902
+#: cambalache/cmb_project.py:882
 #, python-brace-format
 msgid "{n} missing attributes ({detail})"
 msgstr "{n} atributos faltantes ({detail})"
 
-#: cambalache/cmb_project.py:903
+#: cambalache/cmb_project.py:883
 #, python-brace-format
 msgid "one wrong inline object '{detail}'"
 msgstr "un objeto por valor equivocado '{detail}'"
 
-#: cambalache/cmb_project.py:903
+#: cambalache/cmb_project.py:883
 #, python-brace-format
 msgid "{n} wrong inline object ({detail})"
 msgstr "{n} objetos por valor equivocados ({detail})"
 
-#: cambalache/cmb_project.py:905
+#: cambalache/cmb_project.py:885
 #, python-brace-format
 msgid "a missing parent attribute for template '{detail}'"
 msgstr "un atributo parent faltante para template '{detail}'"
 
-#: cambalache/cmb_project.py:906
+#: cambalache/cmb_project.py:886
 #, python-brace-format
 msgid "{n} missing parent attributes for the following templates ({detail})"
 msgstr "{n} atributos parent faltantes para template ({detail})"
 
-#: cambalache/cmb_project.py:911
+#: cambalache/cmb_project.py:891
 #, python-brace-format
 msgid "xml:{line} unknown class '{detail}'"
 msgstr "xml:{line} clase desconocida '{detail}'"
 
-#: cambalache/cmb_project.py:912
+#: cambalache/cmb_project.py:892
 #, python-brace-format
 msgid "xml:{line} unknown property '{detail}'"
 msgstr "xml:{line} etiqueta desconocida '{detail}'"
 
-#: cambalache/cmb_project.py:913
+#: cambalache/cmb_project.py:893
 #, python-brace-format
 msgid "xml:{line} unknown signal '{detail}'"
 msgstr "xml:{line} señal desconocida '{detail}'"
 
-#: cambalache/cmb_project.py:914
+#: cambalache/cmb_project.py:894
 #, python-brace-format
 msgid "xml:{line} unknown tag '{detail}'"
 msgstr "xml:{line} etiqueta desconocida '{detail}'"
 
-#: cambalache/cmb_project.py:915
+#: cambalache/cmb_project.py:895
 #, python-brace-format
 msgid "xml:{line} unknown attribute '{detail}'"
 msgstr "xml:{line} atributo desconocido '{detail}'"
 
-#: cambalache/cmb_project.py:916
+#: cambalache/cmb_project.py:896
 #, python-brace-format
 msgid "xml:{line} missing attribute '{detail}'"
 msgstr "xml:{line} atributo faltante '{detail}'"
 
-#: cambalache/cmb_project.py:917
+#: cambalache/cmb_project.py:897
 #, python-brace-format
 msgid "xml:{line} not an inline object '{detail}'"
 msgstr "xml:{line} no es un objeto por valor '{detail}'"
 
-#: cambalache/cmb_project.py:918
+#: cambalache/cmb_project.py:898
 #, python-brace-format
 msgid "xml:{line} missing template parent attribute '{detail}'"
 msgstr "xml:{line} atributo parent faltante en template '{detail}'"
 
-#: cambalache/cmb_project.py:950
+#: cambalache/cmb_project.py:930
 #, python-brace-format
 msgid "Import file \"{filename}\""
 msgstr "Importar archivo \"{filename}\""
 
-#: cambalache/cmb_project.py:1062
+#: cambalache/cmb_project.py:1042
 #, python-brace-format
 msgid "Import GResource \"{filename}\""
 msgstr "Importar GResource \"{filename}\""
 
-#: cambalache/cmb_project.py:1144
+#: cambalache/cmb_project.py:1124
 #, python-brace-format
 msgid "Add UI {basename}"
 msgstr "Agregar UI {basename}"
 
-#: cambalache/cmb_project.py:1160
+#: cambalache/cmb_project.py:1140
 #, python-brace-format
 msgid "Remove UI \"{name}\""
 msgstr "Borrar UI \"{name}\""
 
-#: cambalache/cmb_project.py:1202
+#: cambalache/cmb_project.py:1182
 #, python-brace-format
 msgid "Add CSS {basename}"
 msgstr "Agregar CSS {basename}"
 
-#: cambalache/cmb_project.py:1225
+#: cambalache/cmb_project.py:1205
 #, python-brace-format
 msgid "Remove CSS \"{name}\""
 msgstr "Borrar CSS \"{name}\""
 
-#: cambalache/cmb_project.py:1268
+#: cambalache/cmb_project.py:1248
 #, python-brace-format
 msgid "Add GResource {basename}"
 msgstr "Agregar GResource {basename}"
 
-#: cambalache/cmb_project.py:1270
+#: cambalache/cmb_project.py:1250
 #, python-brace-format
 msgid "Add GResource prefix {prefix}"
 msgstr "Agregar prefijo {prefix} a GResource"
 
-#: cambalache/cmb_project.py:1272
+#: cambalache/cmb_project.py:1252
 #, python-brace-format
 msgid "Add GResource file {filename}"
 msgstr "Agregar archivo GResource {filename}"
 
-#: cambalache/cmb_project.py:1308
+#: cambalache/cmb_project.py:1289
 #, python-brace-format
 msgid "Remove GResource \"{name}\""
 msgstr "Borrar GResource \"{name}\""
 
-#: cambalache/cmb_project.py:1397
+#: cambalache/cmb_project.py:1378
 #, python-brace-format
 msgid "Add object {name}"
 msgstr "Agregar object {name}"
 
-#: cambalache/cmb_project.py:1445
+#: cambalache/cmb_project.py:1427
 msgid "Internal objects can not be removed"
 msgstr "No se puede borrar objetos internos"
 
-#: cambalache/cmb_project.py:1473
+#: cambalache/cmb_project.py:1455
 #, python-brace-format
 msgid "Remove object {name}"
 msgstr "Borrar object {name}"
 
-#: cambalache/cmb_project.py:1511
+#: cambalache/cmb_project.py:1493
 #, python-brace-format
 msgid "Remove objects from {library}"
 msgstr "Borrar objectos de {library}"
 
 #. Translators: This refers to "properties" in object property undo/redo messages
-#: cambalache/cmb_project.py:2021 cambalache/cmb_property.py:199
+#: cambalache/cmb_project.py:2003 cambalache/cmb_property.py:199
 msgid "property"
 msgstr "propiedad"
 
-#: cambalache/cmb_project.py:2024 cambalache/cmb_project.py:2068
+#: cambalache/cmb_project.py:2006 cambalache/cmb_project.py:2050
 msgid "True"
 msgstr "Verdadero"
 
-#: cambalache/cmb_project.py:2024 cambalache/cmb_project.py:2068
+#: cambalache/cmb_project.py:2006 cambalache/cmb_project.py:2050
 msgid "False"
 msgstr "Falso"
 
 #. Translators: This refers to accessibility properties in object property undo/redo messages
-#: cambalache/cmb_project.py:2041
+#: cambalache/cmb_project.py:2023
 msgid "a11y property"
 msgstr "propiedad de accesibilidad"
 
 #. Translators: This refers to accessibility relations in object property undo/redo messages
-#: cambalache/cmb_project.py:2043
+#: cambalache/cmb_project.py:2025
 msgid "a11y relation"
 msgstr "relacion de accesibilidad"
 
 #. Translators: This refers to accessibility states in object property undo/redo messages
-#: cambalache/cmb_project.py:2045
+#: cambalache/cmb_project.py:2027
 msgid "a11y state"
 msgstr "estado de accesibilidad"
 
 #. Translators: This refers to accessibility actions in object property undo/redo messages
-#: cambalache/cmb_project.py:2047
+#: cambalache/cmb_project.py:2029
 msgid "a11y action"
 msgstr "acción de accesibilidad"
 
-#: cambalache/cmb_project.py:2117
+#: cambalache/cmb_project.py:2099
 #, python-brace-format
 msgid "Create UI {ui}"
 msgstr "Crear UI {ui}"
 
-#: cambalache/cmb_project.py:2118
+#: cambalache/cmb_project.py:2100
 #, python-brace-format
 msgid "Remove UI {ui}"
 msgstr "Borrar UI {ui}"
 
-#: cambalache/cmb_project.py:2119
+#: cambalache/cmb_project.py:2101
 #, python-brace-format
 msgid "Update {field} of UI {ui}"
 msgstr "Actualizar {field} de la UI {ui}"
 
-#: cambalache/cmb_project.py:2122
+#: cambalache/cmb_project.py:2104
 #, python-brace-format
 msgid "Set {ui} {lib} to {version}"
 msgstr "Asignar {ui} {lib} a {version}"
 
-#: cambalache/cmb_project.py:2123
+#: cambalache/cmb_project.py:2105
 #, python-brace-format
 msgid "Remove {ui} {lib}"
 msgstr "Borrar {ui} {lib}"
 
-#: cambalache/cmb_project.py:2124
+#: cambalache/cmb_project.py:2106
 #, python-brace-format
 msgid "Update {lib} of UI {ui} to {version}"
 msgstr "Actualizar {lib} de la UI {ui} a {version}"
 
-#: cambalache/cmb_project.py:2127
+#: cambalache/cmb_project.py:2109
 #, python-brace-format
 msgid "Add CSS provider {css}"
 msgstr "Agregar proveedor de CSS {css}"
 
-#: cambalache/cmb_project.py:2128
+#: cambalache/cmb_project.py:2110
 #, python-brace-format
 msgid "Remove CSS provider {css}"
 msgstr "Borrar proveedor de CSS {css}"
 
-#: cambalache/cmb_project.py:2129
+#: cambalache/cmb_project.py:2111
 #, python-brace-format
 msgid "Update {field} of CSS provider {css}"
 msgstr "Actualizar {field} del proveedor de CSS {css}"
 
-#: cambalache/cmb_project.py:2132
+#: cambalache/cmb_project.py:2114
 #, python-brace-format
 msgid "Add {ui} to CSS provider {css}"
 msgstr "Agregar {ui} al proveedor CSS {css}"
 
-#: cambalache/cmb_project.py:2133
+#: cambalache/cmb_project.py:2115
 #, python-brace-format
 msgid "Remove {ui} from CSS provider {css}"
 msgstr "Borrar {ui} del proveedor CSS {css}"
 
-#: cambalache/cmb_project.py:2136
+#: cambalache/cmb_project.py:2118
 #, python-brace-format
 msgid "Create object {obj}"
 msgstr "Crear objecto {obj}"
 
-#: cambalache/cmb_project.py:2137
+#: cambalache/cmb_project.py:2119
 #, python-brace-format
 msgid "Remove object {obj}"
 msgstr "Borrar objecto {obj}"
 
-#: cambalache/cmb_project.py:2138
+#: cambalache/cmb_project.py:2120
 #, python-brace-format
 msgid "Update {field} of object {obj}"
 msgstr "Actualizar {field} del objeto {obj}"
 
 #. Translators: This text is used for object properties undo/redo messages
 #. prop_type could be "property", "a11y property", "a11y relation", "a11y state" or "a11y action"
-#: cambalache/cmb_project.py:2143
+#: cambalache/cmb_project.py:2125
 #, python-brace-format
 msgid "Set {obj} {prop} {prop_type} to {value}"
 msgstr "Asignar {prop_type} {prop} de {obj} a {value}"
 
-#: cambalache/cmb_project.py:2144 cambalache/cmb_property.py:160
+#: cambalache/cmb_project.py:2126 cambalache/cmb_property.py:160
 #, python-brace-format
 msgid "Unset {obj} {prop} {prop_type}"
 msgstr "Borrar {prop_type} {prop} de {obj}"
 
-#: cambalache/cmb_project.py:2145
+#: cambalache/cmb_project.py:2127
 #, python-brace-format
 msgid "Update {obj} {prop} {prop_type} to {value}"
 msgstr "Actualizar {prop_type} {prop} de {obj} a {value}"
 
-#: cambalache/cmb_project.py:2148
+#: cambalache/cmb_project.py:2130
 #, python-brace-format
 msgid "Set {obj} {prop} layout property to {value}"
 msgstr "Asignar propiedad de diseño {prop} de {obj} a {value}"
 
-#: cambalache/cmb_project.py:2149
+#: cambalache/cmb_project.py:2131
 #, python-brace-format
 msgid "Unset {obj} {prop} layout property"
 msgstr "Borrar propiedad de diseño {prop} de {obj}"
 
-#: cambalache/cmb_project.py:2150
+#: cambalache/cmb_project.py:2132
 #, python-brace-format
 msgid "Update {obj} {prop} layout property to {value}"
 msgstr "Actualizar propiedad de diseño {prop} de {obj} a {value}"
 
-#: cambalache/cmb_project.py:2153
+#: cambalache/cmb_project.py:2135
 #, python-brace-format
 msgid "Add {signal} signal to {obj}"
 msgstr "Agregar señal {signal} a {obj}"
 
-#: cambalache/cmb_project.py:2154
+#: cambalache/cmb_project.py:2136
 #, python-brace-format
 msgid "Remove {signal} signal from {obj}"
 msgstr "Borrar señal {signal} de {obj}"
 
-#: cambalache/cmb_project.py:2155
+#: cambalache/cmb_project.py:2137
 #, python-brace-format
 msgid "Update {signal} signal of {obj}"
 msgstr "Actualizar señal {signal} de {obj}"
 
-#: cambalache/cmb_project.py:2158 cambalache/cmb_project.py:2163
+#: cambalache/cmb_project.py:2140 cambalache/cmb_project.py:2145
 #, python-brace-format
 msgid "Add {data}={value} to {obj}"
 msgstr "Agregar {data}={value} a {obj}"
 
-#: cambalache/cmb_project.py:2159 cambalache/cmb_project.py:2164
+#: cambalache/cmb_project.py:2141 cambalache/cmb_project.py:2146
 #, python-brace-format
 msgid "Remove {data}={value} from {obj}"
 msgstr "Borrar {data}={value} de {obj}"
 
-#: cambalache/cmb_project.py:2160 cambalache/cmb_project.py:2165
+#: cambalache/cmb_project.py:2142 cambalache/cmb_project.py:2147
 #, python-brace-format
 msgid "Update {data} of {obj} to {value}"
 msgstr "Actualizar {data} de {obj} a {value}"
 
-#: cambalache/cmb_project.py:2381
+#: cambalache/cmb_project.py:2363
 #, python-brace-format
 msgid "Paste clipboard to {name}"
 msgstr "Copiar portapapeles a {name}"
 
-#: cambalache/cmb_project.py:2413
+#: cambalache/cmb_project.py:2395
 #, python-brace-format
 msgid "Cut object {name}"
 msgstr "Cortar objecto {name}"
 
-#: cambalache/cmb_project.py:2415
+#: cambalache/cmb_project.py:2397
 #, python-brace-format
 msgid "Cut {n_objects} object"
 msgstr "Cortar {n_objects} objectos"
 
-#: cambalache/cmb_project.py:2428
+#: cambalache/cmb_project.py:2414
 #, python-brace-format
 msgid "Add {type_id} parent to {name}"
 msgstr "Agregar padre {type_id} a {name}"
 
-#: cambalache/cmb_project.py:2502
+#: cambalache/cmb_project.py:2488
 #, python-brace-format
 msgid "Remove parent of {name}"
 msgstr "Borrar padre de {name}"
@@ -2613,7 +2613,7 @@ msgid "Status"
 msgstr "Estado"
 
 #: data/ar.xjuan.Cambalache.desktop.in:3
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:239
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:248
 msgid "UI Maker"
 msgstr "Constructor de UI"
 
@@ -2637,203 +2637,215 @@ msgstr ""
 "permite crear interfaces de usuario para aplicaciones en Gtk 4 y 3."
 
 #: data/ar.xjuan.Cambalache.metainfo.xml.in:19
+msgid "GNOME 51 Release"
+msgstr "Lanzamiento GNOME 51!"
+
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:21
+msgid "Update widget catalogs to SDK 51"
+msgstr "Actualiza catalogo de componentes al SDK 51"
+
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:22
+msgid "Remove hash from project file"
+msgstr "Remueve hash del archivo de proyecto"
+
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:28
 msgid "First Major Milestone"
 msgstr "Primer gran hito"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:21
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:30
 msgid "Basic user manual"
 msgstr "Manual de usuario basico"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:22
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:31
 msgid "Update widget catalogs to SDK 50"
 msgstr "Actualiza catalogo de componentes al SDK 50"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:23
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:32
 msgid "Add GtkExpression support"
 msgstr "Agrega soporte para GtkExpression"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:24
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:33
 msgid "Add Blueprint support"
 msgstr "Agrega soporte para Blueprint"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:25
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:34
 msgid "Project Settings dialog"
 msgstr "Diálogo de configuración de proyecto"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:26
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:35
 msgid "3rd party libraries selector"
 msgstr "Selector de bibliotecas de terceros"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:27
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:36
 msgid "Icon theme path support"
 msgstr "Compatibilidad de ruta de temas de iconos"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:28
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:37
 msgid "CSS editor UX improvements"
 msgstr "Mejoras en el editor de CSS"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:29
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:38
 msgid "New Project and donate dialogs. Matthieu Lorier"
 msgstr "Diálogos de Nuevo proyecto y donaciones. Matthieu Lorier"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:30
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:39
 msgid "Improved workspace rendering"
 msgstr "Mejora el rendimiento del área de trabajo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:31
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:40
 msgid "GResource preview in workspace"
 msgstr "Previsualización de GResource en área de trabajo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:32
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:41
 msgid "Scrollable workspace"
 msgstr "Área de trabajo desplazable"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:33
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:42
 msgid "Monitor files for external changes"
 msgstr "Detección de cambios externos en archivos"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:34
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:43
 msgid "Add support for more types like GIcon, GdkCursor etc"
 msgstr "Soporte de mas tipos como GICon, GdkCursor etc"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:35
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:44
 msgid "Support loading unknown types and properties"
 msgstr "Soporte de propiedades y tipos desconocidos"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:36
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:45
 msgid "Deprecate project format 0.94 and older"
 msgstr "Formato de proyecto 0.94 y anteriores obsoleto"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:37
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:46
 msgid "Add Brazilian Portuguese translation. John Peter Sa"
 msgstr "Traducción al portugués brasileño. John Peter Sa"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:38
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:47
 msgid "Add Romanian translation. Vlad"
 msgstr "Agrega traducción al rumano. Vlad"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:39
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:48
 msgid "Add Simplified Chinese translation. xu-haozhe"
 msgstr "Agrega traducción al chino simplificado. xu-haozhe"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:40
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:49
 msgid "Update Swedish translation. Anders Jonsson"
 msgstr "Actualizar la traducción al sueco. Anders Jonsson"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:41
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:50
 msgid "Fix GResource list model update"
 msgstr "Arregla actualización del modelo de lista de GResource"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:42
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:51
 msgid "Fix object data editor"
 msgstr "Arregla"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:48
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:57
 msgid "GResource Release!"
 msgstr "Lanzamiento GResource!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:50
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:59
 msgid "Add GResource support"
 msgstr "Agrega soporte para GResource"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:51
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:60
 msgid "Add internal children support"
 msgstr "Agrega soporte de hijos internos"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:52
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:61
 msgid "New project format"
 msgstr "Nuevo formato de proyecto"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:53
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:62
 msgid "Save directly to .ui files"
 msgstr "Guarda directamente en archivos .ui"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:54
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:63
 msgid "Show directory structure in navigation"
 msgstr "Muestra estructura de directorio en la navegación"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:55
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:64
 msgid "Add Notification system (version, messages and polls)"
 msgstr "Agrega sistema de notificación (versión, mensajes y encuestas)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:56
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:65
 msgid "Unified import dialog for all file types"
 msgstr "Unifica dialogo de importación para todos los archivos soportados"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:57
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:66
 msgid "Update widget catalogs to SDK 48"
 msgstr "Actualiza catalogo de componentes al SDK 48"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:63
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:72
 msgid "Accessibility Release!"
 msgstr "Lanzamiento de accesibilidad"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:65
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:74
 msgid "Gtk 4 and Gtk 3 accessibility support"
 msgstr "Soporte de accesibilidad para Gtk4 y Gtk 3"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:66
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:75
 msgid "Support property subclass override defaults"
 msgstr ""
 "Soporte para sobrescribir valores predeterminados de propiedades en subclases"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:67
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:76
 msgid "AdwDialog placeholder support"
 msgstr "Soporte de marcadores de posición en AdwDialog"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:68
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:77
 msgid "Improved object description in hierarchy"
 msgstr "Mejora descripción de objectos en la jerarquía "
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:69
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:78
 msgid "Lots of bug fixes and minor UI improvements"
 msgstr "Muchos arreglos y mejoras menores en la UI"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:75
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:84
 msgid "Adwaita + Casilda Release!"
 msgstr "Lanzamiento Adwaita + Casilda!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:77
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:86
 msgid "Basic port to Adwaita"
 msgstr "Portado básico a Adwaita"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:78
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:87
 msgid "Use Casilda compositor widget for workspace"
 msgstr "Usa Casilda para el widget compositor del área de trabajo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:79
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:88
 msgid "Update widget catalogs to SDK 47"
 msgstr "Actualiza catalogo de componentes al SDK 47"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:80
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:89
 msgid "Improved Drag&Drop support"
 msgstr "Mejora soporte de arrastrar &amp; soltar"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:81
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:90
 msgid "Improve workspace performance"
 msgstr "Mejora el rendimiento del área de trabajo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:82
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:91
 msgid "Enable workspace animations"
 msgstr "Habilita las animaciones en el área de trabajo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:83
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:92
 msgid "Fix window ordering"
 msgstr "Arregla el orden de las ventanas"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:84
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:93
 msgid "Support new desktop dark style"
 msgstr "Soporte para escritorio modo oscuro"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:85
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:94
 msgid "Support 3rd party libraries"
 msgstr "Soporte de bibliotecas de terceros"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:86
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:95
 msgid "Streamline headerbar"
 msgstr "Mejora de encabezado"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:87
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:96
 msgid ""
 "Many thanks to emersion, kennylevinsen, vyivel and the wlroots community for "
 "their support and awesome project"
@@ -2841,68 +2853,68 @@ msgstr ""
 "Muchas gracias a emersion, kennylevinsen, vyivel y la comunidad wlroots por "
 "el soporte y su excelente proyecto"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:93
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:102
 msgid "Gtk 4 port"
 msgstr "Portado a Gtk 4"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:95
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:104
 msgid "Migrate main application to Gtk 4"
 msgstr "Migración a Gtk 4 de la aplicación principal"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:96
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:105
 msgid "Update widget catalogs to SDK 46"
 msgstr "Actualiza catalogo de componentes al SDK 46"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:97
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:106
 msgid "Add support for child custom fragments"
 msgstr "Agrega soporte para fragmentos hijos"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:98
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:107
 msgid "Add add parent context menu action"
 msgstr "Agrega menú contextual para agregar padres"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:99
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:108
 msgid "Mark AdwSplitButton.dropdown-tooltip translatable. (Danial Behzadi)"
 msgstr ""
 "Marcar AdwSplitButton.dropdown-tooltip como traducible. (Danial Behzadi)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:105
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:114
 msgid "GNOME 45 Release!"
 msgstr "Lanzamiento GNOME 45!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:107
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:116
 msgid "Bump SDK dependency to SDK 45"
 msgstr "Sube dependencia a SDK 45"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:108
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:117
 msgid "Add support for types and properties added in SDK 45"
 msgstr "Agrega soporte para clases y propiedades de SDK 45"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:109
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:118
 msgid "Marked various missing translatable properties"
 msgstr "Marca varias propiedades como traducibles"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:115
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:124
 msgid "GMenu release!"
 msgstr "Lanzamiento GMenu!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:117
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:126
 msgid "Add GMenu support"
 msgstr "Agrega soporte para GMenu"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:118
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:127
 msgid "Add UI requirements edit support"
 msgstr "Agrega edición de requerimientos de UI"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:119
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:128
 msgid "Add Swedish translation. Anders Jonsson"
 msgstr "Agrega traducción al Sueco. Anders Jonsson"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:120
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:129
 msgid "Updated Italian translation. Lorenzo Capalbo"
 msgstr "Actualiza traducción al italiano. Lorenzo Capalbo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:121
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:130
 msgid ""
 "Show deprecated and not available warnings for Objects, properties and "
 "signals"
@@ -2910,101 +2922,101 @@ msgstr ""
 "Mostrar advertencias de desuso y no disponible para objetos, propiedades y "
 "señales"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:122
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:131
 msgid "Output minimum required library version instead of latest one"
 msgstr "Exporta requerimientos de librerías mínimos"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:123
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:132
 msgid "Fix output for templates with inline object properties"
 msgstr "Arregla plantillas con objetos por valor"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:124
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:133
 msgid "Various optimizations and bug fixes"
 msgstr "Varias mejoras y arreglos menores"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:125
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:134
 msgid "Bump test coverage to 66%"
 msgstr "Cobertura de test al 66%"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:131
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:140
 msgid "New Features release!"
 msgstr "Nuevo Lanzamiento!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:133
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:142
 msgid "User Templates: use your templates anywhere in your project"
 msgstr ""
 "Plantillas de usuario: use sus propias plantillas en cualquier lugar de su "
 "proyecto"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:134
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:143
 msgid "Workspace CSS support: see your CSS changes live"
 msgstr "Soporte CSS en area de trabajo: vea sus cambios de CSS en vivo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:135
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:144
 msgid "GtkBuildable Custom Tags: support for styles, items, etc"
 msgstr ""
 "Etiquetas personalizadas de GtkBuildable: soporte para styles, items, etc"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:136
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:145
 msgid "Property Bindings: bind your property to any source property"
 msgstr ""
 "Enlaces de propiedades: enlace su propiedad a cualquier propiedad fuente"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:137
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:146
 msgid "XML Fragments: add any xml to any object or UI as a fallback"
 msgstr "Fragmentos XML: agrega cualquier XML a cualquier objeto o UI"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:138
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:147
 msgid "Preview mode: hide placeholders in workspace"
 msgstr ""
 "Modo previsualización: ocultar marcadores de posición en área de trabajo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:139
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:148
 msgid "WebKit support: new widget catalog available"
 msgstr "Soporte WebKit: nuevo catalogo disponible"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:140
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:149
 msgid "External objects references support"
 msgstr "Soporte para referencia de objetos externos"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:141
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:150
 msgid "Add support for GdkPixbuf, GListModel and GListStore types"
 msgstr "Agrega soporte para  GdkPixbuf, GListModel y GListStore"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:142
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:151
 msgid "Add missing child type attributes to Gtk4 GtkActionBar (B. Teeuwen)"
 msgstr "Agrega atributo hijo faltante en GtkActionBar (B. Teeuwen)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:143
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:152
 msgid "Added French Translation (rene-coty)"
 msgstr "Agrega traducción al Francés (rene-coty)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:149
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:158
 msgid "3rd party libs release!"
 msgstr "¡Lanzamiento de bibliotecas de terceros!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:151
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:160
 msgid "Add Adwaita and Handy library support"
 msgstr "Agrega soportes de las bibliotecas Handy y Adwaita"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:152
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:161
 msgid "Add inline object properties support (only Gtk 4)"
 msgstr ""
 "Agrega soporte para propiedades de tipo objetos por valor (solo para Gtk 4)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:153
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:162
 msgid "Add special child type support (GtkWindow title widget)"
 msgstr "Agrega soporte para tipos especiales de hijos"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:154
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:163
 msgid "Improve clipboard functionality"
 msgstr "Mejora del portapapeles"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:155
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:164
 msgid "Add support for reordering children position"
 msgstr "Agrega soporte para reordenar posición de hijos"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:156
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:165
 msgid ""
 "Add/Improve worspace support for GtkMenu, GtkNotebook, GtkPopover, GtkStack, "
 "GtkAssistant, GtkListBox, GtkMenuItem and GtkCenterBox"
@@ -3012,132 +3024,132 @@ msgstr ""
 "Agrega/mejora soporte en área de trabajo de GtkMenu, GtkNotebook, "
 "GtkPopover, GtkStack, GtkAssistant, GtkListBox, GtkMenuItem y GtkCenterBox"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:157
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:166
 msgid "New property editors for icon name and color properties"
 msgstr "Nuevos editores para nombres de iconos y colores"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:158
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:167
 msgid "Add support for GdkPixbuf, Pango, Gio, Gdk and Gsk flags/enums types"
 msgstr ""
 "Agrega soporte para banderas y enumeraciones de GdkPixbuf, Pango, Gio, Gdk y "
 "Gsk"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:159
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:168
 msgid "Add Ukrainian translation (Volodymyr M. Lisivka)"
 msgstr "Agrega traducción al Ucraniano (Volodymyr M. Lisivka)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:160
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:169
 msgid "Add Italian translation (capaz)"
 msgstr "Agrega traducción al Italiano (capaz)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:161
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:170
 msgid "Add Dutch translation (Gert)"
 msgstr "Agrega traducción al Holandés (Gert)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:167
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:176
 msgid "UX improvements Release!"
 msgstr "Lanzamiento de mejorias en UX!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:169
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:178
 msgid "New Type chooser bar"
 msgstr "Nueva barra selectora de tipos"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:170
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:179
 msgid "Workspace placeholder support"
 msgstr "Soporte de marcadores de posición en espacio de trabajo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:171
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:180
 msgid "Translatable properties support (Philipp Unger)"
 msgstr "Soporte de propiedades traducibles (Philipp Unger)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:172
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:181
 msgid "Clipboard actions support (Copy, Paste, Cut)"
 msgstr "Soporte de acciones de portapapeles (Copiar, Pegar, cortar)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:173
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:182
 msgid "Better unsupported features report"
 msgstr "Mejor informe de funciones no compatibles"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:174
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:183
 msgid "New Matrix channel #cambalache:gnome.org"
 msgstr "Nuevo canal Matrix #cambalache:gnome.org"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:175
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:184
 msgid "You can now also support Cambalache on Liberapay"
 msgstr ""
 "Ahora también puedes apoyar a Cambalache en Liberapay (https://liberapay.com/"
 "xjuan)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:181
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:190
 msgid "New translations release!"
 msgstr "Lanzamiento de nuevas traducciones!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:183
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:192
 msgid "Add Czech translation. Vojtěch Perník"
 msgstr "Agrega traducción Checa. Vojtěch Perník"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:184
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:193
 msgid "Add German translation. PhilProg"
 msgstr "Agrega traducción Alemán. PhilProg"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:185
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:194
 msgid "Add x-cambalache mimetype with icon"
 msgstr "Agrega mime x-cambalache con icono"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:191
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:200
 msgid "First public release!"
 msgstr "¡Primer lanzamiento público!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:193
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:202
 msgid "Suport for both Gtk 3 and 4 versions"
 msgstr "Soporte para las versiones Gtk 3 y 4"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:194
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:203
 msgid "Import and export multiple UI at once"
 msgstr "Importar y exportar múltiples UI a la vez"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:195
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:204
 msgid "Support plain (no custom tags) GtkBuilder features"
 msgstr ""
 "Admite características genéricas de GtkBuilder (sin etiquetas personalizadas)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:196
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:205
 msgid "Undo / Redo stack"
 msgstr "Pila deshacer / rehacer"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:197
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:206
 msgid "LGPL version 2.1"
 msgstr "LGPL versión 2.1 "
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:206
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:215
 msgid "Cambalache start window"
 msgstr "Ventana de inicio de Cambalache"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:210
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:219
 msgid "Cambalache new project page"
 msgstr "Ventana nuevo proyecto de Cambalache"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:214
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:223
 msgid "Cambalache workspace"
 msgstr "Área de trabajo de Cambalache"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:218
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:227
 msgid "GTK widget factory"
 msgstr "Fabrica de componentes de GTK"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:238
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:247
 msgid "GUI Designer"
 msgstr "Diseñador de interfaces gráficas"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:240
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:249
 msgid "user interface"
 msgstr "interfaces gráficas"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:241
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:250
 msgid "UI Builder"
 msgstr "Creador de Interfaces"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:244
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:253
 msgid "Juan Pablo Ugarte"
 msgstr "Juan Pablo Ugarte"
 

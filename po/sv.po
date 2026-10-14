@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cambalache\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-19 22:00-0400\n"
+"POT-Creation-Date: 2026-10-14 15:05-0400\n"
 "PO-Revision-Date: 2026-02-08 15:11+0100\n"
 "Last-Translator: Anders Jonsson <anders.jonsson@norsjovallen.se>\n"
 "Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
@@ -690,43 +690,43 @@ msgstr "Filnamnet finns redan, välj ett annat namn."
 msgid "Select project location"
 msgstr "Välj projektplats"
 
-#: cambalache/app/cmb_np_dialog.ui:20
+#: cambalache/app/cmb_np_dialog.ui:18
 msgid "Project Name"
 msgstr "Projektnamn"
 
-#: cambalache/app/cmb_np_dialog.ui:27
+#: cambalache/app/cmb_np_dialog.ui:25
 msgid "UI Filename"
 msgstr "UI-filnamn"
 
-#: cambalache/app/cmb_np_dialog.ui:33
+#: cambalache/app/cmb_np_dialog.ui:31
 msgid "Location"
 msgstr "Plats"
 
-#: cambalache/app/cmb_np_dialog.ui:49
+#: cambalache/app/cmb_np_dialog.ui:47
 msgid "Toolkit Target"
 msgstr "Målverktygslåda"
 
-#: cambalache/app/cmb_np_dialog.ui:72
+#: cambalache/app/cmb_np_dialog.ui:70
 msgid "Gtk 3"
 msgstr "Gtk 3"
 
-#: cambalache/app/cmb_np_dialog.ui:78
+#: cambalache/app/cmb_np_dialog.ui:76
 msgid "Old stable version"
 msgstr "Gammal stabil version"
 
-#: cambalache/app/cmb_np_dialog.ui:98
+#: cambalache/app/cmb_np_dialog.ui:96
 msgid "Gtk 4"
 msgstr "Gtk 4"
 
-#: cambalache/app/cmb_np_dialog.ui:104
+#: cambalache/app/cmb_np_dialog.ui:102
 msgid "Recommended for new projects"
 msgstr "Rekommenderas för nya projekt"
 
-#: cambalache/app/cmb_np_dialog.ui:120
+#: cambalache/app/cmb_np_dialog.ui:116
 msgid "Create"
 msgstr "Skapa"
 
-#: cambalache/app/cmb_np_dialog.ui:140 cambalache/app/cmb_tutorial.py:38
+#: cambalache/app/cmb_np_dialog.ui:136 cambalache/app/cmb_tutorial.py:38
 #: cambalache/app/cmb_window.ui:12
 msgid "New Project"
 msgstr "Nytt projekt"
@@ -823,7 +823,7 @@ msgstr "där du kan skapa ett nytt projekt"
 msgid "Import UI files"
 msgstr "Importera UI-filer"
 
-#: cambalache/app/cmb_tutorial.py:45 cambalache/app/cmb_window.py:1155
+#: cambalache/app/cmb_tutorial.py:45 cambalache/app/cmb_window.py:1165
 msgid "Import"
 msgstr "Importera"
 
@@ -937,44 +937,44 @@ msgstr "Namnlös"
 msgid "Hold <alt> to create object in place"
 msgstr "Håll ner <alt> för att skapa objekt på plats"
 
-#: cambalache/app/cmb_window.py:602 cambalache/app/cmb_window.ui:183
+#: cambalache/app/cmb_window.py:604 cambalache/app/cmb_window.ui:183
 msgid "Start interactive introduction"
 msgstr "Starta interaktiv introduktion"
 
-#: cambalache/app/cmb_window.py:699
+#: cambalache/app/cmb_window.py:708
 msgid "Copy to clipboard"
 msgstr "Kopiera till urklipp"
 
-#: cambalache/app/cmb_window.py:700
+#: cambalache/app/cmb_window.py:709
 msgid "Close"
 msgstr "Stäng"
 
-#: cambalache/app/cmb_window.py:782 cambalache/app/cmb_window.py:976
-#: cambalache/app/cmb_window.py:1119
+#: cambalache/app/cmb_window.py:792 cambalache/app/cmb_window.py:986
+#: cambalache/app/cmb_window.py:1129
 #, python-brace-format
 msgid "Error importing {filename}"
 msgstr "Fel vid import av {filename}"
 
 #. Translators: This is used to create a unordered list of unsupported features to show the user
-#: cambalache/app/cmb_window.py:786 cambalache/app/cmb_window.py:1103
+#: cambalache/app/cmb_window.py:796 cambalache/app/cmb_window.py:1113
 #, python-brace-format
 msgid "    • {message}"
 msgstr "    • {message}"
 
 #. Translators: This will be the heading of a list of unsupported features
-#: cambalache/app/cmb_window.py:789 cambalache/app/cmb_window.py:1106
+#: cambalache/app/cmb_window.py:799 cambalache/app/cmb_window.py:1116
 msgid "Cambalache encounter the following issues:"
 msgstr "Cambalache stötte på följande problem:"
 
 #. Translators: this is the last message after the list of unsupported features
-#: cambalache/app/cmb_window.py:792 cambalache/app/cmb_window.py:1109
+#: cambalache/app/cmb_window.py:802 cambalache/app/cmb_window.py:1119
 #, python-brace-format
 msgid "Your file will be saved as '{name}.cmb.ui' to avoid data loss."
 msgstr ""
 "Din fil kommer sparas som ”{name}.cmb.ui” för att förhindra dataförlust."
 
 # TODO: encounter**ed**
-#: cambalache/app/cmb_window.py:802 cambalache/app/cmb_window.py:1115
+#: cambalache/app/cmb_window.py:812 cambalache/app/cmb_window.py:1125
 #, python-brace-format
 msgid ""
 "Cambalache encounter {unsupported_feature}\n"
@@ -983,40 +983,40 @@ msgstr ""
 "Cambalache stötte på {unsupported_feature}\n"
 "Din fil kommer sparas som ”{name}.cmb.ui” för att undvika dataförlust."
 
-#: cambalache/app/cmb_window.py:817
+#: cambalache/app/cmb_window.py:827
 #, python-brace-format
 msgid "Exception importing {filename}"
 msgstr "Undantag vid import av {filename}"
 
-#: cambalache/app/cmb_window.py:831
+#: cambalache/app/cmb_window.py:841
 #, python-brace-format
 msgid "Which is the target Gtk version of {filename}?"
 msgstr "Vilken är Gtk-målversionen för {filename}?"
 
-#: cambalache/app/cmb_window.py:877
+#: cambalache/app/cmb_window.py:887
 #, python-brace-format
 msgid "Unknown file type {content_type}"
 msgstr "Okänd filtyp {content_type}"
 
-#: cambalache/app/cmb_window.py:890
+#: cambalache/app/cmb_window.py:900
 #, python-brace-format
 msgid "Error loading {filename}"
 msgstr "Fel vid inläsning av {filename}"
 
-#: cambalache/app/cmb_window.py:896
+#: cambalache/app/cmb_window.py:906
 #, python-brace-format
 msgid "Error opening {filename}"
 msgstr "Fel vid öppnande av {filename}"
 
-#: cambalache/app/cmb_window.py:911
+#: cambalache/app/cmb_window.py:921
 msgid "Choose project to open"
 msgstr "Välj projekt att öppna"
 
-#: cambalache/app/cmb_window.py:941
+#: cambalache/app/cmb_window.py:951
 msgid "Undo/Redo stack got corrupted"
 msgstr "Ångra/gör om-stack blev trasig"
 
-#: cambalache/app/cmb_window.py:942
+#: cambalache/app/cmb_window.py:952
 #, python-brace-format
 msgid ""
 "Please try to reproduce and file an issue\n"
@@ -1025,99 +1025,99 @@ msgstr ""
 "Försök upprepa felet och skriv en felrapport\n"
 " Fel: {msg}"
 
-#: cambalache/app/cmb_window.py:984 cambalache/app/cmb_window.py:1329
+#: cambalache/app/cmb_window.py:994 cambalache/app/cmb_window.py:1339
 msgid "Choose a new file to save the project"
 msgstr "Välj en ny fil att spara projektet i"
 
-#: cambalache/app/cmb_window.py:1007
+#: cambalache/app/cmb_window.py:1017
 #, python-brace-format
 msgid "Do you really want to remove {name}?"
 msgstr "Vill du verkligen ta bort {name}?"
 
-#: cambalache/app/cmb_window.py:1058
+#: cambalache/app/cmb_window.py:1068
 #, python-brace-format
 msgid "Error deleting {name}"
 msgstr "Fel vid borttagning av {name}"
 
-#: cambalache/app/cmb_window.py:1153
+#: cambalache/app/cmb_window.py:1163
 msgid "Choose file to import"
 msgstr "Välj fil att importera"
 
-#: cambalache/app/cmb_window.py:1172
+#: cambalache/app/cmb_window.py:1182
 msgid "Loading directory contents"
 msgstr "Läser in kataloginnehåll"
 
 # TODO: ngettext needed?
-#: cambalache/app/cmb_window.py:1203
+#: cambalache/app/cmb_window.py:1213
 #, python-brace-format
 msgid "Import {n} directory \"{dirpath}\""
 msgstr "Importera {n} från katalogen ”{dirpath}”"
 
 # TODO: ngettext?
-#: cambalache/app/cmb_window.py:1223
+#: cambalache/app/cmb_window.py:1233
 #, python-brace-format
 msgid "{errors} files out of {n} had errors while loading"
 msgstr "{errors} filer av {n} hade fel vid inläsning"
 
-#: cambalache/app/cmb_window.py:1225
+#: cambalache/app/cmb_window.py:1235
 #, python-brace-format
 msgid "Error importing directory {basename}"
 msgstr "Fel vid import av katalogen {basename}"
 
 # TODO: ngettext?
-#: cambalache/app/cmb_window.py:1230
+#: cambalache/app/cmb_window.py:1240
 #, python-brace-format
 msgid "Imported {n} files"
 msgstr "Importerade {n} filer"
 
-#: cambalache/app/cmb_window.py:1238
+#: cambalache/app/cmb_window.py:1248
 msgid "Choose directory to import"
 msgstr "Välj katalog att importera"
 
-#: cambalache/app/cmb_window.py:1239 cambalache/app/cmb_window.ui:36
+#: cambalache/app/cmb_window.py:1249 cambalache/app/cmb_window.ui:36
 msgid "Import directory"
 msgstr "Importera katalog"
 
-#: cambalache/app/cmb_window.py:1258
+#: cambalache/app/cmb_window.py:1268
 msgid "Error saving project"
 msgstr "Fel då projekt skulle sparas"
 
 # TODO: encounter**ed**
-#: cambalache/app/cmb_window.py:1259 cambalache/cmb_view.py:242
+#: cambalache/app/cmb_window.py:1269 cambalache/cmb_view.py:242
 msgid "blueprintcompiler encounter the following error:"
 msgid_plural "blueprintcompiler encounter the following errors:"
 msgstr[0] "blueprint-kompilatorn stötte på följande problem:"
 msgstr[1] "blueprint-kompilatorn stötte på följande problem:"
 
-#: cambalache/app/cmb_window.py:1274
+#: cambalache/app/cmb_window.py:1284
 msgid "Choose a file to save the project"
 msgstr "Välj en fil att spara projektet i"
 
-#: cambalache/app/cmb_window.py:1284
+#: cambalache/app/cmb_window.py:1294
 msgid "Save changes before closing?"
 msgstr "Spara ändringarna innan stängning?"
 
-#: cambalache/app/cmb_window.py:1295
+#: cambalache/app/cmb_window.py:1305
 msgid "Close without Saving"
 msgstr "Stäng utan att spara"
 
-#: cambalache/app/cmb_window.py:1297
+#: cambalache/app/cmb_window.py:1307
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: cambalache/app/cmb_window.py:1299 cambalache/app/cmb_window.ui:46
+#: cambalache/app/cmb_window.py:1309 cambalache/app/cmb_window.ui:46
 msgid "Save"
 msgstr "Spara"
 
-#: cambalache/app/cmb_window.py:1367
+#: cambalache/app/cmb_window.py:1377
 msgid "Supporters"
 msgstr "Supportrar"
 
-#: cambalache/app/cmb_window.py:1610
+#: cambalache/app/cmb_window.py:1620
 msgid "<Ctrl>+Ins/Del to add/remove placeholders"
 msgstr "<Ctrl>+Ins/Del för att lägga till/ta bort platshållare"
 
-#: cambalache/app/cmb_window.py:1612
+#: cambalache/app/cmb_window.py:1622
 msgid ""
 "<Ctrl>+Ins/Del to add/remove columns\n"
 "<Shift>+<Ctrl>+Ins/Del to add/remove rows"
@@ -1125,7 +1125,7 @@ msgstr ""
 "<Ctrl>+Ins/Del för att lägga till/ta bort kolumner\n"
 "<Shift>+<Ctrl>+Ins/Del för att lägga till/ta bort rader"
 
-#: cambalache/app/cmb_window.py:1614
+#: cambalache/app/cmb_window.py:1624
 msgid "<Ctrl>+Ins/Del to add/remove pages"
 msgstr "<Ctrl>+Ins/Del för att lägga till/ta bort sidor"
 
@@ -1367,13 +1367,13 @@ msgstr "Lista på UI där denna leverantör kommer användas"
 msgid "<small>Note: CSS files need to be loaded at runtime</small>"
 msgstr "<small>Observera: CSS-filer behöver läsas in vid körning</small>"
 
-#: cambalache/cmb_db.py:2088 cambalache/cmb_db.py:2204
+#: cambalache/cmb_db.py:2096 cambalache/cmb_db.py:2212
 #, python-brace-format
 msgid "Unknown root tag {tag}"
 msgstr "Okänd rottagg {tag}"
 
 #. Translators: This text will be used in the next two string as {convert}
-#: cambalache/cmb_db.py:2097
+#: cambalache/cmb_db.py:2105
 msgid ""
 "\n"
 "Use gtk4-builder-tool first to convert file."
@@ -1382,7 +1382,7 @@ msgstr ""
 "Använd gtk4-builder-tool först för att konvertera fil."
 
 # {convert} inleds med nyrad
-#: cambalache/cmb_db.py:2102
+#: cambalache/cmb_db.py:2110
 #, python-brace-format
 msgid ""
 "Can not import what looks like a {lib}-{ver} file in a {target_tk} project."
@@ -1392,7 +1392,7 @@ msgstr ""
 "projekt.{convert}"
 
 # {convert} inleds med nyrad
-#: cambalache/cmb_db.py:2109
+#: cambalache/cmb_db.py:2117
 #, python-brace-format
 msgid "Can not import a {lib}-{ver} file in a {target_tk} project.{convert}"
 msgstr ""
@@ -1638,7 +1638,7 @@ msgid "<small>• Closed on {date}</small>"
 msgstr "<small>• Stängd {date}</small>"
 
 # TODO: ngettext
-#: cambalache/cmb_poll_notification_view.py:135
+#: cambalache/cmb_poll_notification_view.py:142
 #, python-brace-format
 msgid "<small>• {total} vote</small>"
 msgstr "<small>• {total} röst(er)</small>"
@@ -1647,18 +1647,18 @@ msgstr "<small>• {total} röst(er)</small>"
 msgid "Either target_tk or filename are required"
 msgstr "Antingen target_tk eller filename krävs"
 
-#: cambalache/cmb_project.py:360 cambalache/cmb_project.py:446
-#: cambalache/cmb_project.py:479
+#: cambalache/cmb_project.py:357 cambalache/cmb_project.py:435
+#: cambalache/cmb_project.py:465
 msgid "content tag is missing"
 msgstr "innehållstagg saknas"
 
 # Target kan t.ex. "gtk+-3.0"
-#: cambalache/cmb_project.py:496
+#: cambalache/cmb_project.py:482
 #, python-brace-format
 msgid "Can not load a {target} target in {project_target} project."
 msgstr "Kan inte läsa in ett {target}-mål i ett {project_target}-projekt."
 
-#: cambalache/cmb_project.py:507
+#: cambalache/cmb_project.py:493
 #, python-brace-format
 msgid ""
 "File format {version} is not supported by this release,\n"
@@ -1667,7 +1667,7 @@ msgstr ""
 "Filformat {version} stöds inte av denna utgåva,\n"
 "uppdatera till en nyare version för att öppna denna fil."
 
-#: cambalache/cmb_project.py:513
+#: cambalache/cmb_project.py:499
 #, python-brace-format
 msgid ""
 "Project format {version} is not supported, Open/save with Cambalache 0.96.0 "
@@ -1676,400 +1676,400 @@ msgstr ""
 "Projektformat {version} stöds inte, Öppna/spara med Cambalache 0.96.0 för "
 "att migrera till det nya formatet."
 
-#: cambalache/cmb_project.py:528
+#: cambalache/cmb_project.py:514
 #, python-brace-format
 msgid "Error parsing dependency {library}"
 msgstr "Fel vid tolkning av beroendet {library}"
 
-#: cambalache/cmb_project.py:540
+#: cambalache/cmb_project.py:526
 #, python-brace-format
 msgid "Unknown dependencies found {depends}"
 msgstr "Okända beroenden hittades {depends}"
 
-#: cambalache/cmb_project.py:574
+#: cambalache/cmb_project.py:560
 #, python-brace-format
 msgid "Unknown tag {tag} in project file."
 msgstr "Okänd tagg {tag} i projektfil."
 
-#: cambalache/cmb_project.py:592 cambalache/cmb_project.py:1057
+#: cambalache/cmb_project.py:578 cambalache/cmb_project.py:1037
 msgid "Could not load project because of dependency cycle"
 msgstr "Kunde inte läsa in projekt på grund av beroendecykel"
 
-#: cambalache/cmb_project.py:897
+#: cambalache/cmb_project.py:877
 #, python-brace-format
 msgid "one unknown class '{detail}'"
 msgstr "en okänd klass ”{detail}”"
 
-#: cambalache/cmb_project.py:897
+#: cambalache/cmb_project.py:877
 #, python-brace-format
 msgid "{n} unknown classes ({detail})"
 msgstr "{n} okända klasser ({detail})"
 
-#: cambalache/cmb_project.py:898
+#: cambalache/cmb_project.py:878
 #, python-brace-format
 msgid "one unknown property '{detail}'"
 msgstr "en okänd egenskap ”{detail}”"
 
-#: cambalache/cmb_project.py:898
+#: cambalache/cmb_project.py:878
 #, python-brace-format
 msgid "{n} unknown properties ({detail})"
 msgstr "{n} okända egenskaper ({detail})"
 
-#: cambalache/cmb_project.py:899
+#: cambalache/cmb_project.py:879
 #, python-brace-format
 msgid "one unknown signal '{detail}'"
 msgstr "en okänd signal ”{detail}”"
 
-#: cambalache/cmb_project.py:899
+#: cambalache/cmb_project.py:879
 #, python-brace-format
 msgid "{n} unknown signals ({detail})"
 msgstr "{n} okända signaler ({detail})"
 
-#: cambalache/cmb_project.py:900
+#: cambalache/cmb_project.py:880
 #, python-brace-format
 msgid "one unknown tag '{detail}'"
 msgstr "en okänd tagg ”{detail}”"
 
-#: cambalache/cmb_project.py:900
+#: cambalache/cmb_project.py:880
 #, python-brace-format
 msgid "{n} unknown tags ({detail})"
 msgstr "{n} okända taggar ({detail})"
 
-#: cambalache/cmb_project.py:901
+#: cambalache/cmb_project.py:881
 #, python-brace-format
 msgid "one unknown attribute '{detail}'"
 msgstr "ett okänt attribut ”{detail}”"
 
-#: cambalache/cmb_project.py:901
+#: cambalache/cmb_project.py:881
 #, python-brace-format
 msgid "{n} unknown attributes ({detail})"
 msgstr "{n} okända attribut ({detail})"
 
-#: cambalache/cmb_project.py:902
+#: cambalache/cmb_project.py:882
 #, python-brace-format
 msgid "one missing attribute '{detail}'"
 msgstr "ett saknat attribut ”{detail}”"
 
-#: cambalache/cmb_project.py:902
+#: cambalache/cmb_project.py:882
 #, python-brace-format
 msgid "{n} missing attributes ({detail})"
 msgstr "{n} saknade attribut ({detail})"
 
-#: cambalache/cmb_project.py:903
+#: cambalache/cmb_project.py:883
 #, python-brace-format
 msgid "one wrong inline object '{detail}'"
 msgstr "ett felaktigt inline-objekt ”{detail}”"
 
-#: cambalache/cmb_project.py:903
+#: cambalache/cmb_project.py:883
 #, python-brace-format
 msgid "{n} wrong inline object ({detail})"
 msgstr "{n} felaktiga inline-objekt ({detail})"
 
-#: cambalache/cmb_project.py:905
+#: cambalache/cmb_project.py:885
 #, python-brace-format
 msgid "a missing parent attribute for template '{detail}'"
 msgstr "ett saknat föräldraattribut för mallen ”{detail}”"
 
-#: cambalache/cmb_project.py:906
+#: cambalache/cmb_project.py:886
 #, python-brace-format
 msgid "{n} missing parent attributes for the following templates ({detail})"
 msgstr "{n} saknade föräldraattribut för följande mallar ({detail})"
 
-#: cambalache/cmb_project.py:911
+#: cambalache/cmb_project.py:891
 #, python-brace-format
 msgid "xml:{line} unknown class '{detail}'"
 msgstr "xml:{line} okänd klass ”{detail}”"
 
-#: cambalache/cmb_project.py:912
+#: cambalache/cmb_project.py:892
 #, python-brace-format
 msgid "xml:{line} unknown property '{detail}'"
 msgstr "xml:{line} okänd egenskap ”{detail}”"
 
-#: cambalache/cmb_project.py:913
+#: cambalache/cmb_project.py:893
 #, python-brace-format
 msgid "xml:{line} unknown signal '{detail}'"
 msgstr "xml:{line} okänd signal ”{detail}”"
 
-#: cambalache/cmb_project.py:914
+#: cambalache/cmb_project.py:894
 #, python-brace-format
 msgid "xml:{line} unknown tag '{detail}'"
 msgstr "xml:{line} okänd tagg ”{detail}”"
 
-#: cambalache/cmb_project.py:915
+#: cambalache/cmb_project.py:895
 #, python-brace-format
 msgid "xml:{line} unknown attribute '{detail}'"
 msgstr "xml:{line} okänt attribut ”{detail}”"
 
-#: cambalache/cmb_project.py:916
+#: cambalache/cmb_project.py:896
 #, python-brace-format
 msgid "xml:{line} missing attribute '{detail}'"
 msgstr "xml:{line} saknat attribut ”{detail}”"
 
-#: cambalache/cmb_project.py:917
+#: cambalache/cmb_project.py:897
 #, python-brace-format
 msgid "xml:{line} not an inline object '{detail}'"
 msgstr "xml:{line} inte ett inline-objekt ”{detail}”"
 
-#: cambalache/cmb_project.py:918
+#: cambalache/cmb_project.py:898
 #, python-brace-format
 msgid "xml:{line} missing template parent attribute '{detail}'"
 msgstr "xml:{line} saknat föräldramallattribut ”{detail}”"
 
-#: cambalache/cmb_project.py:950
+#: cambalache/cmb_project.py:930
 #, python-brace-format
 msgid "Import file \"{filename}\""
 msgstr "Importera fil ”{filename}”"
 
-#: cambalache/cmb_project.py:1062
+#: cambalache/cmb_project.py:1042
 #, python-brace-format
 msgid "Import GResource \"{filename}\""
 msgstr "Importera GResource ”{filename}”"
 
-#: cambalache/cmb_project.py:1144
+#: cambalache/cmb_project.py:1124
 #, python-brace-format
 msgid "Add UI {basename}"
 msgstr "Lägg till UI {basename}"
 
-#: cambalache/cmb_project.py:1160
+#: cambalache/cmb_project.py:1140
 #, python-brace-format
 msgid "Remove UI \"{name}\""
 msgstr "Ta bort UI ”{name}”"
 
-#: cambalache/cmb_project.py:1202
+#: cambalache/cmb_project.py:1182
 #, python-brace-format
 msgid "Add CSS {basename}"
 msgstr "Lägg till CSS {basename}"
 
-#: cambalache/cmb_project.py:1225
+#: cambalache/cmb_project.py:1205
 #, python-brace-format
 msgid "Remove CSS \"{name}\""
 msgstr "Ta bort CSS ”{name}”"
 
-#: cambalache/cmb_project.py:1268
+#: cambalache/cmb_project.py:1248
 #, python-brace-format
 msgid "Add GResource {basename}"
 msgstr "Lägg till GResource {basename}"
 
-#: cambalache/cmb_project.py:1270
+#: cambalache/cmb_project.py:1250
 #, python-brace-format
 msgid "Add GResource prefix {prefix}"
 msgstr "Lägg till GResource-prefix {prefix}"
 
-#: cambalache/cmb_project.py:1272
+#: cambalache/cmb_project.py:1252
 #, python-brace-format
 msgid "Add GResource file {filename}"
 msgstr "Lägg till GResource-fil {filename}"
 
-#: cambalache/cmb_project.py:1308
+#: cambalache/cmb_project.py:1289
 #, python-brace-format
 msgid "Remove GResource \"{name}\""
 msgstr "Ta bort GResource ”{name}”"
 
-#: cambalache/cmb_project.py:1397
+#: cambalache/cmb_project.py:1378
 #, python-brace-format
 msgid "Add object {name}"
 msgstr "Lägg till objekt {name}"
 
-#: cambalache/cmb_project.py:1445
+#: cambalache/cmb_project.py:1427
 msgid "Internal objects can not be removed"
 msgstr "Interna objekt kan inte tas bort"
 
-#: cambalache/cmb_project.py:1473
+#: cambalache/cmb_project.py:1455
 #, python-brace-format
 msgid "Remove object {name}"
 msgstr "Ta bort objekt {name}"
 
-#: cambalache/cmb_project.py:1511
+#: cambalache/cmb_project.py:1493
 #, python-brace-format
 msgid "Remove objects from {library}"
 msgstr "Ta bort objekt från {library}"
 
 #. Translators: This refers to "properties" in object property undo/redo messages
-#: cambalache/cmb_project.py:2021 cambalache/cmb_property.py:199
+#: cambalache/cmb_project.py:2003 cambalache/cmb_property.py:199
 msgid "property"
 msgstr "egenskap"
 
-#: cambalache/cmb_project.py:2024 cambalache/cmb_project.py:2068
+#: cambalache/cmb_project.py:2006 cambalache/cmb_project.py:2050
 msgid "True"
 msgstr "Sant"
 
-#: cambalache/cmb_project.py:2024 cambalache/cmb_project.py:2068
+#: cambalache/cmb_project.py:2006 cambalache/cmb_project.py:2050
 msgid "False"
 msgstr "Falskt"
 
 #. Translators: This refers to accessibility properties in object property undo/redo messages
-#: cambalache/cmb_project.py:2041
+#: cambalache/cmb_project.py:2023
 msgid "a11y property"
 msgstr "a11y-egenskap"
 
 #. Translators: This refers to accessibility relations in object property undo/redo messages
-#: cambalache/cmb_project.py:2043
+#: cambalache/cmb_project.py:2025
 msgid "a11y relation"
 msgstr "a11y-relation"
 
 #. Translators: This refers to accessibility states in object property undo/redo messages
-#: cambalache/cmb_project.py:2045
+#: cambalache/cmb_project.py:2027
 msgid "a11y state"
 msgstr "a11y-tillstånd"
 
 #. Translators: This refers to accessibility actions in object property undo/redo messages
-#: cambalache/cmb_project.py:2047
+#: cambalache/cmb_project.py:2029
 msgid "a11y action"
 msgstr "a11y-åtgärd"
 
-#: cambalache/cmb_project.py:2117
+#: cambalache/cmb_project.py:2099
 #, python-brace-format
 msgid "Create UI {ui}"
 msgstr "Skapa UI {ui}"
 
-#: cambalache/cmb_project.py:2118
+#: cambalache/cmb_project.py:2100
 #, python-brace-format
 msgid "Remove UI {ui}"
 msgstr "Ta bort UI {ui}"
 
-#: cambalache/cmb_project.py:2119
+#: cambalache/cmb_project.py:2101
 #, python-brace-format
 msgid "Update {field} of UI {ui}"
 msgstr "Uppdatera {field} för UI {ui}"
 
-#: cambalache/cmb_project.py:2122
+#: cambalache/cmb_project.py:2104
 #, python-brace-format
 msgid "Set {ui} {lib} to {version}"
 msgstr "Sätt {ui} {lib} till {version}"
 
-#: cambalache/cmb_project.py:2123
+#: cambalache/cmb_project.py:2105
 #, python-brace-format
 msgid "Remove {ui} {lib}"
 msgstr "Ta bort {ui} {lib}"
 
-#: cambalache/cmb_project.py:2124
+#: cambalache/cmb_project.py:2106
 #, python-brace-format
 msgid "Update {lib} of UI {ui} to {version}"
 msgstr "Uppdatera {lib} för UI {ui} till {version}"
 
-#: cambalache/cmb_project.py:2127
+#: cambalache/cmb_project.py:2109
 #, python-brace-format
 msgid "Add CSS provider {css}"
 msgstr "Lägg till CSS-leverantör {css}"
 
-#: cambalache/cmb_project.py:2128
+#: cambalache/cmb_project.py:2110
 #, python-brace-format
 msgid "Remove CSS provider {css}"
 msgstr "Ta bort CSS-leverantör {css}"
 
-#: cambalache/cmb_project.py:2129
+#: cambalache/cmb_project.py:2111
 #, python-brace-format
 msgid "Update {field} of CSS provider {css}"
 msgstr "Uppdatera {field} för CSS-leverantör {css}"
 
-#: cambalache/cmb_project.py:2132
+#: cambalache/cmb_project.py:2114
 #, python-brace-format
 msgid "Add {ui} to CSS provider {css}"
 msgstr "Lägg till {ui} till CSS-leverantör {css}"
 
-#: cambalache/cmb_project.py:2133
+#: cambalache/cmb_project.py:2115
 #, python-brace-format
 msgid "Remove {ui} from CSS provider {css}"
 msgstr "Ta bort {ui} från CSS-leverantör {css}"
 
-#: cambalache/cmb_project.py:2136
+#: cambalache/cmb_project.py:2118
 #, python-brace-format
 msgid "Create object {obj}"
 msgstr "Skapa objekt {obj}"
 
-#: cambalache/cmb_project.py:2137
+#: cambalache/cmb_project.py:2119
 #, python-brace-format
 msgid "Remove object {obj}"
 msgstr "Ta bort objekt {obj}"
 
-#: cambalache/cmb_project.py:2138
+#: cambalache/cmb_project.py:2120
 #, python-brace-format
 msgid "Update {field} of object {obj}"
 msgstr "Uppdatera {field} för objekt {obj}"
 
 #. Translators: This text is used for object properties undo/redo messages
 #. prop_type could be "property", "a11y property", "a11y relation", "a11y state" or "a11y action"
-#: cambalache/cmb_project.py:2143
+#: cambalache/cmb_project.py:2125
 #, python-brace-format
 msgid "Set {obj} {prop} {prop_type} to {value}"
 msgstr "Sätt {prop_type} {prop} för {obj} till {value}"
 
-#: cambalache/cmb_project.py:2144 cambalache/cmb_property.py:160
+#: cambalache/cmb_project.py:2126 cambalache/cmb_property.py:160
 #, python-brace-format
 msgid "Unset {obj} {prop} {prop_type}"
 msgstr "Töm {prop_type} {prop} för {obj}"
 
-#: cambalache/cmb_project.py:2145
+#: cambalache/cmb_project.py:2127
 #, python-brace-format
 msgid "Update {obj} {prop} {prop_type} to {value}"
 msgstr "Uppdatera {prop_type} {prop} för {obj} till {value}"
 
-#: cambalache/cmb_project.py:2148
+#: cambalache/cmb_project.py:2130
 #, python-brace-format
 msgid "Set {obj} {prop} layout property to {value}"
 msgstr "Sätt layoutegenskap {prop} för {obj} till {value}"
 
-#: cambalache/cmb_project.py:2149
+#: cambalache/cmb_project.py:2131
 #, python-brace-format
 msgid "Unset {obj} {prop} layout property"
 msgstr "Töm layoutegenskap {prop} för {obj}"
 
-#: cambalache/cmb_project.py:2150
+#: cambalache/cmb_project.py:2132
 #, python-brace-format
 msgid "Update {obj} {prop} layout property to {value}"
 msgstr "Uppdatera layoutegenskap {prop} för {obj} till {value}"
 
-#: cambalache/cmb_project.py:2153
+#: cambalache/cmb_project.py:2135
 #, python-brace-format
 msgid "Add {signal} signal to {obj}"
 msgstr "Lägg till signalen {signal} till {obj}"
 
-#: cambalache/cmb_project.py:2154
+#: cambalache/cmb_project.py:2136
 #, python-brace-format
 msgid "Remove {signal} signal from {obj}"
 msgstr "Ta bort signalen {signal} från {obj}"
 
-#: cambalache/cmb_project.py:2155
+#: cambalache/cmb_project.py:2137
 #, python-brace-format
 msgid "Update {signal} signal of {obj}"
 msgstr "Uppdatera signalen {signal} för {obj}"
 
-#: cambalache/cmb_project.py:2158 cambalache/cmb_project.py:2163
+#: cambalache/cmb_project.py:2140 cambalache/cmb_project.py:2145
 #, python-brace-format
 msgid "Add {data}={value} to {obj}"
 msgstr "Lägg till {data}={value} till {obj}"
 
-#: cambalache/cmb_project.py:2159 cambalache/cmb_project.py:2164
+#: cambalache/cmb_project.py:2141 cambalache/cmb_project.py:2146
 #, python-brace-format
 msgid "Remove {data}={value} from {obj}"
 msgstr "Ta bort {data}={value} från {obj}"
 
-#: cambalache/cmb_project.py:2160 cambalache/cmb_project.py:2165
+#: cambalache/cmb_project.py:2142 cambalache/cmb_project.py:2147
 #, python-brace-format
 msgid "Update {data} of {obj} to {value}"
 msgstr "Uppdatera {data} för {obj} till {value}"
 
-#: cambalache/cmb_project.py:2381
+#: cambalache/cmb_project.py:2363
 #, python-brace-format
 msgid "Paste clipboard to {name}"
 msgstr "Klistra in urklipp till {name}"
 
-#: cambalache/cmb_project.py:2413
+#: cambalache/cmb_project.py:2395
 #, python-brace-format
 msgid "Cut object {name}"
 msgstr "Klipp ut objekt {name}"
 
-#: cambalache/cmb_project.py:2415
+#: cambalache/cmb_project.py:2397
 #, python-brace-format
 msgid "Cut {n_objects} object"
 msgstr "Klipp ut {n_objects} objekt"
 
-#: cambalache/cmb_project.py:2428
+#: cambalache/cmb_project.py:2414
 #, python-brace-format
 msgid "Add {type_id} parent to {name}"
 msgstr "Lägg till {type_id}-förälder till {name}"
 
-#: cambalache/cmb_project.py:2502
+#: cambalache/cmb_project.py:2488
 #, python-brace-format
 msgid "Remove parent of {name}"
 msgstr "Ta bort förälder till {name}"
@@ -2402,7 +2402,7 @@ msgid "Status"
 msgstr "Status"
 
 #: data/ar.xjuan.Cambalache.desktop.in:3
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:239
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:248
 msgid "UI Maker"
 msgstr "UI-skapare"
 
@@ -2426,206 +2426,220 @@ msgstr ""
 "program."
 
 #: data/ar.xjuan.Cambalache.metainfo.xml.in:19
+#, fuzzy
+msgid "GNOME 51 Release"
+msgstr "GNOME 45-utgåva!"
+
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:21
+#, fuzzy
+msgid "Update widget catalogs to SDK 51"
+msgstr "Uppdatera komponentkataloger till SDK 48"
+
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:22
+msgid "Remove hash from project file"
+msgstr ""
+
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:28
 msgid "First Major Milestone"
 msgstr ""
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:21
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:30
 msgid "Basic user manual"
 msgstr ""
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:22
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:31
 #, fuzzy
 msgid "Update widget catalogs to SDK 50"
 msgstr "Uppdatera komponentkataloger till SDK 48"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:23
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:32
 msgid "Add GtkExpression support"
 msgstr "Lägg till GtkExpression-stöd"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:24
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:33
 msgid "Add Blueprint support"
 msgstr "Lägg till Blueprint-stöd"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:25
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:34
 msgid "Project Settings dialog"
 msgstr "Projektinställningsdialog"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:26
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:35
 msgid "3rd party libraries selector"
 msgstr "Väljare för tredjepartsbibliotek"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:27
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:36
 msgid "Icon theme path support"
 msgstr "Stöd för sökväg till ikontema"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:28
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:37
 msgid "CSS editor UX improvements"
 msgstr "Förbättringar i användarupplevelse för CSS-redigeraren"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:29
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:38
 #, fuzzy
 msgid "New Project and donate dialogs. Matthieu Lorier"
 msgstr "Nya Projekt- och Donera-sidor till dialoger. Matthieu Lorier"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:30
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:39
 msgid "Improved workspace rendering"
 msgstr "Förbättrad arbetsyterendering"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:31
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:40
 msgid "GResource preview in workspace"
 msgstr ""
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:32
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:41
 msgid "Scrollable workspace"
 msgstr "Rullningsbar arbetsyta"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:33
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:42
 msgid "Monitor files for external changes"
 msgstr "Övervaka filer efter externa förändringar"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:34
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:43
 msgid "Add support for more types like GIcon, GdkCursor etc"
 msgstr "Lägg till stöd för fler typer som GIcon, GdkCursor o.s.v."
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:35
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:44
 msgid "Support loading unknown types and properties"
 msgstr "Stöd för att läsa in okända typer och egenskaper"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:36
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:45
 msgid "Deprecate project format 0.94 and older"
 msgstr "Föråldra projektformat 0.94 och äldre"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:37
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:46
 msgid "Add Brazilian Portuguese translation. John Peter Sa"
 msgstr "Lägg till översättning för brasiliansk portugisiska. John Peter Sa"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:38
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:47
 #, fuzzy
 msgid "Add Romanian translation. Vlad"
 msgstr "Lägg till italiensk översättning (capaz)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:39
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:48
 msgid "Add Simplified Chinese translation. xu-haozhe"
 msgstr ""
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:40
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:49
 #, fuzzy
 msgid "Update Swedish translation. Anders Jonsson"
 msgstr "Lägg till svensk översättning. Anders Jonsson"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:41
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:50
 msgid "Fix GResource list model update"
 msgstr "Fixa GResource-listmodelluppdatering"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:42
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:51
 msgid "Fix object data editor"
 msgstr "Fixa objektdataredigeraren"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:48
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:57
 msgid "GResource Release!"
 msgstr "GResource-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:50
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:59
 msgid "Add GResource support"
 msgstr "Lägg till GResource-stöd"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:51
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:60
 msgid "Add internal children support"
 msgstr "Lägg till internt stöd för barn"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:52
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:61
 msgid "New project format"
 msgstr "Nytt projektformat"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:53
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:62
 msgid "Save directly to .ui files"
 msgstr "Spara direkt till .ui-filer"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:54
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:63
 msgid "Show directory structure in navigation"
 msgstr "Visa katalogstruktur i navigering"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:55
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:64
 msgid "Add Notification system (version, messages and polls)"
 msgstr "Lägg till aviseringssystem (version, meddelanden och avfrågningar)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:56
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:65
 msgid "Unified import dialog for all file types"
 msgstr "Förenad importdialog för alla filtyper"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:57
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:66
 msgid "Update widget catalogs to SDK 48"
 msgstr "Uppdatera komponentkataloger till SDK 48"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:63
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:72
 msgid "Accessibility Release!"
 msgstr "Hjälpmedelsutgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:65
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:74
 msgid "Gtk 4 and Gtk 3 accessibility support"
 msgstr "Hjälpmedelsstöd för Gtk 4 och Gtk 3"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:66
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:75
 msgid "Support property subclass override defaults"
 msgstr "Stöd åsidosättningsstandardvärden för egenskapsunderklasser"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:67
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:76
 msgid "AdwDialog placeholder support"
 msgstr "Stöd för AdwDialog-platshållare"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:68
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:77
 msgid "Improved object description in hierarchy"
 msgstr "Förbättrad objektbeskrivning i hierarki"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:69
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:78
 msgid "Lots of bug fixes and minor UI improvements"
 msgstr "Många felfixar och mindre användargränssnittsförbättringar"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:75
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:84
 msgid "Adwaita + Casilda Release!"
 msgstr "Adwaita + Casilda-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:77
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:86
 msgid "Basic port to Adwaita"
 msgstr "Grundläggande portering till Adwaita"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:78
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:87
 msgid "Use Casilda compositor widget for workspace"
 msgstr "Använd Casilda-kompositionskomponent för arbetsyta"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:79
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:88
 msgid "Update widget catalogs to SDK 47"
 msgstr "Uppdatera komponentkataloger till SDK 47"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:80
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:89
 msgid "Improved Drag&Drop support"
 msgstr "Förbättrat stöd för dra-och-släpp"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:81
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:90
 msgid "Improve workspace performance"
 msgstr "Förbättra arbetsyteprestanda"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:82
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:91
 msgid "Enable workspace animations"
 msgstr "Aktivera arbetsyteanimeringar"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:83
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:92
 msgid "Fix window ordering"
 msgstr "Fixa fönsterordning"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:84
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:93
 msgid "Support new desktop dark style"
 msgstr "Stöd ny mörk stil för skrivbord"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:85
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:94
 msgid "Support 3rd party libraries"
 msgstr "Stöd tredjepartsbibliotek"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:86
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:95
 msgid "Streamline headerbar"
 msgstr "Strömlinjeforma rubrikraden"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:87
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:96
 msgid ""
 "Many thanks to emersion, kennylevinsen, vyivel and the wlroots community for "
 "their support and awesome project"
@@ -2633,69 +2647,69 @@ msgstr ""
 "Många tack till emersion, kennylevinsen, vyivel och wlroots-gemenskapen för "
 "deras stöd och fantastiska projekt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:93
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:102
 msgid "Gtk 4 port"
 msgstr "Gtk 4-portering"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:95
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:104
 msgid "Migrate main application to Gtk 4"
 msgstr "Migrera huvudprogrammet till Gtk 4"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:96
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:105
 msgid "Update widget catalogs to SDK 46"
 msgstr "Uppdatera komponentkataloger till SDK 46"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:97
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:106
 msgid "Add support for child custom fragments"
 msgstr "Lägg till stöd för anpassade barnfragment"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:98
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:107
 msgid "Add add parent context menu action"
 msgstr "Lägg till snabbmenyåtgärd för att lägga till förälder"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:99
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:108
 msgid "Mark AdwSplitButton.dropdown-tooltip translatable. (Danial Behzadi)"
 msgstr ""
 "Markera AdwSplitButton.dropdown-tooltip som översättningsbar. (Danial "
 "Behzadi)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:105
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:114
 msgid "GNOME 45 Release!"
 msgstr "GNOME 45-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:107
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:116
 msgid "Bump SDK dependency to SDK 45"
 msgstr "Höj SDK-beroende till SDK 45"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:108
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:117
 msgid "Add support for types and properties added in SDK 45"
 msgstr "Lägg till stöd för typer och egenskaper tillagda i SDK 45"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:109
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:118
 msgid "Marked various missing translatable properties"
 msgstr "Markerade diverse saknade översättningsbara egenskaper"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:115
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:124
 msgid "GMenu release!"
 msgstr "GMenu-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:117
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:126
 msgid "Add GMenu support"
 msgstr "Lägg till GMenu-stöd"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:118
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:127
 msgid "Add UI requirements edit support"
 msgstr "Lägg till redigeringsstöd för UI-krav"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:119
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:128
 msgid "Add Swedish translation. Anders Jonsson"
 msgstr "Lägg till svensk översättning. Anders Jonsson"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:120
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:129
 msgid "Updated Italian translation. Lorenzo Capalbo"
 msgstr "Uppdaterad italiensk översättning. Lorenzo Capalbo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:121
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:130
 msgid ""
 "Show deprecated and not available warnings for Objects, properties and "
 "signals"
@@ -2703,98 +2717,98 @@ msgstr ""
 "Visa varningar om föråldring och otillgänglighet för objekt, egenskaper och "
 "signaler"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:122
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:131
 msgid "Output minimum required library version instead of latest one"
 msgstr ""
 "Mata ut den lägsta biblioteksversion som krävs i stället för den senaste"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:123
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:132
 msgid "Fix output for templates with inline object properties"
 msgstr "Fixa utmatning för mallar med inline-objektegenskaper"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:124
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:133
 msgid "Various optimizations and bug fixes"
 msgstr "Diverse optimeringar och felfixar"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:125
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:134
 msgid "Bump test coverage to 66%"
 msgstr "Höj testtäckning till 66%"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:131
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:140
 msgid "New Features release!"
 msgstr "Utgåva med ny funktionalitet!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:133
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:142
 msgid "User Templates: use your templates anywhere in your project"
 msgstr "Användarmallar: använd dina mallar var som helst i ditt projekt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:134
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:143
 msgid "Workspace CSS support: see your CSS changes live"
 msgstr "CSS-stöd för arbetsyta: se dina CSS-ändringar direkt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:135
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:144
 msgid "GtkBuildable Custom Tags: support for styles, items, etc"
 msgstr "Anpassade GtkBuildable-taggar: stöd för stilar, objekt o.s.v."
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:136
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:145
 msgid "Property Bindings: bind your property to any source property"
 msgstr "Egenskapsbindning: bind din egenskap till valfri källegenskap"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:137
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:146
 msgid "XML Fragments: add any xml to any object or UI as a fallback"
 msgstr ""
 "XML-fragment: lägg till godtycklig xml att falla tillbaka på till valfritt "
 "objekt eller användargränssnitt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:138
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:147
 msgid "Preview mode: hide placeholders in workspace"
 msgstr "Förhandsgranskningsläge: dölj platshållare i arbetsyta"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:139
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:148
 msgid "WebKit support: new widget catalog available"
 msgstr "WebKit-stöd: ny komponentkatalog tillgänglig"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:140
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:149
 msgid "External objects references support"
 msgstr "Referensstöd för externa objekt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:141
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:150
 msgid "Add support for GdkPixbuf, GListModel and GListStore types"
 msgstr "Lägg till stöd för GdkPixbuf-, GListModel- och GListStore-typer"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:142
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:151
 msgid "Add missing child type attributes to Gtk4 GtkActionBar (B. Teeuwen)"
 msgstr "Lägg till saknade barntypattribut till Gtk4 GtkActionBar (B. Teeuwen)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:143
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:152
 msgid "Added French Translation (rene-coty)"
 msgstr "Lade till fransk översättning (rene-coty)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:149
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:158
 msgid "3rd party libs release!"
 msgstr "Tredjepartsbibliotek-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:151
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:160
 msgid "Add Adwaita and Handy library support"
 msgstr "Lägg till stöd för Adwaita- och Handy-biblioteken"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:152
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:161
 msgid "Add inline object properties support (only Gtk 4)"
 msgstr "Lägg till stöd för inline-objektegenskaper (endast Gtk 4)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:153
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:162
 msgid "Add special child type support (GtkWindow title widget)"
 msgstr "Lägg till stöd för speciella barntyper (GtkWindow-titelkomponent)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:154
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:163
 msgid "Improve clipboard functionality"
 msgstr "Förbättra urklippsfunktionalitet"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:155
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:164
 msgid "Add support for reordering children position"
 msgstr "Lägg till stöd för att ändra ordning på barnpositioner"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:156
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:165
 msgid ""
 "Add/Improve worspace support for GtkMenu, GtkNotebook, GtkPopover, GtkStack, "
 "GtkAssistant, GtkListBox, GtkMenuItem and GtkCenterBox"
@@ -2802,129 +2816,129 @@ msgstr ""
 "Lägg till/förbättra arbetsytestöd för GtkMenu, GtkNotebook, GtkPopover, "
 "GtkStack, GtkAssistant, GtkListBox, GtkMenuItem och GtkCenterBox"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:157
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:166
 msgid "New property editors for icon name and color properties"
 msgstr "Nya egenskapsredigerare för ikonnamn och färgegenskaper"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:158
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:167
 msgid "Add support for GdkPixbuf, Pango, Gio, Gdk and Gsk flags/enums types"
 msgstr ""
 "Lägg till stöd för flaggor och enum-typer för GdkPixbuf, Pango, Gio, Gdk och "
 "Gsk"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:159
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:168
 msgid "Add Ukrainian translation (Volodymyr M. Lisivka)"
 msgstr "Lägg till ukrainsk översättning (Volodymyr M. Lisivka)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:160
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:169
 msgid "Add Italian translation (capaz)"
 msgstr "Lägg till italiensk översättning (capaz)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:161
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:170
 msgid "Add Dutch translation (Gert)"
 msgstr "Lägg till holländsk översättning (Gert)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:167
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:176
 msgid "UX improvements Release!"
 msgstr "Utgåva som förbättrar användarupplevelsen!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:169
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:178
 msgid "New Type chooser bar"
 msgstr "Ny typvalsrad"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:170
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:179
 msgid "Workspace placeholder support"
 msgstr "Stöd för arbetsyteplatshållare"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:171
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:180
 msgid "Translatable properties support (Philipp Unger)"
 msgstr "Stöd för översättningsbara egenskaper (Philipp Unger)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:172
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:181
 msgid "Clipboard actions support (Copy, Paste, Cut)"
 msgstr "Stöd för urklippsåtgärder (Kopiera, Klistra in, Klipp ut)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:173
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:182
 msgid "Better unsupported features report"
 msgstr "Bättre rapportering av funktioner som inte stöds"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:174
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:183
 msgid "New Matrix channel #cambalache:gnome.org"
 msgstr "Ny Matrix-kanal #cambalache:gnome.org"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:175
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:184
 msgid "You can now also support Cambalache on Liberapay"
 msgstr "Du kan nu också stödja Cambalache på Liberapay"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:181
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:190
 msgid "New translations release!"
 msgstr "Ny översättningsutgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:183
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:192
 msgid "Add Czech translation. Vojtěch Perník"
 msgstr "Lägg till tjeckisk översättning. Vojtěch Perník"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:184
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:193
 msgid "Add German translation. PhilProg"
 msgstr "Lägg till tysk översättning. PhilProg"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:185
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:194
 msgid "Add x-cambalache mimetype with icon"
 msgstr "Lägg till en mimetyp x-cambalache med ikon"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:191
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:200
 msgid "First public release!"
 msgstr "Första offentliga utgåvan!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:193
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:202
 msgid "Suport for both Gtk 3 and 4 versions"
 msgstr "Stöd för både Gtk 3- and 4-versionerna"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:194
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:203
 msgid "Import and export multiple UI at once"
 msgstr "Importera och exportera flera användargränssnitt samtidigt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:195
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:204
 msgid "Support plain (no custom tags) GtkBuilder features"
 msgstr "Stöd enkla GtkBuilder-funktioner (inga anpassade taggar)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:196
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:205
 msgid "Undo / Redo stack"
 msgstr "Ångra/gör om-stack"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:197
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:206
 msgid "LGPL version 2.1"
 msgstr "LGPL version 2.1"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:206
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:215
 msgid "Cambalache start window"
 msgstr "Startfönstret i Cambalache"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:210
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:219
 msgid "Cambalache new project page"
 msgstr "Sidan för nytt projekt i cambalache"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:214
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:223
 msgid "Cambalache workspace"
 msgstr "Arbetsyta i Cambalache"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:218
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:227
 msgid "GTK widget factory"
 msgstr "GTK-komponentfabrik"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:238
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:247
 msgid "GUI Designer"
 msgstr "GUI-designer"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:240
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:249
 msgid "user interface"
 msgstr "användargränssnitt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:241
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:250
 msgid "UI Builder"
 msgstr "UI-byggare"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:244
+#: data/ar.xjuan.Cambalache.metainfo.xml.in:253
 msgid "Juan Pablo Ugarte"
 msgstr "Juan Pablo Ugarte"
 
