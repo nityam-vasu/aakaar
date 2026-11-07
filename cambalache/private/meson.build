@@ -9,9 +9,10 @@ headers = [
 
 cc = meson.get_compiler('c')
 m_dep = cc.find_library('m')
+gtk4_wayland_dep = dependency('gtk4-wayland')
 
 # Build private library against Gtk 3 and 4
-foreach d : [['3', gtk3_dep], ['4', [gtk4_dep, m_dep]]]
+foreach d : [['4', [gtk4_dep, m_dep, gtk4_wayland_dep]]]
   ver = d[0]
   dep = d[1]
   libcmbprivate = shared_library('cambalacheprivate-@0@'.format(ver),
