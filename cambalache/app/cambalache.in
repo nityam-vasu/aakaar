@@ -40,8 +40,9 @@ sys.path.insert(1, merenguedir)
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 # Setup for GtkBuilder
-locale.bindtextdomain("cambalache", localedir)
-locale.textdomain("cambalache")
+if hasattr(locale, "bindtextdomain"):
+    locale.bindtextdomain("cambalache", localedir)
+    locale.textdomain("cambalache")
 
 # Setup for python code
 gettext.bindtextdomain("cambalache", localedir)
