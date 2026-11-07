@@ -500,7 +500,7 @@ class CmbDB(GObject.GObject):
 
                 content_type = utils.content_type_guess(catalog_path)
 
-                if content_type != "application/xml":
+                if content_type not in ["application/xml", "text/xml", "public.xml"]:
                     continue
 
                 tree = etree.parse(catalog_path)
