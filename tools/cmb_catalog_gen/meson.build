@@ -31,8 +31,14 @@ headers = [
   'cmb_catalog_utils.h',
 ]
 
+gtk_libraries = [['4', gtk4_dep]]
+
+if gtk3_dep.found()
+gtk_libraries += [['3', gtk3_dep]]
+endif
+
 # Build private library against Gtk 3 and 4
-foreach d : [['3', gtk3_dep], ['4', gtk4_dep]]
+foreach d : gtk_libraries
   ver = d[0]
   dep = d[1]
   libcmbcatalogutils = shared_library('cmbcatalogutils-@0@'.format(ver),
