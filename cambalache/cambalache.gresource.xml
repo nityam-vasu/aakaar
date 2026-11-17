@@ -4,6 +4,7 @@
   <gresource prefix="/ar/xjuan/Cambalache">
     <file>cambalache.css</file>
     <file>cmb_binding_popover.ui</file>
+    <file>cmb_callback_row.ui</file>
     <file>cmb_context_menu.ui</file>
     <file>cmb_css_editor.ui</file>
     <file>cmb_db_inspector.ui</file>
@@ -21,6 +22,7 @@
     <file>cmb_project_settings.ui</file>
     <file>cmb_property_label.ui</file>
     <file>cmb_signal_editor.ui</file>
+    <file>cmb_signal_row.ui</file>
     <file>cmb_type_chooser.ui</file>
     <file>cmb_type_chooser_widget.ui</file>
     <file>cmb_ui_editor.ui</file>

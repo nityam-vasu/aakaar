@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Cambalache 1.2 -->
+<interface>
+  <!-- interface-name cmb_callback_row.ui -->
+  <!-- interface-copyright Matthieu Lorier -->
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+
+  <template class="CmbCallbackRow" parent="AdwExpanderRow">
+    <property name="show-enable-switch">False</property>
+    <property name="enable-expansion">True</property>
+    <property name="title" translatable="yes">No Handler</property>
+
+    <child type="suffix">
+      <object class="GtkButton">
+        <property name="tooltip-text" translatable="yes">Delete this callback</property>
+        <property name="valign">center</property>
+        <property name="icon-name">user-trash-symbolic</property>
+        <signal name="clicked" handler="on_remove_callback_clicked"/>
+        <style>
+          <class name="destructive-action"/>
+        </style>
+      </object>
+    </child>
+
+    <child type="suffix">
+      <object class="GtkMenuButton" id="detail_button">
+        <property name="visible">False</property>
+        <property name="icon-name">document-edit-symbolic</property>
+        <property name="tooltip-text" translatable="yes">Edit signal detail</property>
+        <property name="valign">center</property>
+      </object>
+    </child>
+
+    <child>
+      <object class="AdwEntryRow" id="handler_entry">
+        <property name="title" translatable="yes">Handler</property>
+      </object>
+    </child>
+
+    <child>
+      <object class="AdwEntryRow" id="user_data_entry">
+        <property name="title" translatable="yes">User Data</property>
+        <signal name="notify::text" handler="on_user_data_edited"/>
+        <child>
+          <object class="GtkSwitch" id="swap_toggle">
+            <property name="valign">center</property>
+            <property name="sensitive">False</property>
+            <property name="tooltip-text" translatable="yes">Swap</property>
+          </object>
+        </child>
+      </object>
+    </child>
+
+    <child>
+      <object class="AdwSwitchRow" id="after_toggle">
+        <property name="title" translatable="yes">After</property>
+      </object>
+    </child>
+
+  </template>
+
+  <object class="GtkPopover" id="edit_detail_popover">
+    <child>
+      <object class="GtkListBox">
+        <property name="selection-mode">none</property>
+        <style>
+          <class name="boxed-list"/>
+        </style>
+        <child>
+          <object class="AdwEntryRow" id="detail_entry">
+            <property name="title" translatable="yes">Signal Detail</property>
+            <property name="text">notify::</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+
+</interface>
