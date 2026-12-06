@@ -38,6 +38,8 @@ class CmbCallbackRow(Adw.ExpanderRow):
         "callback-removed": (GObject.SignalFlags.ACTION, None, (CmbSignal, ))
     }
 
+    signal = GObject.Property(type=CmbSignal, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY)
+
     detail_button = Gtk.Template.Child()
     handler_entry = Gtk.Template.Child()
     user_data_entry = Gtk.Template.Child()
@@ -51,24 +53,16 @@ class CmbCallbackRow(Adw.ExpanderRow):
         self._get_object_by_name_func = get_object_by_name_func
         self._get_object_by_id_func = get_object_by_id_func
 
-        if "notify" in self._signal.signal_id:
+        if "notify" in self.signal.signal_id:
             self.detail_button.set_popover(self.edit_detail_popover)
             self.detail_button.set_visible(True)
 
         self.__setup_bindings()
         self.__setup_user_data()
 
-    @GObject.Property(type=CmbSignal, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY)
-    def signal(self):
-        return self._signal
-
-    @signal.setter
-    def _set_signal(self, signal):
-        self._signal = signal
-
     @Gtk.Template.Callback("on_remove_callback_clicked")
     def __on_remove_callback_clicked(self, button):
-        self.emit("callback-removed", self._signal)
+        self.emit("callback-removed", self.signal)
 
     @Gtk.Template.Callback("on_user_data_edited")
     def __on_user_data_edited(self, row, param):
@@ -76,23 +70,23 @@ class CmbCallbackRow(Adw.ExpanderRow):
 
         if user_data == "":
             self.user_data_entry.remove_css_class("warning")
-            self._signal.user_data = 0
+            self.signal.user_data = 0
             return
 
-        data_object = self._get_object_by_name_func(self._signal.ui_id, user_data)
+        data_object = self._get_object_by_name_func(self.signal.ui_id, user_data)
         if data_object:
             self.swap_toggle.set_sensitive(True)
             self.user_data_entry.remove_css_class("warning")
-            self._signal.user_data = data_object.object_id
+            self.signal.user_data = data_object.object_id
         else:
             self.swap_toggle.set_sensitive(False)
             self.user_data_entry.add_css_class("warning")
-            self._signal.user_data = 0
+            self.signal.user_data = 0
 
     def __setup_bindings(self):
         # Handler
         GObject.Object.bind_property(
-            self._signal,
+            self.signal,
             "handler",
             self.handler_entry,
             "text",
@@ -108,7 +102,7 @@ class CmbCallbackRow(Adw.ExpanderRow):
 
         # Swap
         GObject.Object.bind_property(
-            self._signal,
+            self.signal,
             "swap",
             self.swap_toggle,
             "active",
@@ -117,7 +111,7 @@ class CmbCallbackRow(Adw.ExpanderRow):
 
         # After
         GObject.Object.bind_property(
-            self._signal,
+            self.signal,
             "after",
             self.after_toggle,
             "active",
@@ -126,7 +120,7 @@ class CmbCallbackRow(Adw.ExpanderRow):
 
         # Detail
         GObject.Object.bind_property(
-            self._signal,
+            self.signal,
             "detail",
             self.detail_entry,
             "text",
@@ -134,10 +128,10 @@ class CmbCallbackRow(Adw.ExpanderRow):
         )
 
     def __setup_user_data(self):
-        user_data = self._signal.user_data
+        user_data = self.signal.user_data
 
         if user_data == 0:
             self.user_data_entry.set_text("")
         else:
-            data_object = self._get_object_by_id_func(self._signal.ui_id, user_data)
+            data_object = self._get_object_by_id_func(self.signal.ui_id, user_data)
             self.user_data_entry.set_text(data_object.name)

@@ -40,6 +40,8 @@ class CmbSignalRow(Adw.ExpanderRow):
         "callback-added": (GObject.SignalFlags.ACTION, None, (CmbSignalInfo, ))
     }
 
+    signal_info = GObject.Property(type=CmbSignalInfo, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY)
+
     warning_button = Gtk.Template.Child()
     warning_popover = Gtk.Template.Child()
     warning_label = Gtk.Template.Child()
@@ -48,20 +50,12 @@ class CmbSignalRow(Adw.ExpanderRow):
         self.__callback_rows = {}
         super().__init__(**kwargs)
 
-        self.set_title(self._signal_info.signal_id)
+        self.set_title(self.signal_info.signal_id)
         self.__setup_warning_button(target)
-
-    @GObject.Property(type=CmbSignalInfo, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY)
-    def signal_info(self):
-        return self._signal_info
-
-    @signal_info.setter
-    def _set_signal_info(self, signal):
-        self._signal_info = signal
 
     @Gtk.Template.Callback("on_add_callback_clicked")
     def __on_add_callback_clicked(self, button):
-        self.emit("callback-added", self._signal_info)
+        self.emit("callback-added", self.signal_info)
 
     @Gtk.Template.Callback("on_row_expanded")
     def __on_row_expanded(self, row=None, param=None):
@@ -86,9 +80,9 @@ class CmbSignalRow(Adw.ExpanderRow):
     def __get_version_warning(self, target):
         return utils.get_version_warning(
             target,
-            self._signal_info.version,
-            self._signal_info.deprecated_version,
-            self._signal_info.signal_id
+            self.signal_info.version,
+            self.signal_info.deprecated_version,
+            self.signal_info.signal_id
         )
 
     def add_callback(self, signal, get_object_by_name_func, get_object_by_id_func):
