@@ -1,0 +1,4 @@
+[wrap-git]
+url = https://gitlab.gnome.org/GNOME/adwaita-icon-theme.git
+revision = gnome-51
+depth = 1

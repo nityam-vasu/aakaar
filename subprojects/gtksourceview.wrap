@@ -1,0 +1,4 @@
+[wrap-git]
+url = https://gitlab.gnome.org/GNOME/gtksourceview.git
+revision = gtksourceview-5-22
+depth = 1
