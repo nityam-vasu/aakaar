@@ -8,7 +8,8 @@ __pycache__
 .vscode
 .env.local
 .coverage*
-build
+_build
+_flatpak_build
 repo
 cambalache.flatpak
 cambalache/cambalache.gresource
