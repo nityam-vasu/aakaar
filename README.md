@@ -169,9 +169,44 @@ Instructions to run in **MS Windows** are [here](README.win.md)
 
 ## MacOS
 
-Instructions to run in **MacOS** are [here](README.mac.md)
+> **Note:** This is a work in progress.
 
-> **Note:** There is no official support for MacOS yet, these instructions should be taken with a grain of salt as they might not work on all MacOS versions or be obsolete.
+Use tools/darwin/macos_setup.sh script to build everything locally in a target directory
+
+```bash
+./tools/darwin/macos_setup.sh ~/cambalache_build
+```
+
+The script will install developer command line tools, rustc and gtk-mac-bundler at target/.local and
+build Cambalache and all its dependencies from sources in target/dist/
+
+Once it finishes you can run Cambalache by activating the environment first.
+
+```bash
+source ~/cambalache_build/dist/bin/activate
+cambalache
+```
+
+**Application Bundle**
+
+The application bundle will be created at target/Cambalache.app
+
+You can run gtk-mac-bundler inside the environment to rebuild the bundle
+
+```bash 
+gtk-mac-bundler cambalache/tools/darwin/cambalache.bundle
+```
+
+**Installer Image**
+
+The script will also create DMG compressed image with the classic link to the
+Applications folder so the user can Drag and Drop the application bundle.
+
+This image is built using dmgbuild python package
+
+```bash
+dmgbuild -s cambalache/tools/darwin/dmg-settings.py -D bg=cambalache/tools/darwin/dmg-background.png "Cambalache Installer" $BUILD_DIR/Cambalache-Installer.dmg
+```
 
 ---
 
