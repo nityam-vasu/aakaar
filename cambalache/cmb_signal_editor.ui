@@ -1,125 +1,228 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!-- Created with Cambalache 0.95.0 -->
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Cambalache 1.0 -->
 <interface>
   <!-- interface-name cmb_signal_editor.ui -->
-  <!-- interface-copyright Juan Pablo Ugarte -->
+  <!-- interface-copyright Matthieu Lorier -->
   <requires lib="gtk" version="4.0"/>
-  <object class="GtkEntryCompletion" id="handler_entrycompletion">
+  <requires lib="Adw" version="1.0"/>
+
+  <template class="CmbSignalEditor" parent="GtkStack">
+    <property name="transition-type">crossfade</property>
+    <property name="transition-duration">100</property>
+    <property name="margin-top">10</property>
+
     <child>
-      <object class="GtkCellRendererText"/>
-      <!-- Custom child fragments -->
-      <attributes>
-        <attribute name="text">0</attribute>
-      </attributes>
-    </child>
-  </object>
-  <object class="GtkTreeStore" id="treestore">
-    <columns>
-      <column type="GObject"/>
-      <column type="gchararray"/>
-      <column type="gchararray"/>
-      <column type="gchararray"/>
-      <column type="gchararray"/>
-      <column type="gchararray"/>
-      <column type="gboolean"/>
-      <column type="gboolean"/>
-      <column type="GObject"/>
-      <column type="gchararray"/>
-    </columns>
-  </object>
-  <template class="CmbSignalEditor" parent="GtkBox">
-    <property name="orientation">vertical</property>
-    <property name="spacing">4</property>
-    <child>
-      <object class="GtkScrolledWindow">
+      <object class="GtkStackPage">
+        <property name="name">available_signals_page</property>
         <property name="child">
-          <object class="GtkTreeView" id="treeview">
-            <property name="focusable">1</property>
-            <property name="model">treestore</property>
-            <property name="tooltip-column">9</property>
+          <object class="GtkScrolledWindow">
+            <property name="vexpand">True</property>
+            <property name="hexpand">True</property>
+
             <child>
-              <object class="GtkTreeViewColumn" id="signal_id_column">
-                <property name="min-width">64</property>
-                <property name="resizable">1</property>
-                <property name="title" translatable="yes">Signal</property>
+              <object class="AdwClamp">
+                <property name="maximum-size">650</property>
+
                 <child>
-                  <object class="GtkCellRendererText" id="signal_id">
-                    <signal name="edited" handler="on_detail_edited"/>
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-bottom">24</property>
+
+                    <child>
+                      <object class="GtkBox">
+                        <property name="hexpand">True</property>
+                        <property name="orientation">horizontal</property>
+                        <property name="spacing">5</property>
+
+                        <child>
+                          <object class="GtkButton" id="cancel_action_button">
+                            <property name="visible">False</property>
+                            <property name="icon-name">go-previous-symbolic</property>
+                            <property name="tooltip-text" translatable="yes">Go back</property>
+                            <signal name="clicked" handler="on_cancel_action_clicked"/>
+                          </object>
+                        </child>
+
+                        <child>
+                          <object class="GtkSearchEntry" id="search_entry">
+                            <property name="hexpand">True</property>
+                            <property name="placeholder-text" translatable="yes">Search signals…</property>
+                            <signal name="search-changed" handler="on_search_changed"/>
+                          </object>
+                        </child>
+
+                        <child>
+                          <object class="GtkRevealer" id="cancel_selection_button_revealer">
+                            <property name="transition-type">slide-left</property>
+
+                            <child>
+                              <object class="GtkButton">
+                                <property name="tooltip-text" translatable="yes">Cancel selection</property>
+                                <property name="icon-name">edit-clear-all-symbolic</property>
+                                <signal name="clicked" handler="on_cancel_selection_clicked"/>
+                                <style>
+                                  <class name="destructive-action"/>
+                                </style>
+                              </object>
+                            </child>
+
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                    <child>
+                      <object class="GtkRevealer" id="connect_selected_signals_button_revealer">
+                        <property name="transition-type">slide-down</property>
+                        <child>
+                          <object class="GtkListBox">
+                            <property name="selection-mode">none</property>
+                            <property name="margin-top">10</property>
+                            <style>
+                              <class name="boxed-list"/>
+                            </style>
+                            <child>
+                              <object class="AdwButtonRow">
+                                <property name="start-icon-name">list-add-symbolic</property>
+                                <property name="title" translatable="yes">Connect Selected Signals</property>
+                                <signal name="activated" handler="on_connect_selected_signals_clicked"/>
+                                <style>
+                                  <class name="suggested-action"/>
+                                </style>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                    <child>
+                      <object class="GtkStack" id="available_signals_page_stack">
+
+                        <child>
+                          <object class="GtkStackPage">
+                            <property name="name">no_results_page</property>
+                            <property name="child">
+                              <object class="AdwStatusPage">
+                                <property name="vexpand">True</property>
+                                <property name="hexpand">True</property>
+                                <property name="title" translatable="yes">No Results</property>
+                                <property name="description" translatable="yes">Try a different search</property>
+                                <property name="icon-name">cross-large-symbolic</property>
+                              </object>
+                            </property>
+                          </object>
+                        </child>
+
+                        <child>
+                          <object class="GtkStackPage">
+                            <property name="name">results_page</property>
+                            <property name="child">
+                              <object class="GtkBox" id="available_signals_page">
+                                <property name="orientation">vertical</property>
+                              </object>
+                            </property>
+                          </object>
+                        </child>
+
+                      </object>
+                    </child>
+
                   </object>
-                  <!-- Custom child fragments -->
-                  <attributes>
-                    <attribute name="text">2</attribute>
-                  </attributes>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="GtkTreeViewColumn" id="handler_column">
-                <property name="expand">1</property>
-                <property name="min-width">64</property>
-                <property name="resizable">1</property>
-                <property name="title" translatable="yes">Handler</property>
-                <child>
-                  <object class="GtkCellRendererText" id="handler">
-                    <property name="editable">1</property>
-                    <property name="placeholder-text">&lt;Enter callback&gt;</property>
-                    <signal name="edited" handler="on_handler_edited"/>
-                  </object>
-                  <!-- Custom child fragments -->
-                  <attributes>
-                    <attribute name="text">4</attribute>
-                  </attributes>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="GtkTreeViewColumn" id="user_data_column">
-                <property name="title" translatable="yes">Data</property>
-                <child>
-                  <object class="GtkCellRendererText" id="user_data">
-                    <property name="editable">1</property>
-                    <property name="placeholder-text">&lt;object&gt;</property>
-                    <signal name="edited" handler="on_user_data_edited"/>
-                  </object>
-                  <!-- Custom child fragments -->
-                  <attributes>
-                    <attribute name="text">5</attribute>
-                  </attributes>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="GtkTreeViewColumn" id="swap_column">
-                <property name="title" translatable="yes">Swap</property>
-                <child>
-                  <object class="GtkCellRendererToggle" id="swap">
-                    <signal name="toggled" handler="on_swap_toggled"/>
-                  </object>
-                  <!-- Custom child fragments -->
-                  <attributes>
-                    <attribute name="active">6</attribute>
-                  </attributes>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="GtkTreeViewColumn" id="after_column">
-                <property name="title" translatable="yes">After</property>
-                <child>
-                  <object class="GtkCellRendererToggle" id="after">
-                    <signal name="toggled" handler="on_after_toggled"/>
-                  </object>
-                  <!-- Custom child fragments -->
-                  <attributes>
-                    <attribute name="active">7</attribute>
-                  </attributes>
                 </child>
               </object>
             </child>
           </object>
         </property>
-        <property name="focusable">1</property>
-        <property name="vexpand">1</property>
+      </object>
+    </child>
+
+    <child>
+      <object class="GtkStackPage">
+        <property name="name">connected_signals_page</property>
+        <property name="child">
+
+          <object class="GtkScrolledWindow">
+            <property name="vexpand">True</property>
+            <property name="hexpand">True</property>
+
+            <child>
+              <object class="AdwClamp">
+                <property name="maximum-size">650</property>
+
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-bottom">24</property>
+
+                    <child>
+                      <object class="GtkBox">
+                        <property name="orientation">horizontal</property>
+                        <property name="margin-top">10</property>
+                        <property name="margin-bottom">10</property>
+
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="halign">start</property>
+                            <property name="valign">center</property>
+                            <property name="label" translatable="yes">Connected</property>
+                            <style>
+                              <class name="heading"/>
+                            </style>
+                          </object>
+                        </child>
+
+                        <child>
+                          <object class="GtkSeparator">
+                            <property name="hexpand">True</property>
+                            <style>
+                              <class name="spacer"/>
+                            </style>
+                          </object>
+                        </child>
+
+                      </object>
+                    </child>
+
+                    <child>
+                      <object class="GtkListBox" id="connected_signals_listbox">
+                        <property name="selection-mode">none</property>
+                        <style>
+                          <class name="boxed-list"/>
+                        </style>
+                      </object>
+                    </child>
+
+                    <child>
+                      <object class="GtkListBox">
+                        <property name="margin-top">30</property>
+                        <property name="selection-mode">none</property>
+                        <style>
+                          <class name="boxed-list"/>
+                        </style>
+                        <child>
+                          <object class="AdwButtonRow">
+                            <property name="title" translatable="yes">Connect New Signal</property>
+                            <property name="start-icon-name">list-add-symbolic</property>
+                            <signal name="activated" handler="on_connect_new_signal_activated"/>
+                            <style>
+                              <class name="accent"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
       </object>
     </child>
   </template>
