@@ -874,7 +874,7 @@ class CmbWindow(Adw.ApplicationWindow):
             if filename is not None:
                 content_type = utils.content_type_guess(filename)
 
-                if content_type in ["application/x-gtk-builder", "application/x-glade"]:
+                if content_type in ["application/x-gtk-builder", "application/x-glade", "org.gtk.gtk-builder", "org.gnome.glade"]:
                     if target_tk is None:
                         target_tk = CmbProject.get_target_from_ui_file(filename)
 
@@ -883,7 +883,7 @@ class CmbWindow(Adw.ApplicationWindow):
                         return
 
                     self.import_ui(filename, target_tk=target_tk)
-                elif content_type != "application/x-cambalache-project":
+                elif content_type not in ["application/x-cambalache-project", "ar.xjuan.cambalache.project"]:
                     raise Exception(_("Unknown file type {content_type}").format(content_type=content_type))
 
             if self.project is None:
@@ -1134,7 +1134,7 @@ class CmbWindow(Adw.ApplicationWindow):
     def import_file(self, path, autoselect=True, present_errors=True):
         content_type = utils.content_type_guess(path)
 
-        if content_type in ["application/x-gtk-builder", "application/x-glade", "text/x-blueprint"]:
+        if content_type in ["application/x-gtk-builder", "application/x-glade", "org.gtk.gtk-builder", "org.gnome.glade", "text/x-blueprint"]:
             return self.import_ui(path, autoselect=autoselect, present_errors=present_errors)
         elif content_type == "text/css":
             self.project.add_css(path)

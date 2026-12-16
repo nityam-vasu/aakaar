@@ -29,8 +29,7 @@
   <data>${prefix}/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache</data>
   <data>${prefix}/share/icons</data>
 
-  <data dest="${bundle}/Contents/Resources">
-    ${project}/cambalache.icns
-  </data>
+  <data dest="${bundle}/Contents/Resources">${project}/cambalache.icns</data>
+  <data dest="${bundle}/Contents/Resources">${project}/cambalache-doc.icns</data>
 
   </app-bundle>

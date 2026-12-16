@@ -515,10 +515,12 @@
     </style>
   </template>
   <object class="GtkFileFilter" id="gtk_builder_filter">
-    <property name="mime-types">application/x-gtk-builder</property>
+    <property name="mime-types">application/x-gtk-builder
+org.gtk.gtk-builder</property>
   </object>
   <object class="GtkFileFilter" id="glade_filter">
-    <property name="mime-types">application/x-glade</property>
+    <property name="mime-types">application/x-glade
+org.gnome.glade</property>
   </object>
   <object class="GtkFileFilter" id="blueprint_filter">
     <property name="mime-types">text/x-blueprint</property>
@@ -531,6 +533,7 @@
   </object>
   <object class="GtkFileFilter" id="gtk4_filter">
     <property name="mime-types">application/x-gtk-builder
+org.gtk.gtk-builder
 text/x-blueprint
 text/css</property>
     <property name="name">All supported files</property>
@@ -538,7 +541,9 @@ text/css</property>
   </object>
   <object class="GtkFileFilter" id="gtk3_filter">
     <property name="mime-types">application/x-gtk-builder
+org.gtk.gtk-builder
 application/x-glade
+org.gnome.glade
 text/css</property>
     <property name="name">All supported files</property>
     <property name="suffixes">gresource.xml</property>

@@ -264,9 +264,9 @@ class CmbApplication(Adw.Application):
             path = file.get_path()
             content_type = utils.content_type_guess(path)
 
-            if content_type == "application/x-cambalache-project":
+            if content_type in ["application/x-cambalache-project", "ar.xjuan.cambalache.project"]:
                 self.open_project(path)
-            elif content_type in ["application/x-gtk-builder", "application/x-glade"]:
+            elif content_type in ["application/x-gtk-builder", "application/x-glade", "org.gtk.gtk-builder", "org.gnome.glade"]:
                 self.import_file(path)
 
     def do_startup(self):
