@@ -1,4 +1,16 @@
+import os
+import sys
+
 VERSION = '@VERSION@'
 pkgdatadir = '@pkgdatadir@'
 merenguedir = '@merenguedir@'
 privatecambalachedir = '@privatecambalachedir@'
+
+
+if sys.platform == 'darwin' and 'BUNDLE_RES' in os.environ:
+    bundlepath = os.environ['BUNDLE_RES']
+    pkgdatadir = os.path.join(bundlepath, pkgdatadir.removeprefix('@prefix@/'))
+    merenguedir = os.path.join(bundlepath, merenguedir.removeprefix('@prefix@/'))
+    privatecambalachedir = os.path.join(bundlepath, privatecambalachedir.removeprefix('@prefix@/'))
+
+sys.path.insert(1, merenguedir)

@@ -24,6 +24,7 @@
 
 import os
 import gi
+import sys
 
 gi.require_version('GIRepository', '3.0')
 
@@ -33,6 +34,8 @@ from gi.repository import Gio
 
 resource = Gio.Resource.load(os.path.join(config.pkgdatadir, "app.gresource"))
 resource._register()
+
+sys.path.insert(1, config.merenguedir)
 
 repository = gi.Repository.get_default()
 repository.prepend_search_path(config.privatecambalachedir)

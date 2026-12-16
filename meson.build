@@ -14,15 +14,16 @@ fileformatversion = '1.0.0'
 
 python = import('python')
 python_bin = python.find_installation('python3')
-pkgdatadir = join_paths(get_option('prefix'), get_option('datadir'), 'cambalache')
-modulesdir = join_paths(get_option('prefix'), python_bin.get_install_dir())
+prefix = get_option('prefix')
+pkgdatadir = join_paths(prefix, get_option('datadir'), 'cambalache')
+modulesdir = join_paths(prefix, python_bin.get_install_dir())
 catalogsdir = join_paths(pkgdatadir, 'catalogs')
-localedir = join_paths(get_option('prefix'), get_option('localedir'))
+localedir = join_paths(prefix, get_option('localedir'))
 gnome = import('gnome')
 
 i18n = import('i18n')
-privatecambalachedir = join_paths(get_option('prefix'), get_option('libdir'), 'cambalache')
-privatecmb_catalog_gendir = join_paths(get_option('prefix'), get_option('libdir'), 'cmb_catalog_gen')
+privatecambalachedir = join_paths(prefix, get_option('libdir'), 'cambalache')
+privatecmb_catalog_gendir = join_paths(prefix, get_option('libdir'), 'cmb_catalog_gen')
 
 # Dependencies
 libxml2_dep = dependency('libxml-2.0', version: '>= 2.15.0')

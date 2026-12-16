@@ -10,6 +10,7 @@ gnome.compile_resources('cambalache',
 
 conf = configuration_data()
 conf.set('VERSION', meson.project_version())
+conf.set('prefix', prefix)
 conf.set('fileformatversion', fileformatversion)
 conf.set('pkgdatadir', pkgdatadir)
 conf.set('merenguedir', merenguedir)
