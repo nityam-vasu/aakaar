@@ -89,15 +89,25 @@ class CmbApplication(Adw.Application):
 
     def open_project(self, path, target_tk=None):
         window = None
+        first_empty = None
 
         for win in self.get_windows():
             if win.project and win.project.filename == path:
                 window = win
+                break
+            if first_empty is None and win.project is None:
+                first_empty = win
 
+        # Ensure we have a window
         if window is None:
-            window = self.add_new_window()
-            if path is not None:
-                window.open_project(path, target_tk=target_tk)
+            # Create new window if we could not find a window by path or an empty one
+            if first_empty is None:
+                window = self.add_new_window()
+            else:
+                window = first_empty
+
+        if path is not None:
+            window.open_project(path, target_tk=target_tk)
 
         window.present()
 
