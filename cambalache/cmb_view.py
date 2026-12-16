@@ -24,6 +24,7 @@
 #
 
 import os
+import sys
 import json
 import time
 import atexit
@@ -59,7 +60,12 @@ class CmbMerengueProcess(GObject.Object, MrgCommand):
     gresource_overlays = GObject.Property(type=str, flags=GObject.ParamFlags.READWRITE)
 
     def __init__(self, **kwargs):
-        self.__file = os.path.join(config.merenguedir, "merengue", "merengue")
+        # MacOS Application bundle binaries are not in bin/
+        if sys.platform == "darwin" and "BUNDLE_CONTENTS" in os.environ:
+            self.__file = os.path.join(os.environ["BUNDLE_CONTENTS"], "MacOS", "merengue")
+        else:
+            self.__file = os.path.join(config.merenguedir, "merengue", "merengue")
+
         self.__server_socket = None
         self.__pid = 0
 
