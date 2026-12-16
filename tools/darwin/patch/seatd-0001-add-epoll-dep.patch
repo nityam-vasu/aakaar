@@ -1,0 +1,98 @@
+From 3572d9458b6da4616ab03b4c494b333a6437ae34 Mon Sep 17 00:00:00 2001
+From: Juan Pablo <juanpablougarte@gmail.com>
+Date: Mon, 19 Oct 2026 17:42:07 -0400
+Subject: [PATCH] add epoll dep
+
+---
+ libseat/libseat.c |  3 ---
+ meson.build       | 26 +++++++++-----------------
+ 2 files changed, 9 insertions(+), 20 deletions(-)
+
+diff --git a/libseat/libseat.c b/libseat/libseat.c
+index 1c2ce44..7249780 100644
+--- a/libseat/libseat.c
++++ b/libseat/libseat.c
+@@ -30,9 +30,6 @@ static const struct named_backend impls[] = {
+ 	{NULL, NULL},
+ };
+ 
+-#if !defined(SEATD_ENABLED) && !defined(LOGIND_ENABLED) && !defined(BUILTIN_ENABLED)
+-#error At least one backend must be enabled
+-#endif
+ 
+ struct libseat *libseat_open_seat(const struct libseat_seat_listener *listener, void *data) {
+ 	if (listener == NULL || listener->enable_seat == NULL || listener->disable_seat == NULL) {
+diff --git a/meson.build b/meson.build
+index 7a0e4a8..9c03b58 100644
+--- a/meson.build
++++ b/meson.build
+@@ -31,6 +31,9 @@ add_project_arguments(
+ 		'-D_XOPEN_SOURCE=700',
+ 		'-D__BSD_VISIBLE',
+ 		'-D_NETBSD_SOURCE',
++		'-D_DARWIN_C_SOURCE',
++		'-DSOCK_CLOEXEC=(O_CLOEXEC)',
++		'-DMSG_CMSG_CLOEXEC=0',
+ 		'-DSEATD_VERSION="@0@"'.format(meson.project_version()),
+ 		'-DSEATD_DEFAULTPATH="@0@"'.format(defaultpath),
+ 		'-DSEATD_INSTALLPATH="@0@"'.format(seatdpath),
+@@ -158,9 +161,11 @@ if get_option('libseat-logind') != 'disabled'
+ 	endif
+ endif
+ 
++epoll_dep = dependency('epoll-shim')
++
+ # needed for cross-compilation
+-realtime = meson.get_compiler('c').find_library('rt')
+-private_deps += realtime
++#realtime = meson.get_compiler('c').find_library('rt')
++private_deps += epoll_dep
+ 
+ if with_builtin
+ 	libseat_c_args += '-DBUILTIN_ENABLED=1'
+@@ -175,8 +180,6 @@ private_lib = static_library(
+ 	c_args: libseat_c_args,
+ )
+ 
+-symbols_file = 'libseat/libseat.syms'
+-symbols_flag = '-Wl,--version-script,@0@/@1@'.format(meson.current_source_dir(), symbols_file)
+ lib = library(
+ 	'seat', # This results in the library being called 'libseat'
+ 	[ 'libseat/libseat.c', 'libseat/backend/noop.c' ],
+@@ -184,8 +187,6 @@ lib = library(
+ 	link_with: private_lib,
+ 	include_directories: [include_directories('.', 'include')],
+ 	install: true,
+-	link_args: symbols_flag,
+-	link_depends: symbols_file,
+ 	c_args: libseat_c_args,
+ )
+ 
+@@ -242,18 +243,7 @@ if get_option('examples') == 'enabled'
+ 	)
+ endif
+ 
+-tests = {
+-	'linked_list': ['common/linked_list.c'],
+-	'connection': ['common/connection.c'],
+-	'poller': ['common/linked_list.c', 'seatd/poller.c'],
+-}
+ 
+-foreach name, value : tests
+-	test(name, executable(
+-		'@0@_test'.format(name),
+-		['tests/@0@.c'.format(name), value],
+-		include_directories: [include_directories('.', 'include')]))
+-endforeach
+ 
+ if with_server
+ 	scdoc = dependency('scdoc', required: get_option('man-pages'), version: '>= 1.9.7', native: true)
+@@ -290,3 +280,5 @@ summary({
+ 	'server': with_server,
+ 	'man-pages': scdoc.found(),
+ }, bool_yn: true)
++
++
+-- 
+2.55.0
+

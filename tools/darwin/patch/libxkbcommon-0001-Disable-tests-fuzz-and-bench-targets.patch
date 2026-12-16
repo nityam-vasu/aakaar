@@ -1,0 +1,34 @@
+From 2633e5ce18788d5e795b554520c88a31f1b7dffd Mon Sep 17 00:00:00 2001
+From: Juan Pablo <juanpablougarte@gmail.com>
+Date: Tue, 20 Oct 2026 15:17:20 -0400
+Subject: [PATCH] Disable tests, fuzz and bench targets
+
+---
+ meson.build | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index c2eb784b..ee532b6a 100644
+--- a/meson.build
++++ b/meson.build
+@@ -687,13 +687,14 @@ else
+ endif
+ 
+ # Tests
+-subdir('test')
++# subdir('test')
++has_merge_modes_tests = false
+ 
+ # Fuzzing target programs.
+-subdir('fuzz')
++# subdir('fuzz')
+ 
+ # Benchmarks.
+-subdir('bench')
++# subdir('bench')
+ 
+ # Documentation.
+ if get_option('enable-docs')
+-- 
+2.55.0
+

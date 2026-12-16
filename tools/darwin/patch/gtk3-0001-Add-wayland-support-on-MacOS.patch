@@ -1,0 +1,198 @@
+From c931cd17f7842abb40fd485c6069d5be2265c0ac Mon Sep 17 00:00:00 2001
+From: Juan Pablo Ugarte <juanpablougarte@gmail.com>
+Date: Thu, 3 Dec 2026 10:58:58 -0500
+Subject: [PATCH] Add wayland support on MacOS
+
+---
+ gdk/wayland/gdkapplaunchcontext-wayland.c | 16 +++++++++++++++-
+ gdk/wayland/gdkdisplay-wayland.c          |  5 +++++
+ gdk/wayland/gdkglcontext-wayland.h        |  1 +
+ gtk/gtksettings.c                         |  4 +++-
+ gtk/inspector/general.c                   |  1 +
+ gtk/meson.build                           |  7 ++++---
+ meson.build                               |  6 +++---
+ 7 files changed, 32 insertions(+), 8 deletions(-)
+
+diff --git a/gdk/wayland/gdkapplaunchcontext-wayland.c b/gdk/wayland/gdkapplaunchcontext-wayland.c
+index 340a037..baca049 100644
+--- a/gdk/wayland/gdkapplaunchcontext-wayland.c
++++ b/gdk/wayland/gdkapplaunchcontext-wayland.c
+@@ -21,11 +21,15 @@
+ #include <unistd.h>
+ 
+ #include <glib.h>
++
++#include "gdkapplaunchcontextprivate.h"
++
++#ifdef HAVE_GIO_GDESKTOPAPPINFO
++
+ #include <gio/gdesktopappinfo.h>
+ 
+ #include "gdkwayland.h"
+ #include "gdkprivate-wayland.h"
+-#include "gdkapplaunchcontextprivate.h"
+ #include "gdkscreen.h"
+ #include "gdkinternals.h"
+ #include "gdkintl.h"
+@@ -161,3 +165,13 @@ _gdk_wayland_display_get_app_launch_context (GdkDisplay *display)
+ 
+   return ctx;
+ }
++
++#else
++
++GdkAppLaunchContext *
++_gdk_wayland_display_get_app_launch_context (G_GNUC_UNUSED GdkDisplay *display)
++{
++  return NULL;
++}
++
++#endif /* HAVE_GIO_GDESKTOPAPPINFO */
+diff --git a/gdk/wayland/gdkdisplay-wayland.c b/gdk/wayland/gdkdisplay-wayland.c
+index 75645ab..39d433f 100644
+--- a/gdk/wayland/gdkdisplay-wayland.c
++++ b/gdk/wayland/gdkdisplay-wayland.c
+@@ -1358,7 +1358,12 @@ open_shared_memory (void)
+ 
+           sprintf (name, "/gdk-wayland-%x", g_random_int ());
+ 
++#ifdef __APPLE__
++          ret = shm_open (name, O_CREAT | O_EXCL | O_RDWR, 0600);
++          fcntl (ret, F_SETFD, FD_CLOEXEC);
++#else
+           ret = shm_open (name, O_CREAT | O_EXCL | O_RDWR | O_CLOEXEC, 0600);
++#endif
+ 
+           if (ret >= 0)
+             shm_unlink (name);
+diff --git a/gdk/wayland/gdkglcontext-wayland.h b/gdk/wayland/gdkglcontext-wayland.h
+index acc8832..0e24dde 100644
+--- a/gdk/wayland/gdkglcontext-wayland.h
++++ b/gdk/wayland/gdkglcontext-wayland.h
+@@ -29,6 +29,7 @@
+ #include "gdkinternals.h"
+ #include "gdkmain.h"
+ 
++#include <wayland-egl.h>
+ #include <epoxy/egl.h>
+ 
+ G_BEGIN_DECLS
+diff --git a/gtk/gtksettings.c b/gtk/gtksettings.c
+index 22b1420..b2d5461 100644
+--- a/gtk/gtksettings.c
++++ b/gtk/gtksettings.c
+@@ -41,8 +41,10 @@
+ 
+ #ifdef GDK_WINDOWING_WAYLAND
+ #include "wayland/gdkwayland.h"
++#ifndef __APPLE__
+ #include <pango/pangofc-fontmap.h>
+ #endif
++#endif
+ 
+ #ifdef GDK_WINDOWING_BROADWAY
+ #include "broadway/gdkbroadway.h"
+@@ -3166,7 +3168,7 @@ settings_update_font_options (GtkSettings *settings)
+ static gboolean
+ settings_update_fontconfig (GtkSettings *settings)
+ {
+-#if defined(GDK_WINDOWING_X11) || defined(GDK_WINDOWING_WAYLAND)
++#if defined(GDK_WINDOWING_X11) || (defined(GDK_WINDOWING_WAYLAND) && !defined(__APPLE__))
+   static guint    last_update_timestamp;
+   static gboolean last_update_needed;
+ 
+diff --git a/gtk/inspector/general.c b/gtk/inspector/general.c
+index a3a3419..f448bca 100644
+--- a/gtk/inspector/general.c
++++ b/gtk/inspector/general.c
+@@ -48,6 +48,7 @@
+ 
+ #ifdef GDK_WINDOWING_WAYLAND
+ #include "wayland/gdkwayland.h"
++#include <wayland-egl.h>
+ #include <epoxy/egl.h>
+ #endif
+ 
+diff --git a/gtk/meson.build b/gtk/meson.build
+index ea866d8..1a96a37 100644
+--- a/gtk/meson.build
++++ b/gtk/meson.build
+@@ -838,7 +838,6 @@ gtk_deps = [
+   platform_gio_dep,
+   pangocairo_dep,
+   pango_dep,
+-  pangoft_dep,
+   harfbuzz_dep,
+   fribidi_dep,
+   cairogobj_dep,
+@@ -913,9 +912,12 @@ endif
+ # So we don't add these twice
+ if x11_enabled or wayland_enabled
+   gtk_sources += gtk_use_wayland_or_x11_sources
++if pangoft_dep.found()
+   gtk_deps += pangoft_dep
+ endif
+ 
++endif
++
+ if not (x11_enabled or win32_enabled or quartz_enabled)
+   gtk_sources += gtk_stub_sources
+ endif
+@@ -1001,7 +1003,6 @@ if build_gir
+     gtktypebuiltins_h,
+     gtkversion,
+   ]
+-
+   gtk_gir_includes = [gdk_gir[0], 'Atk-1.0']
+   gtk_gir_extra_args = gir_args + ['-DGTK_COMPILATION',
+                                    '--c-include=gtk/gtk-a11y.h']
+@@ -1020,7 +1021,7 @@ if build_gir
+                                includes: gtk_gir_includes,
+                                header: 'gtk/gtk.h',
+                                install: true,
+-                               dependencies: gdk_gir_dep,
++                               dependencies: [gdk_gir_dep, atk_dep],
+                                extra_args: gtk_gir_extra_args)
+   gtk_dep_sources += gtk_gir
+ endif
+diff --git a/meson.build b/meson.build
+index ed3e34a..4b16e53 100644
+--- a/meson.build
++++ b/meson.build
+@@ -157,7 +157,6 @@ endif
+ os_unix = not os_win32
+ 
+ if os_darwin
+-  wayland_enabled = false
+   x11_enabled = false
+ else
+   quartz_enabled = false
+@@ -221,6 +220,7 @@ check_headers = [
+   'sys/time.h',
+   'sys/types.h',
+   'unistd.h',
++  'gio/gdesktopappinfo.h',
+ ]
+ 
+ foreach h : check_headers
+@@ -404,7 +404,7 @@ fribidi_dep    = dependency('fribidi', version: fribidi_req,
+                             fallback : ['fribidi', 'libfribidi_dep'])
+ 
+ # Require PangoFT2 if on X11 or wayland
+-require_pangoft2 = wayland_enabled or x11_enabled
++require_pangoft2 = (wayland_enabled or x11_enabled) and not os_darwin
+ if require_pangoft2
+   pangoft_dep    = dependency('pangoft2', fallback : ['pango', 'libpangoft2_dep'])
+ else
+@@ -936,7 +936,7 @@ pkgconf.set('GTK_PACKAGES', gtk_packages)
+ pc_gdk_extra_libs += cairo_libs
+ 
+ gtk_private_packages = atk_pkgs + wayland_pkgs + ['epoxy', epoxy_req, 'fribidi', fribidi_req]
+-if wayland_enabled or x11_enabled
++if (wayland_enabled or x11_enabled) and pangoft_dep.found()
+   gtk_private_packages += ['pangoft2']
+ endif
+ gtk_private_packages += gio_packages
+-- 
+2.54.0 (Apple Git-157)
+

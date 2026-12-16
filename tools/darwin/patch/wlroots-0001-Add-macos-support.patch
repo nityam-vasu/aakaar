@@ -1,0 +1,73 @@
+From 0d44e87a5a5049b0f85e5d31f7c477551f3e2aac Mon Sep 17 00:00:00 2001
+From: Juan Pablo <juanpablougarte@gmail.com>
+Date: Tue, 27 Oct 2026 16:33:45 -0400
+Subject: [PATCH] Add macos support
+
+---
+ macsymbols.txt    | 1 +
+ meson.build       | 7 ++-----
+ types/meson.build | 2 +-
+ 3 files changed, 4 insertions(+), 6 deletions(-)
+ create mode 100644 macsymbols.txt
+
+diff --git a/macsymbols.txt b/macsymbols.txt
+new file mode 100644
+index 00000000..a517939f
+--- /dev/null
++++ b/macsymbols.txt
+@@ -0,0 +1 @@
++_wlr*
+\ No newline at end of file
+diff --git a/meson.build b/meson.build
+index 41ce1ea2..b5384354 100644
+--- a/meson.build
++++ b/meson.build
+@@ -121,7 +121,6 @@ pixman = dependency('pixman-1',
+ 	default_options: ['werror=false'],
+ )
+ math = cc.find_library('m')
+-rt = cc.find_library('rt')
+ 
+ wlr_files = []
+ wlr_deps = [
+@@ -130,7 +129,6 @@ wlr_deps = [
+ 	xkbcommon,
+ 	pixman,
+ 	math,
+-	rt,
+ ]
+ 
+ subdir('protocol')
+@@ -140,14 +138,13 @@ subdir('backend')
+ subdir('types')
+ subdir('util')
+ subdir('xcursor')
+-subdir('xwayland')
+ 
+ subdir('include')
+ 
+ wlr_inc = include_directories('include')
+ 
+-symbols_file = 'wlroots.syms'
+-symbols_flag = '-Wl,--version-script,@0@/@1@'.format(meson.current_source_dir(), symbols_file)
++symbols_file = 'macsymbols.txt'
++symbols_flag = '-Wl,-exported_symbols_list,@0@/@1@'.format(meson.current_source_dir(), symbols_file)
+ lib_wlr = library(
+ 	versioned_name, wlr_files,
+ 	dependencies: wlr_deps,
+diff --git a/types/meson.build b/types/meson.build
+index 26958f04..a7c1935a 100644
+--- a/types/meson.build
++++ b/types/meson.build
+@@ -46,7 +46,7 @@ wlr_files += files(
+ 	'wlr_cursor_shape_v1.c',
+ 	'wlr_damage_ring.c',
+ 	'wlr_data_control_v1.c',
+-	'wlr_drm.c',
++#	'wlr_drm.c',
+ 	'wlr_export_dmabuf_v1.c',
+ 	'wlr_ext_data_control_v1.c',
+ 	'wlr_ext_foreign_toplevel_list_v1.c',
+-- 
+2.55.0
+

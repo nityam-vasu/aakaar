@@ -1,0 +1,35 @@
+From be90fc1e01809e253267aabb74964b6d10da4df5 Mon Sep 17 00:00:00 2001
+From: Juan Pablo Ugarte <juanpablougarte@gmail.com>
+Date: Thu, 3 Dec 2026 11:44:17 -0500
+Subject: [PATCH] meson: enable gallium driver and wayland platform on MacOS
+
+Allow building gallium driver and wayland platform on drawin hosts.
+---
+ meson.build | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index a937c552454..65dbc003454 100644
+--- a/meson.build
++++ b/meson.build
+@@ -373,7 +373,7 @@ if with_virtio_vk
+ endif
+ 
+ with_dri = false
+-if with_gallium and (system_has_kms_drm or (with_gallium_zink and (freedreno_kmds.contains('kgsl') or host_machine.system() == 'darwin')))
++if with_gallium and (system_has_kms_drm or freedreno_kmds.contains('kgsl') or host_machine.system() == 'darwin')
+   _glx = get_option('glx')
+   _egl = get_option('egl')
+   if _glx == 'dri' or _egl.enabled() or (_glx == 'disabled' and _egl.allowed())
+@@ -493,7 +493,7 @@ if _platforms.contains('auto')
+   elif host_machine.system() == 'windows'
+     _platforms = ['windows']
+   elif host_machine.system() == 'darwin'
+-    _platforms = ['x11', 'macos']
++    _platforms = ['x11', 'macos', 'wayland']
+   else
+     error('Unknown OS @0@. Please pass -Dplatforms to set platforms. Patches gladly accepted to fix this.'.format(
+           host_machine.system()))
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,205 @@
+From 63f8edbf41d1b461bf33f7cd44328b05572c02f3 Mon Sep 17 00:00:00 2001
+From: Juan Pablo Ugarte <juanpablougarte@gmail.com>
+Date: Wed, 2 Dec 2026 13:20:57 -0500
+Subject: [PATCH] Add wayland support on MacOS
+
+---
+ gdk/gdkdisplay.c                          |  3 +++
+ gdk/wayland/gdkapplaunchcontext-wayland.c | 12 ++++++++++++
+ gdk/wayland/gdkshm.c                      |  6 +++++-
+ gtk/a11y/gtkatspicontext.c                |  4 ++--
+ gtk/gtksettings.c                         |  4 +++-
+ gtk/gtkwindowcontrols.c                   |  3 ++-
+ gtk/meson.build                           |  2 +-
+ meson.build                               |  8 ++++----
+ 8 files changed, 32 insertions(+), 10 deletions(-)
+
+diff --git a/gdk/gdkdisplay.c b/gdk/gdkdisplay.c
+index 5a287b7c5e..a43941dd3e 100644
+--- a/gdk/gdkdisplay.c
++++ b/gdk/gdkdisplay.c
+@@ -44,6 +44,9 @@
+ #include "gdkvulkancontextprivate.h"
+ 
+ #ifdef HAVE_EGL
++#ifdef GDK_WINDOWING_WAYLAND
++#include <wayland-egl.h>
++#endif
+ #include <epoxy/egl.h>
+ #endif
+ 
+diff --git a/gdk/wayland/gdkapplaunchcontext-wayland.c b/gdk/wayland/gdkapplaunchcontext-wayland.c
+index d114833fa5..c8b76507de 100644
+--- a/gdk/wayland/gdkapplaunchcontext-wayland.c
++++ b/gdk/wayland/gdkapplaunchcontext-wayland.c
+@@ -19,6 +19,8 @@
+ 
+ #include "gdkapplaunchcontext-wayland.h"
+ 
++#ifdef HAVE_DESKTOP_APP_INFO
++
+ #include <string.h>
+ #include <unistd.h>
+ 
+@@ -211,3 +213,13 @@ gdk_wayland_display_get_app_launch_context (GdkDisplay *display)
+ 
+   return ctx;
+ }
++
++#else
++
++GdkAppLaunchContext *
++gdk_wayland_display_get_app_launch_context (G_GNUC_UNUSED GdkDisplay *display)
++{
++  return NULL;
++}
++
++#endif /* HAVE_DESKTOP_APP_INFO */
+diff --git a/gdk/wayland/gdkshm.c b/gdk/wayland/gdkshm.c
+index 3a081eb83b..7ecc7fab9a 100644
+--- a/gdk/wayland/gdkshm.c
++++ b/gdk/wayland/gdkshm.c
+@@ -83,8 +83,12 @@ open_shared_memory (void)
+ 
+           sprintf (name, "/gdk-wayland-%x", g_random_int ());
+ 
++#ifdef __APPLE__
++          ret = shm_open (name, O_CREAT | O_EXCL | O_RDWR, 0600);
++          fcntl (ret, F_SETFD, FD_CLOEXEC);
++#else
+           ret = shm_open (name, O_CREAT | O_EXCL | O_RDWR | O_CLOEXEC, 0600);
+-
++#endif
+           if (ret >= 0)
+             shm_unlink (name);
+           else if (errno == EEXIST)
+diff --git a/gtk/a11y/gtkatspicontext.c b/gtk/a11y/gtkatspicontext.c
+index 865bb1536d..8678d55110 100644
+--- a/gtk/a11y/gtkatspicontext.c
++++ b/gtk/a11y/gtkatspicontext.c
+@@ -1863,7 +1863,7 @@ G_GNUC_END_IGNORE_DEPRECATIONS
+ 
+ #endif
+ 
+-#if defined(GDK_WINDOWING_WAYLAND) || defined(GDK_WINDOWING_X11)
++#if (defined(GDK_WINDOWING_WAYLAND) && !defined(__APPLE__)) || defined(GDK_WINDOWING_X11)
+ static char *
+ get_bus_address_dbus (GdkDisplay *display)
+ {
+@@ -1934,7 +1934,7 @@ get_bus_address (GdkDisplay *display)
+       goto out;
+     }
+ 
+-#if defined(GDK_WINDOWING_WAYLAND)
++#if defined(GDK_WINDOWING_WAYLAND) && !defined(__APPLE__)
+   if (bus_address == NULL)
+     {
+       if (GDK_IS_WAYLAND_DISPLAY (display))
+diff --git a/gtk/gtksettings.c b/gtk/gtksettings.c
+index 3bd5ce5f43..81ed208659 100644
+--- a/gtk/gtksettings.c
++++ b/gtk/gtksettings.c
+@@ -41,8 +41,10 @@
+ 
+ #ifdef GDK_WINDOWING_WAYLAND
+ #include "wayland/gdkwayland.h"
++#ifndef __APPLE__
+ #include <pango/pangofc-fontmap.h>
+ #endif
++#endif
+ 
+ #ifdef GDK_WINDOWING_BROADWAY
+ #include "broadway/gdkbroadway.h"
+@@ -1653,7 +1655,7 @@ settings_update_font_options (GtkSettings *settings)
+ static gboolean
+ settings_update_fontconfig (GtkSettings *settings)
+ {
+-#if defined(GDK_WINDOWING_X11) || defined(GDK_WINDOWING_WAYLAND)
++#if defined(GDK_WINDOWING_X11) || (defined(GDK_WINDOWING_WAYLAND) && !defined(__APPLE__))
+   static guint    last_update_timestamp;
+   static gboolean last_update_needed;
+ 
+diff --git a/gtk/gtkwindowcontrols.c b/gtk/gtkwindowcontrols.c
+index 64ab37bbbf..4f13d60d5e 100644
+--- a/gtk/gtkwindowcontrols.c
++++ b/gtk/gtkwindowcontrols.c
+@@ -34,6 +34,7 @@
+ 
+ #ifdef GDK_WINDOWING_MACOS
+ #include "gtkwindowbuttonsquartzprivate.h"
++#include "gdk/macos/gdkmacosdisplay-private.h"
+ #endif
+ 
+ /**
+@@ -270,7 +271,7 @@ update_window_buttons (GtkWindowControls *self)
+     }
+ 
+ #ifdef GDK_WINDOWING_MACOS
+-  if (self->use_native_controls)
++  if (self->use_native_controls && GDK_IS_MACOS_DISPLAY (gtk_widget_get_display (widget)))
+     {
+       if (GTK_IS_WINDOW_BUTTONS_QUARTZ (gtk_widget_get_first_child (widget)))
+         return;
+diff --git a/gtk/meson.build b/gtk/meson.build
+index ab718b04df..c675529b29 100644
+--- a/gtk/meson.build
++++ b/gtk/meson.build
+@@ -1107,7 +1107,7 @@ if build_gir
+     includes: gdk_gir_inc,
+     header: 'gdk/gdk.h',
+     install: true,
+-    dependencies: libgdk_dep,
++    dependencies: [libgdk_dep, gdk_deps],
+     extra_args: gir_args,
+     fatal_warnings: false,
+   )
+diff --git a/meson.build b/meson.build
+index 274e44750f..29a53df4ff 100644
+--- a/meson.build
++++ b/meson.build
+@@ -156,7 +156,6 @@ endif
+ os_unix = not os_win32
+ 
+ if os_darwin
+-  wayland_enabled = false
+   x11_enabled = false
+ else
+   macos_enabled = false
+@@ -471,7 +470,7 @@ hb_subset_dep  = dependency('harfbuzz-subset', version: harfbuzz_req)
+ 
+ # Require PangoFT2 if on X11 or wayland
+ pangoft_dep    = dependency('pangoft2', version: pango_req,
+-                            required: wayland_enabled or x11_enabled)
++                            required: not os_darwin and (wayland_enabled or x11_enabled))
+ 
+ if win32_enabled
+   # for GTK_IM_CONTEXT_IME
+@@ -480,7 +479,7 @@ endif
+ 
+ pangocairo_dep    = dependency('pangocairo', version: pango_req)
+ pixbuf_dep        = dependency('gdk-pixbuf-2.0', version: gdk_pixbuf_req,
+-                               default_options: ['png=enabled', 'jpeg=enabled', 'gif=enabled', 'glycin=disabled', 'builtin_loaders=all', 'man=false', 'documentation=false'])
++                               default_options: ['png=enabled', 'jpeg=enabled', 'gif=enabled', 'glycin=disabled', 'builtin_loaders=all', 'man=false', 'documentation=false', 'relocatable=true'])
+ png_dep           = dependency('libpng', 'png')
+ tiff_dep          = dependency('libtiff-4', 'tiff')
+ jpeg_dep          = dependency('libjpeg', 'jpeg')
+@@ -515,7 +514,7 @@ fontconfig_dep = [] # only used in x11 backend
+ if os_win32
+   platform_gio_dep = giowin32_dep
+ endif
+-if os_unix
++if os_unix or os_darwin
+   platform_gio_dep = giounix_dep
+ endif
+ 
+@@ -733,6 +732,7 @@ endif
+ 
+ cdata.set('HAVE_DMABUF', cc.has_header('linux/dma-buf.h'))
+ cdata.set('HAVE_UDMABUF', cc.has_header('linux/udmabuf.h'))
++cdata.set('HAVE_DESKTOP_APP_INFO', cc.has_header('gio/gdesktopappinfo.h'))
+ 
+ cloudproviders_dep = dependency('cloudproviders',
+   required: get_option('cloudproviders'),
+-- 
+2.54.0 (Apple Git-157)
+

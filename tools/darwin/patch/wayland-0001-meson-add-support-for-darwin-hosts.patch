@@ -1,0 +1,87 @@
+From 7db19694dcb29d9063759148830519336e3e25b8 Mon Sep 17 00:00:00 2001
+From: Juan Pablo Ugarte <juanpablougarte@gmail.com>
+Date: Thu, 3 Dec 2026 11:51:30 -0500
+Subject: [PATCH] meson: add support for darwin hosts
+
+Define LOCAL_PEERCRED and _DARWIN_C_SOURCE C flags and use epoll-shim for
+darwin hosts.
+
+os: Define missing itimerspec struct on darwin
+---
+ git-blame-ignore-revs |  5 ++++-
+ meson.build           |  6 +++++-
+ src/wayland-os.h      | 15 +++++++++++++++
+ 3 files changed, 24 insertions(+), 2 deletions(-)
+ mode change 120000 => 100644 git-blame-ignore-revs
+
+diff --git a/git-blame-ignore-revs b/git-blame-ignore-revs
+deleted file mode 120000
+index c17c5dd..0000000
+--- a/git-blame-ignore-revs
++++ /dev/null
+@@ -1 +0,0 @@
+-.git-blame-ignore-revs
+\ No newline at end of file
+diff --git a/git-blame-ignore-revs b/git-blame-ignore-revs
+new file mode 100644
+index 0000000..311e3e0
+--- /dev/null
++++ b/git-blame-ignore-revs
+@@ -0,0 +1,4 @@
++# Use the following command to ignore the following commits in git blame:
++#     git config blame.ignoreRevsFile .git-blame-ignore-revs
++
++77b9eb76369e27142b8be296b5f2eb1ca466272a # protocol: reindent wayland.xml
+diff --git a/meson.build b/meson.build
+index 6f10034..a03fea9 100644
+--- a/meson.build
++++ b/meson.build
+@@ -23,6 +23,10 @@ cc_args = []
+ if host_machine.system() not in ['freebsd', 'openbsd']
+ 	cc_args += ['-D_POSIX_C_SOURCE=200809L']
+ endif
++if host_machine.system() == 'darwin'
++	cc_args += ['-DLOCAL_PEERCRED', '-D_DARWIN_C_SOURCE']
++endif
++
+ add_project_arguments(cc_args, language: 'c')
+ 
+ compiler_flags = [
+@@ -75,7 +79,7 @@ endif
+ config_h.set10('HAVE_BROKEN_MSG_CMSG_CLOEXEC', have_broken_msg_cmsg_cloexec)
+ 
+ if get_option('libraries')
+-	if host_machine.system() in ['freebsd', 'openbsd']
++	if host_machine.system() in ['freebsd', 'openbsd', 'darwin']
+ 		# When building for FreeBSD, epoll(7) is provided by a userspace
+ 		# wrapper around kqueue(2).
+ 		epoll_dep = dependency('epoll-shim')
+diff --git a/src/wayland-os.h b/src/wayland-os.h
+index 42e2800..3bdd293 100644
+--- a/src/wayland-os.h
++++ b/src/wayland-os.h
+@@ -55,6 +55,21 @@ wl_os_mremap_maymove(int fd, void *old_data, ssize_t *old_size,
+ 		     ssize_t new_size, int prot, int flags);
+ 
+ 
++/*
++ * Declare missing struct for epoll-shim, this is part of POSIX 2008 but
++ * MacOS 27 is currently POSIX 2001
++ *
++ * For more details see: https://github.com/jiixyj/epoll-shim/issues/44
++ */
++#if defined(_POSIX_VERSION) && _POSIX_VERSION < 200809L
++
++struct itimerspec {
++	struct timespec it_interval;	/* timer period */
++	struct timespec it_value;	/* timer expiration */
++};
++
++#endif
++
+ /*
+  * The following are for wayland-os.c and the unit tests.
+  * Do not use them elsewhere.
+-- 
+2.54.0 (Apple Git-157)
+
