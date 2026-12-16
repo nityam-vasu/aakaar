@@ -31,12 +31,8 @@ import locale
 import gettext
 import builtins
 
-pkgdatadir = '@pkgdatadir@'
-merenguedir = '@merenguedir@'
 localedir = '@localedir@'
 
-sys.path.insert(1, pkgdatadir)
-sys.path.insert(1, merenguedir)
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 # Setup for GtkBuilder
