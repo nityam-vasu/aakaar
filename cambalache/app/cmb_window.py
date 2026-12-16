@@ -1365,17 +1365,6 @@ class CmbWindow(Adw.ApplicationWindow):
         self.project.db_move_to_fs(filename)
         Gtk.show_uri(self, f"file://{filename}", Gdk.CURRENT_TIME)
 
-    def __populate_supporters(self, about):
-        gbytes = Gio.resources_lookup_data("/ar/xjuan/Cambalache/app/SUPPORTERS.md", Gio.ResourceLookupFlags.NONE)
-        supporters = gbytes.get_data().decode("UTF-8").splitlines()
-        sponsors = []
-
-        for name in supporters:
-            if name.startswith(" - "):
-                sponsors.append(name[3:])
-
-        about.add_credit_section(_("Supporters"), sponsors)
-
     def __update_translators(self, about):
         lang_country, encoding = locale.getlocale()
         lang = lang_country.split("_")[0]
@@ -1403,15 +1392,25 @@ class CmbWindow(Adw.ApplicationWindow):
     def _on_about_activate(self, action, data):
         about = Adw.AboutDialog.new_from_appdata("/ar/xjuan/Cambalache/app/metainfo.xml", config.VERSION)
 
+        # Artists
         about.props.artists = [
             "Franco Dodorico",
-            "Juan Pablo Ugarte",
+            "Juan Pablo Ugarte", # Not really!
         ]
         about.props.copyright = f"© 2020-{date.today().year} Juan Pablo Ugarte"
         about.props.license_type = Gtk.License.LGPL_2_1_ONLY
 
         self.__update_translators(about)
-        self.__populate_supporters(about)
+
+        # Sponsors
+        about.add_credit_section(_("Sponsors"), [
+            "The Document Foundation"
+        ])
+
+        # Supporters
+        gbytes = Gio.resources_lookup_data("/ar/xjuan/Cambalache/app/SUPPORTERS.md", Gio.ResourceLookupFlags.NONE)
+        supporters = [ name[3:] for name in gbytes.get_data().decode("UTF-8").splitlines() if name.startswith(" - ")]
+        about.add_credit_section(_("Supporters"), supporters)
 
         about.present(self)
 
