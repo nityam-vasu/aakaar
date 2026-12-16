@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>cambalache</string>
+	<key>CFBundleGetInfoString</key>
+	<string>1.2.0, (C) 2020-2026 Juan Pablo Ugarte https://gitlab.gnome.org/jpu/cambalache</string>
+	<key>CFBundleIdentifier</key>
+	<string>ar.xjuan.Cambalache</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.2</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>1.2.0</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>MacOSX</string>
+	</array>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright 2020 - 2026 Juan Pablo Ugarte, GNU Lesser General Public License, version 2.1 only.</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26</string>
+	<key>CambalacheLauncherScript</key>
+	<string>cambalache.py</string>
+	<key>MerengueLauncherScript</key>
+	<string>merengue.py</string>
+	<key>CFBundleIconFile</key>
+	<string>cambalache.icns</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+</dict>
+</plist>

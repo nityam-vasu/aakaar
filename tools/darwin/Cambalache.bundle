@@ -1,0 +1,36 @@
+<?xml version="1.0" standalone="no"?>
+<app-bundle>
+
+  <meta>
+    <prefix name="default">${env:VIRTUAL_ENV}</prefix>
+    <destination overwrite="yes">${env:BUILD_DIR}</destination>
+    <run-install-name-tool/>
+    <gtk>gtk4</gtk>
+  </meta>
+
+  <plist>${project}/Info.plist</plist>
+  <entitlements>${project}/cambalache-entitlements.plist</entitlements>
+  
+  <main-binary>${prefix}/bin/cambalache-bin</main-binary>
+  <binary dest="${bundle}/Contents/MacOS">${prefix}/bin/merengue</binary>
+
+  <binary recurse="True">${prefix}/lib</binary>
+ 
+  <gir>${prefix}/share/gir-1.0/*.gir</gir>
+
+  <translations name="gtk40">${prefix}/share/locale</translations> 
+  
+  <data dest="${bundle}/Contents/Resources">${prefix}/share/cambalache/cambalache.py</data>
+  <data dest="${bundle}/Contents/Resources">${prefix}/share/cambalache/merengue.py</data>
+  <data recurse="True">${prefix}/lib/python3.14/*.py</data>
+  <data>${prefix}/share/cambalache</data>
+  <data>${prefix}/share/gtksourceview-5</data>
+  <data>${prefix}/share/glib-2.0/schemas</data>
+  <data>${prefix}/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache</data>
+  <data>${prefix}/share/icons</data>
+
+  <data dest="${bundle}/Contents/Resources">
+    ${project}/cambalache.icns
+  </data>
+
+  </app-bundle>
