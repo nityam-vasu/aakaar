@@ -1400,7 +1400,7 @@ class CmbWindow(Adw.ApplicationWindow):
         CmbAgentDialog(project_folder=folder).present(self)
 
     def _on_about_activate(self, action, data):
-        about = Adw.AboutDialog.new_from_appdata("/io/github/nityam_vasu/Aakaar/app/metainfo.xml", config.VERSION)
+        about = Adw.AboutDialog.new_from_appdata("/io/github/nityam_vasu/Aakaar/app/metainfo.xml", config.VERSION.split()[0])
         about.props.version = config.VERSION
 
         about.props.artists = [

@@ -9,7 +9,7 @@ gnome.compile_resources('aakaar',
 )
 
 conf = configuration_data()
-conf.set('VERSION', meson.project_version())
+conf.set('VERSION', app_version)
 conf.set('fileformatversion', fileformatversion)
 conf.set('pkgdatadir', pkgdatadir)
 conf.set('merenguedir', merenguedir)

@@ -22,6 +22,7 @@
 #
 
 import os
+import re
 import gi
 import sys
 import stat
@@ -121,7 +122,11 @@ def get_version():
 
     meson.close()
 
-    return (version, fileformatversion)
+    # The stage is the default of the meson option
+    with open(os.path.join(basedir, "meson.options")) as options:
+        stage = re.search(r"option\('stage'.*value: '(\w+)'", options.read()).group(1)
+
+    return (f"{version} {stage}", fileformatversion)
 
 
 def run_meson():

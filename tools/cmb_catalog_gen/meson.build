@@ -1,7 +1,7 @@
 moduledir = join_paths(modulesdir, 'cmb_catalog_gen')
 
 conf = configuration_data()
-conf.set('VERSION', meson.project_version())
+conf.set('VERSION', app_version)
 conf.set('PYTHON', python_bin.full_path())
 conf.set('localedir', localedir)
 conf.set('pkgdatadir', pkgdatadir)

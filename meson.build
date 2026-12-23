@@ -1,6 +1,6 @@
 project(
     'aakaar', 'c',
-    version: '1.3.0',
+    version: '0.1',
     meson_version: '>= 1.1.0',
     default_options: [
         'c_std=c11',
@@ -8,6 +8,9 @@ project(
         'werror=true',
     ],
 )
+
+# Shown to the user, for example "0.1 Dev"
+app_version = '@0@ @1@'.format(meson.project_version(), get_option('stage'))
 
 # File format version follows app version and only changes when there is a
 # change that prevents older versions to load it.
