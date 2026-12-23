@@ -4,7 +4,7 @@ Feasibility study and design for an MCP (Model Context Protocol) server in Aakaa
 agents can connect and build UIs directly from user specifications.
 
 Status: **server implemented 2026-12-23** (A8-01…A8-10, A8-12, A8-13).
-Live in-app mode (A8-11) is not built. To use it, see §11; §5 is the
+Reload-on-change in the app (A8-14) is not built yet. To use it, see §11; §5 is the
 original design, §12 lists what the implementation does differently.
 
 ## 1. Goal

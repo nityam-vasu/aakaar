@@ -404,7 +404,7 @@ class CmbWindow(Adw.ApplicationWindow):
         if device and bool(device.props.modifier_state & Gdk.ModifierType.ALT_MASK):
             if obj:
                 parent_id = obj.object_id if isinstance(obj, CmbObject) else None
-                self.project.add_object(obj.ui_id, info.type_id, None, parent_id)
+                self._add_object(obj.ui_id, info.type_id, None, parent_id)
                 return
 
         # Windows and non widgets do not need a parent
@@ -414,7 +414,7 @@ class CmbWindow(Adw.ApplicationWindow):
             self.__update_action_add_object()
         elif obj:
             # Create toplevel object/window
-            self.project.add_object(obj.ui_id, info.type_id)
+            self._add_object(obj.ui_id, info.type_id)
 
     @Gtk.Template.Callback("on_type_chooser_chooser_popup")
     def __on_type_chooser_chooser_popup(self, chooser, popup):
@@ -429,7 +429,7 @@ class CmbWindow(Adw.ApplicationWindow):
         info = self.type_chooser.selected_type
 
         if info is not None:
-            self.project.add_object(ui_id, info.type_id, None, object_id, layout, position, child_type)
+            self._add_object(ui_id, info.type_id, None, object_id, layout, position, child_type)
 
         self.type_chooser.selected_type = None
 
@@ -443,7 +443,7 @@ class CmbWindow(Adw.ApplicationWindow):
 
         popover.connect(
             "type-selected",
-            lambda o, info: self.project.add_object(ui_id, info.type_id, None, object_id, layout, position, child_type),
+            lambda o, info: self._add_object(ui_id, info.type_id, None, object_id, layout, position, child_type),
         )
         popover.popup()
 
@@ -983,7 +983,7 @@ class CmbWindow(Adw.ApplicationWindow):
             filename = os.path.basename(filename) if filename else filename
             logger.warning(f"Error saving {filename}", exc_info=True)
             self.present_message_to_user(
-                _("Error importing {filename}").format(filename=filename),
+                _("Error saving {filename}").format(filename=filename),
                 secondary_text=str(e)
             )
 
@@ -1078,7 +1078,7 @@ class CmbWindow(Adw.ApplicationWindow):
         if len(selection) > 0:
             obj = selection[0]
             parent_id = obj.object_id if isinstance(obj, CmbObject) else None
-            self.project.add_object(obj.ui_id, info.type_id, None, parent_id)
+            self._add_object(obj.ui_id, info.type_id, None, parent_id)
             return
 
     def _on_add_object_toplevel_activate(self, action, data):
@@ -1089,7 +1089,7 @@ class CmbWindow(Adw.ApplicationWindow):
         selection = self.project.get_selection()
         if len(selection) > 0:
             obj = selection[0]
-            self.project.add_object(obj.ui_id, info.type_id)
+            self._add_object(obj.ui_id, info.type_id)
             return
 
     def _on_clear_activate(self, action, data):
@@ -1269,6 +1269,9 @@ class CmbWindow(Adw.ApplicationWindow):
                 secondary_text=ngettext("blueprintcompiler encounter the following error:", "blueprintcompiler encounter the following errors:", len(e.errors)),
                 details=[str(e)]
             )
+        except Exception as e:
+            logger.warning("Error saving project", exc_info=True)
+            self.present_message_to_user(_("Error saving project"), secondary_text=str(e))
         finally:
             if retval:
                 self.__last_saved_index = self.project.history_index
@@ -1332,7 +1335,8 @@ class CmbWindow(Adw.ApplicationWindow):
                                 file = dialog.save_finish(res)
                                 self.project.filename = file.get_path()
                                 self.save_project()
-                                close_project()
+                                if not self.actions["save"].get_enabled():
+                                    close_project()
                             except Exception as e:
                                 logger.warning(f"Error {e}")
 
@@ -1340,7 +1344,8 @@ class CmbWindow(Adw.ApplicationWindow):
                         file_dialog.save(self, None, save_callback)
                     else:
                         self.save_project()
-                        close_project()
+                        if not self.actions["save"].get_enabled():
+                            close_project()
                 elif response == Gtk.ResponseType.CLOSE:
                     close_project()
 
@@ -1623,6 +1628,12 @@ class CmbWindow(Adw.ApplicationWindow):
         self.__message_timeout_id = None
         self.message_revealer.props.reveal_child = False
         return GLib.SOURCE_REMOVE
+
+    def _add_object(self, ui_id, type_id, *args):
+        obj = self.project.add_object(ui_id, type_id, *args)
+        if obj is None:
+            self._show_message(_("{type} can not be added here").format(type=type_id))
+        return obj
 
     def _show_message(self, msg):
         if self.__message_timeout_id:

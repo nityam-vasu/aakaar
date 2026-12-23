@@ -37,6 +37,24 @@ basedir = os.path.dirname(__file__) or "."
 logger = getLogger(__name__)
 
 
+def untitled_project_path(name, directory):
+    """Full path to save a project which has no filename yet, never an existing one"""
+    path = os.path.expanduser(name.strip() or "Untitled")
+
+    if not path.endswith(".cmb"):
+        path += ".cmb"
+
+    path = os.path.join(directory, path)
+    stem = path.removesuffix(".cmb")
+    number = 1
+
+    while os.path.exists(path):
+        number += 1
+        path = f"{stem} {number}.cmb"
+
+    return path
+
+
 class CmbApplication(Adw.Application):
     def __init__(self):
         flags = Gio.ApplicationFlags.HANDLES_OPEN
@@ -131,9 +149,9 @@ class CmbApplication(Adw.Application):
             do_quit()
             return
 
-        # Create Dialog
-        window = windows[0]
-        dialog = window._close_project_dialog_new()
+        # Create Dialog, "window" has to stay None when quitting the whole application
+        parent = unsaved_windows[0]
+        dialog = parent._close_project_dialog_new()
 
         if unsaved_windows_len > 1 or unsaved_windows[0].project.filename is None:
             # Add checkbox for each unsaved project
@@ -148,11 +166,14 @@ class CmbApplication(Adw.Application):
                     untitled += 1
 
                     # Find Unique name
-                    while os.path.exists(f"Untitled {untitled}.cmb"):
+                    while os.path.exists(os.path.join(home, f"Untitled {untitled}.cmb")):
                         untitled += 1
 
                     check = Gtk.CheckButton(active=True, margin_start=8, can_focus=False)
-                    entry = Gtk.Entry(text=f"Untitled {untitled}")
+                    entry = Gtk.Entry(
+                        text=f"Untitled {untitled}.cmb",
+                        tooltip_text=_("Saved in your home folder unless a full path is given"),
+                    )
 
                     hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
                     hbox.append(check)
@@ -163,6 +184,7 @@ class CmbApplication(Adw.Application):
                     path = win.project.filename.replace(home, "~")
                     check = Gtk.CheckButton(label=path, active=True, margin_start=8, can_focus=False)
                     box.append(check)
+                    entry = None
 
                 windows2save.append((win, check, entry))
 
@@ -176,16 +198,20 @@ class CmbApplication(Adw.Application):
 
             if response == Gtk.ResponseType.ACCEPT:
                 for win, check, entry in windows2save:
+                    if check is not None and not check.props.active:
+                        continue
                     if entry is not None:
-                        win.project.filename = entry.props.text
-                    if check is None or check.props.active:
-                        win.save_project()
+                        win.project.filename = untitled_project_path(entry.props.text, GLib.get_home_dir())
+                    # A file chooser is left open or the save failed, do not lose the changes
+                    if win.save_project() or win.actions["save"].get_enabled():
+                        win.present()
+                        return
             elif response == Gtk.ResponseType.CANCEL:
                 return
 
             do_quit()
 
-        dialog.connect("response", callback, window)
+        dialog.connect("response", callback, parent)
         dialog.present()
 
     def __get_windows(self):

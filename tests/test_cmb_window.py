@@ -302,6 +302,14 @@ def test_menu_actions():
     window.get_visible_dialog().force_close()
 
 
+def test_adding_where_not_allowed_is_reported():
+    ui = window.project.add_ui()
+    box = window.project.add_object(ui.ui_id, "GtkBox")
+
+    assert window._add_object(ui.ui_id, "GtkWindow", None, box.object_id) is None
+    assert window.message_label.props.label == "GtkWindow can not be added here"
+
+
 def test_cmb_window_close():
     global window
 
