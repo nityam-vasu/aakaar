@@ -1,12 +1,12 @@
 #!/usr/bin/pytest
 
 """
-import .ui files into cambalache and export to compare results
+import .ui files into aakaar and export to compare results
 """
 import os
 import pytest
 
-from cambalache import CmbProject, config
+from aakaar import CmbProject, config
 
 
 @pytest.mark.parametrize("target_tk,filename", [

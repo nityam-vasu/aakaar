@@ -1,6 +1,6 @@
 SDK_VERSION=51
 
-cambalache.flatpak: repo
+aakaar.flatpak: repo
 	flatpak build-bundle repo $@ io.github.nityam_vasu.Aakaar
 
 repo: io.github.nityam_vasu.Aakaar.json .git/objects
@@ -10,7 +10,7 @@ repo: io.github.nityam_vasu.Aakaar.json .git/objects
 	flatpak-builder --force-clean --repo=repo build io.github.nityam_vasu.Aakaar.json
 
 
-cambalache_arm.flatpak: repo_arm
+aakaar_arm.flatpak: repo_arm
 	flatpak build-bundle --arch=aarch64 repo $@ io.github.nityam_vasu.Aakaar
 
 repo_arm: io.github.nityam_vasu.Aakaar.json .git/objects
@@ -22,11 +22,11 @@ repo_arm: io.github.nityam_vasu.Aakaar.json .git/objects
 
 .PHONY: install clean veryclean
 
-install: cambalache.flatpak
-	flatpak install --user cambalache.flatpak
+install: aakaar.flatpak
+	flatpak install --user aakaar.flatpak
 
 clean:
-	rm -rf repo cambalache.flatpak
+	rm -rf repo aakaar.flatpak
 
 veryclean: clean
 	rm -rf .flatpak-builder

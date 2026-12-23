@@ -20,7 +20,7 @@ from cmb_init_dev import cmb_init_dev  # noqa: E402
 
 cmb_init_dev()
 
-from cambalache.cmb_mcp_server import main  # noqa: E402
+from aakaar.cmb_mcp_server import main  # noqa: E402
 
 if __name__ == "__main__":
     sys.exit(main(output))

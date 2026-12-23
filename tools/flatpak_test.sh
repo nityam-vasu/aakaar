@@ -35,7 +35,7 @@ import sys
 
 
 def cmb_init_dev():
-    from cambalache import config
+    from aakaar import config
 
     sys.path[1:1] = [config.pkgdatadir, config.merenguedir]
 PY

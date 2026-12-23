@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="pango" namespace="Pango" prefix="Pango" version="1.0" targets="1.0" depends="gio-2.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="pango" namespace="Pango" prefix="Pango" version="1.0" targets="1.0" depends="gio-2.0">
   <type>
 	("PangoAlignment","enum","pango",None,None,None,None,None,None,None),
 	("PangoAttrList","boxed","pango",None,None,None,None,None,None,None),
@@ -353,4 +353,4 @@
 	("PangoShowFlags","PANGO_SHOW_NONE","none",None,"No special treatment for invisible characters"),
 	("PangoShowFlags","PANGO_SHOW_SPACES","spaces",1,"Render spaces, tabs and newlines visibly")
   </type_flags>
-</cambalache-catalog>
+</aakaar-catalog>

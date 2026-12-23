@@ -2,16 +2,16 @@
 max-line-length = 128
 extend-ignore = E203
 per-file-ignores =
-    cambalache/__init__.py:F401,E402
-    cambalache/app/__init__.py:F401,E402
-    cambalache/control/__init__.py:F401,E402
-    cambalache/merengue/__init__.py:F401,E402
-    cambalache/merengue/mrg_adw/__init__.py:F401,E402
-    cambalache/merengue/mrg_handy/__init__.py:F401,E402
-    cambalache/merengue/mrg_webkit/__init__.py:F401,E402
-    cambalache/merengue/mrg_webkit2/__init__.py:F401,E402
-    cambalache/merengue/mrg_gtk/__init__.py:F401,E402
-    glade/gladecambalache/__init__.py:F401,E402
+    aakaar/__init__.py:F401,E402
+    aakaar/app/__init__.py:F401,E402
+    aakaar/control/__init__.py:F401,E402
+    aakaar/merengue/__init__.py:F401,E402
+    aakaar/merengue/mrg_adw/__init__.py:F401,E402
+    aakaar/merengue/mrg_handy/__init__.py:F401,E402
+    aakaar/merengue/mrg_webkit/__init__.py:F401,E402
+    aakaar/merengue/mrg_webkit2/__init__.py:F401,E402
+    aakaar/merengue/mrg_gtk/__init__.py:F401,E402
+    glade/gladeaakaar/__init__.py:F401,E402
 exclude =
   .flatpak-builder
   build

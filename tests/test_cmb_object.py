@@ -2,7 +2,7 @@
 
 import os
 
-from cambalache import CmbProject, config
+from aakaar import CmbProject, config
 
 
 def test_cmb_object_truth_value():

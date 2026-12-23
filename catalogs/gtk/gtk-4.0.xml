@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="gtk" namespace="Gtk" prefix="Gtk" version="4.0" targets="4.0,4.10,4.12,4.14,4.16,4.18,4.2,4.20,4.22,4.24,4.4,4.6,4.8" depends="gdk-4.0,gsk-4.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="gtk" namespace="Gtk" prefix="Gtk" version="4.0" targets="4.0,4.10,4.12,4.14,4.16,4.18,4.2,4.20,4.22,4.24,4.4,4.6,4.8" depends="gdk-4.0,gsk-4.0">
   <type>
 	("CmbAccessibleList","gchararray","gtk",None,None,None,None,None,None,None),
 	("CmbAccessibleProperty","interface","gtk",None,None,None,None,None,None,None),
@@ -4322,4 +4322,4 @@
     ]
   ]
 }</accessibility-metadata>
-</cambalache-catalog>
+</aakaar-catalog>

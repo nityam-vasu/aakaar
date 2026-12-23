@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="gsk" namespace="Gsk" prefix="Gsk" version="4.0" targets="4.0" depends="pango-1.0,gdkpixbuf-2.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="gsk" namespace="Gsk" prefix="Gsk" version="4.0" targets="4.0" depends="pango-1.0,gdkpixbuf-2.0">
   <type>
 	("GskBlendMode","enum","gsk",None,None,None,None,None,None,None),
 	("GskCorner","enum","gsk",None,None,None,None,None,None,None),
@@ -161,4 +161,4 @@
 	("GskPathForeachFlags","GSK_PATH_FOREACH_ALLOW_ONLY_LINES","only-lines",None,"The default behavior, only allow lines."),
 	("GskPathForeachFlags","GSK_PATH_FOREACH_ALLOW_QUAD","quad",1,"Allow emission of `GSK_PATH_QUAD` operations")
   </type_flags>
-</cambalache-catalog>
+</aakaar-catalog>

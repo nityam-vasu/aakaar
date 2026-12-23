@@ -65,7 +65,7 @@ class CmbCatalogDB:
         self.conn = sqlite3.connect(":memory:")
 
         # Load base schema
-        gbytes = Gio.resources_lookup_data("/ar/xjuan/Cambalache/db/cmb_base.sql", Gio.ResourceLookupFlags.NONE)
+        gbytes = Gio.resources_lookup_data("/io/github/nityam_vasu/Aakaar/db/cmb_base.sql", Gio.ResourceLookupFlags.NONE)
         cmb_base = gbytes.get_data().decode("UTF-8")
         self.conn.executescript(cmb_base)
         self.conn.execute("CREATE TEMP TABLE external_property AS SELECT * FROM property LIMIT 0;")
@@ -119,7 +119,7 @@ class CmbCatalogDB:
         c = self.conn.cursor()
 
         libid = self.lib.lib
-        catalog = E("cambalache-catalog", name=libid, namespace=self.lib.name, prefix=self.lib.prefix, version=self.lib.version)
+        catalog = E("aakaar-catalog", name=libid, namespace=self.lib.name, prefix=self.lib.prefix, version=self.lib.version)
 
         targets = []
         for row in c.execute("SELECT version FROM library_version WHERE library_id=?;", (libid,)):
@@ -175,7 +175,7 @@ class CmbCatalogDB:
                 xml_declaration=True,
                 encoding="UTF-8",
                 standalone=False,
-                doctype='<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">',
+                doctype='<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">',
             )
             fd.close()
 

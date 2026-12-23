@@ -36,7 +36,7 @@ install_data('io.github.nityam_vasu.Aakaar.mime.xml',
     install_dir: join_paths(datadir, 'mime', 'packages')
 )
 
-install_data('ar.xjuan.Cambalache.gschema.xml',
+install_data('io.github.nityam_vasu.Aakaar.gschema.xml',
   install_dir: join_paths(datadir, 'glib-2.0', 'schemas')
 )
 

@@ -45,7 +45,7 @@ flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flath
 4. Start -> type `gwsl` -> Select `GWSL`.
 5. Set `Public` to Checked. This allows X Windows clients from Ubuntu 22 WSL2 installation to connect to the GWSL X-Windows server.
  - The System Tray notification area should have a new orange icon, the GWSL X server running.
-## 6. Install and Run Cambalache as a flatpak
+## 6. Install and Run Aakaar as a flatpak
 1. Create a startup script for needed daemon, environment variables:
 ```
 vi ~/start_cam.sh
@@ -56,11 +56,11 @@ vi ~/start_cam.sh
 ```
 #!/bin/sh
 export WEBKIT_DISABLE_COMPOSITING_MODE=1
-flatpak run --user ar.xjuan.Cambalache
+flatpak run --user io.github.nityam_vasu.Aakaar
 ```
-- The middle line forces the Workspace area of Cambalache, displayed with `webkit`, to not try to use hardware acceleration. If it does try such acceleration in `WSL2`, the Workspace area cannot be drawn and remains blank, even though it is being rendered OK in `broadwayd`.
+- The middle line forces the Workspace area of Aakaar, displayed with `webkit`, to not try to use hardware acceleration. If it does try such acceleration in `WSL2`, the Workspace area cannot be drawn and remains blank, even though it is being rendered OK in `broadwayd`.
 
-- The last line runs the flatpak for Cambalache.
+- The last line runs the flatpak for Aakaar.
 
    Save and quit (`Esc :wq`).
 
@@ -69,14 +69,14 @@ flatpak run --user ar.xjuan.Cambalache
 chmod +x start_cam.sh
 ```
 
-4. Install Cambalache from flatpak.
+4. Install Aakaar from flatpak.
 ```
 sudo service dbus start
-flatpak install --user flathub ar.xjuan.Cambalache
+flatpak install --user flathub io.github.nityam_vasu.Aakaar
 ```
 -  The first line starts the dbus service, required for flatpak to work. Modern Linux installations start dbus at boot, but WSL2 does not.
 
-5. Run Cambalache from the command-line.
+5. Run Aakaar from the command-line.
 ```
 export DISPLAY="`grep nameserver /etc/resolv.conf | sed 's/nameserver //'`:0"
 ./start_cam.sh
@@ -88,12 +88,12 @@ $ echo $DISPLAY
 ```
 `GWSL` was installed, started, and confirmed running in the previous section. So, it is at that IP address, running in MS Windows, waiting for X windows clients to connect to it.
 
-## 7. Starting Cambalache from Windows
+## 7. Starting Aakaar from Windows
 1. Click the Windows taskbar Notification area (near the Clock) expand arrow -> (orange GWSL icon) -> `Dashboard`.
 2. Click `Shortcut Creator`.
 Enter the following settings:
 
- - Shortcut Label: Cambalache
+ - Shortcut Label: Aakaar
 
  - Shortcut Command:
 ```
@@ -114,14 +114,14 @@ e.g.
 
  When the icon is run, this will start dbus, required by flatpak - but will prompt for the user's password each time.
 
- WSL2 also has the dubiously helpful feature of closing all WSL2 processes when there are no WSL2 terminal sessions open for 15 seconds. So it would kill Cambalache.
+ WSL2 also has the dubiously helpful feature of closing all WSL2 processes when there are no WSL2 terminal sessions open for 15 seconds. So it would kill Aakaar.
 
  To defeat this, select this option. It keeps the WSL2 session running when there are no WSL2 console windows open.
 
  - Click `Add to Start Menu`.
  
-3. Start -> type `cam` -> `Right-click` `Cambalache on Ubuntu 22.04`.
+3. Start -> type `cam` -> `Right-click` `Aakaar on Ubuntu 22.04`.
 4. Select `Pin to Start`.
 5. Click `Start` again.
- - Note how Cambalache is now featured prominently and can be started easily from Windows.
-6. Click `Cambalache on Ubuntu 22.04` to start it.
+ - Note how Aakaar is now featured prominently and can be started easily from Windows.
+6. Click `Aakaar on Ubuntu 22.04` to start it.

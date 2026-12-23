@@ -31,8 +31,8 @@ import subprocess
 basedir = os.path.join(os.path.split(os.path.dirname(__file__))[0])
 localdir = os.path.join(basedir, ".local")
 
-cambalachedir = os.path.join(basedir, "cambalache")
-localpkgdatadir = os.path.join(localdir, "share", "cambalache")
+aakaardir = os.path.join(basedir, "aakaar")
+localpkgdatadir = os.path.join(localdir, "share", "aakaar")
 catalogsdir = os.path.join(localpkgdatadir, "catalogs")
 localbindir = os.path.join(localdir, "bin")
 
@@ -43,11 +43,11 @@ for locallibdir in [
     os.path.join(localdir, "lib", sys.implementation._multiarch),
     os.path.join(localdir, "lib")
 ]:
-    LD_LIBRARY_PATH = [locallibdir, f"{locallibdir}/cambalache", f"{locallibdir}/cmb_catalog_gen"]
+    LD_LIBRARY_PATH = [locallibdir, f"{locallibdir}/aakaar", f"{locallibdir}/cmb_catalog_gen"]
     for path in LD_LIBRARY_PATH:
         repository.prepend_library_path(path)
 
-    GI_TYPELIB_PATH = [f"{locallibdir}/girepository-1.0", f"{locallibdir}/cambalache", f"{locallibdir}/cmb_catalog_gen"]
+    GI_TYPELIB_PATH = [f"{locallibdir}/girepository-1.0", f"{locallibdir}/aakaar", f"{locallibdir}/cmb_catalog_gen"]
     for path in GI_TYPELIB_PATH:
         repository.prepend_search_path(path)
 
@@ -69,7 +69,7 @@ for locallibdir in [
             os.environ[var] = value
 
 sys.path.insert(1, basedir)
-sys.path.insert(1, cambalachedir)
+sys.path.insert(1, aakaardir)
 sys.path.insert(1, localbindir)
 
 from gi.repository import GLib  # noqa: E402
@@ -127,7 +127,7 @@ def get_version():
 def run_meson():
     for prog in ["meson", "ninja", "cc", "pkg-config", "g-ir-compiler", "g-ir-scanner"]:
         if GLib.find_program_in_path(prog) is None:
-            print(f"{prog} is needed to compile Cambalache private library")
+            print(f"{prog} is needed to compile Aakaar private library")
             return -1
 
     builddir = os.path.join(localdir, "build")
@@ -152,23 +152,23 @@ def cmb_init_dev():
 
     # Create config files pointing to source directories
     dev_config(
-        os.path.join(cambalachedir, "config.py"),
+        os.path.join(aakaardir, "config.py"),
         f"""VERSION = '{version}'
 FILE_FORMAT_VERSION = '{fileformatversion}'
 pkgdatadir = '{localpkgdatadir}'
-merenguedir = '{cambalachedir}'
+merenguedir = '{aakaardir}'
 catalogsdir = '{catalogsdir}'
-privatecambalachedir = '{localdir}'
+privateaakaardir = '{localdir}'
 """,
     )
 
     # Create config files pointing to source directories
     dev_config(
-        os.path.join(cambalachedir, "merengue/config.py"),
+        os.path.join(aakaardir, "merengue/config.py"),
         f"""VERSION = '{version}'
 pkgdatadir = '{localpkgdatadir}'
-merenguedir = '{cambalachedir}'
-privatecambalachedir = '{localdir}'
+merenguedir = '{aakaardir}'
+privateaakaardir = '{localdir}'
 """,
     )
 
@@ -181,11 +181,11 @@ privatecambalachedir = '{localdir}'
         merengue_shebang = GLib.find_program_in_path("python3")
 
     configure_file(
-        os.path.join(cambalachedir, "merengue", "merengue.in"),
-        os.path.join(cambalachedir, "merengue", "merengue"),
-        {"PYTHON": merengue_shebang, "merenguedir": cambalachedir},
+        os.path.join(aakaardir, "merengue", "merengue.in"),
+        os.path.join(aakaardir, "merengue", "merengue"),
+        {"PYTHON": merengue_shebang, "merenguedir": aakaardir},
     )
-    os.chmod(os.path.join(cambalachedir, "merengue", "merengue"), stat.S_IREAD | stat.S_IWRITE | stat.S_IEXEC)
+    os.chmod(os.path.join(aakaardir, "merengue", "merengue"), stat.S_IREAD | stat.S_IWRITE | stat.S_IEXEC)
 
     return run_meson()
 

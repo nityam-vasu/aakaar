@@ -1,7 +1,7 @@
 import pytest
 
-from cambalache import cmb_mcp_state as state
-from cambalache.app.cmb_agent_dialog import CmbAgentDialog
+from aakaar import cmb_mcp_state as state
+from aakaar.app.cmb_agent_dialog import CmbAgentDialog
 
 
 @pytest.fixture(autouse=True)

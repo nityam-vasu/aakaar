@@ -1,6 +1,0 @@
-VERSION = '@VERSION@'
-FILE_FORMAT_VERSION = '@fileformatversion@'
-pkgdatadir = '@pkgdatadir@'
-merenguedir = '@merenguedir@'
-catalogsdir = '@catalogsdir@'
-privatecambalachedir = '@privatecambalachedir@'

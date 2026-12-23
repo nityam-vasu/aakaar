@@ -4,7 +4,7 @@
 Test project export xml for Merengue
 """
 import os
-from cambalache import CmbProject
+from aakaar import CmbProject
 from gi.repository import GObject, Gtk
 from lxml import etree
 

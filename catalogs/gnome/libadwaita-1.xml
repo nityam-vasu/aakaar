@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="libadwaita" namespace="Adw" prefix="Adw" version="1" targets="1.0,1.1,1.10,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9" depends="gtk-4.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="libadwaita" namespace="Adw" prefix="Adw" version="1" targets="1.0,1.1,1.10,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9" depends="gtk-4.0">
   <type>
 	("AdwAboutDialog","AdwDialog","libadwaita","1.5",None,None,1,"container","toplevel",None),
 	("AdwAboutWindow","AdwWindow","libadwaita","1.2","1.6",None,1,"container","toplevel",None),
@@ -1074,4 +1074,4 @@
 	("AdwToast","dismissed",None,None,None),
 	("AdwViewSwitcherSidebar","activated","1.9",None,None)
   </signal>
-</cambalache-catalog>
+</aakaar-catalog>

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="atk" namespace="Atk" prefix="Atk" version="1.0" targets="1.0,2.46,2.50,2.52" depends="gobject-2.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="atk" namespace="Atk" prefix="Atk" version="1.0" targets="1.0,2.46,2.50,2.52" depends="gobject-2.0">
   <type>
 	("AtkCoordType","enum","atk",None,None,None,None,None,None,None),
 	("AtkHyperlinkStateFlags","flags","atk",None,None,None,None,None,None,None),
@@ -335,4 +335,4 @@
 	("AtkObject","state-change",None,None,1),
 	("AtkObject","visible-data-changed",None,None,None)
   </signal>
-</cambalache-catalog>
+</aakaar-catalog>

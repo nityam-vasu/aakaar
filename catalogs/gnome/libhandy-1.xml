@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="libhandy" namespace="Handy" prefix="Hdy" version="1" targets="1.0,1.2,1.4,1.6" depends="gtk+-3.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="libhandy" namespace="Handy" prefix="Hdy" version="1" targets="1.0,1.2,1.4,1.6" depends="gtk+-3.0">
   <type>
 	("HdyActionRow","HdyPreferencesRow","libhandy","1.0",None,None,1,"container","layout",None),
 	("HdyApplicationWindow","GtkApplicationWindow","libhandy","1.0",None,None,1,"container","toplevel",None),
@@ -311,4 +311,4 @@
 	("HdyTabView","page-reordered","1.2",None,None),
 	("HdyTabView","setup-menu","1.2",None,None)
   </signal>
-</cambalache-catalog>
+</aakaar-catalog>

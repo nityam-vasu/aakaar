@@ -1,4 +1,0 @@
-VERSION = '@VERSION@'
-pkgdatadir = '@pkgdatadir@'
-merenguedir = '@merenguedir@'
-privatecambalachedir = '@privatecambalachedir@'

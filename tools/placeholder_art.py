@@ -44,9 +44,9 @@ def letter_a(x, y, scale, color, width):
 
 def main():
     files = {
-        "cambalache/app/images/logo.svg": wordmark("#242e31"),
-        "cambalache/app/images/logo-dark.svg": wordmark("#f6f5f4"),
-        "cambalache/app/images/logo-horizontal.svg": wordmark("#3584e4"),
+        "aakaar/app/images/logo.svg": wordmark("#242e31"),
+        "aakaar/app/images/logo-dark.svg": wordmark("#f6f5f4"),
+        "aakaar/app/images/logo-horizontal.svg": wordmark("#3584e4"),
         f"{ICONS}/scalable/apps/{APP_ID}.svg": svg(
             128, 128,
             '  <rect x="8" y="8" width="112" height="112" rx="24" fill="#3584e4"/>\n'

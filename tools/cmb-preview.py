@@ -9,7 +9,7 @@ class Preview(Gtk.Application):
     def __init__(self, filename):
         self.filename = filename
 
-        super().__init__(application_id="ar.xjuan.CmbPreview")
+        super().__init__(application_id="io.github.nityam_vasu.Aakaar.Preview")
         GLib.set_application_name("Cmb Simple previewer")
 
     def do_activate(self):

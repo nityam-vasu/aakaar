@@ -1,6 +1,6 @@
 # Localisation
 
-Cambalache uses gettext for translations.
+Aakaar uses gettext for translations.
 
 See [meson docs](https://mesonbuild.com/Localisation.html) for more details.
 
@@ -27,7 +27,7 @@ Each time new strings are added to the project we need to update the .po file
 
 ```
 meson setup --wipe --prefix=~/.local _build .
-meson compile -C _build/ cambalache-update-po
+meson compile -C _build/ aakaar-update-po
 ```
 
 or simply use `make`

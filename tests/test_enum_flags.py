@@ -2,7 +2,7 @@
 
 import os
 
-from cambalache import CmbProject
+from aakaar import CmbProject
 
 
 def enum_and_flags_test(widget_name):

@@ -3,9 +3,9 @@ import os
 import json
 import pytest
 
-from cambalache import cmb_mcp_state as state
-from cambalache.cmb_mcp_server import McpServer
-from cambalache.cmb_mcp_tools import TOOLS, CmbAgentSession, ToolError
+from aakaar import cmb_mcp_state as state
+from aakaar.cmb_mcp_server import McpServer
+from aakaar.cmb_mcp_tools import TOOLS, CmbAgentSession, ToolError
 
 
 @pytest.fixture(autouse=True)
@@ -67,7 +67,7 @@ def test_host_configuration():
 
 
 def test_no_notification_server_by_default(monkeypatch):
-    from cambalache.cmb_notification import CmbNotificationCenter
+    from aakaar.cmb_notification import CmbNotificationCenter
 
     monkeypatch.delenv("CMB_NOTIFICATION_URL")
     center = CmbNotificationCenter()

@@ -1,0 +1,19 @@
+#!@PYTHON@
+#
+# Aakaar MCP server launcher
+#
+# SPDX-License-Identifier: LGPL-2.1-only
+#
+
+import os
+import sys
+
+# stdout carries the protocol, anything else goes to stderr
+output = os.fdopen(os.dup(1), "w", encoding="utf-8")
+os.dup2(2, 1)
+sys.stdout = sys.stderr
+
+from aakaar.cmb_mcp_server import main
+
+if __name__ == '__main__':
+    sys.exit(main(output))

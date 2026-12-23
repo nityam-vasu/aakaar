@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="webkit2gtk" namespace="WebKit2" prefix="WebKit" version="4.1" targets="4.1" depends="gtk+-3.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="webkit2gtk" namespace="WebKit2" prefix="WebKit" version="4.1" targets="4.1" depends="gtk+-3.0">
   <type>
 	("WebKitAuthenticationScheme","enum","webkit2gtk",None,None,None,None,None,None,None),
 	("WebKitAutomationBrowsingContextPresentation","enum","webkit2gtk",None,None,None,None,None,None,None),
@@ -417,4 +417,4 @@
 	("WebKitWebView","web-process-crashed",None,None,None),
 	("WebKitWebView","web-process-terminated",None,None,None)
   </signal>
-</cambalache-catalog>
+</aakaar-catalog>

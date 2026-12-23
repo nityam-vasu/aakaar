@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="casilda" namespace="Casilda" prefix="Casilda" version="1.0" targets="1.0" depends="gtk-4.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="casilda" namespace="Casilda" prefix="Casilda" version="1.0" targets="1.0" depends="gtk-4.0">
   <type>
 	("CasildaCompositor","GtkWidget","casilda",None,None,None,1,"container",None,None)
   </type>
@@ -13,4 +13,4 @@
   <property>
 	("CasildaCompositor","socket","gchararray",None,1,None,None,None,None,None,None,None,None,None,None,None,None,None)
   </property>
-</cambalache-catalog>
+</aakaar-catalog>

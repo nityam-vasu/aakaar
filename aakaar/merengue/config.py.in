@@ -1,0 +1,4 @@
+VERSION = '@VERSION@'
+pkgdatadir = '@pkgdatadir@'
+merenguedir = '@merenguedir@'
+privateaakaardir = '@privateaakaardir@'

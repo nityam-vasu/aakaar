@@ -4,7 +4,7 @@
     "runtime-version" : "51",
     "sdk" : "org.gnome.Sdk",
     "separate-locales" : false,
-    "command" : "cambalache",
+    "command" : "aakaar",
     "finish-args" : [
         "--share=ipc",
         "--share=network",
@@ -98,7 +98,7 @@
             ]
         },
         {
-            "name" : "cambalache",
+            "name" : "aakaar",
             "builddir" : true,
             "buildsystem" : "meson",
             "sources" : [

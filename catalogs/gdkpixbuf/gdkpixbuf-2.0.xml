@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="gdkpixbuf" namespace="GdkPixbuf" prefix="Gdk" version="2.0" targets="2.0" depends="gio-2.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="gdkpixbuf" namespace="GdkPixbuf" prefix="Gdk" version="2.0" targets="2.0" depends="gio-2.0">
   <type>
 	("GdkColorspace","enum","gdkpixbuf",None,None,None,None,None,None,None),
 	("GdkInterpType","enum","gdkpixbuf",None,None,None,None,None,None,None),
@@ -38,4 +38,4 @@
 	("GdkPixbuf","rowstride","gint",None,1,None,"1","1","2147483647",None,None,None,None,None,None,None,None,None),
 	("GdkPixbuf","width","gint",None,1,None,"1","1","2147483647",None,None,None,None,None,None,None,None,None)
   </property>
-</cambalache-catalog>
+</aakaar-catalog>

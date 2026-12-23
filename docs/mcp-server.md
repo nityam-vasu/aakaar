@@ -47,10 +47,10 @@ export. The MCP server is a thin façade over that API. One refactor is required
 
 ## 4. Required groundwork (the one real obstacle)
 
-`cambalache/__init__.py:50-60` runs GUI bootstrap at import time: loads
-`cambalache.gresource`, installs CSS, calls `Gdk.Display.get_default()`, sets the icon
+`aakaar/__init__.py:50-60` runs GUI bootstrap at import time: loads
+`aakaar.gresource`, installs CSS, calls `Gdk.Display.get_default()`, sets the icon
 theme — then exports both model classes and every editor widget. So
-`from cambalache import CmbProject` currently needs a display and an installed runtime.
+`from aakaar import CmbProject` currently needs a display and an installed runtime.
 
 The model modules themselves only import `_, getLogger, config, utils, ngettext` from the
 package root. Fix: move display/CSS/gresource/editor-widget bootstrap into `app/` and
@@ -110,7 +110,7 @@ The screen owns what a user needs to run agent-driven building:
 - **Status** — running servers with their last request/time (the agent app starts and
   stops the server; no start button)
 
-Implementation: `cambalache/app/cmb_agent_dialog.py`, `cambalache/cmb_mcp_state.py`,
+Implementation: `aakaar/app/cmb_agent_dialog.py`, `aakaar/cmb_mcp_state.py`,
 menu item "Agent Connection" (tracker A8-12/A8-13). It is a screen in the Aakaar GUI,
 not an MCP tool.
 
@@ -137,7 +137,7 @@ Phase mapping matches `Aakaar/Task-Tracker.md` (Phase 8).
 
 | Phase | Tasks | Acceptance |
 |---|---|---|
-| P8a Groundwork | A8-01, A8-02 | `import cambalache` + project CRUD run with no display; existing tests green |
+| P8a Groundwork | A8-01, A8-02 | `import aakaar` + project CRUD run with no display; existing tests green |
 | P8b MVP server | A8-03…A8-06 | Agent builds "window + label + button, named, styled, signal wired" over MCP and saves valid `.ui` |
 | P8c Discovery + import | A8-07, A8-08 | Agent queries types without guessing; `.blp`/`.ui` round-trips with structured errors |
 | P8d Docs + tests | A8-09, A8-10 | Connection guide works from a fresh host; headless test suite green |
@@ -222,12 +222,12 @@ Changes are only written to disk by `project_save`.
 - **Status** lists the running servers with their last request. The agent app starts and
   stops the server, so there is no start button.
 
-Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`cambalache/cmb_mcp_state.py`).
+Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`aakaar/cmb_mcp_state.py`).
 
 ## 12. Implementation notes
 
-- **Code:** `cambalache/cmb_mcp_tools.py` (tools), `cambalache/cmb_mcp_server.py` (protocol),
-  `cambalache/aakaar-mcp.in` (installed launcher), `tests/test_cmb_mcp.py`.
+- **Code:** `aakaar/cmb_mcp_tools.py` (tools), `aakaar/cmb_mcp_server.py` (protocol),
+  `aakaar/aakaar-mcp.in` (installed launcher), `tests/test_cmb_mcp.py`.
 - **No MCP SDK dependency** (changes §10): only tool calls are needed, so the protocol is
   implemented directly to keep the Flatpak free of the SDK's dependency chain. Checked
   against the official Python SDK client.

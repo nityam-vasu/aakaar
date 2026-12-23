@@ -52,4 +52,4 @@ RUN apt-get remove -y \
 	python-gi-dev
 
 USER discepolo
-ENTRYPOINT ["/bin/sh", "-c", "$0 \"$@\"", "cambalache"]
+ENTRYPOINT ["/bin/sh", "-c", "$0 \"$@\"", "aakaar"]

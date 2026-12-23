@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="gobject" namespace="GObject" prefix="G" version="2.0" targets="2.0,2.26">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="gobject" namespace="GObject" prefix="G" version="2.0" targets="2.0,2.26">
   <type>
 	("GBinding","GObject","gobject","2.26",None,None,None,None,None,"MrgGBindingProxy"),
 	("GBindingFlags","flags","gobject",None,None,None,None,None,None,None),
@@ -31,4 +31,4 @@
   <signal>
 	("GObject","notify",None,None,1)
   </signal>
-</cambalache-catalog>
+</aakaar-catalog>

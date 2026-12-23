@@ -1,5 +1,5 @@
 project(
-    'cambalache', 'c',
+    'aakaar', 'c',
     version: '1.3.0',
     meson_version: '>= 1.1.0',
     default_options: [
@@ -15,14 +15,14 @@ fileformatversion = '1.0.0'
 
 python = import('python')
 python_bin = python.find_installation('python3')
-pkgdatadir = join_paths(get_option('prefix'), get_option('datadir'), 'cambalache')
+pkgdatadir = join_paths(get_option('prefix'), get_option('datadir'), 'aakaar')
 modulesdir = join_paths(get_option('prefix'), python_bin.get_install_dir())
 catalogsdir = join_paths(pkgdatadir, 'catalogs')
 localedir = join_paths(get_option('prefix'), get_option('localedir'))
 gnome = import('gnome')
 
 i18n = import('i18n')
-privatecambalachedir = join_paths(get_option('prefix'), get_option('libdir'), 'cambalache')
+privateaakaardir = join_paths(get_option('prefix'), get_option('libdir'), 'aakaar')
 privatecmb_catalog_gendir = join_paths(get_option('prefix'), get_option('libdir'), 'cmb_catalog_gen')
 
 # Hard dependencies
@@ -95,7 +95,7 @@ endforeach
 assert(all_required, 'One or more required modules where not found')
 
 subdir('data')
-subdir('cambalache')
+subdir('aakaar')
 subdir('catalogs')
 subdir('po')
 subdir('tools')

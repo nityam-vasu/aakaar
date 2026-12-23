@@ -1,14 +1,14 @@
 #!/usr/bin/pytest
 
 """
-import .ui files into cambalache and compare it to blueprint compiler output
+import .ui files into aakaar and compare it to blueprint compiler output
 """
 import os
 import pytest
 
 from lxml import etree
-from cambalache import CmbProject
-from cambalache.cmb_blueprint import cmb_blueprint_decompile, cmb_blueprint_compile, CmbBlueprintUnsupportedError
+from aakaar import CmbProject
+from aakaar.cmb_blueprint import cmb_blueprint_decompile, cmb_blueprint_compile, CmbBlueprintUnsupportedError
 
 
 def tostring(ui):

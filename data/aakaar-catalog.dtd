@@ -1,0 +1,27 @@
+<!-- Root element -->
+<!ELEMENT aakaar-catalog (type,
+                              type_iface?,
+                              type_enum?,
+                              type_flags?,
+                              type_data?,
+                              type_data_arg?,
+                              property?,
+                              signal?)>
+
+<!-- Required catalog attrs -->
+<!ATTLIST aakaar-catalog name CDATA #REQUIRED>
+<!ATTLIST aakaar-catalog version CDATA #REQUIRED>
+<!ATTLIST aakaar-catalog targets CDATA>
+<!ATTLIST aakaar-catalog depends CDATA>
+
+<!-- Required child tags -->
+<!ELEMENT type (#PCDATA)>
+
+<!-- Optional child tags -->
+<!ELEMENT type_iface (#PCDATA)>
+<!ELEMENT type_enum (#PCDATA)>
+<!ELEMENT type_flags (#PCDATA)>
+<!ELEMENT type_data (#PCDATA)>
+<!ELEMENT type_data_arg (#PCDATA)>
+<!ELEMENT property (#PCDATA)>
+<!ELEMENT signal (#PCDATA)>

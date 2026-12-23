@@ -4,7 +4,7 @@
 Test Project Catalogs API
 """
 
-from cambalache import CmbProject
+from aakaar import CmbProject
 
 
 def cmb_catalog_data_test(target_tk):

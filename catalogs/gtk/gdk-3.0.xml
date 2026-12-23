@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="gdk" namespace="Gdk" prefix="Gdk" version="3.0" targets="3.0" depends="pango-1.0,gdkpixbuf-2.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="gdk" namespace="Gdk" prefix="Gdk" version="3.0" targets="3.0" depends="pango-1.0,gdkpixbuf-2.0">
   <type>
 	("GdkAnchorHints","flags","gdk",None,None,None,None,None,None,None),
 	("GdkAxisFlags","flags","gdk",None,None,None,None,None,None,None),
@@ -500,4 +500,4 @@
 	("GdkWindowState","GDK_WINDOW_STATE_TOP_TILED","top-tiled",512,"whether the top edge is tiled, Since 3.22.23"),
 	("GdkWindowState","GDK_WINDOW_STATE_WITHDRAWN","withdrawn",1,"the window is not shown.")
   </type_flags>
-</cambalache-catalog>
+</aakaar-catalog>

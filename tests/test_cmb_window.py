@@ -171,12 +171,12 @@ def _test_new_project(target):
     window_toggle_group_set_active("toolkit_chooser", target)
     # window_widget_grab_focus(toggle)
 
-    window_assert_screenshot("cambalache_new_project.png", target)
+    window_assert_screenshot("aakaar_new_project.png", target)
 
 
 def _test_np_create_button(target):
     window_button_clicked("create_button")
-    window_assert_screenshot("cambalache_np_create_button.png", target)
+    window_assert_screenshot("aakaar_np_create_button.png", target)
 
 
 def _test_cmb_window_ui_stack_fragment(target):
@@ -195,7 +195,7 @@ def _test_cmb_window_ui_stack_fragment(target):
 </menu>"""
 
     window_select_editor_page("ui_editor", "fragment")
-    window_assert_screenshot("cambalache_ui_stack_fragment.png", target)
+    window_assert_screenshot("aakaar_ui_stack_fragment.png", target)
 
 
 def _test_cmb_window_ui_stack_requires(target):
@@ -210,19 +210,19 @@ def _test_cmb_window_ui_stack_requires(target):
     utils.process_all_pending_gtk_events()
 
     window_select_editor_page("ui_editor", "requires")
-    window_assert_screenshot("cambalache_ui_stack_requires.png", target)
+    window_assert_screenshot("aakaar_ui_stack_requires.png", target)
 
 
 def _test_cmb_window_add_window(target):
     window_add_object("GtkWindow", 1, None)
-    window_assert_screenshot("cambalache_add_window.png", target)
+    window_assert_screenshot("aakaar_add_window.png", target)
 
 
 def _test_cmb_window_object_stack_layout(target):
     window_add_object("GtkGrid", 2, 1)
     window_add_object("GtkButton", 3, 2)
     window_select_editor_page("object_editor", "layout")
-    window_assert_screenshot("cambalache_object_stack_layout.png", target)
+    window_assert_screenshot("aakaar_object_stack_layout.png", target)
 
 
 def _test_cmb_window_object_stack_signals(target):
@@ -231,12 +231,12 @@ def _test_cmb_window_object_stack_signals(target):
     button.add_signal("GtkButton", "clicked", "on_button_clicked")
 
     window_select_editor_page("object_editor", "signals")
-    window_assert_screenshot("cambalache_object_stack_signals.png", target)
+    window_assert_screenshot("aakaar_object_stack_signals.png", target)
 
 
 def _test_cmb_window_object_stack_accessible(target):
     window_select_editor_page("object_editor", "accessible")
-    window_assert_screenshot("cambalache_object_stack_accessible.png", target)
+    window_assert_screenshot("aakaar_object_stack_accessible.png", target)
 
 
 def _test_cmb_window_object_stack_fragment(target):
@@ -244,12 +244,12 @@ def _test_cmb_window_object_stack_fragment(target):
     button.custom_fragment = '<styles><style name="acustomstyle"></styles>'
 
     window_select_editor_page("object_editor", "fragment")
-    window_assert_screenshot("cambalache_object_stack_fragment.png", target)
+    window_assert_screenshot("aakaar_object_stack_fragment.png", target)
 
 
 # Common Tests
 def test_cmb_window():
-    window_assert_screenshot("cambalache.png")
+    window_assert_screenshot("aakaar.png")
 
 
 # Gtk 3
@@ -322,7 +322,7 @@ def test_cmb_window_close():
 
     window = windows[0]
 
-    window_assert_screenshot("cambalache.png")
+    window_assert_screenshot("aakaar.png")
 
 
 # Gtk 4

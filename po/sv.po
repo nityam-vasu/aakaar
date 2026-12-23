@@ -18,23 +18,23 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.8\n"
 
-#: cambalache/app/cmb_application.py:49
+#: aakaar/app/cmb_application.py:49
 msgid "Print version"
 msgstr "Skriv ut version"
 
-#: cambalache/app/cmb_application.py:52
+#: aakaar/app/cmb_application.py:52
 msgid "Deprecated: Export project"
 msgstr "Föråldrad: Exportera projekt"
 
-#: cambalache/app/cmb_application.py:141
+#: aakaar/app/cmb_application.py:141
 msgid "Select which files:"
 msgstr "Välj vilka filer:"
 
-#: cambalache/app/cmb_donate_dialog.ui:31
+#: aakaar/app/cmb_donate_dialog.ui:31
 msgid "Liberapay"
 msgstr "Liberapay"
 
-#: cambalache/app/cmb_donate_dialog.ui:41
+#: aakaar/app/cmb_donate_dialog.ui:41
 msgid ""
 "\n"
 "• Liberapay is a recurrent donations platform\n"
@@ -60,17 +60,17 @@ msgstr ""
 "• ~5% hanteringsavgift på betalningar\n"
 "                    "
 
-#: cambalache/app/cmb_donate_dialog.ui:61
-#: cambalache/app/cmb_donate_dialog.ui:122 cambalache/app/cmb_tutorial.py:84
-#: cambalache/app/cmb_window.ui:68
+#: aakaar/app/cmb_donate_dialog.ui:61
+#: aakaar/app/cmb_donate_dialog.ui:122 aakaar/app/cmb_tutorial.py:84
+#: aakaar/app/cmb_window.ui:68
 msgid "Donate"
 msgstr "Donera"
 
-#: cambalache/app/cmb_donate_dialog.ui:92
+#: aakaar/app/cmb_donate_dialog.ui:92
 msgid "Patreon"
 msgstr "Patreon"
 
-#: cambalache/app/cmb_donate_dialog.ui:102
+#: aakaar/app/cmb_donate_dialog.ui:102
 msgid ""
 "\n"
 "• Patreon is a membership platform for creators\n"
@@ -96,11 +96,11 @@ msgstr ""
 "• ~8% hanteringsavgift på betalningar\n"
 "                    "
 
-#: cambalache/app/cmb_donate_dialog.ui:140
+#: aakaar/app/cmb_donate_dialog.ui:140
 msgid "Help us continue developing"
 msgstr "Hjälp oss fortsätta utveckla"
 
-#: cambalache/app/cmb_help_window.ui:46
+#: aakaar/app/cmb_help_window.ui:46
 msgid ""
 "Aakaar is a WYSIWYG (What You See Is What You Get) tool that allows you "
 "to create and edit user interfaces for Gtk 4 and 3 applications.\n"
@@ -113,11 +113,11 @@ msgid ""
 "application source code."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:60
+#: aakaar/app/cmb_help_window.ui:60
 msgid "Etymology"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:70
+#: aakaar/app/cmb_help_window.ui:70
 msgid ""
 "Cambalache (pronounced /kamba'latʃe/) means second-hand shop, junk shop, the "
 "windows of such places or something messy.\n"
@@ -135,11 +135,11 @@ msgid ""
 "from the area to contribute and be part of the open source community."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:87
+#: aakaar/app/cmb_help_window.ui:87
 msgid "Target audience"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:97
+#: aakaar/app/cmb_help_window.ui:97
 msgid ""
 "Aakaar has one simple goal, spare you from writing XML UI files by "
 "hand.\n"
@@ -158,42 +158,42 @@ msgid ""
 "for your day to day work."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:120
+#: aakaar/app/cmb_help_window.ui:120
 #, fuzzy
 msgid "Introduction"
 msgstr "Internationellt"
 
-#: cambalache/app/cmb_help_window.ui:137 cambalache/app/cmb_help_window.ui:278
+#: aakaar/app/cmb_help_window.ui:137 aakaar/app/cmb_help_window.ui:278
 msgid "Architecture"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:147
+#: aakaar/app/cmb_help_window.ui:147
 msgid "Aakaar relies heavily on the model view controller design pattern."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:158 cambalache/cmb_view.ui:126
+#: aakaar/app/cmb_help_window.ui:158 aakaar/cmb_view.ui:126
 msgid "Data Model"
 msgstr "Datamodell"
 
-#: cambalache/app/cmb_help_window.ui:168
+#: aakaar/app/cmb_help_window.ui:168
 msgid ""
 "The data model is a SQLite relational DB which models the GObject type "
 "system and uses triggers to keep the undo/redo history stack."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:184
+#: aakaar/app/cmb_help_window.ui:184
 msgid ""
 "All the type data is populated from GObject introspection files (Gir files) "
 "by a script called <b>cmb-catalog-gen</b> and stored in one catalog file per "
 "widget library and loaded at initialization time."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:196 cambalache/app/cmb_shortcuts.ui:74
-#: cambalache/app/cmb_window.ui:489
+#: aakaar/app/cmb_help_window.ui:196 aakaar/app/cmb_shortcuts.ui:74
+#: aakaar/app/cmb_window.ui:489
 msgid "Workspace"
 msgstr "Arbetsyta"
 
-#: cambalache/app/cmb_help_window.ui:206
+#: aakaar/app/cmb_help_window.ui:206
 msgid ""
 "The workspace view runs in a separate process called <b>Merengue</b> and is "
 "responsible to create and update the widgets you are editing according to "
@@ -211,12 +211,12 @@ msgid ""
 "these conditions are not reached while previewing."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:230
+#: aakaar/app/cmb_help_window.ui:230
 #, fuzzy
 msgid "Editor UI"
 msgstr "UI-redigerare"
 
-#: cambalache/app/cmb_help_window.ui:240
+#: aakaar/app/cmb_help_window.ui:240
 msgid ""
 "The controller is a regular Gtk 4 application that allows the user to create "
 "multiple UI files and edit object properties and signals. It's design is "
@@ -224,17 +224,17 @@ msgid ""
 "wanted to spend the little cycles I had in a new UI."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:256
+#: aakaar/app/cmb_help_window.ui:256
 msgid "The interface is ofcourse made with Aakaar."
 msgstr ""
 
 # Se om ej blir förväxlat med directory.
-#: cambalache/app/cmb_help_window.ui:294 cambalache/app/cmb_help_window.ui:477
-#: cambalache/cmb_project_settings.ui:17
+#: aakaar/app/cmb_help_window.ui:294 aakaar/app/cmb_help_window.ui:477
+#: aakaar/cmb_project_settings.ui:17
 msgid "Catalogs"
 msgstr "Kataloger"
 
-#: cambalache/app/cmb_help_window.ui:304
+#: aakaar/app/cmb_help_window.ui:304
 msgid ""
 "Widget catalogs are XML files containing all the metadata needed to use "
 "widgets from different libraries in Aakaar.\n"
@@ -246,18 +246,18 @@ msgid ""
 "objects and extra metadata with a tool called <b>cmb-catalog-gen</b>"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:319
+#: aakaar/app/cmb_help_window.ui:319
 msgid ""
 "<b>NOTE:</b> Keep in mind this tool and the file format is not stable and "
 "will change in the near future."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:332
+#: aakaar/app/cmb_help_window.ui:332
 #, fuzzy
 msgid "Creating a new catalog"
 msgstr "Skapa nytt projekt"
 
-#: cambalache/app/cmb_help_window.ui:343
+#: aakaar/app/cmb_help_window.ui:343
 msgid ""
 "To create a simple catalog for a library like Casilda all you need is "
 "specify with Gtk version the library targets, the catalog dependencies and "
@@ -266,16 +266,16 @@ msgid ""
 "instantiate each object type to get things like properties defaults and such."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:367
+#: aakaar/app/cmb_help_window.ui:367
 msgid "In this case there is only one type with one property."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:400
+#: aakaar/app/cmb_help_window.ui:400
 #, fuzzy
 msgid "Built in catalogs"
 msgstr "Tillgängliga komponentkataloger"
 
-#: cambalache/app/cmb_help_window.ui:411
+#: aakaar/app/cmb_help_window.ui:411
 msgid ""
 "Internally Aakaar use the same workflow to create all the catalogs "
 "needed for Gtk.\n"
@@ -286,11 +286,11 @@ msgid ""
 "the built in catalogs."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:423
+#: aakaar/app/cmb_help_window.ui:423
 msgid "3rd party catalogs"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:434
+#: aakaar/app/cmb_help_window.ui:434
 msgid ""
 "By default Aakaar also includes 3rd party catalogs for libraries like "
 "Adwaita and WebkitGtk but other 3rd party libraries could ship their own "
@@ -301,12 +301,12 @@ msgid ""
 "family=\"monospace\">~/.cambalache/catalogs</span>"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:446
+#: aakaar/app/cmb_help_window.ui:446
 #, fuzzy
 msgid "Workspace plugins"
 msgstr "Arbetsyta"
 
-#: cambalache/app/cmb_help_window.ui:457
+#: aakaar/app/cmb_help_window.ui:457
 msgid ""
 "Workspace integration requires extra code to do things like add placeholders "
 "to containers, make sure objects can be shown, selected, etc.\n"
@@ -319,12 +319,12 @@ msgid ""
 "at the matrix channel."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:496 cambalache/app/cmb_help_window.ui:637
+#: aakaar/app/cmb_help_window.ui:496 aakaar/app/cmb_help_window.ui:637
 #, fuzzy
 msgid "Projects"
 msgstr "Projekt"
 
-#: cambalache/app/cmb_help_window.ui:506
+#: aakaar/app/cmb_help_window.ui:506
 msgid ""
 "Back in the day it was common practice to have one big XML file describing "
 "all windows and dialogs of an application.\n"
@@ -340,12 +340,12 @@ msgid ""
 "create or import all files needed to define your application GUI."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:520
+#: aakaar/app/cmb_help_window.ui:520
 #, fuzzy
 msgid "Supported types"
 msgstr "Supportrar"
 
-#: cambalache/app/cmb_help_window.ui:531
+#: aakaar/app/cmb_help_window.ui:531
 msgid ""
 "    • <a href=\"https://docs.gtk.org/gtk4/class.Builder.html#gtkbuilder-ui-"
 "definitions\" title=\"https://docs.gtk.org/gtk4/"
@@ -362,7 +362,7 @@ msgid ""
 "stylesheets"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:545
+#: aakaar/app/cmb_help_window.ui:545
 msgid ""
 "<b>NOTE:</b> Please keep in mind that when importing a UI file there will be "
 "differences on the output the first time its saved because Aakaar "
@@ -370,19 +370,19 @@ msgid ""
 "Once saved the output should be stable, if not, please file an issue."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:559
+#: aakaar/app/cmb_help_window.ui:559
 #, fuzzy
 msgid "Creating a new project"
 msgstr "Skapa nytt projekt"
 
-#: cambalache/app/cmb_help_window.ui:572
+#: aakaar/app/cmb_help_window.ui:572
 msgid ""
 "To create a new project you can use Ctrl+N shortcut or activate Menu -> New "
 "Project menu button to open the \"New Project\" screen where you can select "
 "a filename, location and an initial UI for your project."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:587
+#: aakaar/app/cmb_help_window.ui:587
 msgid ""
 "All files will be relative to the project file so its better to choose a "
 "toplevel directory in your project.\n"
@@ -395,12 +395,12 @@ msgid ""
 "in the right order."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:600
+#: aakaar/app/cmb_help_window.ui:600
 #, fuzzy
 msgid "Project Settings"
 msgstr "Projektinställningsdialog"
 
-#: cambalache/app/cmb_help_window.ui:613
+#: aakaar/app/cmb_help_window.ui:613
 msgid ""
 "The project settings dialog allows you to select which extra widget "
 "libraries (Catalogs) will be available to use in the project. So if you are "
@@ -410,11 +410,11 @@ msgid ""
 "work in the preview."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:653 cambalache/app/cmb_help_window.ui:801
+#: aakaar/app/cmb_help_window.ui:653 aakaar/app/cmb_help_window.ui:801
 msgid "Creating Widgets"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:663
+#: aakaar/app/cmb_help_window.ui:663
 msgid ""
 "Once the project is setup you can start creating widgets in any UI file.\n"
 "For convenience a UI file named as the project is created by default but you "
@@ -422,12 +422,12 @@ msgid ""
 "submenu in the main menu."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:673
+#: aakaar/app/cmb_help_window.ui:673
 #, fuzzy
 msgid "Type Chooser"
 msgstr "Ny typvalsrad"
 
-#: cambalache/app/cmb_help_window.ui:684
+#: aakaar/app/cmb_help_window.ui:684
 msgid ""
 "Object types are accessible in the chooser bar by category.\n"
 "\n"
@@ -444,7 +444,7 @@ msgid ""
 "in the dropdown menu."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:708
+#: aakaar/app/cmb_help_window.ui:708
 msgid ""
 "Objects in other categories are created by first selecting a type and then "
 "clicking on a placeholder or using the context menu in the object "
@@ -455,12 +455,12 @@ msgid ""
 "children to types that do not have placeholder support yet."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:719
+#: aakaar/app/cmb_help_window.ui:719
 #, fuzzy
 msgid "Placeholders"
 msgstr "Dölj platshållare"
 
-#: cambalache/app/cmb_help_window.ui:730
+#: aakaar/app/cmb_help_window.ui:730
 msgid ""
 "A placeholder is a workspace widget that looks like a grid added to "
 "container objects to hold a place for future widgets.\n"
@@ -473,32 +473,32 @@ msgid ""
 "possible types to create."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:749 cambalache/app/cmb_window.ui:354
+#: aakaar/app/cmb_help_window.ui:749 aakaar/app/cmb_window.ui:354
 msgid "Object Editor"
 msgstr "Objektredigerare"
 
-#: cambalache/app/cmb_help_window.ui:760
+#: aakaar/app/cmb_help_window.ui:760
 msgid ""
 "Once you created an object you can set its properties, signals and "
 "Accessibility properties in the object editor panel on the right."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:775
+#: aakaar/app/cmb_help_window.ui:775
 #, fuzzy
 msgid "Undo / Redo"
 msgstr "Ångra/gör om-stack"
 
-#: cambalache/app/cmb_help_window.ui:786
+#: aakaar/app/cmb_help_window.ui:786
 msgid ""
 "Every action can be undone by using the undo/redo button in the header bar."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:817 cambalache/app/cmb_help_window.ui:943
+#: aakaar/app/cmb_help_window.ui:817 aakaar/app/cmb_help_window.ui:943
 #, fuzzy
 msgid "Gtk Templates"
 msgstr "Mall"
 
-#: cambalache/app/cmb_help_window.ui:827
+#: aakaar/app/cmb_help_window.ui:827
 msgid ""
 "Templates are a convenient way of creating new UI components made out of "
 "other components from a UI XML definition.\n"
@@ -513,28 +513,28 @@ msgid ""
 "documentation</a>"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:842
+#: aakaar/app/cmb_help_window.ui:842
 #, fuzzy
 msgid "Creating a new template"
 msgstr "{name} (mall)"
 
-#: cambalache/app/cmb_help_window.ui:853
+#: aakaar/app/cmb_help_window.ui:853
 msgid ""
 "To create a new template all you need to do is create a new UI file, add a "
 "toplevel widget which will be the parent class of the template type and "
 "select the template flag in the property editor."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:871
+#: aakaar/app/cmb_help_window.ui:871
 msgid "Object id will be used as the new type name"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:885
+#: aakaar/app/cmb_help_window.ui:885
 #, fuzzy
 msgid "Using templates"
 msgstr "{name} (mall)"
 
-#: cambalache/app/cmb_help_window.ui:897
+#: aakaar/app/cmb_help_window.ui:897
 msgid ""
 "Once a template is defined it will be available immediately to use as a new "
 "type in the project. \n"
@@ -544,7 +544,7 @@ msgid ""
 "placeholder double click."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:919
+#: aakaar/app/cmb_help_window.ui:919
 msgid ""
 "Keep in mind that Aakaar only knows the name and parent type, so new "
 "properties and signals wont be available. But do not worry I plan to add "
@@ -552,12 +552,12 @@ msgid ""
 "time it is possible to define them using XML fragments.\n"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:959 cambalache/app/cmb_help_window.ui:1064
+#: aakaar/app/cmb_help_window.ui:959 aakaar/app/cmb_help_window.ui:1064
 #, fuzzy
 msgid "GResources"
 msgstr "Lägg till GResource"
 
-#: cambalache/app/cmb_help_window.ui:969
+#: aakaar/app/cmb_help_window.ui:969
 msgid ""
 "Aakaar supports editing GResources XML files, while these files are "
 "pretty simple to create manually the main purpose of importing them is to "
@@ -568,23 +568,23 @@ msgid ""
 "one with Menu -> Add file -> Add GResource"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:981
+#: aakaar/app/cmb_help_window.ui:981
 #, fuzzy
 msgid "Prefixes"
 msgstr "Prefix"
 
-#: cambalache/app/cmb_help_window.ui:992
+#: aakaar/app/cmb_help_window.ui:992
 msgid ""
 "A GResources file can have one or multiple prefixes containing multiple "
 "files and are added from the resource property editor."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:1002
+#: aakaar/app/cmb_help_window.ui:1002
 #, fuzzy
 msgid "Adding files"
 msgstr "Lägg till fil"
 
-#: cambalache/app/cmb_help_window.ui:1013
+#: aakaar/app/cmb_help_window.ui:1013
 msgid ""
 "Files can be added from a prefix property editor. Once a new file is added "
 "the filename and its properties can be set in the editor.\n"
@@ -594,23 +594,23 @@ msgid ""
 "struct.Resource.html\">here.</a>"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:1031
+#: aakaar/app/cmb_help_window.ui:1031
 #, fuzzy
 msgid "Workspace preview"
 msgstr "Arbetsyta"
 
-#: cambalache/app/cmb_help_window.ui:1042
+#: aakaar/app/cmb_help_window.ui:1042
 msgid ""
 "Once you define a file in a resource prefix it will be available to the "
 "workspace for use in GFile uri properties or plain resource properties."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:1080
+#: aakaar/app/cmb_help_window.ui:1080
 #, fuzzy
 msgid "CSS Support"
 msgstr "Supportrar"
 
-#: cambalache/app/cmb_help_window.ui:1090
+#: aakaar/app/cmb_help_window.ui:1090
 msgid ""
 "CSS support allows visualizing stylesheets while creating an application "
 "UI.\n"
@@ -619,12 +619,12 @@ msgid ""
 "they are loaded at runtime using the property editor."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:1102
+#: aakaar/app/cmb_help_window.ui:1102
 #, fuzzy
 msgid "Priority"
 msgstr "Prioritet:"
 
-#: cambalache/app/cmb_help_window.ui:1113
+#: aakaar/app/cmb_help_window.ui:1113
 msgid ""
 "Parameter passed to Gtk.StyleContext.add_provider_for_display() when adding "
 "the CSS provider with to the workspace.\n"
@@ -633,27 +633,27 @@ msgid ""
 "at runtime to get the same results."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:1125
+#: aakaar/app/cmb_help_window.ui:1125
 #, fuzzy
 msgid "Global"
 msgstr "Global:"
 
-#: cambalache/app/cmb_help_window.ui:1136
+#: aakaar/app/cmb_help_window.ui:1136
 msgid "Convenience flag to load this CSS in every UI file in the project."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:1146
+#: aakaar/app/cmb_help_window.ui:1146
 #, fuzzy
 msgid "Provider for"
 msgstr "Leverantör för:"
 
-#: cambalache/app/cmb_help_window.ui:1157
+#: aakaar/app/cmb_help_window.ui:1157
 msgid ""
 "If this CSS is not meant to be used for all UI files in the project you can "
 "specify for which it should."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:1173
+#: aakaar/app/cmb_help_window.ui:1173
 msgid ""
 "CSS can be edited in the property editor and changes will be reflected after "
 "a few seconds.\n"
@@ -663,179 +663,179 @@ msgid ""
 "title=\"https://docs.gtk.org/gtk4/css-overview.html\">here</a>."
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:1183
+#: aakaar/app/cmb_help_window.ui:1183
 #, fuzzy
 msgid "Note: CSS files need to be loaded at runtime"
 msgstr "<small>Observera: CSS-filer behöver läsas in vid körning</small>"
 
-#: cambalache/app/cmb_help_window.ui:1203
+#: aakaar/app/cmb_help_window.ui:1203
 #, fuzzy
 msgid "CSS"
 msgstr "Lägg till CSS"
 
-#: cambalache/app/cmb_help_window.ui:1217
+#: aakaar/app/cmb_help_window.ui:1217
 msgid "Toggle Sidebar"
 msgstr ""
 
-#: cambalache/app/cmb_help_window.ui:1226
+#: aakaar/app/cmb_help_window.ui:1226
 #, fuzzy
 msgid "Aakaar User Manual"
 msgstr "Startfönstret i Aakaar"
 
-#: cambalache/app/cmb_np_dialog.py:74 cambalache/app/cmb_np_dialog.py:122
+#: aakaar/app/cmb_np_dialog.py:74 aakaar/app/cmb_np_dialog.py:122
 msgid "File name already exists, choose a different name."
 msgstr "Filnamnet finns redan, välj ett annat namn."
 
-#: cambalache/app/cmb_np_dialog.py:103
+#: aakaar/app/cmb_np_dialog.py:103
 msgid "Select project location"
 msgstr "Välj projektplats"
 
-#: cambalache/app/cmb_np_dialog.ui:18
+#: aakaar/app/cmb_np_dialog.ui:18
 msgid "Project Name"
 msgstr "Projektnamn"
 
-#: cambalache/app/cmb_np_dialog.ui:25
+#: aakaar/app/cmb_np_dialog.ui:25
 msgid "UI Filename"
 msgstr "UI-filnamn"
 
-#: cambalache/app/cmb_np_dialog.ui:31
+#: aakaar/app/cmb_np_dialog.ui:31
 msgid "Location"
 msgstr "Plats"
 
-#: cambalache/app/cmb_np_dialog.ui:47
+#: aakaar/app/cmb_np_dialog.ui:47
 msgid "Toolkit Target"
 msgstr "Målverktygslåda"
 
-#: cambalache/app/cmb_np_dialog.ui:70
+#: aakaar/app/cmb_np_dialog.ui:70
 msgid "Gtk 3"
 msgstr "Gtk 3"
 
-#: cambalache/app/cmb_np_dialog.ui:76
+#: aakaar/app/cmb_np_dialog.ui:76
 msgid "Old stable version"
 msgstr "Gammal stabil version"
 
-#: cambalache/app/cmb_np_dialog.ui:96
+#: aakaar/app/cmb_np_dialog.ui:96
 msgid "Gtk 4"
 msgstr "Gtk 4"
 
-#: cambalache/app/cmb_np_dialog.ui:102
+#: aakaar/app/cmb_np_dialog.ui:102
 msgid "Recommended for new projects"
 msgstr "Rekommenderas för nya projekt"
 
-#: cambalache/app/cmb_np_dialog.ui:116
+#: aakaar/app/cmb_np_dialog.ui:116
 msgid "Create"
 msgstr "Skapa"
 
-#: cambalache/app/cmb_np_dialog.ui:136 cambalache/app/cmb_tutorial.py:38
-#: cambalache/app/cmb_window.ui:12
+#: aakaar/app/cmb_np_dialog.ui:136 aakaar/app/cmb_tutorial.py:38
+#: aakaar/app/cmb_window.ui:12
 msgid "New Project"
 msgstr "Nytt projekt"
 
-#: cambalache/app/cmb_shortcuts.ui:14
+#: aakaar/app/cmb_shortcuts.ui:14
 msgid "Project"
 msgstr "Projekt"
 
-#: cambalache/app/cmb_shortcuts.ui:19
+#: aakaar/app/cmb_shortcuts.ui:19
 msgid "Create new project"
 msgstr "Skapa nytt projekt"
 
-#: cambalache/app/cmb_shortcuts.ui:25
+#: aakaar/app/cmb_shortcuts.ui:25
 msgid "Open a project"
 msgstr "Öppna ett projekt"
 
-#: cambalache/app/cmb_shortcuts.ui:31 cambalache/app/cmb_window.ui:32
+#: aakaar/app/cmb_shortcuts.ui:31 aakaar/app/cmb_window.ui:32
 msgid "Import file"
 msgstr "Importera fil"
 
-#: cambalache/app/cmb_shortcuts.ui:37
+#: aakaar/app/cmb_shortcuts.ui:37
 msgid "Save project"
 msgstr "Spara projekt"
 
-#: cambalache/app/cmb_shortcuts.ui:43
+#: aakaar/app/cmb_shortcuts.ui:43
 msgid "Save project as"
 msgstr "Spara projekt som"
 
-#: cambalache/app/cmb_shortcuts.ui:49
+#: aakaar/app/cmb_shortcuts.ui:49
 msgid "Close the project"
 msgstr "Stäng projektet"
 
-#: cambalache/app/cmb_shortcuts.ui:56
+#: aakaar/app/cmb_shortcuts.ui:56
 msgid "General"
 msgstr "Allmänt"
 
-#: cambalache/app/cmb_shortcuts.ui:61 cambalache/app/cmb_window.ui:74
+#: aakaar/app/cmb_shortcuts.ui:61 aakaar/app/cmb_window.ui:74
 msgid "Keyboard Shortcuts"
 msgstr "Tangentbordsgenvägar"
 
-#: cambalache/app/cmb_shortcuts.ui:67
+#: aakaar/app/cmb_shortcuts.ui:67
 msgid "Quit application"
 msgstr "Avsluta programmet"
 
-#: cambalache/app/cmb_shortcuts.ui:79
+#: aakaar/app/cmb_shortcuts.ui:79
 msgid "Delete object"
 msgstr "Ta bort objekt"
 
-#: cambalache/app/cmb_shortcuts.ui:85
+#: aakaar/app/cmb_shortcuts.ui:85
 msgid "Add  slot/column"
 msgstr "Lägg till fack/kolumn"
 
-#: cambalache/app/cmb_shortcuts.ui:91
+#: aakaar/app/cmb_shortcuts.ui:91
 msgid "Remove slot/column"
 msgstr "Ta bort fack/kolumn"
 
-#: cambalache/app/cmb_shortcuts.ui:97
+#: aakaar/app/cmb_shortcuts.ui:97
 msgid "Add row"
 msgstr "Lägg till rad"
 
-#: cambalache/app/cmb_shortcuts.ui:103
+#: aakaar/app/cmb_shortcuts.ui:103
 msgid "Remove row"
 msgstr "Ta bort rad"
 
-#: cambalache/app/cmb_tutorial.py:30
+#: aakaar/app/cmb_tutorial.py:30
 msgid "Hi, I will show you around Aakaar"
 msgstr "Hej, jag kommer visa dig runt i Aakaar"
 
-#: cambalache/app/cmb_tutorial.py:31
+#: aakaar/app/cmb_tutorial.py:31
 msgid "You can open a project and find recently used"
 msgstr "Du kan öppna ett projekt och hitta senast använda"
 
-#: cambalache/app/cmb_tutorial.py:32
+#: aakaar/app/cmb_tutorial.py:32
 msgid "Common actions like Undo"
 msgstr "Vanliga åtgärder som Ångra"
 
-#: cambalache/app/cmb_tutorial.py:33
+#: aakaar/app/cmb_tutorial.py:33
 msgid "Redo"
 msgstr "Gör om"
 
-#: cambalache/app/cmb_tutorial.py:34
+#: aakaar/app/cmb_tutorial.py:34
 msgid "and Add new UI are directly accessible in the headerbar"
 msgstr "och Lägg till nytt UI finns direkt åtkomliga i rubrikraden"
 
-#: cambalache/app/cmb_tutorial.py:35
+#: aakaar/app/cmb_tutorial.py:35
 msgid "together with the main menu"
 msgstr "tillsammans med huvudmenyn"
 
-#: cambalache/app/cmb_tutorial.py:37
+#: aakaar/app/cmb_tutorial.py:37
 msgid "Where you can create a new project"
 msgstr "där du kan skapa ett nytt projekt"
 
-#: cambalache/app/cmb_tutorial.py:44
+#: aakaar/app/cmb_tutorial.py:44
 msgid "Import UI files"
 msgstr "Importera UI-filer"
 
-#: cambalache/app/cmb_tutorial.py:45 cambalache/app/cmb_window.py:1165
+#: aakaar/app/cmb_tutorial.py:45 aakaar/app/cmb_window.py:1165
 msgid "Import"
 msgstr "Importera"
 
-#: cambalache/app/cmb_tutorial.py:50
+#: aakaar/app/cmb_tutorial.py:50
 msgid "Create a project to continue"
 msgstr "Skapa ett projekt för att fortsätta"
 
-#: cambalache/app/cmb_tutorial.py:51
+#: aakaar/app/cmb_tutorial.py:51
 msgid "Great!"
 msgstr "Perfekt!"
 
-#: cambalache/app/cmb_tutorial.py:53
+#: aakaar/app/cmb_tutorial.py:53
 msgid ""
 "This is the project workspace, where you can see and select the widgets to "
 "edit"
@@ -843,66 +843,66 @@ msgstr ""
 "Detta är projektarbetsytan, där du kan se och välja komponenterna att "
 "redigera"
 
-#: cambalache/app/cmb_tutorial.py:59
+#: aakaar/app/cmb_tutorial.py:59
 msgid "Project tree, with multiple UI support"
 msgstr "Projektträd med stöd för flera användargränssnitt"
 
-#: cambalache/app/cmb_tutorial.py:61
+#: aakaar/app/cmb_tutorial.py:61
 msgid "Class selector bar"
 msgstr "Klassvalsrad"
 
-#: cambalache/app/cmb_tutorial.py:65
+#: aakaar/app/cmb_tutorial.py:65
 msgid "And the object editor"
 msgstr "och objektredigeraren"
 
-#: cambalache/app/cmb_tutorial.py:66
+#: aakaar/app/cmb_tutorial.py:66
 msgid "You can search all supported classes here"
 msgstr "Här kan du söka alla klasser som stöds"
 
-#: cambalache/app/cmb_tutorial.py:67
+#: aakaar/app/cmb_tutorial.py:67
 msgid "or investigate what is in each group"
 msgstr "eller undersöka vad som finns i varje grupp"
 
-#: cambalache/app/cmb_tutorial.py:68
+#: aakaar/app/cmb_tutorial.py:68
 msgid "Now let's add a new UI file"
 msgstr "Låt oss nu lägga till en ny UI-fil"
 
-#: cambalache/app/cmb_tutorial.py:69
+#: aakaar/app/cmb_tutorial.py:69
 msgid "Good, now try to create a window"
 msgstr "Bra, försök nu skapa ett fönster"
 
-#: cambalache/app/cmb_tutorial.py:70
+#: aakaar/app/cmb_tutorial.py:70
 msgid "Excellent!"
 msgstr "Utmärkt!"
 
-#: cambalache/app/cmb_tutorial.py:71
+#: aakaar/app/cmb_tutorial.py:71
 msgid ""
 "BTW, did you know you can double click on any placeholder to create widgets?"
 msgstr ""
 "Visste du förresten att du kan dubbelklicka på en platshållare för att skapa "
 "komponenter?"
 
-#: cambalache/app/cmb_tutorial.py:72
+#: aakaar/app/cmb_tutorial.py:72
 msgid "Try adding a grid"
 msgstr "Prova att lägga till ett rutnät"
 
-#: cambalache/app/cmb_tutorial.py:73
+#: aakaar/app/cmb_tutorial.py:73
 msgid "and a button"
 msgstr "och en knapp"
 
-#: cambalache/app/cmb_tutorial.py:74
+#: aakaar/app/cmb_tutorial.py:74
 msgid "Quite easy! Isn't it?"
 msgstr "Ganska enkelt! Eller hur?"
 
-#: cambalache/app/cmb_tutorial.py:76
+#: aakaar/app/cmb_tutorial.py:76
 msgid "If you have any question, contact us on Matrix!"
 msgstr "Kontakta oss på Matrix om du har frågor!"
 
-#: cambalache/app/cmb_tutorial.py:77 cambalache/app/cmb_window.ui:64
+#: aakaar/app/cmb_tutorial.py:77 aakaar/app/cmb_window.ui:64
 msgid "Contact"
 msgstr "Kontakt"
 
-#: cambalache/app/cmb_tutorial.py:83
+#: aakaar/app/cmb_tutorial.py:83
 msgid ""
 "That is all for now.\n"
 "If you find Aakaar useful please consider donating"
@@ -910,11 +910,11 @@ msgstr ""
 "Det var allt för tillfället.\n"
 "Donera gärna om du har nytta av Aakaar"
 
-#: cambalache/app/cmb_tutorial.py:89
+#: aakaar/app/cmb_tutorial.py:89
 msgid "Have a nice day!"
 msgstr "Ha det så bra!"
 
-#: cambalache/app/cmb_window.py:128
+#: aakaar/app/cmb_window.py:128
 msgid ""
 "Aakaar will not have access to the file for save because it is outside "
 "of your home directory. Consider using Flatseal or flatpak to give "
@@ -925,56 +925,56 @@ msgstr ""
 "ge rättigheter till värdkatalogen."
 
 #. Bind preview
-#: cambalache/app/cmb_window.py:306
+#: aakaar/app/cmb_window.py:306
 msgid "Hide placeholders"
 msgstr "Dölj platshållare"
 
-#: cambalache/app/cmb_window.py:386
+#: aakaar/app/cmb_window.py:386
 msgid "Untitled"
 msgstr "Namnlös"
 
-#: cambalache/app/cmb_window.py:421
+#: aakaar/app/cmb_window.py:421
 msgid "Hold <alt> to create object in place"
 msgstr "Håll ner <alt> för att skapa objekt på plats"
 
-#: cambalache/app/cmb_window.py:604 cambalache/app/cmb_window.ui:183
+#: aakaar/app/cmb_window.py:604 aakaar/app/cmb_window.ui:183
 msgid "Start interactive introduction"
 msgstr "Starta interaktiv introduktion"
 
-#: cambalache/app/cmb_window.py:708
+#: aakaar/app/cmb_window.py:708
 msgid "Copy to clipboard"
 msgstr "Kopiera till urklipp"
 
-#: cambalache/app/cmb_window.py:709
+#: aakaar/app/cmb_window.py:709
 msgid "Close"
 msgstr "Stäng"
 
-#: cambalache/app/cmb_window.py:792 cambalache/app/cmb_window.py:986
-#: cambalache/app/cmb_window.py:1129
+#: aakaar/app/cmb_window.py:792 aakaar/app/cmb_window.py:986
+#: aakaar/app/cmb_window.py:1129
 #, python-brace-format
 msgid "Error importing {filename}"
 msgstr "Fel vid import av {filename}"
 
 #. Translators: This is used to create a unordered list of unsupported features to show the user
-#: cambalache/app/cmb_window.py:796 cambalache/app/cmb_window.py:1113
+#: aakaar/app/cmb_window.py:796 aakaar/app/cmb_window.py:1113
 #, python-brace-format
 msgid "    • {message}"
 msgstr "    • {message}"
 
 #. Translators: This will be the heading of a list of unsupported features
-#: cambalache/app/cmb_window.py:799 cambalache/app/cmb_window.py:1116
+#: aakaar/app/cmb_window.py:799 aakaar/app/cmb_window.py:1116
 msgid "Aakaar encounter the following issues:"
 msgstr "Aakaar stötte på följande problem:"
 
 #. Translators: this is the last message after the list of unsupported features
-#: cambalache/app/cmb_window.py:802 cambalache/app/cmb_window.py:1119
+#: aakaar/app/cmb_window.py:802 aakaar/app/cmb_window.py:1119
 #, python-brace-format
 msgid "Your file will be saved as '{name}.cmb.ui' to avoid data loss."
 msgstr ""
 "Din fil kommer sparas som ”{name}.cmb.ui” för att förhindra dataförlust."
 
 # TODO: encounter**ed**
-#: cambalache/app/cmb_window.py:812 cambalache/app/cmb_window.py:1125
+#: aakaar/app/cmb_window.py:812 aakaar/app/cmb_window.py:1125
 #, python-brace-format
 msgid ""
 "Aakaar encounter {unsupported_feature}\n"
@@ -983,40 +983,40 @@ msgstr ""
 "Aakaar stötte på {unsupported_feature}\n"
 "Din fil kommer sparas som ”{name}.cmb.ui” för att undvika dataförlust."
 
-#: cambalache/app/cmb_window.py:827
+#: aakaar/app/cmb_window.py:827
 #, python-brace-format
 msgid "Exception importing {filename}"
 msgstr "Undantag vid import av {filename}"
 
-#: cambalache/app/cmb_window.py:841
+#: aakaar/app/cmb_window.py:841
 #, python-brace-format
 msgid "Which is the target Gtk version of {filename}?"
 msgstr "Vilken är Gtk-målversionen för {filename}?"
 
-#: cambalache/app/cmb_window.py:887
+#: aakaar/app/cmb_window.py:887
 #, python-brace-format
 msgid "Unknown file type {content_type}"
 msgstr "Okänd filtyp {content_type}"
 
-#: cambalache/app/cmb_window.py:900
+#: aakaar/app/cmb_window.py:900
 #, python-brace-format
 msgid "Error loading {filename}"
 msgstr "Fel vid inläsning av {filename}"
 
-#: cambalache/app/cmb_window.py:906
+#: aakaar/app/cmb_window.py:906
 #, python-brace-format
 msgid "Error opening {filename}"
 msgstr "Fel vid öppnande av {filename}"
 
-#: cambalache/app/cmb_window.py:921
+#: aakaar/app/cmb_window.py:921
 msgid "Choose project to open"
 msgstr "Välj projekt att öppna"
 
-#: cambalache/app/cmb_window.py:951
+#: aakaar/app/cmb_window.py:951
 msgid "Undo/Redo stack got corrupted"
 msgstr "Ångra/gör om-stack blev trasig"
 
-#: cambalache/app/cmb_window.py:952
+#: aakaar/app/cmb_window.py:952
 #, python-brace-format
 msgid ""
 "Please try to reproduce and file an issue\n"
@@ -1025,99 +1025,99 @@ msgstr ""
 "Försök upprepa felet och skriv en felrapport\n"
 " Fel: {msg}"
 
-#: cambalache/app/cmb_window.py:994 cambalache/app/cmb_window.py:1339
+#: aakaar/app/cmb_window.py:994 aakaar/app/cmb_window.py:1339
 msgid "Choose a new file to save the project"
 msgstr "Välj en ny fil att spara projektet i"
 
-#: cambalache/app/cmb_window.py:1017
+#: aakaar/app/cmb_window.py:1017
 #, python-brace-format
 msgid "Do you really want to remove {name}?"
 msgstr "Vill du verkligen ta bort {name}?"
 
-#: cambalache/app/cmb_window.py:1068
+#: aakaar/app/cmb_window.py:1068
 #, python-brace-format
 msgid "Error deleting {name}"
 msgstr "Fel vid borttagning av {name}"
 
-#: cambalache/app/cmb_window.py:1163
+#: aakaar/app/cmb_window.py:1163
 msgid "Choose file to import"
 msgstr "Välj fil att importera"
 
-#: cambalache/app/cmb_window.py:1182
+#: aakaar/app/cmb_window.py:1182
 msgid "Loading directory contents"
 msgstr "Läser in kataloginnehåll"
 
 # TODO: ngettext needed?
-#: cambalache/app/cmb_window.py:1213
+#: aakaar/app/cmb_window.py:1213
 #, python-brace-format
 msgid "Import {n} directory \"{dirpath}\""
 msgstr "Importera {n} från katalogen ”{dirpath}”"
 
 # TODO: ngettext?
-#: cambalache/app/cmb_window.py:1233
+#: aakaar/app/cmb_window.py:1233
 #, python-brace-format
 msgid "{errors} files out of {n} had errors while loading"
 msgstr "{errors} filer av {n} hade fel vid inläsning"
 
-#: cambalache/app/cmb_window.py:1235
+#: aakaar/app/cmb_window.py:1235
 #, python-brace-format
 msgid "Error importing directory {basename}"
 msgstr "Fel vid import av katalogen {basename}"
 
 # TODO: ngettext?
-#: cambalache/app/cmb_window.py:1240
+#: aakaar/app/cmb_window.py:1240
 #, python-brace-format
 msgid "Imported {n} files"
 msgstr "Importerade {n} filer"
 
-#: cambalache/app/cmb_window.py:1248
+#: aakaar/app/cmb_window.py:1248
 msgid "Choose directory to import"
 msgstr "Välj katalog att importera"
 
-#: cambalache/app/cmb_window.py:1249 cambalache/app/cmb_window.ui:36
+#: aakaar/app/cmb_window.py:1249 aakaar/app/cmb_window.ui:36
 msgid "Import directory"
 msgstr "Importera katalog"
 
-#: cambalache/app/cmb_window.py:1268
+#: aakaar/app/cmb_window.py:1268
 msgid "Error saving project"
 msgstr "Fel då projekt skulle sparas"
 
 # TODO: encounter**ed**
-#: cambalache/app/cmb_window.py:1269 cambalache/cmb_view.py:242
+#: aakaar/app/cmb_window.py:1269 aakaar/cmb_view.py:242
 msgid "blueprintcompiler encounter the following error:"
 msgid_plural "blueprintcompiler encounter the following errors:"
 msgstr[0] "blueprint-kompilatorn stötte på följande problem:"
 msgstr[1] "blueprint-kompilatorn stötte på följande problem:"
 
-#: cambalache/app/cmb_window.py:1284
+#: aakaar/app/cmb_window.py:1284
 msgid "Choose a file to save the project"
 msgstr "Välj en fil att spara projektet i"
 
-#: cambalache/app/cmb_window.py:1294
+#: aakaar/app/cmb_window.py:1294
 msgid "Save changes before closing?"
 msgstr "Spara ändringarna innan stängning?"
 
-#: cambalache/app/cmb_window.py:1305
+#: aakaar/app/cmb_window.py:1305
 msgid "Close without Saving"
 msgstr "Stäng utan att spara"
 
-#: cambalache/app/cmb_window.py:1307
+#: aakaar/app/cmb_window.py:1307
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: cambalache/app/cmb_window.py:1309 cambalache/app/cmb_window.ui:46
+#: aakaar/app/cmb_window.py:1309 aakaar/app/cmb_window.ui:46
 msgid "Save"
 msgstr "Spara"
 
-#: cambalache/app/cmb_window.py:1377
+#: aakaar/app/cmb_window.py:1377
 msgid "Supporters"
 msgstr "Supportrar"
 
-#: cambalache/app/cmb_window.py:1620
+#: aakaar/app/cmb_window.py:1620
 msgid "<Ctrl>+Ins/Del to add/remove placeholders"
 msgstr "<Ctrl>+Ins/Del för att lägga till/ta bort platshållare"
 
-#: cambalache/app/cmb_window.py:1622
+#: aakaar/app/cmb_window.py:1622
 msgid ""
 "<Ctrl>+Ins/Del to add/remove columns\n"
 "<Shift>+<Ctrl>+Ins/Del to add/remove rows"
@@ -1125,255 +1125,255 @@ msgstr ""
 "<Ctrl>+Ins/Del för att lägga till/ta bort kolumner\n"
 "<Shift>+<Ctrl>+Ins/Del för att lägga till/ta bort rader"
 
-#: cambalache/app/cmb_window.py:1624
+#: aakaar/app/cmb_window.py:1624
 msgid "<Ctrl>+Ins/Del to add/remove pages"
 msgstr "<Ctrl>+Ins/Del för att lägga till/ta bort sidor"
 
-#: cambalache/app/cmb_window.ui:16
+#: aakaar/app/cmb_window.ui:16
 msgid "Add file"
 msgstr "Lägg till fil"
 
-#: cambalache/app/cmb_window.ui:19
+#: aakaar/app/cmb_window.ui:19
 msgid "Add UI"
 msgstr "Lägg till UI"
 
-#: cambalache/app/cmb_window.ui:23
+#: aakaar/app/cmb_window.ui:23
 msgid "Add CSS"
 msgstr "Lägg till CSS"
 
-#: cambalache/app/cmb_window.ui:27
+#: aakaar/app/cmb_window.ui:27
 msgid "Add GResource"
 msgstr "Lägg till GResource"
 
-#: cambalache/app/cmb_window.ui:40
+#: aakaar/app/cmb_window.ui:40
 msgid "Settings"
 msgstr "Inställningar"
 
-#: cambalache/app/cmb_window.ui:50
+#: aakaar/app/cmb_window.ui:50
 msgid "Save As"
 msgstr "Spara som"
 
-#: cambalache/app/cmb_window.ui:54
+#: aakaar/app/cmb_window.ui:54
 msgid "Close Project"
 msgstr "Stäng projekt"
 
-#: cambalache/app/cmb_window.ui:60
+#: aakaar/app/cmb_window.ui:60
 msgid "Interactive intro"
 msgstr "Interaktiv introduktion"
 
-#: cambalache/app/cmb_window.ui:78
+#: aakaar/app/cmb_window.ui:78
 msgid "Help"
 msgstr ""
 
-#: cambalache/app/cmb_window.ui:82
+#: aakaar/app/cmb_window.ui:82
 msgid "About"
 msgstr "Om"
 
-#: cambalache/app/cmb_window.ui:109
+#: aakaar/app/cmb_window.ui:109
 msgid "Recent Projects"
 msgstr "Senaste projekt"
 
-#: cambalache/app/cmb_window.ui:110
+#: aakaar/app/cmb_window.ui:110
 msgid "_Open"
 msgstr "Ö_ppna"
 
-#: cambalache/app/cmb_window.ui:159
+#: aakaar/app/cmb_window.ui:159
 msgid "Edit project settings"
 msgstr "Redigera projektinställningar"
 
-#: cambalache/app/cmb_window.ui:171
+#: aakaar/app/cmb_window.ui:171
 msgid "Add new UI to project"
 msgstr "Lägg till ett nytt användargränssnitt till projekt"
 
-#: cambalache/app/cmb_window.ui:207 cambalache/app/cmb_window.ui:234
+#: aakaar/app/cmb_window.ui:207 aakaar/app/cmb_window.ui:234
 msgid "Notifications"
 msgstr "Aviseringar"
 
-#: cambalache/app/cmb_window.ui:324 data/ar.xjuan.Cambalache.desktop.in:2
+#: aakaar/app/cmb_window.ui:324 data/ar.xjuan.Cambalache.desktop.in:2
 #: data/ar.xjuan.Cambalache.metainfo.xml.in:6
 msgid "Aakaar"
 msgstr "Aakaar"
 
-#: cambalache/app/cmb_window.ui:366
+#: aakaar/app/cmb_window.ui:366
 msgid "UI Editor"
 msgstr "UI-redigerare"
 
-#: cambalache/app/cmb_window.ui:378
+#: aakaar/app/cmb_window.ui:378
 msgid "CSS Editor"
 msgstr "CSS-redigerare"
 
-#: cambalache/cmb_accessible_editor.py:102
-#: cambalache/cmb_accessible_editor.py:111 cambalache/cmb_object_editor.ui:35
-#: cambalache/cmb_ui_editor.ui:32
+#: aakaar/cmb_accessible_editor.py:102
+#: aakaar/cmb_accessible_editor.py:111 aakaar/cmb_object_editor.ui:35
+#: aakaar/cmb_ui_editor.ui:32
 msgid "Properties"
 msgstr "Egenskaper"
 
-#: cambalache/cmb_accessible_editor.py:103
+#: aakaar/cmb_accessible_editor.py:103
 msgid "States"
 msgstr "Tillstånd"
 
-#: cambalache/cmb_accessible_editor.py:104
-#: cambalache/cmb_accessible_editor.py:112
+#: aakaar/cmb_accessible_editor.py:104
+#: aakaar/cmb_accessible_editor.py:112
 msgid "Relations"
 msgstr "Relationer"
 
-#: cambalache/cmb_accessible_editor.py:110
-#: cambalache/control/icon_naming_spec.py:32
+#: aakaar/cmb_accessible_editor.py:110
+#: aakaar/control/icon_naming_spec.py:32
 msgid "Actions"
 msgstr "Åtgärder"
 
-#: cambalache/cmb_binding_popover.ui:22
-#: cambalache/cmb_object_property_editor.py:79
-#: cambalache/cmb_object_property_editor.py:129
+#: aakaar/cmb_binding_popover.ui:22
+#: aakaar/cmb_object_property_editor.py:79
+#: aakaar/cmb_object_property_editor.py:129
 msgid "Type"
 msgstr "Typ"
 
-#: cambalache/cmb_binding_popover.ui:35
+#: aakaar/cmb_binding_popover.ui:35
 msgid "Object"
 msgstr "Objekt"
 
-#: cambalache/cmb_binding_popover.ui:47
+#: aakaar/cmb_binding_popover.ui:47
 msgid "<expression object>"
 msgstr "<uttrycksobjekt>"
 
-#: cambalache/cmb_binding_popover.ui:60 cambalache/cmb_css_editor.py:242
+#: aakaar/cmb_binding_popover.ui:60 aakaar/cmb_css_editor.py:242
 msgid "None"
 msgstr "Inget"
 
-#: cambalache/cmb_binding_popover.ui:79
+#: aakaar/cmb_binding_popover.ui:79
 msgid "Source"
 msgstr "Källa"
 
-#: cambalache/cmb_binding_popover.ui:90
+#: aakaar/cmb_binding_popover.ui:90
 msgid "Property"
 msgstr "Egenskap"
 
-#: cambalache/cmb_binding_popover.ui:101
+#: aakaar/cmb_binding_popover.ui:101
 msgid "Flags"
 msgstr "Flaggor"
 
-#: cambalache/cmb_binding_popover.ui:143
+#: aakaar/cmb_binding_popover.ui:143
 msgid "<b>Gtk Expression</b>"
 msgstr "<b>Gtk-uttryck</b>"
 
-#: cambalache/cmb_binding_popover.ui:155
+#: aakaar/cmb_binding_popover.ui:155
 msgid "<b>Property Binding</b>"
 msgstr "<b>Egenskapsbindning</b>"
 
-#: cambalache/cmb_context_menu.py:103
+#: aakaar/cmb_context_menu.py:103
 msgid "CSS theme"
 msgstr "CSS-tema"
 
-#: cambalache/cmb_context_menu.ui:12
+#: aakaar/cmb_context_menu.ui:12
 msgid "Cut"
 msgstr "Klipp ut"
 
-#: cambalache/cmb_context_menu.ui:16
+#: aakaar/cmb_context_menu.ui:16
 msgid "Copy"
 msgstr "Kopiera"
 
-#: cambalache/cmb_context_menu.ui:20
+#: aakaar/cmb_context_menu.ui:20
 msgid "Paste"
 msgstr "Klistra in"
 
-#: cambalache/cmb_context_menu.ui:24
+#: aakaar/cmb_context_menu.ui:24
 msgid "Delete"
 msgstr "Ta bort"
 
-#: cambalache/cmb_context_menu.ui:30
+#: aakaar/cmb_context_menu.ui:30
 msgid "Add object here"
 msgstr "Lägg till objekt här"
 
-#: cambalache/cmb_context_menu.ui:34
+#: aakaar/cmb_context_menu.ui:34
 msgid "Add object as toplevel"
 msgstr "Lägg till objekt som toppnivå"
 
-#: cambalache/cmb_context_menu.ui:38
+#: aakaar/cmb_context_menu.ui:38
 msgid "Remove parent"
 msgstr "Ta bort förälder"
 
-#: cambalache/cmb_context_menu.ui:41
+#: aakaar/cmb_context_menu.ui:41
 msgid "Add parent"
 msgstr "Lägg till förälder"
 
-#: cambalache/cmb_context_menu.ui:45
+#: aakaar/cmb_context_menu.ui:45
 msgid "Clear Properties"
 msgstr "Rensa egenskaper"
 
-#: cambalache/cmb_context_menu.ui:49
+#: aakaar/cmb_context_menu.ui:49
 msgid "Read Documentation"
 msgstr "Läs dokumentation"
 
-#: cambalache/cmb_css.py:69
+#: aakaar/cmb_css.py:69
 #, python-brace-format
 msgid "Unnamed CSS {css_id}"
 msgstr "Namnlös CSS {css_id}"
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_FALLBACK
-#: cambalache/cmb_css_editor.py:94
+#: aakaar/cmb_css_editor.py:94
 msgid "Fallback (1)"
 msgstr "Reserv (1)"
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_THEME
-#: cambalache/cmb_css_editor.py:96
+#: aakaar/cmb_css_editor.py:96
 msgid "Theme (200)"
 msgstr "Tema (200)"
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_SETTINGS
-#: cambalache/cmb_css_editor.py:98
+#: aakaar/cmb_css_editor.py:98
 msgid "Settings (400)"
 msgstr "Inställningar (400)"
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
-#: cambalache/cmb_css_editor.py:100
+#: aakaar/cmb_css_editor.py:100
 msgid "Application (600)"
 msgstr "Program (600)"
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_USER
-#: cambalache/cmb_css_editor.py:102
+#: aakaar/cmb_css_editor.py:102
 msgid "User (800)"
 msgstr "Användare (800)"
 
 #. Translators: label for custom GtkStyleProvider priority
-#: cambalache/cmb_css_editor.py:104
+#: aakaar/cmb_css_editor.py:104
 msgid "Custom"
 msgstr "Anpassad"
 
-#: cambalache/cmb_css_editor.ui:24 cambalache/cmb_ui_property_editor.ui:17
+#: aakaar/cmb_css_editor.ui:24 aakaar/cmb_ui_property_editor.ui:17
 msgid "Filename:"
 msgstr "Filnamn:"
 
-#: cambalache/cmb_css_editor.ui:34
+#: aakaar/cmb_css_editor.ui:34
 msgid "Priority:"
 msgstr "Prioritet:"
 
-#: cambalache/cmb_css_editor.ui:44
+#: aakaar/cmb_css_editor.ui:44
 msgid "Global:"
 msgstr "Global:"
 
-#: cambalache/cmb_css_editor.ui:45
+#: aakaar/cmb_css_editor.ui:45
 msgid "This provider will be used in all UI."
 msgstr "Denna leverantör kommer användas för allt UI."
 
-#: cambalache/cmb_css_editor.ui:100
+#: aakaar/cmb_css_editor.ui:100
 msgid "Provider for:"
 msgstr "Leverantör för:"
 
-#: cambalache/cmb_css_editor.ui:101
+#: aakaar/cmb_css_editor.ui:101
 msgid "List of UI where this provider will be used"
 msgstr "Lista på UI där denna leverantör kommer användas"
 
-#: cambalache/cmb_css_editor.ui:114
+#: aakaar/cmb_css_editor.ui:114
 msgid "<small>Note: CSS files need to be loaded at runtime</small>"
 msgstr "<small>Observera: CSS-filer behöver läsas in vid körning</small>"
 
-#: cambalache/cmb_db.py:2096 cambalache/cmb_db.py:2212
+#: aakaar/cmb_db.py:2096 aakaar/cmb_db.py:2212
 #, python-brace-format
 msgid "Unknown root tag {tag}"
 msgstr "Okänd rottagg {tag}"
 
 #. Translators: This text will be used in the next two string as {convert}
-#: cambalache/cmb_db.py:2105
+#: aakaar/cmb_db.py:2105
 msgid ""
 "\n"
 "Use gtk4-builder-tool first to convert file."
@@ -1382,7 +1382,7 @@ msgstr ""
 "Använd gtk4-builder-tool först för att konvertera fil."
 
 # {convert} inleds med nyrad
-#: cambalache/cmb_db.py:2110
+#: aakaar/cmb_db.py:2110
 #, python-brace-format
 msgid ""
 "Can not import what looks like a {lib}-{ver} file in a {target_tk} project."
@@ -1392,13 +1392,13 @@ msgstr ""
 "projekt.{convert}"
 
 # {convert} inleds med nyrad
-#: cambalache/cmb_db.py:2117
+#: aakaar/cmb_db.py:2117
 #, python-brace-format
 msgid "Can not import a {lib}-{ver} file in a {target_tk} project.{convert}"
 msgstr ""
 "Kan inte importera en {lib}-{ver}-fil i ett {target_tk}-projekt.{convert}"
 
-#: cambalache/cmb_file_status_bar.py:98
+#: aakaar/cmb_file_status_bar.py:98
 msgid ""
 "<b>File Has Changed on Disk</b>\n"
 "<small>The file has been modified by another application.</small>"
@@ -1406,11 +1406,11 @@ msgstr ""
 "<b>Filen har ändrats på disk</b>\n"
 "<small>Filen har ändrats av ett annat program.</small>"
 
-#: cambalache/cmb_file_status_bar.py:100
+#: aakaar/cmb_file_status_bar.py:100
 msgid "Discard Changes and Reload"
 msgstr "Förkasta ändringar och läs in på nytt"
 
-#: cambalache/cmb_file_status_bar.py:102
+#: aakaar/cmb_file_status_bar.py:102
 msgid ""
 "<b>File Not Found</b>\n"
 "<small>The file does not exists.</small>"
@@ -1418,11 +1418,11 @@ msgstr ""
 "<b>Filen hittades inte</b>\n"
 "<small>Filen finns inte.</small>"
 
-#: cambalache/cmb_file_status_bar.py:103 cambalache/cmb_file_status_bar.py:106
+#: aakaar/cmb_file_status_bar.py:103 aakaar/cmb_file_status_bar.py:106
 msgid "Remove"
 msgstr "Ta bort"
 
-#: cambalache/cmb_file_status_bar.py:105
+#: aakaar/cmb_file_status_bar.py:105
 msgid ""
 "<b>File Deleted</b>\n"
 "<small>The file has been deleted by another application.</small>"
@@ -1430,7 +1430,7 @@ msgstr ""
 "<b>Filen har tagits bort</b>\n"
 "<small>Filen har tagits bort av ett annat program.</small>"
 
-#: cambalache/cmb_file_status_bar.py:109
+#: aakaar/cmb_file_status_bar.py:109
 #, python-brace-format
 msgid ""
 "<b>File Renamed</b>\n"
@@ -1441,173 +1441,173 @@ msgstr ""
 "<small>Filen har fått sitt namn ändrat till {filename} av ett annat program."
 "</small>"
 
-#: cambalache/cmb_file_status_bar.py:111
+#: aakaar/cmb_file_status_bar.py:111
 msgid "Update"
 msgstr "Uppdatera"
 
-#: cambalache/cmb_fragment_editor.ui:13
+#: aakaar/cmb_fragment_editor.ui:13
 msgid "Extra fragments:"
 msgstr "Extra fragment:"
 
-#: cambalache/cmb_fragment_editor.ui:31
+#: aakaar/cmb_fragment_editor.ui:31
 msgid "Child fragments:"
 msgstr "Barnfragment:"
 
-#: cambalache/cmb_gresource.py:97
+#: aakaar/cmb_gresource.py:97
 #, python-brace-format
 msgid "Unnamed GResource {id}"
 msgstr "Namnlös GResource {id}"
 
-#: cambalache/cmb_gresource.py:100
+#: aakaar/cmb_gresource.py:100
 #, python-brace-format
 msgid "Unprefixed resource {id}"
 msgstr "Prefixlös resurs {id}"
 
-#: cambalache/cmb_gresource.py:103
+#: aakaar/cmb_gresource.py:103
 #, python-brace-format
 msgid "Unnamed file {id}"
 msgstr "Namnlös fil {id}"
 
-#: cambalache/cmb_gresource_editor.ui:22 cambalache/cmb_gresource_editor.ui:159
+#: aakaar/cmb_gresource_editor.ui:22 aakaar/cmb_gresource_editor.ui:159
 msgid "Filename"
 msgstr "Filnamn"
 
-#: cambalache/cmb_gresource_editor.ui:41 cambalache/cmb_gresource_editor.ui:123
-#: cambalache/cmb_object_property_editor.py:114
+#: aakaar/cmb_gresource_editor.ui:41 aakaar/cmb_gresource_editor.ui:123
+#: aakaar/cmb_object_property_editor.py:114
 msgid "Add"
 msgstr "Lägg till"
 
-#: cambalache/cmb_gresource_editor.ui:52
+#: aakaar/cmb_gresource_editor.ui:52
 msgid "* This resource file need to be compiled and loaded at runtime"
 msgstr "* Denna resursfil behöver kompileras och läsas in vid körning"
 
-#: cambalache/cmb_gresource_editor.ui:91
+#: aakaar/cmb_gresource_editor.ui:91
 msgid "Prefix"
 msgstr "Prefix"
 
-#: cambalache/cmb_gresource_editor.ui:109
+#: aakaar/cmb_gresource_editor.ui:109
 msgid "* Files defined inside this will be available at gresource://prefix"
 msgstr ""
 "* Filer definierade inuti detta kommer finnas tillgängliga på gresource://"
 "prefix"
 
-#: cambalache/cmb_gresource_editor.ui:135
+#: aakaar/cmb_gresource_editor.ui:135
 msgid "file"
 msgstr "fil"
 
-#: cambalache/cmb_gresource_editor.ui:169
+#: aakaar/cmb_gresource_editor.ui:169
 msgid "Compressed"
 msgstr "Komprimerad"
 
-#: cambalache/cmb_gresource_editor.ui:179
+#: aakaar/cmb_gresource_editor.ui:179
 msgid "Preprocess"
 msgstr "Förbehandling"
 
-#: cambalache/cmb_gresource_editor.ui:189
+#: aakaar/cmb_gresource_editor.ui:189
 msgid "Alias"
 msgstr "Alias"
 
-#: cambalache/cmb_library_row.ui:54
+#: aakaar/cmb_library_row.ui:54
 msgid "Clear"
 msgstr "Rensa"
 
-#: cambalache/cmb_list_view.py:265
+#: aakaar/cmb_list_view.py:265
 msgid "File Has Changed on Disk"
 msgstr "Filen har ändrats på disk"
 
-#: cambalache/cmb_list_view.py:267
+#: aakaar/cmb_list_view.py:267
 msgid "File Not Found"
 msgstr "Filen hittades inte"
 
-#: cambalache/cmb_list_view.py:269
+#: aakaar/cmb_list_view.py:269
 msgid "File Deleted"
 msgstr "Filen borttagen"
 
-#: cambalache/cmb_list_view.py:271
+#: aakaar/cmb_list_view.py:271
 #, python-brace-format
 msgid "File renamed to {new_filename}"
 msgstr "Bytte namn på filen till {new_filename}"
 
-#: cambalache/cmb_object.py:485 cambalache/cmb_object_data.py:199
+#: aakaar/cmb_object.py:485 aakaar/cmb_object_data.py:199
 #, python-brace-format
 msgid "Remove {key} from {name}"
 msgstr "Ta bort {key} från {name}"
 
-#: cambalache/cmb_object.py:517
+#: aakaar/cmb_object.py:517
 #, python-brace-format
 msgid "Reorder object {name} from position {old} to {new}"
 msgstr "Ändra ordning på objekt {name} från position {old} till {new}"
 
-#: cambalache/cmb_object.py:586
+#: aakaar/cmb_object.py:586
 #, python-brace-format
 msgid "Clear object {name} properties"
 msgstr "Rensa {name}-egenskaper för objekt"
 
 #. Translators: This is used for Template classes in the object tree
-#: cambalache/cmb_object.py:629
+#: aakaar/cmb_object.py:629
 #, python-brace-format
 msgid "{name} (template)"
 msgstr "{name} (mall)"
 
-#: cambalache/cmb_object_data_editor.py:167
-#: cambalache/cmb_object_data_editor.py:181
-#: cambalache/cmb_object_data_editor.py:242
+#: aakaar/cmb_object_data_editor.py:167
+#: aakaar/cmb_object_data_editor.py:181
+#: aakaar/cmb_object_data_editor.py:242
 #, python-brace-format
 msgid "Add {key}"
 msgstr "Lägg till {key}"
 
-#: cambalache/cmb_object_data_editor.py:190
+#: aakaar/cmb_object_data_editor.py:190
 #, python-brace-format
 msgid "Set {key} to {value}"
 msgstr "Sätt {key} till {value}"
 
-#: cambalache/cmb_object_data_editor.py:234
+#: aakaar/cmb_object_data_editor.py:234
 #, python-brace-format
 msgid "Remove {key}"
 msgstr "Ta bort {key}"
 
 #. Widget group for container widgets like GtkBox grid
-#: cambalache/cmb_object_editor.ui:50 cambalache/cmb_type_chooser.ui:85
-#: cambalache/cmb_type_chooser_widget.py:107
+#: aakaar/cmb_object_editor.ui:50 aakaar/cmb_type_chooser.ui:85
+#: aakaar/cmb_type_chooser_widget.py:107
 msgid "Layout"
 msgstr "Layout"
 
-#: cambalache/cmb_object_editor.ui:59
+#: aakaar/cmb_object_editor.ui:59
 msgid "Signals"
 msgstr "Signaler"
 
 #. Label
-#: cambalache/cmb_object_property_editor.py:62
-#: cambalache/cmb_object_property_editor.py:126
+#: aakaar/cmb_object_property_editor.py:62
+#: aakaar/cmb_object_property_editor.py:126
 msgid "Object Id"
 msgstr "Objekt-ID"
 
-#: cambalache/cmb_object_property_editor.py:88
+#: aakaar/cmb_object_property_editor.py:88
 msgid "Switch between object and template"
 msgstr "Växla mellan objekt och mall"
 
-#: cambalache/cmb_object_property_editor.py:92
+#: aakaar/cmb_object_property_editor.py:92
 #, python-brace-format
 msgid "{type} is not derivable."
 msgstr "{type} kan inte härledas."
 
-#: cambalache/cmb_object_property_editor.py:94
+#: aakaar/cmb_object_property_editor.py:94
 msgid "Template"
 msgstr "Mall"
 
-#: cambalache/cmb_object_property_editor.py:126
+#: aakaar/cmb_object_property_editor.py:126
 msgid "Type Name"
 msgstr "Typnamn"
 
-#: cambalache/cmb_object_property_editor.py:129
+#: aakaar/cmb_object_property_editor.py:129
 msgid "Parent Class"
 msgstr "Föräldraklass"
 
-#: cambalache/cmb_object_property_editor.py:148
+#: aakaar/cmb_object_property_editor.py:148
 msgid "Child Type"
 msgstr "Barntyp"
 
-#: cambalache/cmb_object_property_editor.py:181
+#: aakaar/cmb_object_property_editor.py:181
 msgid ""
 "This object will not be exported, it is only used to make a reference to it. "
 "It has to be exposed by your application with GtkBuilder expose_object "
@@ -1617,48 +1617,48 @@ msgstr ""
 "referens till det. Det måste exponeras av ditt program med GtkBuilders "
 "expose_object-metod."
 
-#: cambalache/cmb_object_property_editor.py:250
+#: aakaar/cmb_object_property_editor.py:250
 #, python-brace-format
 msgid "This property is disabled for {type_id}"
 msgstr "Denna egenskap är inaktiverad för {type_id}"
 
-#: cambalache/cmb_path.py:55
+#: aakaar/cmb_path.py:55
 #, python-brace-format
 msgid "{n} unsaved files"
 msgstr "{n} osparade filer"
 
-#: cambalache/cmb_poll_notification_view.py:65
+#: aakaar/cmb_poll_notification_view.py:65
 #, python-brace-format
 msgid "<small>• Closes on {date}</small>"
 msgstr "<small>• Stängs {date}</small>"
 
-#: cambalache/cmb_poll_notification_view.py:65
+#: aakaar/cmb_poll_notification_view.py:65
 #, python-brace-format
 msgid "<small>• Closed on {date}</small>"
 msgstr "<small>• Stängd {date}</small>"
 
 # TODO: ngettext
-#: cambalache/cmb_poll_notification_view.py:142
+#: aakaar/cmb_poll_notification_view.py:142
 #, python-brace-format
 msgid "<small>• {total} vote</small>"
 msgstr "<small>• {total} röst(er)</small>"
 
-#: cambalache/cmb_project.py:153
+#: aakaar/cmb_project.py:153
 msgid "Either target_tk or filename are required"
 msgstr "Antingen target_tk eller filename krävs"
 
-#: cambalache/cmb_project.py:357 cambalache/cmb_project.py:435
-#: cambalache/cmb_project.py:465
+#: aakaar/cmb_project.py:357 aakaar/cmb_project.py:435
+#: aakaar/cmb_project.py:465
 msgid "content tag is missing"
 msgstr "innehållstagg saknas"
 
 # Target kan t.ex. "gtk+-3.0"
-#: cambalache/cmb_project.py:482
+#: aakaar/cmb_project.py:482
 #, python-brace-format
 msgid "Can not load a {target} target in {project_target} project."
 msgstr "Kan inte läsa in ett {target}-mål i ett {project_target}-projekt."
 
-#: cambalache/cmb_project.py:493
+#: aakaar/cmb_project.py:493
 #, python-brace-format
 msgid ""
 "File format {version} is not supported by this release,\n"
@@ -1667,7 +1667,7 @@ msgstr ""
 "Filformat {version} stöds inte av denna utgåva,\n"
 "uppdatera till en nyare version för att öppna denna fil."
 
-#: cambalache/cmb_project.py:499
+#: aakaar/cmb_project.py:499
 #, python-brace-format
 msgid ""
 "Project format {version} is not supported, Open/save with Aakaar 0.96.0 "
@@ -1676,602 +1676,602 @@ msgstr ""
 "Projektformat {version} stöds inte, Öppna/spara med Aakaar 0.96.0 för "
 "att migrera till det nya formatet."
 
-#: cambalache/cmb_project.py:514
+#: aakaar/cmb_project.py:514
 #, python-brace-format
 msgid "Error parsing dependency {library}"
 msgstr "Fel vid tolkning av beroendet {library}"
 
-#: cambalache/cmb_project.py:526
+#: aakaar/cmb_project.py:526
 #, python-brace-format
 msgid "Unknown dependencies found {depends}"
 msgstr "Okända beroenden hittades {depends}"
 
-#: cambalache/cmb_project.py:560
+#: aakaar/cmb_project.py:560
 #, python-brace-format
 msgid "Unknown tag {tag} in project file."
 msgstr "Okänd tagg {tag} i projektfil."
 
-#: cambalache/cmb_project.py:578 cambalache/cmb_project.py:1037
+#: aakaar/cmb_project.py:578 aakaar/cmb_project.py:1037
 msgid "Could not load project because of dependency cycle"
 msgstr "Kunde inte läsa in projekt på grund av beroendecykel"
 
-#: cambalache/cmb_project.py:877
+#: aakaar/cmb_project.py:877
 #, python-brace-format
 msgid "one unknown class '{detail}'"
 msgstr "en okänd klass ”{detail}”"
 
-#: cambalache/cmb_project.py:877
+#: aakaar/cmb_project.py:877
 #, python-brace-format
 msgid "{n} unknown classes ({detail})"
 msgstr "{n} okända klasser ({detail})"
 
-#: cambalache/cmb_project.py:878
+#: aakaar/cmb_project.py:878
 #, python-brace-format
 msgid "one unknown property '{detail}'"
 msgstr "en okänd egenskap ”{detail}”"
 
-#: cambalache/cmb_project.py:878
+#: aakaar/cmb_project.py:878
 #, python-brace-format
 msgid "{n} unknown properties ({detail})"
 msgstr "{n} okända egenskaper ({detail})"
 
-#: cambalache/cmb_project.py:879
+#: aakaar/cmb_project.py:879
 #, python-brace-format
 msgid "one unknown signal '{detail}'"
 msgstr "en okänd signal ”{detail}”"
 
-#: cambalache/cmb_project.py:879
+#: aakaar/cmb_project.py:879
 #, python-brace-format
 msgid "{n} unknown signals ({detail})"
 msgstr "{n} okända signaler ({detail})"
 
-#: cambalache/cmb_project.py:880
+#: aakaar/cmb_project.py:880
 #, python-brace-format
 msgid "one unknown tag '{detail}'"
 msgstr "en okänd tagg ”{detail}”"
 
-#: cambalache/cmb_project.py:880
+#: aakaar/cmb_project.py:880
 #, python-brace-format
 msgid "{n} unknown tags ({detail})"
 msgstr "{n} okända taggar ({detail})"
 
-#: cambalache/cmb_project.py:881
+#: aakaar/cmb_project.py:881
 #, python-brace-format
 msgid "one unknown attribute '{detail}'"
 msgstr "ett okänt attribut ”{detail}”"
 
-#: cambalache/cmb_project.py:881
+#: aakaar/cmb_project.py:881
 #, python-brace-format
 msgid "{n} unknown attributes ({detail})"
 msgstr "{n} okända attribut ({detail})"
 
-#: cambalache/cmb_project.py:882
+#: aakaar/cmb_project.py:882
 #, python-brace-format
 msgid "one missing attribute '{detail}'"
 msgstr "ett saknat attribut ”{detail}”"
 
-#: cambalache/cmb_project.py:882
+#: aakaar/cmb_project.py:882
 #, python-brace-format
 msgid "{n} missing attributes ({detail})"
 msgstr "{n} saknade attribut ({detail})"
 
-#: cambalache/cmb_project.py:883
+#: aakaar/cmb_project.py:883
 #, python-brace-format
 msgid "one wrong inline object '{detail}'"
 msgstr "ett felaktigt inline-objekt ”{detail}”"
 
-#: cambalache/cmb_project.py:883
+#: aakaar/cmb_project.py:883
 #, python-brace-format
 msgid "{n} wrong inline object ({detail})"
 msgstr "{n} felaktiga inline-objekt ({detail})"
 
-#: cambalache/cmb_project.py:885
+#: aakaar/cmb_project.py:885
 #, python-brace-format
 msgid "a missing parent attribute for template '{detail}'"
 msgstr "ett saknat föräldraattribut för mallen ”{detail}”"
 
-#: cambalache/cmb_project.py:886
+#: aakaar/cmb_project.py:886
 #, python-brace-format
 msgid "{n} missing parent attributes for the following templates ({detail})"
 msgstr "{n} saknade föräldraattribut för följande mallar ({detail})"
 
-#: cambalache/cmb_project.py:891
+#: aakaar/cmb_project.py:891
 #, python-brace-format
 msgid "xml:{line} unknown class '{detail}'"
 msgstr "xml:{line} okänd klass ”{detail}”"
 
-#: cambalache/cmb_project.py:892
+#: aakaar/cmb_project.py:892
 #, python-brace-format
 msgid "xml:{line} unknown property '{detail}'"
 msgstr "xml:{line} okänd egenskap ”{detail}”"
 
-#: cambalache/cmb_project.py:893
+#: aakaar/cmb_project.py:893
 #, python-brace-format
 msgid "xml:{line} unknown signal '{detail}'"
 msgstr "xml:{line} okänd signal ”{detail}”"
 
-#: cambalache/cmb_project.py:894
+#: aakaar/cmb_project.py:894
 #, python-brace-format
 msgid "xml:{line} unknown tag '{detail}'"
 msgstr "xml:{line} okänd tagg ”{detail}”"
 
-#: cambalache/cmb_project.py:895
+#: aakaar/cmb_project.py:895
 #, python-brace-format
 msgid "xml:{line} unknown attribute '{detail}'"
 msgstr "xml:{line} okänt attribut ”{detail}”"
 
-#: cambalache/cmb_project.py:896
+#: aakaar/cmb_project.py:896
 #, python-brace-format
 msgid "xml:{line} missing attribute '{detail}'"
 msgstr "xml:{line} saknat attribut ”{detail}”"
 
-#: cambalache/cmb_project.py:897
+#: aakaar/cmb_project.py:897
 #, python-brace-format
 msgid "xml:{line} not an inline object '{detail}'"
 msgstr "xml:{line} inte ett inline-objekt ”{detail}”"
 
-#: cambalache/cmb_project.py:898
+#: aakaar/cmb_project.py:898
 #, python-brace-format
 msgid "xml:{line} missing template parent attribute '{detail}'"
 msgstr "xml:{line} saknat föräldramallattribut ”{detail}”"
 
-#: cambalache/cmb_project.py:930
+#: aakaar/cmb_project.py:930
 #, python-brace-format
 msgid "Import file \"{filename}\""
 msgstr "Importera fil ”{filename}”"
 
-#: cambalache/cmb_project.py:1042
+#: aakaar/cmb_project.py:1042
 #, python-brace-format
 msgid "Import GResource \"{filename}\""
 msgstr "Importera GResource ”{filename}”"
 
-#: cambalache/cmb_project.py:1124
+#: aakaar/cmb_project.py:1124
 #, python-brace-format
 msgid "Add UI {basename}"
 msgstr "Lägg till UI {basename}"
 
-#: cambalache/cmb_project.py:1140
+#: aakaar/cmb_project.py:1140
 #, python-brace-format
 msgid "Remove UI \"{name}\""
 msgstr "Ta bort UI ”{name}”"
 
-#: cambalache/cmb_project.py:1182
+#: aakaar/cmb_project.py:1182
 #, python-brace-format
 msgid "Add CSS {basename}"
 msgstr "Lägg till CSS {basename}"
 
-#: cambalache/cmb_project.py:1205
+#: aakaar/cmb_project.py:1205
 #, python-brace-format
 msgid "Remove CSS \"{name}\""
 msgstr "Ta bort CSS ”{name}”"
 
-#: cambalache/cmb_project.py:1248
+#: aakaar/cmb_project.py:1248
 #, python-brace-format
 msgid "Add GResource {basename}"
 msgstr "Lägg till GResource {basename}"
 
-#: cambalache/cmb_project.py:1250
+#: aakaar/cmb_project.py:1250
 #, python-brace-format
 msgid "Add GResource prefix {prefix}"
 msgstr "Lägg till GResource-prefix {prefix}"
 
-#: cambalache/cmb_project.py:1252
+#: aakaar/cmb_project.py:1252
 #, python-brace-format
 msgid "Add GResource file {filename}"
 msgstr "Lägg till GResource-fil {filename}"
 
-#: cambalache/cmb_project.py:1289
+#: aakaar/cmb_project.py:1289
 #, python-brace-format
 msgid "Remove GResource \"{name}\""
 msgstr "Ta bort GResource ”{name}”"
 
-#: cambalache/cmb_project.py:1378
+#: aakaar/cmb_project.py:1378
 #, python-brace-format
 msgid "Add object {name}"
 msgstr "Lägg till objekt {name}"
 
-#: cambalache/cmb_project.py:1427
+#: aakaar/cmb_project.py:1427
 msgid "Internal objects can not be removed"
 msgstr "Interna objekt kan inte tas bort"
 
-#: cambalache/cmb_project.py:1455
+#: aakaar/cmb_project.py:1455
 #, python-brace-format
 msgid "Remove object {name}"
 msgstr "Ta bort objekt {name}"
 
-#: cambalache/cmb_project.py:1493
+#: aakaar/cmb_project.py:1493
 #, python-brace-format
 msgid "Remove objects from {library}"
 msgstr "Ta bort objekt från {library}"
 
 #. Translators: This refers to "properties" in object property undo/redo messages
-#: cambalache/cmb_project.py:2003 cambalache/cmb_property.py:199
+#: aakaar/cmb_project.py:2003 aakaar/cmb_property.py:199
 msgid "property"
 msgstr "egenskap"
 
-#: cambalache/cmb_project.py:2006 cambalache/cmb_project.py:2050
+#: aakaar/cmb_project.py:2006 aakaar/cmb_project.py:2050
 msgid "True"
 msgstr "Sant"
 
-#: cambalache/cmb_project.py:2006 cambalache/cmb_project.py:2050
+#: aakaar/cmb_project.py:2006 aakaar/cmb_project.py:2050
 msgid "False"
 msgstr "Falskt"
 
 #. Translators: This refers to accessibility properties in object property undo/redo messages
-#: cambalache/cmb_project.py:2023
+#: aakaar/cmb_project.py:2023
 msgid "a11y property"
 msgstr "a11y-egenskap"
 
 #. Translators: This refers to accessibility relations in object property undo/redo messages
-#: cambalache/cmb_project.py:2025
+#: aakaar/cmb_project.py:2025
 msgid "a11y relation"
 msgstr "a11y-relation"
 
 #. Translators: This refers to accessibility states in object property undo/redo messages
-#: cambalache/cmb_project.py:2027
+#: aakaar/cmb_project.py:2027
 msgid "a11y state"
 msgstr "a11y-tillstånd"
 
 #. Translators: This refers to accessibility actions in object property undo/redo messages
-#: cambalache/cmb_project.py:2029
+#: aakaar/cmb_project.py:2029
 msgid "a11y action"
 msgstr "a11y-åtgärd"
 
-#: cambalache/cmb_project.py:2099
+#: aakaar/cmb_project.py:2099
 #, python-brace-format
 msgid "Create UI {ui}"
 msgstr "Skapa UI {ui}"
 
-#: cambalache/cmb_project.py:2100
+#: aakaar/cmb_project.py:2100
 #, python-brace-format
 msgid "Remove UI {ui}"
 msgstr "Ta bort UI {ui}"
 
-#: cambalache/cmb_project.py:2101
+#: aakaar/cmb_project.py:2101
 #, python-brace-format
 msgid "Update {field} of UI {ui}"
 msgstr "Uppdatera {field} för UI {ui}"
 
-#: cambalache/cmb_project.py:2104
+#: aakaar/cmb_project.py:2104
 #, python-brace-format
 msgid "Set {ui} {lib} to {version}"
 msgstr "Sätt {ui} {lib} till {version}"
 
-#: cambalache/cmb_project.py:2105
+#: aakaar/cmb_project.py:2105
 #, python-brace-format
 msgid "Remove {ui} {lib}"
 msgstr "Ta bort {ui} {lib}"
 
-#: cambalache/cmb_project.py:2106
+#: aakaar/cmb_project.py:2106
 #, python-brace-format
 msgid "Update {lib} of UI {ui} to {version}"
 msgstr "Uppdatera {lib} för UI {ui} till {version}"
 
-#: cambalache/cmb_project.py:2109
+#: aakaar/cmb_project.py:2109
 #, python-brace-format
 msgid "Add CSS provider {css}"
 msgstr "Lägg till CSS-leverantör {css}"
 
-#: cambalache/cmb_project.py:2110
+#: aakaar/cmb_project.py:2110
 #, python-brace-format
 msgid "Remove CSS provider {css}"
 msgstr "Ta bort CSS-leverantör {css}"
 
-#: cambalache/cmb_project.py:2111
+#: aakaar/cmb_project.py:2111
 #, python-brace-format
 msgid "Update {field} of CSS provider {css}"
 msgstr "Uppdatera {field} för CSS-leverantör {css}"
 
-#: cambalache/cmb_project.py:2114
+#: aakaar/cmb_project.py:2114
 #, python-brace-format
 msgid "Add {ui} to CSS provider {css}"
 msgstr "Lägg till {ui} till CSS-leverantör {css}"
 
-#: cambalache/cmb_project.py:2115
+#: aakaar/cmb_project.py:2115
 #, python-brace-format
 msgid "Remove {ui} from CSS provider {css}"
 msgstr "Ta bort {ui} från CSS-leverantör {css}"
 
-#: cambalache/cmb_project.py:2118
+#: aakaar/cmb_project.py:2118
 #, python-brace-format
 msgid "Create object {obj}"
 msgstr "Skapa objekt {obj}"
 
-#: cambalache/cmb_project.py:2119
+#: aakaar/cmb_project.py:2119
 #, python-brace-format
 msgid "Remove object {obj}"
 msgstr "Ta bort objekt {obj}"
 
-#: cambalache/cmb_project.py:2120
+#: aakaar/cmb_project.py:2120
 #, python-brace-format
 msgid "Update {field} of object {obj}"
 msgstr "Uppdatera {field} för objekt {obj}"
 
 #. Translators: This text is used for object properties undo/redo messages
 #. prop_type could be "property", "a11y property", "a11y relation", "a11y state" or "a11y action"
-#: cambalache/cmb_project.py:2125
+#: aakaar/cmb_project.py:2125
 #, python-brace-format
 msgid "Set {obj} {prop} {prop_type} to {value}"
 msgstr "Sätt {prop_type} {prop} för {obj} till {value}"
 
-#: cambalache/cmb_project.py:2126 cambalache/cmb_property.py:160
+#: aakaar/cmb_project.py:2126 aakaar/cmb_property.py:160
 #, python-brace-format
 msgid "Unset {obj} {prop} {prop_type}"
 msgstr "Töm {prop_type} {prop} för {obj}"
 
-#: cambalache/cmb_project.py:2127
+#: aakaar/cmb_project.py:2127
 #, python-brace-format
 msgid "Update {obj} {prop} {prop_type} to {value}"
 msgstr "Uppdatera {prop_type} {prop} för {obj} till {value}"
 
-#: cambalache/cmb_project.py:2130
+#: aakaar/cmb_project.py:2130
 #, python-brace-format
 msgid "Set {obj} {prop} layout property to {value}"
 msgstr "Sätt layoutegenskap {prop} för {obj} till {value}"
 
-#: cambalache/cmb_project.py:2131
+#: aakaar/cmb_project.py:2131
 #, python-brace-format
 msgid "Unset {obj} {prop} layout property"
 msgstr "Töm layoutegenskap {prop} för {obj}"
 
-#: cambalache/cmb_project.py:2132
+#: aakaar/cmb_project.py:2132
 #, python-brace-format
 msgid "Update {obj} {prop} layout property to {value}"
 msgstr "Uppdatera layoutegenskap {prop} för {obj} till {value}"
 
-#: cambalache/cmb_project.py:2135
+#: aakaar/cmb_project.py:2135
 #, python-brace-format
 msgid "Add {signal} signal to {obj}"
 msgstr "Lägg till signalen {signal} till {obj}"
 
-#: cambalache/cmb_project.py:2136
+#: aakaar/cmb_project.py:2136
 #, python-brace-format
 msgid "Remove {signal} signal from {obj}"
 msgstr "Ta bort signalen {signal} från {obj}"
 
-#: cambalache/cmb_project.py:2137
+#: aakaar/cmb_project.py:2137
 #, python-brace-format
 msgid "Update {signal} signal of {obj}"
 msgstr "Uppdatera signalen {signal} för {obj}"
 
-#: cambalache/cmb_project.py:2140 cambalache/cmb_project.py:2145
+#: aakaar/cmb_project.py:2140 aakaar/cmb_project.py:2145
 #, python-brace-format
 msgid "Add {data}={value} to {obj}"
 msgstr "Lägg till {data}={value} till {obj}"
 
-#: cambalache/cmb_project.py:2141 cambalache/cmb_project.py:2146
+#: aakaar/cmb_project.py:2141 aakaar/cmb_project.py:2146
 #, python-brace-format
 msgid "Remove {data}={value} from {obj}"
 msgstr "Ta bort {data}={value} från {obj}"
 
-#: cambalache/cmb_project.py:2142 cambalache/cmb_project.py:2147
+#: aakaar/cmb_project.py:2142 aakaar/cmb_project.py:2147
 #, python-brace-format
 msgid "Update {data} of {obj} to {value}"
 msgstr "Uppdatera {data} för {obj} till {value}"
 
-#: cambalache/cmb_project.py:2363
+#: aakaar/cmb_project.py:2363
 #, python-brace-format
 msgid "Paste clipboard to {name}"
 msgstr "Klistra in urklipp till {name}"
 
-#: cambalache/cmb_project.py:2395
+#: aakaar/cmb_project.py:2395
 #, python-brace-format
 msgid "Cut object {name}"
 msgstr "Klipp ut objekt {name}"
 
-#: cambalache/cmb_project.py:2397
+#: aakaar/cmb_project.py:2397
 #, python-brace-format
 msgid "Cut {n_objects} object"
 msgstr "Klipp ut {n_objects} objekt"
 
-#: cambalache/cmb_project.py:2414
+#: aakaar/cmb_project.py:2414
 #, python-brace-format
 msgid "Add {type_id} parent to {name}"
 msgstr "Lägg till {type_id}-förälder till {name}"
 
-#: cambalache/cmb_project.py:2488
+#: aakaar/cmb_project.py:2488
 #, python-brace-format
 msgid "Remove parent of {name}"
 msgstr "Ta bort förälder till {name}"
 
-#: cambalache/cmb_project_settings.py:96
+#: aakaar/cmb_project_settings.py:96
 msgid "Select icon path search directory"
 msgstr "Välj sökkatalog för ikonsökväg"
 
-#: cambalache/cmb_project_settings.ui:15
+#: aakaar/cmb_project_settings.ui:15
 msgid "Available widget catalogs"
 msgstr "Tillgängliga komponentkataloger"
 
-#: cambalache/cmb_project_settings.ui:22
+#: aakaar/cmb_project_settings.ui:22
 msgid "List of directories to load icons"
 msgstr "Lista över kataloger att läsa in ikoner från"
 
-#: cambalache/cmb_project_settings.ui:33
+#: aakaar/cmb_project_settings.ui:33
 msgid "Icon Themes"
 msgstr "Ikonteman"
 
-#: cambalache/cmb_property.py:231
+#: aakaar/cmb_property.py:231
 #, python-brace-format
 msgid "Bind {object}::{property} to {bind_object}::{bind_property}"
 msgstr "Bind {object}::{property} till {bind_object}::{bind_property}"
 
-#: cambalache/cmb_property.py:243 cambalache/cmb_property.py:371
+#: aakaar/cmb_property.py:243 aakaar/cmb_property.py:371
 #, python-brace-format
 msgid "Clear {object}::{property} binding"
 msgstr "Rensa {object}::{property}-bindning"
 
-#: cambalache/cmb_property.py:271 cambalache/cmb_property.py:304
+#: aakaar/cmb_property.py:271 aakaar/cmb_property.py:304
 #, python-brace-format
 msgid "Bind {object}::{property} to {expression_object}"
 msgstr "Bind {object}::{property} till {expression_object}"
 
-#: cambalache/cmb_property.py:282
+#: aakaar/cmb_property.py:282
 #, python-brace-format
 msgid "Clear {object}::{property} binding expression"
 msgstr "Rensa {object}::{property}-bindningsuttryck"
 
-#: cambalache/cmb_property.py:315
+#: aakaar/cmb_property.py:315
 #, python-brace-format
 msgid "Clear {object}::{property} binding expression object"
 msgstr "Rensa {object}::{property}-bindningsuttrycksobjekt"
 
-#: cambalache/cmb_property.py:350
+#: aakaar/cmb_property.py:350
 msgid "Warning: GFile uri needs to be absolute for Gtk < 4.16"
 msgstr "Varning: GFile-URI behöver vara absolut för Gtk < 4.16"
 
-#: cambalache/cmb_property.py:417
+#: aakaar/cmb_property.py:417
 #, python-brace-format
 msgid "Bind {object}::{property} to {expression_type}"
 msgstr "Bind {object}::{property} till {expression_type}"
 
-#: cambalache/cmb_property_label.ui:42
+#: aakaar/cmb_property_label.ui:42
 msgid "Reset property"
 msgstr "Återställ egenskap"
 
-#: cambalache/cmb_property_label.ui:53
+#: aakaar/cmb_property_label.ui:53
 msgid "Serialize default"
 msgstr "Serialisera standardvärde"
 
-#: cambalache/cmb_signal_editor.ui:44
+#: aakaar/cmb_signal_editor.ui:44
 msgid "Signal"
 msgstr "Signal"
 
-#: cambalache/cmb_signal_editor.ui:61
+#: aakaar/cmb_signal_editor.ui:61
 msgid "Handler"
 msgstr "Hanterare"
 
-#: cambalache/cmb_signal_editor.ui:77
+#: aakaar/cmb_signal_editor.ui:77
 msgid "Data"
 msgstr "Data"
 
-#: cambalache/cmb_signal_editor.ui:93
+#: aakaar/cmb_signal_editor.ui:93
 msgid "Swap"
 msgstr "Växling"
 
-#: cambalache/cmb_signal_editor.ui:107
+#: aakaar/cmb_signal_editor.ui:107
 msgid "After"
 msgstr "Efter"
 
-#: cambalache/cmb_tree_expander.py:199
+#: aakaar/cmb_tree_expander.py:199
 #, python-brace-format
 msgid "Move {name} to {target}"
 msgstr "Flytta {name} till {target}"
 
-#: cambalache/cmb_tree_expander.py:208
+#: aakaar/cmb_tree_expander.py:208
 #, python-brace-format
 msgid "Move {name} before {target}"
 msgstr "Flytta {name} före {target}"
 
-#: cambalache/cmb_tree_expander.py:210
+#: aakaar/cmb_tree_expander.py:210
 #, python-brace-format
 msgid "Move {name} after {target}"
 msgstr "Flytta {name} efter {target}"
 
-#: cambalache/cmb_tree_expander.py:242
+#: aakaar/cmb_tree_expander.py:242
 #, python-brace-format
 msgid "Move {name} as toplevel"
 msgstr "Flytta {name} som toppnivå"
 
 #. Widget group for toplevels/windows
-#: cambalache/cmb_type_chooser.ui:72 cambalache/cmb_type_chooser_widget.py:106
+#: aakaar/cmb_type_chooser.ui:72 aakaar/cmb_type_chooser_widget.py:106
 msgid "Toplevel"
 msgstr "Toppnivå"
 
 #. Widget group for  control widget like buttons, entries
-#: cambalache/cmb_type_chooser.ui:98 cambalache/cmb_type_chooser_widget.py:108
+#: aakaar/cmb_type_chooser.ui:98 aakaar/cmb_type_chooser_widget.py:108
 msgid "Control"
 msgstr "Kontroll"
 
 #. Widget group for display widgets (label, image)
-#: cambalache/cmb_type_chooser.ui:111 cambalache/cmb_type_chooser_widget.py:109
+#: aakaar/cmb_type_chooser.ui:111 aakaar/cmb_type_chooser_widget.py:109
 msgid "Display"
 msgstr "Visning"
 
 #. Widget group for model objects (ListStore, TextBuffer)
-#: cambalache/cmb_type_chooser.ui:124 cambalache/cmb_type_chooser_widget.py:110
+#: aakaar/cmb_type_chooser.ui:124 aakaar/cmb_type_chooser_widget.py:110
 msgid "Model"
 msgstr "Modell"
 
-#: cambalache/cmb_type_chooser_widget.py:142
+#: aakaar/cmb_type_chooser_widget.py:142
 msgid "Others"
 msgstr "Övriga"
 
-#: cambalache/cmb_ui.py:145
+#: aakaar/cmb_ui.py:145
 #, python-brace-format
 msgid "Unnamed {ui_id}"
 msgstr "Namnlös {ui_id}"
 
-#: cambalache/cmb_ui_editor.ui:43
+#: aakaar/cmb_ui_editor.ui:43
 msgid "Requires"
 msgstr "Kräver"
 
 #. Set some default name
-#: cambalache/cmb_ui_property_editor.py:84
+#: aakaar/cmb_ui_property_editor.py:84
 msgid "unnamed.ui"
 msgstr "namnlös.ui"
 
-#: cambalache/cmb_ui_property_editor.ui:27
+#: aakaar/cmb_ui_property_editor.ui:27
 msgid "Description:"
 msgstr "Beskrivning:"
 
-#: cambalache/cmb_ui_property_editor.ui:37
+#: aakaar/cmb_ui_property_editor.ui:37
 msgid "Copyright:"
 msgstr "Copyright:"
 
-#: cambalache/cmb_ui_property_editor.ui:47
+#: aakaar/cmb_ui_property_editor.ui:47
 msgid "Authors:"
 msgstr "Upphovsmän:"
 
-#: cambalache/cmb_ui_property_editor.ui:57
+#: aakaar/cmb_ui_property_editor.ui:57
 msgid "Domain:"
 msgstr "Domän:"
 
-#: cambalache/cmb_ui_property_editor.ui:77
+#: aakaar/cmb_ui_property_editor.ui:77
 msgid "<translation domain>"
 msgstr "<översättningsdomän>"
 
-#: cambalache/cmb_ui_property_editor.ui:136
+#: aakaar/cmb_ui_property_editor.ui:136
 msgid "Template:"
 msgstr "Mall:"
 
-#: cambalache/cmb_ui_property_editor.ui:164
+#: aakaar/cmb_ui_property_editor.ui:164
 msgid "Comment:"
 msgstr "Kommentar:"
 
-#: cambalache/cmb_ui_property_editor.ui:192
+#: aakaar/cmb_ui_property_editor.ui:192
 msgid "Format:"
 msgstr "Format:"
 
-#: cambalache/cmb_version_notification_view.py:50
+#: aakaar/cmb_version_notification_view.py:50
 #, python-brace-format
 msgid "<b>Version {version} is available</b>"
 msgstr "<b>Version {version} är tillgänglig</b>"
 
-#: cambalache/cmb_version_notification_view.ui:31
+#: aakaar/cmb_version_notification_view.ui:31
 msgid "Read more..."
 msgstr "Läs mer…"
 
-#: cambalache/cmb_version_notification_view.ui:40
+#: aakaar/cmb_version_notification_view.ui:40
 msgid "Get it on Flathub"
 msgstr "Hämta den på Flathub"
 
-#: cambalache/cmb_view.py:239
+#: aakaar/cmb_view.py:239
 msgid "Error exporting project"
 msgstr "Fel vid export av objekt"
 
-#: cambalache/cmb_view.py:590 cambalache/cmb_view.ui:58
+#: aakaar/cmb_view.py:590 aakaar/cmb_view.ui:58
 msgid "Restart workspace"
 msgstr "Starta om arbetsyta"
 
-#: cambalache/cmb_view.py:591
+#: aakaar/cmb_view.py:591
 msgid "Inspect UI definition"
 msgstr "Inspektera UI-definition"
 
-#: cambalache/cmb_view.py:592
+#: aakaar/cmb_view.py:592
 msgid "Gtk Inspector"
 msgstr "GTK Inspector"
 
-#: cambalache/cmb_view.py:604
+#: aakaar/cmb_view.py:604
 msgid ""
 "Workspace process error\n"
 "Stopping auto restart"
@@ -2279,125 +2279,125 @@ msgstr ""
 "Processfel för arbetsyta\n"
 "Stoppar automatisk omstart"
 
-#: cambalache/cmb_view.ui:69
+#: aakaar/cmb_view.ui:69
 msgid "Project View"
 msgstr "Projektvy"
 
-#: cambalache/cmb_view.ui:102
+#: aakaar/cmb_view.ui:102
 msgid "UI Definition"
 msgstr "UI-definition"
 
-#: cambalache/control/cmb_boolean_undefined.py:36
+#: aakaar/control/cmb_boolean_undefined.py:36
 msgid "undefined"
 msgstr "odefinierad"
 
-#: cambalache/control/cmb_boolean_undefined.py:37
+#: aakaar/control/cmb_boolean_undefined.py:37
 msgid "true"
 msgstr "sant"
 
-#: cambalache/control/cmb_boolean_undefined.py:38
+#: aakaar/control/cmb_boolean_undefined.py:38
 msgid "false"
 msgstr "falskt"
 
-#: cambalache/control/cmb_file_button.py:37
+#: aakaar/control/cmb_file_button.py:37
 msgid "Select filename"
 msgstr "Välj filnamn"
 
-#: cambalache/control/cmb_file_button.py:38
+#: aakaar/control/cmb_file_button.py:38
 msgid "Select"
 msgstr "Välj"
 
-#: cambalache/control/cmb_file_entry.py:40
+#: aakaar/control/cmb_file_entry.py:40
 msgid "Select File"
 msgstr "Välj fil"
 
 #. Add filters
-#: cambalache/control/cmb_icon_name_entry.py:211
+#: aakaar/control/cmb_icon_name_entry.py:211
 msgid "Only standard"
 msgstr "Endast standard"
 
-#: cambalache/control/cmb_icon_name_entry.py:211
+#: aakaar/control/cmb_icon_name_entry.py:211
 msgid "Only symbolic"
 msgstr "Endast symboliska"
 
-#: cambalache/control/cmb_object_chooser.py:109
+#: aakaar/control/cmb_object_chooser.py:109
 #, python-brace-format
 msgid "Move {name} to {property}"
 msgstr "Flytta {name} till {property}"
 
-#: cambalache/control/cmb_object_chooser.py:163
+#: aakaar/control/cmb_object_chooser.py:163
 msgid "Clear property"
 msgstr "Rensa egenskap"
 
-#: cambalache/control/cmb_object_chooser.py:169
+#: aakaar/control/cmb_object_chooser.py:169
 msgid "Add inline object"
 msgstr "Lägg till inline-objekt"
 
-#: cambalache/control/cmb_pixbuf_entry.py:39
+#: aakaar/control/cmb_pixbuf_entry.py:39
 msgid "Select Image"
 msgstr "Välj bild"
 
-#: cambalache/control/cmb_translatable_popover.py:40
+#: aakaar/control/cmb_translatable_popover.py:40
 msgid "<b>Translation</b>"
 msgstr "<b>Översättning</b>"
 
-#: cambalache/control/cmb_translatable_widget.ui:20
+#: aakaar/control/cmb_translatable_widget.ui:20
 msgid "Text:"
 msgstr "Text:"
 
-#: cambalache/control/cmb_translatable_widget.ui:43
+#: aakaar/control/cmb_translatable_widget.ui:43
 msgid "translatable"
 msgstr "översättningsbar"
 
-#: cambalache/control/cmb_translatable_widget.ui:49
+#: aakaar/control/cmb_translatable_widget.ui:49
 msgid "Translation context:"
 msgstr "Översättningskontext:"
 
-#: cambalache/control/cmb_translatable_widget.ui:70
+#: aakaar/control/cmb_translatable_widget.ui:70
 msgid "Comments for translators:"
 msgstr "Kommentar för översättare:"
 
-#: cambalache/control/icon_naming_spec.py:31
+#: aakaar/control/icon_naming_spec.py:31
 msgid "All"
 msgstr "Alla"
 
-#: cambalache/control/icon_naming_spec.py:33
+#: aakaar/control/icon_naming_spec.py:33
 msgid "Animations"
 msgstr "Animationer"
 
-#: cambalache/control/icon_naming_spec.py:34
+#: aakaar/control/icon_naming_spec.py:34
 msgid "Applications"
 msgstr "Program"
 
-#: cambalache/control/icon_naming_spec.py:35
+#: aakaar/control/icon_naming_spec.py:35
 msgid "Categories"
 msgstr "Kategorier"
 
-#: cambalache/control/icon_naming_spec.py:36
+#: aakaar/control/icon_naming_spec.py:36
 msgid "Devices"
 msgstr "Enheter"
 
-#: cambalache/control/icon_naming_spec.py:37
+#: aakaar/control/icon_naming_spec.py:37
 msgid "Emblems"
 msgstr "Emblem"
 
-#: cambalache/control/icon_naming_spec.py:38
+#: aakaar/control/icon_naming_spec.py:38
 msgid "Emotes"
 msgstr "Emoji"
 
-#: cambalache/control/icon_naming_spec.py:39
+#: aakaar/control/icon_naming_spec.py:39
 msgid "International"
 msgstr "Internationellt"
 
-#: cambalache/control/icon_naming_spec.py:40
+#: aakaar/control/icon_naming_spec.py:40
 msgid "MIME Types"
 msgstr "MIME-typer"
 
-#: cambalache/control/icon_naming_spec.py:41
+#: aakaar/control/icon_naming_spec.py:41
 msgid "Places"
 msgstr "Platser"
 
-#: cambalache/control/icon_naming_spec.py:42
+#: aakaar/control/icon_naming_spec.py:42
 msgid "Status"
 msgstr "Status"
 

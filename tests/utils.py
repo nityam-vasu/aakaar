@@ -51,7 +51,7 @@ def surface_write_ppm(surface, path):
     h = surface.get_height()
 
     with open(path, "wb") as fd:
-        fd.write(bytes(f"P6\n#Created by Cambalache tests/utils.py\n#\n{w} {h}\n255\n", "utf-8"))
+        fd.write(bytes(f"P6\n#Created by Aakaar tests/utils.py\n#\n{w} {h}\n255\n", "utf-8"))
         for r, g, b, a in struct.iter_unpack("BBBB", data):
             fd.write(bytes([r, g, b]))
         fd.close()
@@ -163,7 +163,7 @@ def find_by_buildable_id(widget, name):
 
 
 def cmb_create_app():
-    from cambalache.app import CmbApplication
+    from aakaar.app import CmbApplication
 
     settings = Gtk.Settings.get_default()
     settings.props.gtk_enable_animations = False

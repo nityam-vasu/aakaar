@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="gdk" namespace="Gdk" prefix="Gdk" version="4.0" targets="4.0,4.16" depends="pango-1.0,gdkpixbuf-2.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="gdk" namespace="Gdk" prefix="Gdk" version="4.0" targets="4.0,4.16" depends="pango-1.0,gdkpixbuf-2.0">
   <type>
 	("GdkAnchorHints","flags","gdk",None,None,None,None,None,None,None),
 	("GdkAxisFlags","flags","gdk",None,None,None,None,None,None,None),
@@ -372,4 +372,4 @@
 	("GdkPaintable","invalidate-contents",None,None,None),
 	("GdkPaintable","invalidate-size",None,None,None)
   </signal>
-</cambalache-catalog>
+</aakaar-catalog>

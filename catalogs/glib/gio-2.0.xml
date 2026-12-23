@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
-<!DOCTYPE cambalache-catalog SYSTEM "cambalache-catalog.dtd">
-<cambalache-catalog name="gio" namespace="Gio" prefix="G" version="2.0" targets="2.0,2.18,2.32,2.38,2.44" depends="gobject-2.0">
+<!DOCTYPE aakaar-catalog SYSTEM "aakaar-catalog.dtd">
+<aakaar-catalog name="gio" namespace="Gio" prefix="G" version="2.0" targets="2.0,2.18,2.32,2.38,2.44" depends="gobject-2.0">
   <type>
 	("GAppInfoCreateFlags","flags","gio",None,None,None,None,None,None,None),
 	("GApplicationFlags","flags","gio",None,None,None,None,None,None,None),
@@ -560,4 +560,4 @@
 	("GListModel","items-changed","2.44",None,None),
 	("GMenuModel","items-changed",None,None,None)
   </signal>
-</cambalache-catalog>
+</aakaar-catalog>

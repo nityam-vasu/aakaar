@@ -11,9 +11,10 @@ import subprocess
 import pytest
 from lxml import etree
 
-from cambalache import config
-from cambalache.cmb_mcp_server import McpServer
-from cambalache.cmb_mcp_tools import TOOLS, CmbAgentSession, ToolError
+from aakaar import config
+from aakaar.cmb_db import CmbDB
+from aakaar.cmb_mcp_server import McpServer
+from aakaar.cmb_mcp_tools import TOOLS, CmbAgentSession, ToolError
 
 basedir = os.path.dirname(__file__)
 
@@ -176,10 +177,10 @@ def test_project_can_not_reference_files_outside_root(tmp_path):
     (tmp_path / "secret.ui").write_text("<interface/>")
     (root / "bad.cmb").write_text(
         '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
-        '<!DOCTYPE cambalache-project SYSTEM "cambalache-project.dtd">\n'
-        f'<cambalache-project version="{config.FILE_FORMAT_VERSION}" target_tk="gtk-4.0">\n'
+        '<!DOCTYPE aakaar-project SYSTEM "aakaar-project.dtd">\n'
+        f'<aakaar-project version="{config.FILE_FORMAT_VERSION}" target_tk="gtk-4.0">\n'
         '  <ui filename="../secret.ui"/>\n'
-        "</cambalache-project>\n"
+        "</aakaar-project>\n"
     )
     session = CmbAgentSession(str(root))
     with pytest.raises(ToolError, match="outside the allowed folder"):
@@ -406,3 +407,21 @@ def test_file_header_is_not_taken_as_a_comment(session, name):
     ui = session.call("import_ui", {"path": "old.ui"})["ui"]
     xml = session.call("export_ui", {"ui": ui})["xml"]
     assert xml.count("Created with") == 1 and "Created with Aakaar" in xml
+
+
+def test_project_written_by_cambalache(session):
+    build_window(session)
+    session.call("project_save", {})
+
+    old = read(session, "app.cmb").replace("aakaar-project", "cambalache-project")
+    with open(os.path.join(session.root, "app", "old.cmb"), "w") as fd:
+        fd.write(old)
+    assert CmbDB.get_target_from_file(os.path.join(session.root, "app", "old.cmb")) == "gtk-4.0"
+
+    other = CmbAgentSession(session.root)
+    other.call("project_open", {"path": "app/old.cmb"})
+    assert names(other) == ["window", "box", "title", "save"]
+
+    # Saving converts it
+    other.call("project_save", {})
+    assert "<aakaar-project" in read(session, "old.cmb")

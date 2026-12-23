@@ -7,8 +7,8 @@ import time
 from unittest.mock import MagicMock
 from uuid import uuid4
 
-from cambalache.cmb_notification import notification_center, CmbNotification
-from cambalache import utils
+from aakaar.cmb_notification import notification_center, CmbNotification
+from aakaar import utils
 from . import utils as test_utils
 
 
@@ -123,7 +123,7 @@ def test_cmb_notification_get(mocker, response, n):
         "/notification",
         headers={
             'User-Agent': notification_center.user_agent,
-            'x-cambalache-uuid': CMB_UUID
+            'x-aakaar-uuid': CMB_UUID
         }
     )
 
@@ -204,7 +204,7 @@ def test_cmb_notification_post_vote(mocker):
         json.dumps({"votes": [1]}),
         {
             "User-Agent": notification_center.user_agent,
-            "x-cambalache-uuid": CMB_UUID,
+            "x-aakaar-uuid": CMB_UUID,
             "Content-type": "application/json"
         }
     )
@@ -248,7 +248,7 @@ def test_cmb_notification_refresh_results(mocker):
         None,
         {
             "User-Agent": notification_center.user_agent,
-            "x-cambalache-uuid": CMB_UUID,
+            "x-aakaar-uuid": CMB_UUID,
             "Content-type": "application/json"
         }
     )

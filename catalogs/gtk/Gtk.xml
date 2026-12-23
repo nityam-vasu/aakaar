@@ -4,7 +4,7 @@
 
  Copyright (C) 2021-2024  Juan Pablo Ugarte
 -->
-<meta xmlns:Cmb="cambalache">
+<meta xmlns:Cmb="aakaar">
   <types>
     <GtkWidget abstract="False" workspace-type="GtkBox">
       <data>

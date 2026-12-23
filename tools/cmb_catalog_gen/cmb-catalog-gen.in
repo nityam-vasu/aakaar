@@ -34,7 +34,7 @@ repository = gi.Repository.get_default()
 repository.prepend_search_path("@privatecmb_catalog_gendir@")
 repository.prepend_library_path("@privatecmb_catalog_gendir@")
 
-resource = Gio.Resource.load(os.path.join("@pkgdatadir@", "cambalache.gresource"))
+resource = Gio.Resource.load(os.path.join("@pkgdatadir@", "aakaar.gresource"))
 resource._register()
 
 from cmb_catalog_gen import CmbCatalogDB
@@ -42,7 +42,7 @@ from cmb_catalog_gen import CmbCatalogDB
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Generate Cambalache catalogs from Gir library data")
+    parser = argparse.ArgumentParser(description="Generate Aakaar catalogs from Gir library data")
 
     parser.add_argument("--gir", type=str, required=True, help="library Gir file")
 

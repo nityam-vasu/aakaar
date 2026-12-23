@@ -2,7 +2,7 @@ from unittest import mock
 
 from gi.repository import Gtk
 
-from cambalache.app.cmb_application import CmbApplication, untitled_project_path
+from aakaar.app.cmb_application import CmbApplication, untitled_project_path
 
 
 def test_untitled_project_path(tmp_path):
@@ -46,7 +46,7 @@ def save_all_and_quit(windows):
 
 
 def test_quit_keeps_every_filename(tmp_path, monkeypatch):
-    monkeypatch.setattr("cambalache.app.cmb_application.GLib.get_home_dir", lambda: str(tmp_path))
+    monkeypatch.setattr("aakaar.app.cmb_application.GLib.get_home_dir", lambda: str(tmp_path))
 
     # A saved project before and after an untitled one
     windows = [fake_window("/a/first.cmb"), fake_window(None), fake_window("/a/last.cmb")]

@@ -25,7 +25,7 @@ import sys
 import sqlite3
 
 
-class CambalacheDb:
+class AakaarDb:
     def __init__(self):
         # Create DB file
         self.conn = sqlite3.connect(":memory:")
@@ -33,10 +33,10 @@ class CambalacheDb:
         dirname = os.path.dirname(__file__) or "."
 
         # Create DB tables
-        with open(os.path.join(dirname, "../cambalache/db/cmb_base.sql"), "r") as sql:
+        with open(os.path.join(dirname, "../aakaar/db/cmb_base.sql"), "r") as sql:
             self.conn.executescript(sql.read())
 
-        with open(os.path.join(dirname, "../cambalache/db/cmb_project.sql"), "r") as sql:
+        with open(os.path.join(dirname, "../aakaar/db/cmb_project.sql"), "r") as sql:
             self.conn.executescript(sql.read())
 
         self.conn.commit()
@@ -206,5 +206,5 @@ if __name__ == "__main__":
         print(f"Usage: {sys.argv[0]} output.py")
         exit()
 
-    db = CambalacheDb()
+    db = AakaarDb()
     db.dump(sys.argv[1])

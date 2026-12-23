@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<schemalist>
+
+  <schema id="io.github.nityam_vasu.Aakaar"
+          path="/io/github/nityam_vasu/Aakaar/"
+          gettext-domain="aakaar">
+
+    <key name='completed-intro' type='b'>
+      <default>false</default>
+    </key>
+
+    <child name="state" schema="io.github.nityam_vasu.Aakaar.state"/>
+
+    <child name="notification" schema="io.github.nityam_vasu.Aakaar.notification"/>
+
+  </schema>
+
+  <schema id="io.github.nityam_vasu.Aakaar.state" path="/io/github/nityam_vasu/Aakaar/state/">
+    <child name="window" schema="io.github.nityam_vasu.Aakaar.state.window"/>
+  </schema>
+
+  <schema id="io.github.nityam_vasu.Aakaar.state.window" path="/io/github/nityam_vasu/Aakaar/state/window/">
+    <key name="state" type="u">
+      <default>0</default>
+    </key>
+
+    <key name="size" type="(ii)">
+      <default>(0,0)</default>
+    </key>
+  </schema>
+
+  <schema id="io.github.nityam_vasu.Aakaar.notification" path="/io/github/nityam_vasu/Aakaar/notification/">
+    <key name="enabled" type="b">
+      <default>true</default>
+    </key>
+    <key name="uuid" type="s">
+      <default>""</default>
+    </key>
+    <key name="next-request" type="t">
+      <default>0</default>
+    </key>
+    <key name="notifications" type="s">
+      <default>""</default>
+    </key>
+  </schema>
+
+</schemalist>

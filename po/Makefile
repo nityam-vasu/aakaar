@@ -1,14 +1,14 @@
 FILES=\
-    data/ar.xjuan.Cambalache.metainfo.xml.in \
-    data/ar.xjuan.Cambalache.desktop.in \
+    data/io.github.nityam_vasu.Aakaar.metainfo.xml.in \
+    data/io.github.nityam_vasu.Aakaar.desktop.in \
     $(NULL)
 
-PYTHON_FILES=$(shell find ../cambalache/ -name "*.py")
-UI_FILES=$(shell find ../cambalache/ -name "*.ui")
+PYTHON_FILES=$(shell find ../aakaar/ -name "*.py")
+UI_FILES=$(shell find ../aakaar/ -name "*.ui")
 
 
-cambalache.pot: POTFILES ../_build/.ninja_log
-	meson compile -C ../_build/ cambalache-update-po
+aakaar.pot: POTFILES ../_build/.ninja_log
+	meson compile -C ../_build/ aakaar-update-po
 
 POTFILES: ${PYTHON_FILES} ${UI_FILES}
 	@ echo Generating $@

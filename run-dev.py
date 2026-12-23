@@ -34,13 +34,13 @@ cmb_init_dev()
 basedir = os.path.join(os.path.split(os.path.dirname(__file__))[0])
 
 # Setup gettext for GtkBuilder
-locale.bindtextdomain("cambalache", os.path.join(basedir, ".local", "share", "locale"))
-locale.textdomain("cambalache")
+locale.bindtextdomain("aakaar", os.path.join(basedir, ".local", "share", "locale"))
+locale.textdomain("aakaar")
 
 # Setup for python code
-gettext.bindtextdomain("cambalache", os.path.join(basedir, ".local", "share", "locale"))
-gettext.textdomain("cambalache")
+gettext.bindtextdomain("aakaar", os.path.join(basedir, ".local", "share", "locale"))
+gettext.textdomain("aakaar")
 
-from cambalache.app import CmbApplication  # noqa E402
+from aakaar.app import CmbApplication  # noqa E402
 
 CmbApplication().run(sys.argv)

@@ -15,7 +15,7 @@ from cmb_init_dev import cmb_init_dev
 
 cmb_init_dev()
 
-from cambalache import CmbProject
+from aakaar import CmbProject
 
 
 def test_headless_model_crud():
