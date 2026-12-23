@@ -127,7 +127,7 @@ class CmbWindow(Adw.ApplicationWindow):
     FULLSCREEN = 1 << 4
 
     __portal_access_msg = _(
-        "Cambalache will not have access to the file for save because it is outside of your home directory. "
+        "Aakaar will not have access to the file for save because it is outside of your home directory. "
         "Consider using Flatseal or flatpak to give permissions to the host directory."
     )
 
@@ -376,7 +376,7 @@ class CmbWindow(Adw.ApplicationWindow):
 
     def __update_window_title(self):
         if self.project is None:
-            self.title.props.title = "Cambalache"
+            self.title.props.title = "Aakaar"
             self.title.props.subtitle = ""
             return
 
@@ -796,7 +796,7 @@ class CmbWindow(Adw.ApplicationWindow):
                     list = [_("    • {message}").format(message=message) for message in msg]
 
                     # Translators: This will be the heading of a list of unsupported features
-                    first_msg = _("Cambalache encounter the following issues:")
+                    first_msg = _("Aakaar encounter the following issues:")
 
                     # Translators: this is the last message after the list of unsupported features
                     last_msg = _("Your file will be saved as '{name}.cmb.ui' to avoid data loss.").format(name=name)
@@ -809,7 +809,7 @@ class CmbWindow(Adw.ApplicationWindow):
                 else:
                     unsupported_feature = msg[0]
                     text = _(
-                        "Cambalache encounter {unsupported_feature}\n"
+                        "Aakaar encounter {unsupported_feature}\n"
                         "Your file will be saved as '{name}.cmb.ui' to avoid data loss."
                     ).format(unsupported_feature=unsupported_feature, name=name)
 
@@ -1113,7 +1113,7 @@ class CmbWindow(Adw.ApplicationWindow):
             list = [_("    • {message}").format(message=message) for message in msg]
 
             # Translators: This will be the heading of a list of unsupported features
-            first_msg = _("Cambalache encounter the following issues:")
+            first_msg = _("Aakaar encounter the following issues:")
 
             # Translators: this is the last message after the list of unsupported features
             last_msg = _("Your file will be saved as '{name}.cmb.ui' to avoid data loss.").format(name=name)
@@ -1122,7 +1122,7 @@ class CmbWindow(Adw.ApplicationWindow):
         else:
             unsupported_feature = msg[0]
             text = _(
-                "Cambalache encounter {unsupported_feature}\nYour file will be saved as '{name}.cmb.ui' to avoid data loss."
+                "Aakaar encounter {unsupported_feature}\nYour file will be saved as '{name}.cmb.ui' to avoid data loss."
             ).format(unsupported_feature=unsupported_feature, name=name)
 
         self.present_message_to_user(

@@ -43,7 +43,7 @@
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Cambalache is a WYSIWYG (What You See Is What You Get) tool that allows you to create and edit user interfaces for Gtk 4 and 3 applications.
+                                    <property name="label" translatable="yes">Aakaar is a WYSIWYG (What You See Is What You Get) tool that allows you to create and edit user interfaces for Gtk 4 and 3 applications.
 
 Gtk provides all the necessary building blocks to create desktop and mobile application such as windows, labels, buttons, text boxes, dialogs.
 
@@ -67,13 +67,9 @@ These blocks are called widgets and you can use this application to arrange them
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Cambalache (pronounced /kamba'latʃe/) means second-hand shop, junk shop, the windows of such places or something messy.
+                                    <property name="label" translatable="yes">Aakaar (आकार) means shape or form.
 
-It is also a very famous Tango from the 30's by Enrique Discépolo, you can find my favorite interpretation by Julio Sosa &lt;a href="https://www.youtube.com/watch?v=T0kTiKCC3UI" title="https://www.youtube.com/watch?v=T0kTiKCC3UI"&gt;here&lt;/a&gt;.
-
-Why this name?
-
-While I know it is a weird and hard to pronounce name specially for English native speaker I wanted to make it clear just by reading the name that it is an application made in South America and hopefully encourage more people from the area to contribute and be part of the open source community.</property>
+It is built on Cambalache, the user interface editor by Juan Pablo Ugarte.</property>
                                     <property name="selectable">True</property>
                                     <property name="use-markup">True</property>
                                     <property name="wrap">True</property>
@@ -94,7 +90,7 @@ While I know it is a weird and hard to pronounce name specially for English nati
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Cambalache has one simple goal, spare you from writing XML UI files by hand.
+                                    <property name="label" translatable="yes">Aakaar has one simple goal, spare you from writing XML UI files by hand.
 
 Which means the intended audience are developers familiar with Gtk and the GtkBuilder format.
 
@@ -144,7 +140,7 @@ It is also a good idea to write some simple GtkBuilder files by hand to learn th
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Cambalache relies heavily on the model view controller design pattern.</property>
+                                    <property name="label" translatable="yes">Aakaar relies heavily on the model view controller design pattern.</property>
                                     <property name="selectable">True</property>
                                     <property name="width-chars">28</property>
                                     <property name="wrap">True</property>
@@ -253,7 +249,7 @@ Think of widgets that call abort() if a property is not set, which is correct fr
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">The interface is ofcourse made with Cambalache.</property>
+                                    <property name="label" translatable="yes">The interface is ofcourse made with Aakaar.</property>
                                     <property name="selectable">True</property>
                                     <property name="width-chars">28</property>
                                     <property name="wrap">True</property>
@@ -301,7 +297,7 @@ Think of widgets that call abort() if a property is not set, which is correct fr
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Widget catalogs are XML files containing all the metadata needed to use widgets from different libraries in Cambalache.
+                                    <property name="label" translatable="yes">Widget catalogs are XML files containing all the metadata needed to use widgets from different libraries in Aakaar.
 
 This includes object types, interfaces, enumerations, flags, properties and signals.
 
@@ -408,7 +404,7 @@ The tool will read all the required metadata from the gir file and instantiate e
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Internally Cambalache use the same workflow to create all the catalogs needed for Gtk.
+                                    <property name="label" translatable="yes">Internally Aakaar use the same workflow to create all the catalogs needed for Gtk.
 
 If you are interested you can take a look at the &lt;a href="https://gitlab.gnome.org/jpu/cambalache/-/blob/main/catalogs/Makefile" title="https://gitlab.gnome.org/jpu/"&gt;Makefile&lt;/a&gt; used to generate all the built in catalogs.</property>
                                     <property name="selectable">True</property>
@@ -431,7 +427,7 @@ If you are interested you can take a look at the &lt;a href="https://gitlab.gnom
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">By default Cambalache also includes 3rd party catalogs for libraries like Adwaita and WebkitGtk but other 3rd party libraries could ship their own catalogs and install them in any of the system data dirs as returned by &lt;span font-family="monospace"&gt;GLib.get_system_data_dirs()&lt;/span&gt;
+                                    <property name="label" translatable="yes">By default Aakaar also includes 3rd party catalogs for libraries like Adwaita and WebkitGtk but other 3rd party libraries could ship their own catalogs and install them in any of the system data dirs as returned by &lt;span font-family="monospace"&gt;GLib.get_system_data_dirs()&lt;/span&gt;
 
 User catalogs can be installed in &lt;span font-family="monospace"&gt;~/.cambalache/catalogs&lt;/span&gt;</property>
                                     <property name="selectable">True</property>
@@ -507,7 +503,7 @@ If you are interested in adding support for your library please contact us at th
 
 This started to change with the introduction of composite widgets using &lt;a href="https://docs.gtk.org/gtk4/class.Widget.html#building-composite-widgets-from-template-xml"&gt;XML templates&lt;/a&gt; which makes creating custom widgets really easy. This allows you to split UI and logic in smaller and simpler components that can be reused just like any other Gtk widget making things easier to maintain.
 
-For this reason Cambalache workflow is built around projects where you can create or import all files needed to define your application GUI.</property>
+For this reason Aakaar workflow is built around projects where you can create or import all files needed to define your application GUI.</property>
                                     <property name="selectable">True</property>
                                     <property name="use-markup">True</property>
                                     <property name="wrap">True</property>
@@ -542,7 +538,7 @@ For this reason Cambalache workflow is built around projects where you can creat
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
                                     <property name="halign">center</property>
-                                    <property name="label" translatable="yes">&lt;b&gt;NOTE:&lt;/b&gt; Please keep in mind that when importing a UI file there will be differences on the output the first time its saved because Cambalache outputs properties, signals and other elements in a particular order.
+                                    <property name="label" translatable="yes">&lt;b&gt;NOTE:&lt;/b&gt; Please keep in mind that when importing a UI file there will be differences on the output the first time its saved because Aakaar outputs properties, signals and other elements in a particular order.
 Once saved the output should be stable, if not, please file an issue.</property>
                                     <property name="selectable">True</property>
                                     <property name="use-markup">True</property>
@@ -916,7 +912,7 @@ The type is not associated to any specific category so it will only be available
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Keep in mind that Cambalache only knows the name and parent type, so new properties and signals wont be available. But do not worry I plan to add support for defining properties and signals in Cambalache soon, in the mean time it is possible to define them using XML fragments.
+                                    <property name="label" translatable="yes">Keep in mind that Aakaar only knows the name and parent type, so new properties and signals wont be available. But do not worry I plan to add support for defining properties and signals in Aakaar soon, in the mean time it is possible to define them using XML fragments.
 </property>
                                     <property name="lines">0</property>
                                     <property name="selectable">True</property>
@@ -966,7 +962,7 @@ The type is not associated to any specific category so it will only be available
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Cambalache supports editing GResources XML files, while these files are pretty simple to create manually the main purpose of importing them is to let the workspace know about the different resources for the preview to work.
+                                    <property name="label" translatable="yes">Aakaar supports editing GResources XML files, while these files are pretty simple to create manually the main purpose of importing them is to let the workspace know about the different resources for the preview to work.
 
 You can import a gresource file accessing Menu -&gt; Import file or add a new one with Menu -&gt; Add file -&gt; Add GResource</property>
                                     <property name="selectable">True</property>
@@ -1223,7 +1219,7 @@ For more information about the CSS features supported in Gtk read the documentat
     </property>
     <property name="default-height">768</property>
     <property name="default-width">1024</property>
-    <property name="title" translatable="yes">Cambalache User Manual</property>
+    <property name="title" translatable="yes">Aakaar User Manual</property>
     <signal name="close-request" handler="on_close_request"/>
     <child>
       <object class="AdwBreakpoint">

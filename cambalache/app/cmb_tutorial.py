@@ -27,7 +27,7 @@ from .cmb_tutor import CmbTutorPosition
 from cambalache import _
 
 intro = [
-    (_("Hi, I will show you around Cambalache"), "intro_button", 5),
+    (_("Hi, I will show you around Aakaar"), "intro_button", 5),
     (_("You can open a project and find recently used"), "open_button", 5),
     (_("Common actions like Undo"), "undo_button", 4),
     (_("Redo"), "redo_button", 2),

@@ -100,7 +100,7 @@
           <object class="AdwHeaderBar" id="headerbar">
             <property name="title-widget">
               <object class="AdwWindowTitle" id="title">
-                <property name="title">Cambalache</property>
+                <property name="title">Aakaar</property>
               </object>
             </property>
             <child>
@@ -321,7 +321,7 @@
                       </object>
                     </property>
                     <property name="name">cambalache</property>
-                    <property name="title" translatable="yes">Cambalache</property>
+                    <property name="title" translatable="yes">Aakaar</property>
                   </object>
                 </child>
                 <child>

@@ -101,7 +101,7 @@ msgstr ""
 
 #: cambalache/app/cmb_help_window.ui:46
 msgid ""
-"Cambalache is a WYSIWYG (What You See Is What You Get) tool that allows you "
+"Aakaar is a WYSIWYG (What You See Is What You Get) tool that allows you "
 "to create and edit user interfaces for Gtk 4 and 3 applications.\n"
 "\n"
 "Gtk provides all the necessary building blocks to create desktop and mobile "
@@ -140,7 +140,7 @@ msgstr ""
 
 #: cambalache/app/cmb_help_window.ui:97
 msgid ""
-"Cambalache has one simple goal, spare you from writing XML UI files by "
+"Aakaar has one simple goal, spare you from writing XML UI files by "
 "hand.\n"
 "\n"
 "Which means the intended audience are developers familiar with Gtk and the "
@@ -167,7 +167,7 @@ msgid "Architecture"
 msgstr ""
 
 #: cambalache/app/cmb_help_window.ui:147
-msgid "Cambalache relies heavily on the model view controller design pattern."
+msgid "Aakaar relies heavily on the model view controller design pattern."
 msgstr ""
 
 #: cambalache/app/cmb_help_window.ui:158 cambalache/cmb_view.ui:126
@@ -225,7 +225,7 @@ msgid ""
 msgstr ""
 
 #: cambalache/app/cmb_help_window.ui:256
-msgid "The interface is ofcourse made with Cambalache."
+msgid "The interface is ofcourse made with Aakaar."
 msgstr ""
 
 #: cambalache/app/cmb_help_window.ui:294 cambalache/app/cmb_help_window.ui:477
@@ -236,7 +236,7 @@ msgstr ""
 #: cambalache/app/cmb_help_window.ui:304
 msgid ""
 "Widget catalogs are XML files containing all the metadata needed to use "
-"widgets from different libraries in Cambalache.\n"
+"widgets from different libraries in Aakaar.\n"
 "\n"
 "This includes object types, interfaces, enumerations, flags, properties and "
 "signals.\n"
@@ -275,7 +275,7 @@ msgstr ""
 
 #: cambalache/app/cmb_help_window.ui:411
 msgid ""
-"Internally Cambalache use the same workflow to create all the catalogs "
+"Internally Aakaar use the same workflow to create all the catalogs "
 "needed for Gtk.\n"
 "\n"
 "If you are interested you can take a look at the <a href=\"https://"
@@ -290,7 +290,7 @@ msgstr ""
 
 #: cambalache/app/cmb_help_window.ui:434
 msgid ""
-"By default Cambalache also includes 3rd party catalogs for libraries like "
+"By default Aakaar also includes 3rd party catalogs for libraries like "
 "Adwaita and WebkitGtk but other 3rd party libraries could ship their own "
 "catalogs and install them in any of the system data dirs as returned by "
 "<span font-family=\"monospace\">GLib.get_system_data_dirs()</span>\n"
@@ -334,7 +334,7 @@ msgid ""
 "simpler components that can be reused just like any other Gtk widget making "
 "things easier to maintain.\n"
 "\n"
-"For this reason Cambalache workflow is built around projects where you can "
+"For this reason Aakaar workflow is built around projects where you can "
 "create or import all files needed to define your application GUI."
 msgstr ""
 
@@ -363,7 +363,7 @@ msgstr ""
 #: cambalache/app/cmb_help_window.ui:545
 msgid ""
 "<b>NOTE:</b> Please keep in mind that when importing a UI file there will be "
-"differences on the output the first time its saved because Cambalache "
+"differences on the output the first time its saved because Aakaar "
 "outputs properties, signals and other elements in a particular order.\n"
 "Once saved the output should be stable, if not, please file an issue."
 msgstr ""
@@ -544,9 +544,9 @@ msgstr ""
 
 #: cambalache/app/cmb_help_window.ui:919
 msgid ""
-"Keep in mind that Cambalache only knows the name and parent type, so new "
+"Keep in mind that Aakaar only knows the name and parent type, so new "
 "properties and signals wont be available. But do not worry I plan to add "
-"support for defining properties and signals in Cambalache soon, in the mean "
+"support for defining properties and signals in Aakaar soon, in the mean "
 "time it is possible to define them using XML fragments.\n"
 msgstr ""
 
@@ -557,7 +557,7 @@ msgstr "Ajouter l'interface {basename}"
 
 #: cambalache/app/cmb_help_window.ui:969
 msgid ""
-"Cambalache supports editing GResources XML files, while these files are "
+"Aakaar supports editing GResources XML files, while these files are "
 "pretty simple to create manually the main purpose of importing them is to "
 "let the workspace know about the different resources for the preview to "
 "work.\n"
@@ -672,8 +672,8 @@ msgstr ""
 
 #: cambalache/app/cmb_help_window.ui:1226
 #, fuzzy
-msgid "Cambalache User Manual"
-msgstr "Fenêtre de démarrage Cambalache"
+msgid "Aakaar User Manual"
+msgstr "Fenêtre de démarrage Aakaar"
 
 #: cambalache/app/cmb_np_dialog.py:74 cambalache/app/cmb_np_dialog.py:122
 msgid "File name already exists, choose a different name."
@@ -793,8 +793,8 @@ msgid "Remove row"
 msgstr "Supprimer la ligne"
 
 #: cambalache/app/cmb_tutorial.py:30
-msgid "Hi, I will show you around Cambalache"
-msgstr "Salut ! Je vais vous faire faire un tour de Cambalache"
+msgid "Hi, I will show you around Aakaar"
+msgstr "Salut ! Je vais vous faire faire un tour de Aakaar"
 
 #: cambalache/app/cmb_tutorial.py:31
 #, fuzzy
@@ -914,10 +914,10 @@ msgstr "Contact"
 #, fuzzy
 msgid ""
 "That is all for now.\n"
-"If you find Cambalache useful please consider donating"
+"If you find Aakaar useful please consider donating"
 msgstr ""
 "C'est tout pour aujourd'hui.\n"
-"Si vous trouvez Cambalache utile, pensez à faire un don"
+"Si vous trouvez Aakaar utile, pensez à faire un don"
 
 #: cambalache/app/cmb_tutorial.py:89
 msgid "Have a nice day!"
@@ -925,7 +925,7 @@ msgstr "Passez une bonne journée !"
 
 #: cambalache/app/cmb_window.py:128
 msgid ""
-"Cambalache will not have access to the file for save because it is outside "
+"Aakaar will not have access to the file for save because it is outside "
 "of your home directory. Consider using Flatseal or flatpak to give "
 "permissions to the host directory."
 msgstr ""
@@ -970,8 +970,8 @@ msgstr "    • {message}"
 
 #. Translators: This will be the heading of a list of unsupported features
 #: cambalache/app/cmb_window.py:799 cambalache/app/cmb_window.py:1116
-msgid "Cambalache encounter the following issues:"
-msgstr "Cambalache a rencontré les problèmes suivants :"
+msgid "Aakaar encounter the following issues:"
+msgstr "Aakaar a rencontré les problèmes suivants :"
 
 #. Translators: this is the last message after the list of unsupported features
 #: cambalache/app/cmb_window.py:802 cambalache/app/cmb_window.py:1119
@@ -984,10 +984,10 @@ msgstr ""
 #: cambalache/app/cmb_window.py:812 cambalache/app/cmb_window.py:1125
 #, fuzzy, python-brace-format
 msgid ""
-"Cambalache encounter {unsupported_feature}\n"
+"Aakaar encounter {unsupported_feature}\n"
 "Your file will be saved as '{name}.cmb.ui' to avoid data loss."
 msgstr ""
-"Cambalache a rencontré {unsupported_feature}\n"
+"Aakaar a rencontré {unsupported_feature}\n"
 "Votre fichier sera exporté en tant que '{name}.cmb.ui pour éviter les pertes "
 "de données."
 
@@ -1206,8 +1206,8 @@ msgstr "Emplacement"
 
 #: cambalache/app/cmb_window.ui:324 data/ar.xjuan.Cambalache.desktop.in:2
 #: data/ar.xjuan.Cambalache.metainfo.xml.in:6
-msgid "Cambalache"
-msgstr "Cambalache"
+msgid "Aakaar"
+msgstr "Aakaar"
 
 #: cambalache/app/cmb_window.ui:366
 msgid "UI Editor"
@@ -1683,7 +1683,7 @@ msgstr ""
 #: cambalache/cmb_project.py:499
 #, python-brace-format
 msgid ""
-"Project format {version} is not supported, Open/save with Cambalache 0.96.0 "
+"Project format {version} is not supported, Open/save with Aakaar 0.96.0 "
 "to migrate to the new format."
 msgstr ""
 

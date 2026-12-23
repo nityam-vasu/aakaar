@@ -91,7 +91,7 @@ function open_url() {
       <br/>
       <br/>
 
-      <a href="https://gitlab.gnome.org/jpu/cambalache" title="gitlab.gnome.org/jpu/cambalache">Cambalache</a>
+      <a href="https://github.com/nityam-vasu/aakaar" title="github.com/nityam-vasu/aakaar">Aakaar</a>
       <a href="https://webkitgtk.org"  title="webkitgtk.org">WebKitGtk</a>
       <a href="https://browserbench.org/Speedometer3.1"  title="browserbench.org/Speedometer3.1">Speedometer</a>
     </div>
