@@ -1,0 +1,46 @@
+# Test image (D-15): minimal isolated environment to run the test suite headless.
+# The full app build/release image (webkit, gtk3, handy) is Dockerfile.
+FROM debian:sid-slim
+
+RUN apt-get update && apt-get install -y \
+	blueprint-compiler \
+	dbus \
+	desktop-file-utils \
+	gir1.2-gtk-3.0 \
+	gir1.2-handy-1 \
+	libgtk-3-dev \
+	libhandy-1-dev \
+	xauth \
+	xvfb \
+	gtk-update-icon-cache \
+	shared-mime-info \
+	gcc \
+	gettext \
+	gir1.2-adw-1 \
+	gir1.2-casilda-1.0 \
+	gir1.2-girepository-3.0 \
+	gir1.2-gtk-4.0 \
+	gir1.2-gtksource-5 \
+	girepository-tools \
+	gobject-introspection \
+	libadwaita-1-dev \
+	libcasilda-dev \
+	libgirepository1.0-dev \
+	libglib2.0-dev-bin \
+	libgtk-4-dev \
+	libgtksourceview-5-dev \
+	libwlroots-0.20-dev \
+	libxml2-dev \
+	meson \
+	ninja-build \
+	pkg-config \
+	python-gi-dev \
+	python3-cairo \
+	python3-gi \
+	python3-gi-cairo \
+	python3-lxml \
+	python3-pytest \
+	python3-pytest-mock \
+	&& rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src

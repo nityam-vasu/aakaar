@@ -1,8 +1,8 @@
 datadir = get_option('datadir')
 
 desktop_file = i18n.merge_file(
-  input: 'ar.xjuan.Cambalache.desktop.in',
-  output: 'ar.xjuan.Cambalache.desktop',
+  input: 'io.github.nityam_vasu.Aakaar.desktop.in',
+  output: 'io.github.nityam_vasu.Aakaar.desktop',
   type: 'desktop',
   po_dir: '../po',
   install: true,
@@ -10,8 +10,8 @@ desktop_file = i18n.merge_file(
 )
 
 appstream_file = i18n.merge_file(
-  input: 'ar.xjuan.Cambalache.metainfo.xml.in',
-  output: 'ar.xjuan.Cambalache.metainfo.xml',
+  input: 'io.github.nityam_vasu.Aakaar.metainfo.xml.in',
+  output: 'io.github.nityam_vasu.Aakaar.metainfo.xml',
   po_dir: '../po',
   install: true,
   install_dir: join_paths(datadir, 'metainfo')
@@ -32,7 +32,7 @@ test('Validate schema file',
      args: ['--strict', '--dry-run', meson.current_source_dir()])
 
 
-install_data('ar.xjuan.Cambalache.mime.xml',
+install_data('io.github.nityam_vasu.Aakaar.mime.xml',
     install_dir: join_paths(datadir, 'mime', 'packages')
 )
 

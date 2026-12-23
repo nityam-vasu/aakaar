@@ -51,6 +51,9 @@ for locallibdir in [
     for path in GI_TYPELIB_PATH:
         repository.prepend_search_path(path)
 
+    # Keep the XDG spec default, otherwise setting XDG_DATA_DIRS hides the system MIME database
+    os.environ.setdefault("XDG_DATA_DIRS", "/usr/local/share:/usr/share")
+
     for var, value in [
         ("LD_LIBRARY_PATH", ":".join(LD_LIBRARY_PATH)),
         ("GI_TYPELIB_PATH", ":".join(GI_TYPELIB_PATH)),

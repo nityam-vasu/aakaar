@@ -38,18 +38,20 @@ from cambalache import (
     CmbBaseFileMonitor,
     CmbCSS,
     CmbGResource,
-    CmbGResourceEditor,
     CmbObject,
     CmbProject,
-    CmbProjectSettings,
-    CmbTypeChooserPopover,
     CmbUI,
     _,
     config,
     getLogger,
     ngettext,
-    notification_center,
     utils,
+)
+from cambalache.app import (
+    CmbGResourceEditor,
+    CmbProjectSettings,
+    CmbTypeChooserPopover,
+    notification_center,
 )
 
 from cambalache.cmb_blueprint import CmbBlueprintError
@@ -744,7 +746,7 @@ class CmbWindow(Adw.ApplicationWindow):
         dialog.present()
 
     def __check_if_filename_is_in_portal(self, filename):
-        if os.environ.get("FLATPAK_ID", None) != "ar.xjuan.Cambalache":
+        if os.environ.get("FLATPAK_ID", None) != "io.github.nityam_vasu.Aakaar":
             return False
 
         return filename.startswith(f"/run/user/{os.getuid()}/doc/")

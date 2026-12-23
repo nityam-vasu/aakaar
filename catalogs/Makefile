@@ -1,6 +1,6 @@
 CMB_CATALOG_GEN=flatpak run --devel \
 	--command=cmb-catalog-gen \
-	ar.xjuan.Cambalache
+	io.github.nityam_vasu.Aakaar
 
 # Uncomment to run with local copy
 # CMB_CATALOG_GEN=PYTHONPATH=../tools/ ../.local/bin/cmb-catalog-gen

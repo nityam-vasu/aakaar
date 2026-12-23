@@ -26,19 +26,53 @@ import os
 import gi
 
 gi.require_version('GIRepository', '3.0')
+gi.require_version("GtkSource", "5")
+gi.require_version('Adw', '1')
 
 # flake8: noqa: E402,F401
 from cambalache import config
-from gi.repository import Gio
+from gi.repository import Gio, Gdk, Gtk
 
 resource = Gio.Resource.load(os.path.join(config.pkgdatadir, "app.gresource"))
 resource._register()
+
+# GUI display bootstrap (moved from cambalache/__init__.py so the model imports headless)
+provider = Gtk.CssProvider()
+provider.load_from_resource("/ar/xjuan/Cambalache/cambalache.css")
+display = Gdk.Display.get_default()
+Gtk.StyleContext.add_provider_for_display(display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+# FIXME: this is needed in flatpak for icons to work
+Gtk.IconTheme.get_for_display(display).add_search_path("/app/share/icons")
 
 repository = gi.Repository.get_default()
 repository.prepend_search_path(config.privatecambalachedir)
 repository.prepend_library_path(config.privatecambalachedir)
 
 gi.require_version('CambalachePrivate', '4.0')
+
+# GUI widget exports (moved from cambalache/__init__.py to keep the model headless)
+from ..cmb_db_inspector import CmbDBInspector
+from ..cmb_file_status_bar import CmbFileStatusBar
+from ..cmb_graphics_offload import CmbGraphicsOffload
+from ..cmb_view import CmbView
+from ..cmb_list_view import CmbListView
+from ..cmb_notification import notification_center, CmbNotification, CmbNotificationCenter
+from ..cmb_notification_list_view import CmbNotificationListView
+from ..cmb_object_property_editor import CmbObjectPropertyEditor
+from ..cmb_object_editor import CmbObjectEditor
+from ..cmb_signal_editor import CmbSignalEditor
+from ..cmb_ui_property_editor import CmbUIPropertyEditor
+from ..cmb_ui_requires_editor import CmbUIRequiresEditor
+from ..cmb_ui_editor import CmbUIEditor
+from ..cmb_css_editor import CmbCSSEditor
+from ..cmb_gresource_editor import CmbGResourceEditor
+from ..cmb_fragment_editor import CmbFragmentEditor
+from ..cmb_accessible_editor import CmbAccessibleEditor
+from ..cmb_type_chooser import CmbTypeChooser
+from ..cmb_type_chooser_widget import CmbTypeChooserWidget
+from ..cmb_type_chooser_popover import CmbTypeChooserPopover
+from ..cmb_project_settings import CmbProjectSettings
 
 from .cmb_application import CmbApplication
 from .cmb_scrolled_window import CmbScrolledWindow

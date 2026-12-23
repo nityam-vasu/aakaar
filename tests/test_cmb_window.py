@@ -29,6 +29,9 @@ from . import utils
 
 basedir = os.path.dirname(__file__)
 
+# Maximum mean squared error per channel for two screenshots to be considered equal
+MAX_MSE = 1e-5
+
 
 # Global GtkApplication and CmbWindow
 app = None
@@ -89,9 +92,9 @@ def window_assert_screenshot(original_basename, target=None, ui_basename=None):
     if total != 0:
         screenshot.write_to_png(os.path.splitext(original_path)[0] + ".screenshot.png")
 
-    # Check its the same image
-    # TODO: find a good value
-    assert (r, g, b, total) == (0, 0, 0, 0)
+    # Check its the same image, allowing for antialiasing noise between runs
+    # (observed up to ~2e-6, a real widget change is orders of magnitude bigger)
+    assert max(r, g, b, total) <= MAX_MSE
 
 
 def window_activate_action(action_name):

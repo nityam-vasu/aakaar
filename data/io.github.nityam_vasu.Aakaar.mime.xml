@@ -9,6 +9,6 @@
       <match type="string" value="&lt;cambalache-project" offset="0:256"/>
     </magic>
     <glob pattern="*.cmb"/>
-    <generic-icon name="ar.xjuan.Cambalache.mime"/>
+    <generic-icon name="io.github.nityam_vasu.Aakaar.mime"/>
   </mime-type>
 </mime-info>

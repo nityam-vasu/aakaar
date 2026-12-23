@@ -244,6 +244,11 @@ class CmbObject(CmbBaseObject, Gio.ListModel):
 
     def __add_signal_object(self, signal):
         self.__populate_signals()
+
+        # Populating can already have loaded this row from the database
+        if signal.signal_pk in self.__signals_dict:
+            return
+
         self.__signals.append(signal)
         self.__signals_dict[signal.signal_pk] = signal
         self.emit("signal-added", signal)
@@ -389,7 +394,7 @@ class CmbObject(CmbBaseObject, Gio.ListModel):
 
         self.__add_signal_object(signal)
 
-        return signal
+        return self.__signals_dict[signal.signal_pk]
 
     def add_signal(self, owner_id, signal_id, handler, detail=None, user_data=0, swap=False, after=False):
         try:

@@ -44,7 +44,7 @@ class CmbApplication(Adw.Application):
         if "CMB_APPLICATION_NON_UNIQUE" in os.environ:
             flags |= Gio.ApplicationFlags.NON_UNIQUE
 
-        super().__init__(application_id="ar.xjuan.Cambalache", flags=flags)
+        super().__init__(application_id="io.github.nityam_vasu.Aakaar", flags=flags)
 
         self.add_main_option("version", b"v", GLib.OptionFlags.NONE, GLib.OptionArg.NONE, _("Print version"), None)
 

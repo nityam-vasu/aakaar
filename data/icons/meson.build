@@ -1,4 +1,4 @@
-application_id = 'ar.xjuan.Cambalache'
+application_id = 'io.github.nityam_vasu.Aakaar'
 
 scalable_dir = 'hicolor' / 'scalable' / 'apps'
 install_data(

@@ -49,8 +49,8 @@ class MrgApplication(Gtk.Application, MrgCommand):
     dirname = GObject.Property(type=str, flags=GObject.ParamFlags.READWRITE)
 
     def __init__(self, **kwargs):
-        GLib.set_application_name("ar.xjuan.Cambalache.Merengue")
-        super().__init__(application_id="ar.xjuan.Cambalache.Merengue", flags=Gio.ApplicationFlags.NON_UNIQUE, **kwargs)
+        GLib.set_application_name("io.github.nityam_vasu.Aakaar.Merengue")
+        super().__init__(application_id="io.github.nityam_vasu.Aakaar.Merengue", flags=Gio.ApplicationFlags.NON_UNIQUE, **kwargs)
 
         self.init_command(self.command_socket)
 

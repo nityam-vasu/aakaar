@@ -55,5 +55,5 @@ cambalache/control/cmb_pixbuf_entry.py
 cambalache/control/cmb_translatable_popover.py
 cambalache/control/cmb_translatable_widget.ui
 cambalache/control/icon_naming_spec.py
-data/ar.xjuan.Cambalache.desktop.in
-data/ar.xjuan.Cambalache.metainfo.xml.in
+data/io.github.nityam_vasu.Aakaar.desktop.in
+data/io.github.nityam_vasu.Aakaar.metainfo.xml.in

@@ -29,6 +29,10 @@ import time
 import atexit
 import socket
 
+import gi
+
+gi.require_version('Casilda', '1.0')
+
 from . import config
 from .cmb_ui import CmbUI
 from .cmb_object import CmbObject

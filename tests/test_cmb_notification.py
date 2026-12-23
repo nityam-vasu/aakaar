@@ -3,6 +3,7 @@
 import json
 import pytest
 import threading
+import time
 from unittest.mock import MagicMock
 from uuid import uuid4
 
@@ -148,16 +149,24 @@ def test_cmb_notification_get_interval(mocker):
     notification_center.REQUEST_INTERVAL = 1
     notification_center.next_request = 0
 
-    notification_center._get_notification()
+    try:
+        notification_center._get_notification()
 
-    # Test if more than one notification is called
-    # First time will be called immediately and then every 1 second
-    test_utils.process_all_pending_gtk_events(deciseconds=28)
-    assert request_mock.call_count > 2
-    assert notification_center.next_request > now
+        # Test if more than one notification is called
+        # First time will be called immediately and then every 1 second. GLib second
+        # timers are only accurate to about a second, so wait instead of counting on a fixed delay
+        deadline = time.monotonic() + 15
+        while request_mock.call_count <= 2 and time.monotonic() < deadline:
+            test_utils.process_all_pending_gtk_events()
 
-    notification_center.REQUEST_INTERVAL = 100
-    notification_center.next_request = now + DAY
+        assert request_mock.call_count > 2
+        assert notification_center.next_request > now
+    finally:
+        # Let the in flight request finish before pushing the next one far away
+        wait_for_all_threads()
+        test_utils.process_all_pending_gtk_events()
+        notification_center.REQUEST_INTERVAL = 100
+        notification_center.next_request = now + DAY
 
 
 def test_cmb_notification_post_vote(mocker):

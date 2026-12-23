@@ -82,8 +82,8 @@ flatpak install --user org.gnome.Platform//master
 Build your bundle with the following commands:
 
 ```bash
-flatpak-builder --force-clean --repo=repo build ar.xjuan.Cambalache.json
-flatpak build-bundle repo cambalache.flatpak ar.xjuan.Cambalache
+flatpak-builder --force-clean --repo=repo build io.github.nityam_vasu.Aakaar.json
+flatpak build-bundle repo cambalache.flatpak io.github.nityam_vasu.Aakaar
 flatpak install --user cambalache.flatpak
 ```
 
@@ -98,7 +98,7 @@ This will create the Flatpak repository, then the bundle and install it.
 ### Running
 
 ```bash
-flatpak run --user ar.xjuan.Cambalache//master
+flatpak run --user io.github.nityam_vasu.Aakaar//master
 ```
 
 ---

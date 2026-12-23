@@ -15,6 +15,7 @@ conf.set('pkgdatadir', pkgdatadir)
 conf.set('merenguedir', merenguedir)
 conf.set('catalogsdir', catalogsdir)
 conf.set('privatecambalachedir', privatecambalachedir)
+conf.set('PYTHON', python_bin.full_path())
 
 configure_file(
   input: 'config.py.in',
@@ -22,6 +23,15 @@ configure_file(
   configuration: conf,
   install: true,
   install_dir: moduledir
+)
+
+configure_file(
+  input: 'aakaar-mcp.in',
+  output: 'aakaar-mcp',
+  configuration: conf,
+  install: true,
+  install_dir: get_option('bindir'),
+  install_mode: 'rwxr-xr-x'
 )
 
 install_data([
@@ -47,6 +57,8 @@ install_data([
     'cmb_library_row.py',
     'cmb_list_error.py',
     'cmb_list_view.py',
+    'cmb_mcp_server.py',
+    'cmb_mcp_tools.py',
     'cmb_message_notification_view.py',
     'cmb_notification.py',
     'cmb_notification_list_row.py',

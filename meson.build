@@ -109,3 +109,8 @@ gnome.post_install(
 )
 
 meson.add_install_script('postinstall.py', modulesdir)
+
+install_data(
+  'COPYING', 'COPYING.GPL',
+  install_dir: get_option('datadir') / 'licenses' / 'io.github.nityam_vasu.Aakaar'
+)
