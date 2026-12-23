@@ -1401,14 +1401,25 @@ class CmbWindow(Adw.ApplicationWindow):
 
     def _on_about_activate(self, action, data):
         about = Adw.AboutDialog.new_from_appdata("/io/github/nityam_vasu/Aakaar/app/metainfo.xml", config.VERSION)
+        about.props.version = config.VERSION
 
         about.props.artists = [
             "Franco Dodorico",
             "Juan Pablo Ugarte",
         ]
-        about.props.copyright = f"© 2020-{date.today().year} Juan Pablo Ugarte\n© 2026-{date.today().year} Aakaar developers"
+        about.props.copyright = f"© 2020-{date.today().year} Juan Pablo Ugarte\n© 2026 Aakaar developers"
         about.props.license_type = Gtk.License.LGPL_2_1_ONLY
 
+        about.add_link(_("Original project: Cambalache"), "https://gitlab.gnome.org/jpu/cambalache")
+        about.add_credit_section(
+            _("Original project"), ["Cambalache https://gitlab.gnome.org/jpu/cambalache", "Juan Pablo Ugarte"]
+        )
+        about.add_legal_section(
+            "Cambalache",
+            "© 2020 Juan Pablo Ugarte",
+            Gtk.License.LGPL_2_1_ONLY,
+            None,
+        )
         self.__update_translators(about)
         self.__populate_supporters(about)
 
