@@ -1,6 +1,7 @@
-# Cambalache Application
+# Aakaar Application
 #
 # Copyright (C) 2021-2024  Juan Pablo Ugarte
+# Copyright (C) 2026  Aakaar developers
 #
 # This library is free software; you can redistribute it and/or
 # modify it under the terms of the GNU Lesser General Public
@@ -36,7 +37,7 @@ from gi.repository import Gio, Gdk, Gtk
 resource = Gio.Resource.load(os.path.join(config.pkgdatadir, "app.gresource"))
 resource._register()
 
-# GUI display bootstrap (moved from cambalache/__init__.py so the model imports headless)
+# GUI display bootstrap (moved from aakaar/__init__.py so the model imports headless)
 provider = Gtk.CssProvider()
 provider.load_from_resource("/io/github/nityam_vasu/Aakaar/aakaar.css")
 display = Gdk.Display.get_default()
@@ -51,7 +52,7 @@ repository.prepend_library_path(config.privateaakaardir)
 
 gi.require_version('AakaarPrivate', '4.0')
 
-# GUI widget exports (moved from cambalache/__init__.py to keep the model headless)
+# GUI widget exports (moved from aakaar/__init__.py to keep the model headless)
 from ..cmb_db_inspector import CmbDBInspector
 from ..cmb_file_status_bar import CmbFileStatusBar
 from ..cmb_graphics_offload import CmbGraphicsOffload

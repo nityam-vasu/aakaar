@@ -4,9 +4,6 @@
 and a data model-first philosophy. This architectural approach translates to comprehensive
 feature coverage with minimal developer intervention for basic support.
 
-Aakaar is based on [Cambalache](https://gitlab.gnome.org/jpu/cambalache) by Juan Pablo Ugarte,
-see [Original project](#original-project).
-
 
 ## Data Model
 ![Data Model Diagram](aakaar/app/images/datamodel.svg)
@@ -189,18 +186,9 @@ If you are interested in contributing, you can open an
 
 ---
 
-## Original project
+## Credits
 
-Aakaar is a fork of **[Cambalache](https://gitlab.gnome.org/jpu/cambalache)**, created by
-**Juan Pablo Ugarte** and released under the same licenses. Most of the editor, its data model
-and the preview workspace come from that project.
-
-- Source: https://gitlab.gnome.org/jpu/cambalache
-- Flathub: https://flathub.org/apps/ar.xjuan.Cambalache
-- Cambalache supporters: [SUPPORTERS.md](./SUPPORTERS.md)
-
-Aakaar is a separate project and is not endorsed by the Cambalache authors. Please report
-problems with Aakaar in its own repository.
+Built on [Cambalache](https://gitlab.gnome.org/jpu/cambalache) by Juan Pablo Ugarte (LGPL 2.1).
 
 ---
 

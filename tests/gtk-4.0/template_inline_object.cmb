@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
 <!DOCTYPE cambalache-project SYSTEM "cambalache-project.dtd">
-<!-- Created with Cambalache 0.96.1 -->
+<!-- Created with Aakaar 0.96.1 -->
 <cambalache-project version="0.96.0" target_tk="gtk-4.0">
   <ui>
     <requires>MyWindow</requires>
     <content><![CDATA[<?xml version='1.0' encoding='UTF-8'?>
-<!-- Created with Cambalache 0.96.1 -->
+<!-- Created with Aakaar 0.96.1 -->
 <interface>
   <!-- interface-name template_inline_object.ui -->
   <requires lib="gtk" version="4.6"/>
@@ -17,7 +17,7 @@
   </ui>
   <ui template-class="MyWindow">
     <content><![CDATA[<?xml version='1.0' encoding='UTF-8'?>
-<!-- Created with Cambalache 0.96.1 -->
+<!-- Created with Aakaar 0.96.1 -->
 <interface>
   <requires lib="gtk" version="4.6"/>
   <template class="MyWindow" parent="GtkWindow">

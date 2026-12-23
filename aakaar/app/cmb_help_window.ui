@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!-- Created with Cambalache 0.99.19 -->
+<!-- Created with Aakaar 0.99.19 -->
 <interface>
   <!-- interface-name cmb_help_window.ui -->
   <requires lib="gtk" version="4.20"/>
@@ -67,9 +67,7 @@ These blocks are called widgets and you can use this application to arrange them
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Aakaar (आकार) means shape or form.
-
-It is built on Cambalache, the user interface editor by Juan Pablo Ugarte.</property>
+                                    <property name="label" translatable="yes">Aakaar (आकार) means shape or form.</property>
                                     <property name="selectable">True</property>
                                     <property name="use-markup">True</property>
                                     <property name="wrap">True</property>
@@ -406,7 +404,7 @@ The tool will read all the required metadata from the gir file and instantiate e
                                     <property name="can-focus">False</property>
                                     <property name="label" translatable="yes">Internally Aakaar use the same workflow to create all the catalogs needed for Gtk.
 
-If you are interested you can take a look at the &lt;a href="https://gitlab.gnome.org/jpu/cambalache/-/blob/main/catalogs/Makefile" title="https://gitlab.gnome.org/jpu/"&gt;Makefile&lt;/a&gt; used to generate all the built in catalogs.</property>
+If you are interested you can take a look at the &lt;a href="https://github.com/nityam-vasu/aakaar/blob/main/catalogs/Makefile" title="https://gitlab.gnome.org/jpu/"&gt;Makefile&lt;/a&gt; used to generate all the built in catalogs.</property>
                                     <property name="selectable">True</property>
                                     <property name="use-markup">True</property>
                                     <property name="wrap">True</property>

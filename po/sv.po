@@ -1,11 +1,11 @@
-# Swedish translation for Cambalache.
-# Copyright © 2023-2026 Cambalache's COPYRIGHT HOLDER
-# This file is distributed under the same license as the Cambalache package.
+# Swedish translation for Aakaar.
+# Copyright © 2023-2026 Aakaar's COPYRIGHT HOLDER
+# This file is distributed under the same license as the Aakaar package.
 # Anders Jonsson <anders.jonsson@norsjovallen.se>, 2023, 2025, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Cambalache\n"
+"Project-Id-Version: Aakaar\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-14 15:05-0400\n"
 "PO-Revision-Date: 2026-02-08 15:11+0100\n"
@@ -115,24 +115,6 @@ msgstr ""
 
 #: aakaar/app/cmb_help_window.ui:60
 msgid "Etymology"
-msgstr ""
-
-#: aakaar/app/cmb_help_window.ui:70
-msgid ""
-"Cambalache (pronounced /kamba'latʃe/) means second-hand shop, junk shop, the "
-"windows of such places or something messy.\n"
-"\n"
-"It is also a very famous Tango from the 30's by Enrique Discépolo, you can "
-"find my favorite interpretation by Julio Sosa <a href=\"https://"
-"www.youtube.com/watch?v=T0kTiKCC3UI\" title=\"https://www.youtube.com/watch?"
-"v=T0kTiKCC3UI\">here</a>.\n"
-"\n"
-"Why this name?\n"
-"\n"
-"While I know it is a weird and hard to pronounce name specially for English "
-"native speaker I wanted to make it clear just by reading the name that it is "
-"an application made in South America and hopefully encourage more people "
-"from the area to contribute and be part of the open source community."
 msgstr ""
 
 #: aakaar/app/cmb_help_window.ui:87
@@ -277,13 +259,9 @@ msgstr "Tillgängliga komponentkataloger"
 
 #: aakaar/app/cmb_help_window.ui:411
 msgid ""
-"Internally Aakaar use the same workflow to create all the catalogs "
-"needed for Gtk.\n"
+"Internally Aakaar use the same workflow to create all the catalogs needed for Gtk.\n"
 "\n"
-"If you are interested you can take a look at the <a href=\"https://"
-"gitlab.gnome.org/jpu/cambalache/-/blob/main/catalogs/Makefile\" "
-"title=\"https://gitlab.gnome.org/jpu/\">Makefile</a> used to generate all "
-"the built in catalogs."
+"If you are interested you can take a look at the <a href=\"https://github.com/nityam-vasu/aakaar/blob/main/catalogs/Makefile\" title=\"https://gitlab.gnome.org/jpu/\">Makefile</a> used to generate all the built in catalogs."
 msgstr ""
 
 #: aakaar/app/cmb_help_window.ui:423
@@ -292,13 +270,9 @@ msgstr ""
 
 #: aakaar/app/cmb_help_window.ui:434
 msgid ""
-"By default Aakaar also includes 3rd party catalogs for libraries like "
-"Adwaita and WebkitGtk but other 3rd party libraries could ship their own "
-"catalogs and install them in any of the system data dirs as returned by "
-"<span font-family=\"monospace\">GLib.get_system_data_dirs()</span>\n"
+"By default Aakaar also includes 3rd party catalogs for libraries like Adwaita and WebkitGtk but other 3rd party libraries could ship their own catalogs and install them in any of the system data dirs as returned by <span font-family=\"monospace\">GLib.get_system_data_dirs()</span>\n"
 "\n"
-"User catalogs can be installed in <span font-"
-"family=\"monospace\">~/.cambalache/catalogs</span>"
+"User catalogs can be installed in <span font-family=\"monospace\">~/.aakaar/catalogs</span>"
 msgstr ""
 
 #: aakaar/app/cmb_help_window.ui:446
@@ -1189,8 +1163,8 @@ msgstr "Lägg till ett nytt användargränssnitt till projekt"
 msgid "Notifications"
 msgstr "Aviseringar"
 
-#: aakaar/app/cmb_window.ui:324 data/ar.xjuan.Cambalache.desktop.in:2
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:6
+#: aakaar/app/cmb_window.ui:324 data/ar.xjuan.Aakaar.desktop.in:2
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:6
 msgid "Aakaar"
 msgstr "Aakaar"
 
@@ -2401,245 +2375,235 @@ msgstr "Platser"
 msgid "Status"
 msgstr "Status"
 
-#: data/ar.xjuan.Cambalache.desktop.in:3
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:248
+#: data/ar.xjuan.Aakaar.desktop.in:3
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:248
 msgid "UI Maker"
 msgstr "UI-skapare"
 
 #. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/ar.xjuan.Cambalache.desktop.in:13
+#: data/ar.xjuan.Aakaar.desktop.in:13
 msgid "UI Maker;GUI designer;user interface;ui builder;"
 msgstr "UI-skapare;GUI-designer;användargränssnitt;ui-byggare;"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:7
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:7
 msgid "Create GTK 4 user interfaces"
 msgstr "Skapa GTK 4-användargränssnitt"
 
-#. To translators: AppData description first paragraph
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:11
-msgid ""
-"Cambalache is a RAD tool that enables the creation of user interfaces for "
-"Gtk 4/3 applications."
-msgstr ""
-"Cambalache är ett nytt RAD-verktyg (Rapid application development, snabb "
-"programutveckling) som möjliggör skapande av användargränssnitt för Gtk 4/3-"
-"program."
-
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:19
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:19
 #, fuzzy
 msgid "GNOME 51 Release"
 msgstr "GNOME 45-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:21
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:21
 #, fuzzy
 msgid "Update widget catalogs to SDK 51"
 msgstr "Uppdatera komponentkataloger till SDK 48"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:22
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:22
 msgid "Remove hash from project file"
 msgstr ""
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:28
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:28
 msgid "First Major Milestone"
 msgstr ""
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:30
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:30
 msgid "Basic user manual"
 msgstr ""
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:31
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:31
 #, fuzzy
 msgid "Update widget catalogs to SDK 50"
 msgstr "Uppdatera komponentkataloger till SDK 48"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:32
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:32
 msgid "Add GtkExpression support"
 msgstr "Lägg till GtkExpression-stöd"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:33
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:33
 msgid "Add Blueprint support"
 msgstr "Lägg till Blueprint-stöd"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:34
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:34
 msgid "Project Settings dialog"
 msgstr "Projektinställningsdialog"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:35
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:35
 msgid "3rd party libraries selector"
 msgstr "Väljare för tredjepartsbibliotek"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:36
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:36
 msgid "Icon theme path support"
 msgstr "Stöd för sökväg till ikontema"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:37
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:37
 msgid "CSS editor UX improvements"
 msgstr "Förbättringar i användarupplevelse för CSS-redigeraren"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:38
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:38
 #, fuzzy
 msgid "New Project and donate dialogs. Matthieu Lorier"
 msgstr "Nya Projekt- och Donera-sidor till dialoger. Matthieu Lorier"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:39
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:39
 msgid "Improved workspace rendering"
 msgstr "Förbättrad arbetsyterendering"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:40
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:40
 msgid "GResource preview in workspace"
 msgstr ""
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:41
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:41
 msgid "Scrollable workspace"
 msgstr "Rullningsbar arbetsyta"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:42
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:42
 msgid "Monitor files for external changes"
 msgstr "Övervaka filer efter externa förändringar"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:43
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:43
 msgid "Add support for more types like GIcon, GdkCursor etc"
 msgstr "Lägg till stöd för fler typer som GIcon, GdkCursor o.s.v."
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:44
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:44
 msgid "Support loading unknown types and properties"
 msgstr "Stöd för att läsa in okända typer och egenskaper"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:45
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:45
 msgid "Deprecate project format 0.94 and older"
 msgstr "Föråldra projektformat 0.94 och äldre"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:46
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:46
 msgid "Add Brazilian Portuguese translation. John Peter Sa"
 msgstr "Lägg till översättning för brasiliansk portugisiska. John Peter Sa"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:47
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:47
 #, fuzzy
 msgid "Add Romanian translation. Vlad"
 msgstr "Lägg till italiensk översättning (capaz)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:48
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:48
 msgid "Add Simplified Chinese translation. xu-haozhe"
 msgstr ""
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:49
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:49
 #, fuzzy
 msgid "Update Swedish translation. Anders Jonsson"
 msgstr "Lägg till svensk översättning. Anders Jonsson"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:50
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:50
 msgid "Fix GResource list model update"
 msgstr "Fixa GResource-listmodelluppdatering"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:51
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:51
 msgid "Fix object data editor"
 msgstr "Fixa objektdataredigeraren"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:57
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:57
 msgid "GResource Release!"
 msgstr "GResource-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:59
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:59
 msgid "Add GResource support"
 msgstr "Lägg till GResource-stöd"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:60
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:60
 msgid "Add internal children support"
 msgstr "Lägg till internt stöd för barn"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:61
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:61
 msgid "New project format"
 msgstr "Nytt projektformat"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:62
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:62
 msgid "Save directly to .ui files"
 msgstr "Spara direkt till .ui-filer"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:63
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:63
 msgid "Show directory structure in navigation"
 msgstr "Visa katalogstruktur i navigering"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:64
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:64
 msgid "Add Notification system (version, messages and polls)"
 msgstr "Lägg till aviseringssystem (version, meddelanden och avfrågningar)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:65
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:65
 msgid "Unified import dialog for all file types"
 msgstr "Förenad importdialog för alla filtyper"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:66
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:66
 msgid "Update widget catalogs to SDK 48"
 msgstr "Uppdatera komponentkataloger till SDK 48"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:72
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:72
 msgid "Accessibility Release!"
 msgstr "Hjälpmedelsutgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:74
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:74
 msgid "Gtk 4 and Gtk 3 accessibility support"
 msgstr "Hjälpmedelsstöd för Gtk 4 och Gtk 3"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:75
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:75
 msgid "Support property subclass override defaults"
 msgstr "Stöd åsidosättningsstandardvärden för egenskapsunderklasser"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:76
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:76
 msgid "AdwDialog placeholder support"
 msgstr "Stöd för AdwDialog-platshållare"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:77
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:77
 msgid "Improved object description in hierarchy"
 msgstr "Förbättrad objektbeskrivning i hierarki"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:78
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:78
 msgid "Lots of bug fixes and minor UI improvements"
 msgstr "Många felfixar och mindre användargränssnittsförbättringar"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:84
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:84
 msgid "Adwaita + Casilda Release!"
 msgstr "Adwaita + Casilda-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:86
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:86
 msgid "Basic port to Adwaita"
 msgstr "Grundläggande portering till Adwaita"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:87
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:87
 msgid "Use Casilda compositor widget for workspace"
 msgstr "Använd Casilda-kompositionskomponent för arbetsyta"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:88
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:88
 msgid "Update widget catalogs to SDK 47"
 msgstr "Uppdatera komponentkataloger till SDK 47"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:89
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:89
 msgid "Improved Drag&Drop support"
 msgstr "Förbättrat stöd för dra-och-släpp"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:90
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:90
 msgid "Improve workspace performance"
 msgstr "Förbättra arbetsyteprestanda"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:91
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:91
 msgid "Enable workspace animations"
 msgstr "Aktivera arbetsyteanimeringar"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:92
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:92
 msgid "Fix window ordering"
 msgstr "Fixa fönsterordning"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:93
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:93
 msgid "Support new desktop dark style"
 msgstr "Stöd ny mörk stil för skrivbord"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:94
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:94
 msgid "Support 3rd party libraries"
 msgstr "Stöd tredjepartsbibliotek"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:95
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:95
 msgid "Streamline headerbar"
 msgstr "Strömlinjeforma rubrikraden"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:96
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:96
 msgid ""
 "Many thanks to emersion, kennylevinsen, vyivel and the wlroots community for "
 "their support and awesome project"
@@ -2647,69 +2611,69 @@ msgstr ""
 "Många tack till emersion, kennylevinsen, vyivel och wlroots-gemenskapen för "
 "deras stöd och fantastiska projekt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:102
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:102
 msgid "Gtk 4 port"
 msgstr "Gtk 4-portering"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:104
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:104
 msgid "Migrate main application to Gtk 4"
 msgstr "Migrera huvudprogrammet till Gtk 4"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:105
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:105
 msgid "Update widget catalogs to SDK 46"
 msgstr "Uppdatera komponentkataloger till SDK 46"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:106
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:106
 msgid "Add support for child custom fragments"
 msgstr "Lägg till stöd för anpassade barnfragment"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:107
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:107
 msgid "Add add parent context menu action"
 msgstr "Lägg till snabbmenyåtgärd för att lägga till förälder"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:108
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:108
 msgid "Mark AdwSplitButton.dropdown-tooltip translatable. (Danial Behzadi)"
 msgstr ""
 "Markera AdwSplitButton.dropdown-tooltip som översättningsbar. (Danial "
 "Behzadi)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:114
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:114
 msgid "GNOME 45 Release!"
 msgstr "GNOME 45-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:116
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:116
 msgid "Bump SDK dependency to SDK 45"
 msgstr "Höj SDK-beroende till SDK 45"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:117
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:117
 msgid "Add support for types and properties added in SDK 45"
 msgstr "Lägg till stöd för typer och egenskaper tillagda i SDK 45"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:118
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:118
 msgid "Marked various missing translatable properties"
 msgstr "Markerade diverse saknade översättningsbara egenskaper"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:124
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:124
 msgid "GMenu release!"
 msgstr "GMenu-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:126
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:126
 msgid "Add GMenu support"
 msgstr "Lägg till GMenu-stöd"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:127
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:127
 msgid "Add UI requirements edit support"
 msgstr "Lägg till redigeringsstöd för UI-krav"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:128
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:128
 msgid "Add Swedish translation. Anders Jonsson"
 msgstr "Lägg till svensk översättning. Anders Jonsson"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:129
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:129
 msgid "Updated Italian translation. Lorenzo Capalbo"
 msgstr "Uppdaterad italiensk översättning. Lorenzo Capalbo"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:130
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:130
 msgid ""
 "Show deprecated and not available warnings for Objects, properties and "
 "signals"
@@ -2717,98 +2681,98 @@ msgstr ""
 "Visa varningar om föråldring och otillgänglighet för objekt, egenskaper och "
 "signaler"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:131
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:131
 msgid "Output minimum required library version instead of latest one"
 msgstr ""
 "Mata ut den lägsta biblioteksversion som krävs i stället för den senaste"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:132
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:132
 msgid "Fix output for templates with inline object properties"
 msgstr "Fixa utmatning för mallar med inline-objektegenskaper"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:133
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:133
 msgid "Various optimizations and bug fixes"
 msgstr "Diverse optimeringar och felfixar"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:134
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:134
 msgid "Bump test coverage to 66%"
 msgstr "Höj testtäckning till 66%"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:140
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:140
 msgid "New Features release!"
 msgstr "Utgåva med ny funktionalitet!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:142
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:142
 msgid "User Templates: use your templates anywhere in your project"
 msgstr "Användarmallar: använd dina mallar var som helst i ditt projekt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:143
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:143
 msgid "Workspace CSS support: see your CSS changes live"
 msgstr "CSS-stöd för arbetsyta: se dina CSS-ändringar direkt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:144
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:144
 msgid "GtkBuildable Custom Tags: support for styles, items, etc"
 msgstr "Anpassade GtkBuildable-taggar: stöd för stilar, objekt o.s.v."
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:145
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:145
 msgid "Property Bindings: bind your property to any source property"
 msgstr "Egenskapsbindning: bind din egenskap till valfri källegenskap"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:146
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:146
 msgid "XML Fragments: add any xml to any object or UI as a fallback"
 msgstr ""
 "XML-fragment: lägg till godtycklig xml att falla tillbaka på till valfritt "
 "objekt eller användargränssnitt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:147
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:147
 msgid "Preview mode: hide placeholders in workspace"
 msgstr "Förhandsgranskningsläge: dölj platshållare i arbetsyta"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:148
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:148
 msgid "WebKit support: new widget catalog available"
 msgstr "WebKit-stöd: ny komponentkatalog tillgänglig"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:149
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:149
 msgid "External objects references support"
 msgstr "Referensstöd för externa objekt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:150
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:150
 msgid "Add support for GdkPixbuf, GListModel and GListStore types"
 msgstr "Lägg till stöd för GdkPixbuf-, GListModel- och GListStore-typer"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:151
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:151
 msgid "Add missing child type attributes to Gtk4 GtkActionBar (B. Teeuwen)"
 msgstr "Lägg till saknade barntypattribut till Gtk4 GtkActionBar (B. Teeuwen)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:152
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:152
 msgid "Added French Translation (rene-coty)"
 msgstr "Lade till fransk översättning (rene-coty)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:158
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:158
 msgid "3rd party libs release!"
 msgstr "Tredjepartsbibliotek-utgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:160
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:160
 msgid "Add Adwaita and Handy library support"
 msgstr "Lägg till stöd för Adwaita- och Handy-biblioteken"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:161
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:161
 msgid "Add inline object properties support (only Gtk 4)"
 msgstr "Lägg till stöd för inline-objektegenskaper (endast Gtk 4)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:162
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:162
 msgid "Add special child type support (GtkWindow title widget)"
 msgstr "Lägg till stöd för speciella barntyper (GtkWindow-titelkomponent)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:163
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:163
 msgid "Improve clipboard functionality"
 msgstr "Förbättra urklippsfunktionalitet"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:164
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:164
 msgid "Add support for reordering children position"
 msgstr "Lägg till stöd för att ändra ordning på barnpositioner"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:165
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:165
 msgid ""
 "Add/Improve worspace support for GtkMenu, GtkNotebook, GtkPopover, GtkStack, "
 "GtkAssistant, GtkListBox, GtkMenuItem and GtkCenterBox"
@@ -2816,129 +2780,105 @@ msgstr ""
 "Lägg till/förbättra arbetsytestöd för GtkMenu, GtkNotebook, GtkPopover, "
 "GtkStack, GtkAssistant, GtkListBox, GtkMenuItem och GtkCenterBox"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:166
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:166
 msgid "New property editors for icon name and color properties"
 msgstr "Nya egenskapsredigerare för ikonnamn och färgegenskaper"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:167
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:167
 msgid "Add support for GdkPixbuf, Pango, Gio, Gdk and Gsk flags/enums types"
 msgstr ""
 "Lägg till stöd för flaggor och enum-typer för GdkPixbuf, Pango, Gio, Gdk och "
 "Gsk"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:168
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:168
 msgid "Add Ukrainian translation (Volodymyr M. Lisivka)"
 msgstr "Lägg till ukrainsk översättning (Volodymyr M. Lisivka)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:169
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:169
 msgid "Add Italian translation (capaz)"
 msgstr "Lägg till italiensk översättning (capaz)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:170
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:170
 msgid "Add Dutch translation (Gert)"
 msgstr "Lägg till holländsk översättning (Gert)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:176
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:176
 msgid "UX improvements Release!"
 msgstr "Utgåva som förbättrar användarupplevelsen!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:178
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:178
 msgid "New Type chooser bar"
 msgstr "Ny typvalsrad"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:179
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:179
 msgid "Workspace placeholder support"
 msgstr "Stöd för arbetsyteplatshållare"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:180
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:180
 msgid "Translatable properties support (Philipp Unger)"
 msgstr "Stöd för översättningsbara egenskaper (Philipp Unger)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:181
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:181
 msgid "Clipboard actions support (Copy, Paste, Cut)"
 msgstr "Stöd för urklippsåtgärder (Kopiera, Klistra in, Klipp ut)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:182
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:182
 msgid "Better unsupported features report"
 msgstr "Bättre rapportering av funktioner som inte stöds"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:183
-msgid "New Matrix channel #cambalache:gnome.org"
-msgstr "Ny Matrix-kanal #cambalache:gnome.org"
-
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:184
-msgid "You can now also support Cambalache on Liberapay"
-msgstr "Du kan nu också stödja Cambalache på Liberapay"
-
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:190
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:190
 msgid "New translations release!"
 msgstr "Ny översättningsutgåva!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:192
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:192
 msgid "Add Czech translation. Vojtěch Perník"
 msgstr "Lägg till tjeckisk översättning. Vojtěch Perník"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:193
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:193
 msgid "Add German translation. PhilProg"
 msgstr "Lägg till tysk översättning. PhilProg"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:194
-msgid "Add x-cambalache mimetype with icon"
-msgstr "Lägg till en mimetyp x-cambalache med ikon"
-
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:200
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:200
 msgid "First public release!"
 msgstr "Första offentliga utgåvan!"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:202
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:202
 msgid "Suport for both Gtk 3 and 4 versions"
 msgstr "Stöd för både Gtk 3- and 4-versionerna"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:203
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:203
 msgid "Import and export multiple UI at once"
 msgstr "Importera och exportera flera användargränssnitt samtidigt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:204
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:204
 msgid "Support plain (no custom tags) GtkBuilder features"
 msgstr "Stöd enkla GtkBuilder-funktioner (inga anpassade taggar)"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:205
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:205
 msgid "Undo / Redo stack"
 msgstr "Ångra/gör om-stack"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:206
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:206
 msgid "LGPL version 2.1"
 msgstr "LGPL version 2.1"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:215
-msgid "Cambalache start window"
-msgstr "Startfönstret i Cambalache"
-
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:219
-msgid "Cambalache new project page"
-msgstr "Sidan för nytt projekt i cambalache"
-
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:223
-msgid "Cambalache workspace"
-msgstr "Arbetsyta i Cambalache"
-
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:227
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:227
 msgid "GTK widget factory"
 msgstr "GTK-komponentfabrik"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:247
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:247
 msgid "GUI Designer"
 msgstr "GUI-designer"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:249
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:249
 msgid "user interface"
 msgstr "användargränssnitt"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:250
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:250
 msgid "UI Builder"
 msgstr "UI-byggare"
 
-#: data/ar.xjuan.Cambalache.metainfo.xml.in:253
+#: data/ar.xjuan.Aakaar.metainfo.xml.in:253
 msgid "Juan Pablo Ugarte"
 msgstr "Juan Pablo Ugarte"
 
@@ -2988,10 +2928,10 @@ msgstr "Juan Pablo Ugarte"
 #~ msgstr "Förhandsgranskningsläge"
 
 #~ msgid ""
-#~ "Cambalache's main target is Gtk version 4 but it has been designed from "
+#~ "Aakaar's main target is Gtk version 4 but it has been designed from "
 #~ "the ground up to support other versions."
 #~ msgstr ""
-#~ "Cambalaches huvudmål är Gtk version 4 men har designats från grunden för "
+#~ "Aakaars huvudmål är Gtk version 4 men har designats från grunden för "
 #~ "att stödja andra versioner."
 
 #~ msgid "New bugfix release!"

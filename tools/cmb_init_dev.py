@@ -1,8 +1,9 @@
 #!/usr/bin/python3
 #
-# Cambalache UI Maker developer mode
+# Aakaar UI Maker developer mode
 #
 # Copyright (C) 2021-2025  Juan Pablo Ugarte
+# Copyright (C) 2026  Aakaar developers
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as

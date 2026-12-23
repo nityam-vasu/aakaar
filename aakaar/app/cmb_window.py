@@ -2,6 +2,7 @@
 # CmbWindow
 #
 # Copyright (C) 2021-2024  Juan Pablo Ugarte
+# Copyright (C) 2026  Aakaar developers
 #
 # This library is free software; you can redistribute it and/or
 # modify it under the terms of the GNU Lesser General Public
@@ -27,7 +28,6 @@ import os
 import locale
 import tempfile
 
-from datetime import date
 from gi.repository import GLib, GObject, Gio, Gdk, Gtk, Pango, Adw, GtkSource
 from .cmb_tutor import CmbTutor, CmbTutorState
 from .cmb_agent_dialog import CmbAgentDialog
@@ -1358,17 +1358,6 @@ class CmbWindow(Adw.ApplicationWindow):
         self.project.db_move_to_fs(filename)
         Gtk.show_uri(self, f"file://{filename}", Gdk.CURRENT_TIME)
 
-    def __populate_supporters(self, about):
-        gbytes = Gio.resources_lookup_data("/io/github/nityam_vasu/Aakaar/app/SUPPORTERS.md", Gio.ResourceLookupFlags.NONE)
-        supporters = gbytes.get_data().decode("UTF-8").splitlines()
-        sponsors = []
-
-        for name in supporters:
-            if name.startswith(" - "):
-                sponsors.append(name[3:])
-
-        about.add_credit_section(_("Cambalache supporters"), sponsors)
-
     def __update_translators(self, about):
         lang_country, encoding = locale.getlocale()
         lang = lang_country.split("_")[0]
@@ -1403,25 +1392,10 @@ class CmbWindow(Adw.ApplicationWindow):
         about = Adw.AboutDialog.new_from_appdata("/io/github/nityam_vasu/Aakaar/app/metainfo.xml", config.VERSION.split()[0])
         about.props.version = config.VERSION
 
-        about.props.artists = [
-            "Franco Dodorico",
-            "Juan Pablo Ugarte",
-        ]
-        about.props.copyright = f"© 2020-{date.today().year} Juan Pablo Ugarte\n© 2026 Aakaar developers"
+        about.props.copyright = "© 2026 Aakaar developers\nBased on Cambalache, © 2020-2026 Juan Pablo Ugarte"
         about.props.license_type = Gtk.License.LGPL_2_1_ONLY
 
-        about.add_link(_("Original project: Cambalache"), "https://gitlab.gnome.org/jpu/cambalache")
-        about.add_credit_section(
-            _("Original project"), ["Cambalache https://gitlab.gnome.org/jpu/cambalache", "Juan Pablo Ugarte"]
-        )
-        about.add_legal_section(
-            "Cambalache",
-            "© 2020 Juan Pablo Ugarte",
-            Gtk.License.LGPL_2_1_ONLY,
-            None,
-        )
         self.__update_translators(about)
-        self.__populate_supporters(about)
 
         about.present(self)
 

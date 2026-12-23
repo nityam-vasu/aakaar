@@ -1,7 +1,8 @@
 #
-# Cambalache Object Data wrapper
+# Aakaar Object Data wrapper
 #
 # Copyright (C) 2022-2023  Juan Pablo Ugarte
+# Copyright (C) 2026  Aakaar developers
 #
 # This library is free software; you can redistribute it and/or
 # modify it under the terms of the GNU Lesser General Public

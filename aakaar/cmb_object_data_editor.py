@@ -1,7 +1,8 @@
 #
-# CmbObjectDataEditor - Cambalache Object Data Editor
+# CmbObjectDataEditor - Aakaar Object Data Editor
 #
 # Copyright (C) 2022-2024  Juan Pablo Ugarte
+# Copyright (C) 2026  Aakaar developers
 #
 # This library is free software; you can redistribute it and/or
 # modify it under the terms of the GNU Lesser General Public

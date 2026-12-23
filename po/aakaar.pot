@@ -1,6 +1,6 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the cambalache package.
+# This file is distributed under the same license as the aakaar package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
@@ -250,13 +250,9 @@ msgstr ""
 
 #: aakaar/app/cmb_help_window.ui:411
 msgid ""
-"Internally Aakaar use the same workflow to create all the catalogs "
-"needed for Gtk.\n"
+"Internally Aakaar use the same workflow to create all the catalogs needed for Gtk.\n"
 "\n"
-"If you are interested you can take a look at the <a href=\"https://"
-"gitlab.gnome.org/jpu/cambalache/-/blob/main/catalogs/Makefile\" "
-"title=\"https://gitlab.gnome.org/jpu/\">Makefile</a> used to generate all "
-"the built in catalogs."
+"If you are interested you can take a look at the <a href=\"https://github.com/nityam-vasu/aakaar/blob/main/catalogs/Makefile\" title=\"https://gitlab.gnome.org/jpu/\">Makefile</a> used to generate all the built in catalogs."
 msgstr ""
 
 #: aakaar/app/cmb_help_window.ui:423

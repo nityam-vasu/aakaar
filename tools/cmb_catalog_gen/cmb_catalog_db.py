@@ -2,6 +2,7 @@
 # CmbCatalogDB - Data Model for cmb-catalog-gen
 #
 # Copyright (C) 2021-2022  Juan Pablo Ugarte
+# Copyright (C) 2026  Aakaar developers
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as

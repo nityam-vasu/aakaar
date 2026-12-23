@@ -1,7 +1,8 @@
 #
-# CmbTypeChooserWidget - Cambalache Type Chooser Widget
+# CmbTypeChooserWidget - Aakaar Type Chooser Widget
 #
 # Copyright (C) 2021-2024  Juan Pablo Ugarte
+# Copyright (C) 2026  Aakaar developers
 #
 # This library is free software; you can redistribute it and/or
 # modify it under the terms of the GNU Lesser General Public
@@ -74,7 +75,7 @@ class CmbTypeChooserWidget(Gtk.Box):
         retval = False
 
         # Special case GtkExpression they are not instantiable but can be created as part of
-        # a GtkExpression property as an inline object that Cambalache will serialize as a builder expression
+        # a GtkExpression property as an inline object that Aakaar will serialize as a builder expression
         if self.derived_type_id == "GtkExpression" and info.parent_id == "GtkExpression":
             return True
 

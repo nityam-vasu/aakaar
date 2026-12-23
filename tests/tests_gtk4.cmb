@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
 <!DOCTYPE cambalache-project SYSTEM "cambalache-project.dtd">
-<!-- Created with Cambalache 1.1.0 -->
+<!-- Created with Aakaar 1.1.0 -->
 <cambalache-project version="1.0.0" target_tk="gtk-4.0" depends="libadwaita-1">
   <ui filename="gtk-4.0/custom_fragment.ui" sha256="fd81ce4c9f4c2e846124e52c9fed4cc08a45fea28ac0bb7d6559e0f7799d90f4"/>
   <ui filename="gtk-4.0/window.ui" sha256="908a9e6afc6ca49a9d1db41ed147f6275e7d229c6c0f272d7fd4f97452e9693e"/>

@@ -16,29 +16,11 @@
   <releases>
     <release date="2026-12-23" version="0.1" type="development">
       <description translate="no">
-        <p>First Aakaar version, based on Cambalache 1.3</p>
+        <p>First Aakaar version</p>
       </description>
     </release>
   </releases>
-  <translation type="gettext">cambalache</translation>
-  <screenshots>
-    <screenshot type="default">
-      <caption>Cambalache start window</caption>
-      <image>https://gitlab.gnome.org/jpu/cambalache/-/raw/screenshots/cambalache.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Cambalache new project page</caption>
-      <image>https://gitlab.gnome.org/jpu/cambalache/-/raw/screenshots/cambalache2.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Cambalache workspace</caption>
-      <image>https://gitlab.gnome.org/jpu/cambalache/-/raw/screenshots/cambalache3.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>GTK widget factory</caption>
-      <image>https://gitlab.gnome.org/jpu/cambalache/-/raw/screenshots/cambalache4.png</image>
-    </screenshot>
-  </screenshots>
+  <translation type="gettext">aakaar</translation>
   <requires>
     <display_length compare="ge">720</display_length>
   </requires>

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
 <!DOCTYPE aakaar-project SYSTEM "aakaar-project.dtd">
-<!-- Created with Cambalache 1.1.0 -->
+<!-- Created with Aakaar 1.1.0 -->
 <aakaar-project version="1.0.0" target_tk="gtk-4.0" depends="casilda-1.0,libadwaita-1">
   <icontheme-search-path>app/icons</icontheme-search-path>
   <icontheme-search-path>icons/scalable/actions</icontheme-search-path>

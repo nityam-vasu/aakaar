@@ -14,7 +14,7 @@ from aakaar.cmb_blueprint import cmb_blueprint_decompile, cmb_blueprint_compile,
 def tostring(ui):
     db = ui.project.db
 
-    # Internal API to ensure Cambalache outputs the same as blueprint compiler
+    # Internal API to ensure Aakaar outputs the same as blueprint compiler
     db._output_lowercase_boolean = True
     db._output_use_enum_value = True
 
@@ -51,7 +51,7 @@ def get_exported_and_blueprint(filename):
     assert (msgs is None)
     assert (detail_msg is None)
 
-    # Export Cambalache UI
+    # Export Aakaar UI
     str_exported = tostring(ui)
 
     # Decompile and recompile UI to Blueprint
@@ -94,7 +94,7 @@ def test_assert_exported_and_compiled(filename):
     """
     str_exported, blueprint_compiled = get_exported_and_blueprint(filename)
 
-    # Compare blueprint generated string with cambalache
+    # Compare blueprint generated string with aakaar
     assert blueprint_compiled.strip() == str_exported.strip()
 
 

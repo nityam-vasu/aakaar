@@ -20,6 +20,6 @@ settings = Gtk.Settings.get_default()
 if settings:  # None without a display, model and server tests do not need one
     settings.props.gtk_enable_animations = False
 
-# Make sure we can run Cambalache from sources
+# Make sure we can run Aakaar from sources
 cmb_init_dev()
 

@@ -1,8 +1,9 @@
 #!/bin/python3
 #
-# run-dev - Script to run Cambalache from sources
+# run-dev - Script to run Aakaar from sources
 #
 # Copyright (C) 2025  Juan Pablo Ugarte
+# Copyright (C) 2026  Aakaar developers
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as

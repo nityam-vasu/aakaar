@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
 <!DOCTYPE cambalache-project SYSTEM "cambalache-project.dtd">
-<!-- Created with Cambalache 1.0 -->
+<!-- Created with Aakaar 1.0 -->
 <cambalache-project version="1.0.0" target_tk="gtk+-3.0">
   <ui filename="gtk+-3.0/custom_fragment.ui" sha256="97f8af6d52b9e31509418bdd6dad170f8bf402072ce573380736b63d74d69580"/>
   <ui filename="gtk+-3.0/window.ui" sha256="1575b8e4de3295c631fff12b13c7b3a6341f02823e79056865cea3abc6af421a"/>
