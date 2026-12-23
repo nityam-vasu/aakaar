@@ -138,14 +138,6 @@ class CmbWindow(Adw.ApplicationWindow):
 
         super().__init__(**kwargs)
 
-        # Logo animation
-        def toggle_animation(gesture, n_press, x, y):
-            self.logo.props.paintable.props.state = 0 if self.logo.props.paintable.props.state else 2
-
-        click = Gtk.GestureClick()
-        click.connect("released", toggle_animation)
-        self.logo.add_controller(click)
-
         self.gtk4_import_filters = Gio.ListStore()
 
         for filter in [
@@ -464,18 +456,13 @@ class CmbWindow(Adw.ApplicationWindow):
     def __update_dark_mode(self):
         if self.props.application.props.style_manager.props.dark:
             self.source_style = GtkSource.StyleSchemeManager.get_default().get_scheme("Adwaita-dark")
-            paintable = Gtk.Svg(resource="/ar/xjuan/Cambalache/app/images/logo-dark.gpa")
+            paintable = Gtk.Svg(resource="/ar/xjuan/Cambalache/app/images/logo-dark.svg")
             self.add_css_class("dark")
         else:
-            paintable = Gtk.Svg(resource="/ar/xjuan/Cambalache/app/images/logo.gpa")
+            paintable = Gtk.Svg(resource="/ar/xjuan/Cambalache/app/images/logo.svg")
             self.remove_css_class("dark")
             self.source_style = GtkSource.StyleSchemeManager.get_default().get_scheme("tango")
 
-        if fc := self.get_frame_clock():
-            paintable.set_frame_clock(fc)
-
-        paintable.props.playing = True
-        paintable.props.state = 2
         self.logo.props.paintable = paintable
 
     def __is_project_visible(self):

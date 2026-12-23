@@ -817,7 +817,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
         project = E("cambalache-project", version=config.FILE_FORMAT_VERSION, target_tk=self.target_tk)
 
-        project.addprevious(etree.Comment(f" Created with Cambalache {config.VERSION} "))
+        project.addprevious(etree.Comment(f" Created with Aakaar {config.VERSION} "))
 
         # Save catalog dependencies
         catalogs = [f"{o.library_id}-{o.version}" for o in self.library_info.values() if o.third_party and o.enabled]

@@ -396,3 +396,13 @@ def test_resources(session):
     ]:
         with pytest.raises(ToolError, match=message):
             session.call("resource_add", arguments)
+
+
+@pytest.mark.parametrize("name", ["Aakaar", "Cambalache"])
+def test_file_header_is_not_taken_as_a_comment(session, name):
+    with open(os.path.join(session.root, "old.ui"), "w") as fd:
+        fd.write(f'<?xml version="1.0"?><!-- Created with {name} 1.0 --><interface></interface>')
+
+    ui = session.call("import_ui", {"path": "old.ui"})["ui"]
+    xml = session.call("export_ui", {"ui": ui})["xml"]
+    assert xml.count("Created with") == 1 and "Created with Aakaar" in xml

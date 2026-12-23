@@ -9,7 +9,7 @@
     <file>cmb_help_window.ui</file>
     <file>cmb_shortcuts.ui</file>
     <file>cambalache.css</file>
-    <file compressed="true" preprocess="xml-stripblanks">images/logo.gpa</file>
-    <file compressed="true" preprocess="xml-stripblanks">images/logo-dark.gpa</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/logo.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/logo-dark.svg</file>
   </gresource>
 </gresources>

@@ -269,7 +269,7 @@
                               <object class="GtkPicture" id="logo">
                                 <property name="paintable">
                                   <object class="GtkSvg">
-                                    <property name="resource">/ar/xjuan/Cambalache/app/images/logo.gpa</property>
+                                    <property name="resource">/ar/xjuan/Cambalache/app/images/logo.svg</property>
                                   </object>
                                 </property>
                                 <property name="vexpand">True</property>

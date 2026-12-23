@@ -2123,7 +2123,7 @@ class CmbDB(GObject.GObject):
 
         # Update interface comment
         comment = self.__node_get_comment(root)
-        if comment and comment.strip().startswith("Created with Cambalache"):
+        if comment and comment.strip().startswith(("Created with Aakaar", "Created with Cambalache")):
             comment = None
 
         # Make sure there is no attributes in root tag other than domain
@@ -3120,7 +3120,7 @@ class CmbDB(GObject.GObject):
 
         node = E.interface()
 
-        node.addprevious(etree.Comment(f" Created with Cambalache {config.VERSION} "))
+        node.addprevious(etree.Comment(f" Created with Aakaar {config.VERSION} "))
 
         utils.xml_node_set(node, "domain", translation_domain)
 
@@ -3233,7 +3233,7 @@ class CmbDB(GObject.GObject):
         root = E.gresources()
 
         if not skip_version_comment:
-            root.addprevious(etree.Comment(f" Created with Cambalache {config.VERSION} "))
+            root.addprevious(etree.Comment(f" Created with Aakaar {config.VERSION} "))
 
         cc = self.conn.cursor()
 

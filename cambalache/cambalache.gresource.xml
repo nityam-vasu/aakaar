@@ -36,7 +36,6 @@
     <file>icons/scalable/actions/cmb-binded-symbolic.svg</file>
     <file>icons/scalable/actions/cmb-gtk3.svg</file>
     <file>icons/scalable/actions/cmb-gtk4.svg</file>
-    <file>icons/scalable/actions/cmb-lp-logo.svg</file>
     <file>icons/scalable/actions/cmb-notifications-symbolic.svg</file>
     <file>control/cmb_text_view.ui</file>
   </gresource>
