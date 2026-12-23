@@ -73,17 +73,10 @@ intro = [
     (_("and a button"), "intro_button", 3, "add-button"),
     (_("Quite easy! Isn't it?"), "intro_button", 3),
     (
-        _("If you have any question, contact us on Matrix!"),
+        _("If you have any question or find a problem, contact us!"),
         _("Contact"),
         7,
         None,
-        CmbTutorPosition.LEFT,
-    ),
-    (
-        _("That is all for now.\nIf you find Cambalache useful please consider donating"),
-        _("Donate"),
-        7,
-        "donate",
         CmbTutorPosition.LEFT,
     ),
     (_("Have a nice day!"), "intro_button", 3, "intro-end"),

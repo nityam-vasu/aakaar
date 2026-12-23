@@ -139,7 +139,9 @@ class CmbNotificationCenter(GObject.GObject):
         for prop in ["enabled", "uuid", "next-request", "notifications"]:
             self.settings.bind(prop, self, prop.replace("-", "_"), Gio.SettingsBindFlags.DEFAULT)
 
-        backend = urlparse(os.environ.get("CMB_NOTIFICATION_URL", "https://xjuan.ar:1934"))
+        # Aakaar has no notification server, nothing is sent unless one is configured
+        url = os.environ.get("CMB_NOTIFICATION_URL", "")
+        backend = urlparse(url)
         if backend.hostname == "localhost":
             self.REQUEST_INTERVAL = 4
             self.enabled = True
@@ -158,7 +160,8 @@ class CmbNotificationCenter(GObject.GObject):
             self.connection = http.client.HTTPSConnection(backend.hostname, backend.port, timeout=8)
         else:
             self.connection = None
-            logger.warning(f"{backend.scheme} is not supported, only HTTPS")
+            if url:
+                logger.warning(f"{backend.scheme} is not supported, only HTTPS")
             return
 
         # Ensure we have a UUID

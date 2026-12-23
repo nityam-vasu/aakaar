@@ -30,8 +30,8 @@ import tempfile
 from datetime import date
 from gi.repository import GLib, GObject, Gio, Gdk, Gtk, Pango, Adw, GtkSource
 from .cmb_tutor import CmbTutor, CmbTutorState
+from .cmb_agent_dialog import CmbAgentDialog
 from .cmb_np_dialog import CmbNewProjectDialog
-from .cmb_donate_dialog import CmbDonateDialog
 from . import cmb_tutorial
 
 from cambalache import (
@@ -167,6 +167,7 @@ class CmbWindow(Adw.ApplicationWindow):
 
         for action in [
             "about",
+            "agent_connection",
             "add_css",
             "add_gresource",
             "add_object",
@@ -182,16 +183,13 @@ class CmbWindow(Adw.ApplicationWindow):
             "cut",
             "debug",
             "delete",
-            "donate",
             "import",
             "import_directory",
             "inspect",
             "intro",
-            "liberapay",
             "open",
             "open_inspector",
             "paste",
-            "patreon",
             "redo",
             "remove_parent",
             "remove_placeholder",
@@ -1376,7 +1374,7 @@ class CmbWindow(Adw.ApplicationWindow):
             if name.startswith(" - "):
                 sponsors.append(name[3:])
 
-        about.add_credit_section(_("Supporters"), sponsors)
+        about.add_credit_section(_("Cambalache supporters"), sponsors)
 
     def __update_translators(self, about):
         lang_country, encoding = locale.getlocale()
@@ -1402,6 +1400,12 @@ class CmbWindow(Adw.ApplicationWindow):
         if translator_list:
             about.props.translator_credits = "\n".join(translator_list)
 
+    def _on_agent_connection_activate(self, action, data):
+        folder = None
+        if self.project and self.project.filename:
+            folder = os.path.dirname(self.project.filename)
+        CmbAgentDialog(project_folder=folder).present(self)
+
     def _on_about_activate(self, action, data):
         about = Adw.AboutDialog.new_from_appdata("/ar/xjuan/Cambalache/app/metainfo.xml", config.VERSION)
 
@@ -1409,7 +1413,7 @@ class CmbWindow(Adw.ApplicationWindow):
             "Franco Dodorico",
             "Juan Pablo Ugarte",
         ]
-        about.props.copyright = f"© 2020-{date.today().year} Juan Pablo Ugarte"
+        about.props.copyright = f"© 2020-{date.today().year} Juan Pablo Ugarte\n© 2026-{date.today().year} Aakaar developers"
         about.props.license_type = Gtk.License.LGPL_2_1_ONLY
 
         self.__update_translators(about)
@@ -1421,18 +1425,8 @@ class CmbWindow(Adw.ApplicationWindow):
         obj = self.project.get_selection()[0]
         self.project.add_parent(data.get_string(), obj)
 
-    def _on_donate_activate(self, action, data):
-        dialog = CmbDonateDialog()
-        dialog.present(self)
-
-    def _on_liberapay_activate(self, action, data):
-        Gtk.show_uri(self, "https://liberapay.com/xjuan/donate", Gdk.CURRENT_TIME)
-
-    def _on_patreon_activate(self, action, data):
-        Gtk.show_uri(self, "https://www.patreon.com/cambalache", Gdk.CURRENT_TIME)
-
     def _on_contact_activate(self, action, data):
-        Gtk.show_uri(self, "https://matrix.to/#/#cambalache:gnome.org", Gdk.CURRENT_TIME)
+        Gtk.show_uri(self, "https://github.com/nityam-vasu/aakaar/issues", Gdk.CURRENT_TIME)
 
     def _on_add_placeholder_activate(self, action, data):
         self.view.add_placeholder()
@@ -1511,8 +1505,6 @@ class CmbWindow(Adw.ApplicationWindow):
         elif node in ["add-ui", "add-window", "add-grid", "add-button"]:
             self.tutor_waiting_for_user_action = True
             self.tutor.pause()
-        elif node in ["donate"]:
-            self.menu_button.popdown()
         elif node == "show-type-popover":
             widget.props.popover.popdown()
         elif node == "show-type-popover-gtk":

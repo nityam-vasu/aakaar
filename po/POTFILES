@@ -1,10 +1,10 @@
 cambalache/app/cmb_application.py
-cambalache/app/cmb_donate_dialog.ui
 cambalache/app/cmb_help_window.ui
 cambalache/app/cmb_np_dialog.py
 cambalache/app/cmb_np_dialog.ui
 cambalache/app/cmb_shortcuts.ui
 cambalache/app/cmb_tutorial.py
+cambalache/app/cmb_agent_dialog.py
 cambalache/app/cmb_window.py
 cambalache/app/cmb_window.ui
 cambalache/cmb_accessible_editor.py

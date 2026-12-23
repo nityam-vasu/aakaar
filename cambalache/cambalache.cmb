@@ -230,7 +230,6 @@
   <ui template-class="CmbLibraryRow" filename="cmb_library_row.ui"/>
   <ui template-class="CmbNewProjectDialog" filename="app/cmb_np_dialog.ui"/>
   <ui template-class="CmbPropertyLabel" filename="cmb_property_label.ui"/>
-  <ui template-class="CmbDonateDialog" filename="app/cmb_donate_dialog.ui"/>
   <ui template-class="CmbPicture">
     <content><![CDATA[<interface>
   <requires lib="gtk" version="4.0"/>

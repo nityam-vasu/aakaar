@@ -1,6 +1,8 @@
 pytests = [
     ['test_cmb_headless.py', 30],
     ['test_cmb_mcp.py', 60],
+    ['test_cmb_mcp_state.py', 30],
+    ['test_cmb_agent_dialog.py', 60],
     ['test_cmb_object.py', 30],
     ['test_import_export.py', 30],
     ['test_merengue_xml.py', 30],

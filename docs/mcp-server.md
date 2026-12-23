@@ -3,8 +3,8 @@
 Feasibility study and design for an MCP (Model Context Protocol) server in Aakaar so AI
 agents can connect and build UIs directly from user specifications.
 
-Status: **server implemented 2026-12-23** (A8-01…A8-10). The configuration screen
-(A8-12/A8-13) and live in-app mode (A8-11) are not built. To use it, see §11; §5 is the
+Status: **server implemented 2026-12-23** (A8-01…A8-10, A8-12, A8-13).
+Live in-app mode (A8-11) is not built. To use it, see §11; §5 is the
 original design, §12 lists what the implementation does differently.
 
 ## 1. Goal
@@ -102,15 +102,22 @@ it belongs: as a *project target* (`target_tk`), never as app UI.
 
 The screen owns what a user needs to run agent-driven building:
 
-- **Enable/disable** the MCP server (per project or workspace)
-- **Connect an agent** — connection info (stdio command / socket address) with one-click
-  copy of a ready-to-paste MCP host config snippet (Claude Code / Claude Desktop)
-- **Scope** — which projects/files agents may edit (project files only; see non-goals
-  below for the trust boundary)
-- **Status** — server running/stopped, connected clients, last activity
+- **Allow agents** — on/off switch for the agent connection (refuses requests when off)
+- **Connect an agent** — one-click copy of the ready-to-paste connection info
+  (Claude command / JSON host config):
+  **local-only stdio — no network listener, no socket, no auth tokens (D-17)**
+- **Scope** — the folder agents may edit (`--root`; project files only, see non-goals)
+- **Status** — running servers with their last request/time (the agent app starts and
+  stops the server; no start button)
 
-Implementation lands in `app/` beside the existing preference surfaces and binds to the
-server lifecycle (tracker A8-12/A8-13). It is a screen in the Aakaar GUI, not an MCP tool.
+Implementation: `cambalache/app/cmb_agent_dialog.py`, `cambalache/cmb_mcp_state.py`,
+menu item "Agent Connection" (tracker A8-12/A8-13). It is a screen in the Aakaar GUI,
+not an MCP tool.
+
+**No authentication, by design (D-17):** the server runs on the user's own machine and
+is spawned by the agent host as the same user over stdio — whoever can spawn it can
+already read the user's files. Access control is therefore the "Allow agents" switch
+plus the project-folder scope (`--root`), not a credential.
 
 ## 8. Non-goals (v1)
 
@@ -119,11 +126,10 @@ server lifecycle (tracker A8-12/A8-13). It is a screen in the Aakaar GUI, not an
   the XML with `Gtk.Builder` in a Broadway subprocess.
 - **Arbitrary code execution or general file write.** Trust boundary: the server only
   manipulates the project model and the project's own `.ui`/`.css`/`.blp`/`.cmb` files.
-- **Remote multi-user server.** stdio per connection; streamable-HTTP is a later option.
-- **Shipping target is Flatpak (D-16).** The server must run in that world too: a stdio
-  server is spawned by the agent host, so either the entry point is invokable outside the
-  sandbox against a host-accessible project dir, or the server runs inside and is reached
-  over a socket — decide in A8-09/A8-12 before the config screen ships.
+- **Remote multi-user server / network access.** stdio per connection, local only;
+  no socket/HTTP transport and no authentication (D-17). Shipping target is Flatpak
+  (D-16): the agent host spawns the stdio server itself (host- or app-side launcher —
+  settled by the `aakaar-mcp` entry point).
 
 ## 9. Phased plan & acceptance
 
@@ -152,6 +158,8 @@ signal_add → export_ui`, then open the `.ui` in Aakaar.
 | MCP SDK dependency | Official Python SDK (`mcp`, stdio transport), pinned; server-only dependency |
 
 ## 11. Connecting an agent
+
+The easiest way is **main menu → Agent Connection**: choose the folder, then copy the command.
 
 The server speaks MCP over stdio and needs no display. It only reads and writes inside
 the folder given with `--root`.
@@ -195,11 +203,26 @@ Claude Code: `claude mcp add aakaar -- flatpak run --command=aakaar-mcp io.githu
 | UI files | `ui_add`, `ui_remove`, `import_ui` (`.ui`/`.blp`), `export_ui` (XML or Blueprint) |
 | Elements | `object_add`, `object_remove`, `object_reparent`, `object_reorder`, `object_rename`, `object_info` |
 | Settings | `property_set`, `property_unset`, `layout_property_set`, `signal_add`, `signal_remove` |
+| Custom data | `data_add`, `data_remove` (style classes, list items, filters) |
+| Templates | `template_set` |
+| CSS | `css_add`, `css_set`, `css_info`, `css_remove` |
+| GResource | `resource_add`, `resource_remove` |
 | Discovery | `type_list`, `type_info` |
 | History | `undo`, `redo` |
 
 Typical order: `project_create` → `ui_add` → `object_add` … → `signal_add` → `project_save`.
 Changes are only written to disk by `project_save`.
+
+### The Agent Connection screen
+
+- **Allow agents** (on by default) applies to running connections too: when off, every
+  request is refused.
+- **Folder agents can use** goes into the copied command as `--root`. It starts as the open
+  project's folder. Changing it does not affect an agent which is already set up.
+- **Status** lists the running servers with their last request. The agent app starts and
+  stops the server, so there is no start button.
+
+Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`cambalache/cmb_mcp_state.py`).
 
 ## 12. Implementation notes
 
@@ -211,7 +234,7 @@ Changes are only written to disk by `project_save`.
 - **No MCP resources** yet; discovery is done with tools.
 - **One call is one undo step.** A call that fails leaves the project unchanged.
   There are no explicit history group tools.
-- **Not covered:** custom object data (`data_set`), CSS and GResource editing, templates.
+- **Removing** a CSS or resource entry only removes it from the project, files stay on disk.
 - **Blueprint** is GTK 4 only, so GTK 3 projects use `.ui` files. It needs `blueprintcompiler`,
   which is available in the Flatpak.
 - Do not edit a project in the GUI and through the server at the same time: the server

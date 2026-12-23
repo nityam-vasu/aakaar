@@ -29,7 +29,7 @@
         <child>
           <object class="GtkLinkButton" id="read_more_button">
             <property name="label" translatable="yes">Read more...</property>
-            <property name="uri">https://blogs.gnome.org/xjuan/</property>
+            <property name="uri">https://github.com/nityam-vasu/aakaar/releases</property>
             <style>
               <class name="compact"/>
             </style>
@@ -37,8 +37,8 @@
         </child>
         <child>
           <object class="GtkLinkButton" id="download_button">
-            <property name="label" translatable="yes">Get it on Flathub</property>
-            <property name="uri">https://flathub.org/apps/ar.xjuan.Cambalache</property>
+            <property name="label" translatable="yes">Get the latest version</property>
+            <property name="uri">https://github.com/nityam-vasu/aakaar/releases/latest</property>
             <style>
               <class name="compact"/>
             </style>

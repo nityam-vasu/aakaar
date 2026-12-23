@@ -58,6 +58,7 @@ install_data([
     'cmb_list_error.py',
     'cmb_list_view.py',
     'cmb_mcp_server.py',
+    'cmb_mcp_state.py',
     'cmb_mcp_tools.py',
     'cmb_message_notification_view.py',
     'cmb_notification.py',

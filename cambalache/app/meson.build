@@ -31,8 +31,8 @@ configure_file(
 
 install_data([
     '__init__.py',
+    'cmb_agent_dialog.py',
     'cmb_application.py',
-    'cmb_donate_dialog.py',
     'cmb_help_window.py',
     'cmb_np_dialog.py',
     'cmb_picture.py',

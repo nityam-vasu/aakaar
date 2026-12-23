@@ -18,6 +18,12 @@ from cambalache.cmb_mcp_tools import TOOLS, CmbAgentSession, ToolError
 basedir = os.path.dirname(__file__)
 
 
+@pytest.fixture(autouse=True)
+def config_home(tmp_path_factory, monkeypatch):
+    # Server settings and status must not touch the real user configuration
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))
+
+
 @pytest.fixture
 def session(tmp_path):
     root = tmp_path / "root"
@@ -265,3 +271,128 @@ def test_blueprint_round_trip(session):
     result = session.call("import_ui", {"path": "copy.blp"})
     xml = session.call("export_ui", {"ui": result["ui"]})["xml"]
     assert 'id="copy"' in xml and 'id="title"' in xml
+
+
+def test_custom_data(session):
+    build_window(session)
+    assert "class" in session.call("type_info", {"type": "GtkButton"})["data"]["style"]["children"]
+
+    style = session.call("data_add", {"object": "save", "key": "style"})["data"]
+    added = session.call("data_add", {"object": "save", "key": "class", "parent": style,
+                                      "args": {"name": "suggested-action"}})
+    assert exported(session).find(".//object[@id='save']/style/class").get("name") == "suggested-action"
+    assert session.call("object_info", {"object": "save"})["data"][0]["children"][0]["args"] == {
+        "name": "suggested-action"
+    }
+
+    # One call is one step, including its arguments
+    session.call("undo", {})
+    assert exported(session).find(".//object[@id='save']/style/class") is None
+    session.call("redo", {})
+    assert exported(session).find(".//object[@id='save']/style/class").get("name") == "suggested-action"
+
+    session.call("data_remove", {"object": "save", "data": added["data"]})
+    assert exported(session).find(".//object[@id='save']/style/class") is None
+
+    before = session.call("export_ui", {})["xml"]
+    for arguments, message in [
+        ({"key": "nope"}, "No data key"),
+        ({"key": "style", "value": "x"}, "takes no value"),
+        ({"key": "class", "parent": style, "args": {"colour": "red"}}, "has no argument"),
+    ]:
+        with pytest.raises(ToolError, match=message):
+            session.call("data_add", {"object": "save", **arguments})
+    assert session.call("export_ui", {})["xml"] == before
+
+
+def test_custom_data_with_values(session):
+    build_window(session)
+    session.call("object_add", {"type": "GtkStringList", "name": "choices"})
+    items = session.call("data_add", {"object": "choices", "key": "items"})["data"]
+    for value in ("One", "Two"):
+        session.call("data_add", {"object": "choices", "key": "item", "parent": items, "value": value})
+
+    found = [item.text for item in exported(session).findall(".//object[@id='choices']/items/item")]
+    assert found == ["One", "Two"]
+
+
+def read(session, name):
+    with open(os.path.join(session.root, "app", name)) as fd:
+        return fd.read()
+
+
+def test_template(session):
+    build_window(session)
+    with pytest.raises(ToolError, match="toplevel"):
+        session.call("template_set", {"object": "title"})
+
+    session.call("template_set", {"object": "window"})
+    assert exported(session).find("template").get("class") == "window"
+    assert session.call("project_tree", {})["uis"][0]["template"] == "window"
+
+    session.call("undo", {})
+    assert exported(session).find("template") is None
+    session.call("redo", {})
+    session.call("template_set", {})
+    assert exported(session).find("template") is None
+
+
+def test_css(session):
+    build_window(session)
+    session.call("css_add", {"filename": "style.css", "content": "label { color: red; }"})
+    session.call("project_save", {})
+    assert read(session, "style.css") == "label { color: red; }"
+
+    session.call("css_set", {"css": "style.css", "content": "", "is_global": False, "uis": ["main.ui"]})
+    info = session.call("css_info", {"css": "style.css"})
+    assert (info["is_global"], info["uis"]) == (False, ["main.ui"])
+
+    session.call("undo", {})
+    info = session.call("css_info", {"css": "style.css"})
+    assert (info["content"], info["is_global"], info["uis"]) == ("label { color: red; }", True, [])
+
+    # An existing file is loaded, an empty new one can be saved
+    with open(os.path.join(session.root, "app", "old.css"), "w") as fd:
+        fd.write("box {}")
+    session.call("css_add", {"filename": "old.css"})
+    assert session.call("css_info", {"css": "old.css"})["content"] == "box {}"
+    session.call("css_add", {"filename": "empty.css"})
+    session.call("css_remove", {"css": "old.css"})
+    session.call("project_save", {})
+    assert read(session, "empty.css") == "" and read(session, "old.css") == "box {}"
+
+    other = CmbAgentSession(session.root)
+    other.call("project_open", {"path": "app/app.cmb"})
+    assert other.call("project_tree", {})["css"] == ["style.css", "empty.css"]
+
+    for arguments in [{"filename": "../../out.css"}, {"filename": "style.css"}, {"filename": "style.txt"}]:
+        with pytest.raises(ToolError):
+            session.call("css_add", arguments)
+
+
+def test_resources(session):
+    build_window(session)
+    bundle = "app.gresource.xml"
+    session.call("resource_add", {"resource": bundle, "prefix": "/org/app", "file": "main.ui"})
+    session.call("resource_add", {"resource": bundle, "prefix": "/org/app", "file": "icon.svg", "compressed": True})
+
+    expected = [{"resource": bundle, "prefixes": [{"prefix": "/org/app", "files": ["main.ui", "icon.svg"]}]}]
+    assert session.call("project_tree", {})["resources"] == expected
+
+    session.call("project_save", {})
+    xml = etree.fromstring(read(session, bundle).encode())
+    assert [f.text for f in xml.findall("gresource[@prefix='/org/app']/file")] == ["main.ui", "icon.svg"]
+
+    session.call("resource_remove", {"resource": bundle, "prefix": "/org/app", "file": "icon.svg"})
+    assert session.call("project_tree", {})["resources"][0]["prefixes"][0]["files"] == ["main.ui"]
+    session.call("undo", {})
+    assert session.call("project_tree", {})["resources"] == expected
+    session.call("resource_remove", {"resource": bundle})
+    assert session.call("project_tree", {})["resources"] == []
+
+    for arguments, message in [
+        ({"resource": bundle, "file": "../../etc/passwd"}, "outside"),
+        ({"resource": "x.xml", "file": "a"}, "must end in"),
+    ]:
+        with pytest.raises(ToolError, match=message):
+            session.call("resource_add", arguments)

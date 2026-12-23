@@ -37,10 +37,6 @@ window.cmb-window stackswitcher.compact > button {
   min-width: unset;
 }
 
-window.cmb-window box.donate {
-  padding: 1em;
-}
-
 popover.cmb-tutor > * {
   padding: 1em;
 }
@@ -110,10 +106,6 @@ image.icon-size-64 {
 
 windowtitle.changed {
   font-style: italic;
-}
-
-CmbDonateDialog label.donate-desc {
-  font-size: 1.1em;
 }
 
 popover.notifications > * {

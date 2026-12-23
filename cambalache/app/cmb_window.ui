@@ -63,12 +63,12 @@
         <attribute name="action">win.contact</attribute>
         <attribute name="label" translatable="yes">Contact</attribute>
       </item>
-      <item>
-        <attribute name="action">win.donate</attribute>
-        <attribute name="label" translatable="yes">Donate</attribute>
-      </item>
     </section>
     <section>
+      <item>
+        <attribute name="action">win.agent_connection</attribute>
+        <attribute name="label" translatable="yes">Agent Connection</attribute>
+      </item>
       <item>
         <attribute name="action">win.show-help-overlay</attribute>
         <attribute name="label" translatable="yes">Keyboard Shortcuts</attribute>

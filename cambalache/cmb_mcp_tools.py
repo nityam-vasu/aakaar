@@ -26,6 +26,7 @@ and makes every call a single undo step which is rolled back if it fails.
 import os
 import re
 from contextlib import contextmanager
+from types import SimpleNamespace
 
 from lxml import etree
 from gi.repository import Gdk
@@ -335,8 +336,16 @@ class CmbAgentSession:
         return {
             "project": project.filename,
             "target": project.target_tk,
-            "uis": [{"ui": self._ui_name(ui), "objects": self._tree(ui, None)} for ui in project.get_ui_list()],
+            "uis": [self._describe_ui(ui) for ui in project.get_ui_list()],
+            "css": [css.filename for css in project.get_css_providers()],
+            "resources": self._gresource_tree(),
         }
+
+    def _describe_ui(self, ui):
+        retval = {"ui": self._ui_name(ui), "objects": self._tree(ui, None)}
+        if ui.template_id:
+            retval["template"] = self.project.get_object_by_id(ui.ui_id, ui.template_id).name
+        return retval
 
     # UI files
 
@@ -506,6 +515,7 @@ class CmbAgentSession:
             {"signal_pk": s.signal_pk, "signal": s.signal_id, "detail": s.detail, "handler": s.handler}
             for s in obj.signals
         ]
+        retval["data"] = [self._describe_data(d) for d in obj.data]
         return retval
 
     @tool("Set the code name of an element", required=["object", "name"], ui=UI, object=OBJ, name=STR)
@@ -588,6 +598,273 @@ class CmbAgentSession:
             obj.remove_signal(match[0])
         return {"removed": signal_pk}
 
+    # Custom data (style classes, list items, file filters...)
+
+    def _data(self, obj, data_id):
+        data = obj.data_dict.get(data_id, None)
+        if data is None:
+            raise ToolError(f"No data {data_id!r}, see object_info")
+        return data
+
+    def _data_specs(self, info):
+        """Data tags a type accepts including the inherited ones"""
+        return self._type_members(info, "data")
+
+    def _data_value(self, key, type_id, value):
+        spec = SimpleNamespace(
+            property_id=key, type_id=type_id, is_object=False, disabled=False, minimum=None, maximum=None
+        )
+        return self._value(spec, value)
+
+    def _describe_spec(self, spec):
+        retval = {}
+        if spec.type_id:
+            retval["value"] = spec.type_id
+        if spec.args:
+            retval["args"] = {key: arg.type_id for key, arg in spec.args.items()}
+        if spec.children:
+            retval["children"] = {key: self._describe_spec(child) for key, child in spec.children.items()}
+        return retval
+
+    def _describe_data(self, data):
+        retval = {"data": data.get_id_string(), "key": data.info.key}
+        if data.value is not None:
+            retval["value"] = data.value
+        args = {key: data.get_arg(key) for key in data.info.args if data.get_arg(key) is not None}
+        if args:
+            retval["args"] = args
+        if data.children:
+            retval["children"] = [self._describe_data(child) for child in data.children]
+        return retval
+
+    @tool("Add custom data such as a style class (key 'style', then child 'class' with args name) or "
+          "list items. type_info shows which keys a type accepts", required=["object", "key"], ui=UI,
+          object=OBJ, key=STR, value=VALUE, args={"type": "object"}, translatable=BOOL,
+          parent={"type": "string", "description": "data id of the entry to add a child to"})
+    def data_add(self, object, key, ui=None, value=None, args=None, translatable=None, parent=None):
+        obj = self._object(self._ui(ui), object)
+
+        if parent is None:
+            container = obj
+            specs = self._data_specs(self._type(obj.type_id))
+        else:
+            container = self._data(obj, parent)
+            specs = container.info.children
+
+        spec = specs.get(key, None)
+        if spec is None:
+            raise ToolError(f"No data key {key!r} here, available: {', '.join(sorted(specs)) or 'none'}")
+
+        if value is not None:
+            if not spec.type_id:
+                raise ToolError(f"{key} is a container and takes no value, add children to it")
+            value = self._data_value(key, spec.type_id, value)
+        if translatable and not spec.translatable:
+            raise ToolError(f"{key} is not translatable")
+
+        unknown = [name for name in (args or {}) if name not in spec.args]
+        if unknown:
+            raise ToolError(f"{key} has no argument {', '.join(unknown)}; it takes {', '.join(spec.args) or 'none'}")
+        values = {name: self._data_value(name, spec.args[name].type_id, v) for name, v in (args or {}).items()}
+
+        with self._step(f"Add {key}"):
+            data = container.add_data(key, value)
+            if data is None:
+                raise ToolError(f"Could not add {key}")
+            # The listed wrapper is the one which keeps track of children
+            data = obj.data_dict.get(data.get_id_string(), data)
+            for name, text in values.items():
+                data.set_arg(name, text)
+            if translatable is not None:
+                data.translatable = translatable
+        return self._describe_data(data)
+
+    @tool("Remove a custom data entry and its children", required=["object", "data"], ui=UI, object=OBJ,
+          data={"type": "string", "description": "data id from object_info"})
+    def data_remove(self, object, data, ui=None):
+        obj = self._object(self._ui(ui), object)
+        entry = self._data(obj, data)
+        container = entry.parent if entry.parent else obj
+        with self._step("Remove data"):
+            if not container.remove_data(entry):
+                raise ToolError(f"Could not remove {data}")
+        return {"removed": data}
+
+    # Templates
+
+    @tool("Make a toplevel object a composite widget template, its name becomes the new type name. "
+          "Without object the UI stops being a template", ui=UI, object=OBJ)
+    def template_set(self, object=None, ui=None):
+        ui = self._ui(ui)
+        obj = None
+        if object is not None:
+            obj = self._object(ui, object)
+            if obj.parent_id:
+                raise ToolError("Only a toplevel object can be a template")
+            if not obj.name:
+                raise ToolError("Give the object a name first, it is used as the type name")
+        with self._step("Set template"):
+            ui.template_id = obj.object_id if obj else 0
+        return {"template": obj.name if obj else None}
+
+    # CSS
+
+    def _css(self, name):
+        for css in self._project().get_css_providers():
+            if css.filename == name:
+                return css
+        raise ToolError(f"No CSS file {name!r}, see project_tree")
+
+    def _css_apply(self, css, content, priority, is_global, uis):
+        if content is not None:
+            css.css = content
+        if priority is not None:
+            css.priority = priority
+        if is_global is not None:
+            css.is_global = is_global
+        if uis is not None:
+            wanted = [self._ui(name) for name in uis]
+            for ui in self.project.get_ui_list():
+                if ui in wanted:
+                    css.add_ui(ui)
+                elif ui.ui_id in css.provider_for:
+                    css.remove_ui(ui)
+
+    CSS_ARGS = {
+        "content": STR,
+        "priority": INT,
+        "is_global": {"type": "boolean", "description": "Apply to every UI"},
+        "uis": {"type": "array", "items": STR, "description": "UI files using it when not global"},
+    }
+
+    @tool("Add a CSS file to the project, an existing file is loaded", required=["filename"], filename=STR, **CSS_ARGS)
+    def css_add(self, filename, content=None, priority=None, is_global=None, uis=None):
+        project = self._project()
+        full = self._project_path(filename)
+        if not full.endswith(".css"):
+            raise ToolError("CSS file name must end in .css")
+        relpath = os.path.relpath(full, os.path.dirname(project.filename))
+        if any(css.filename == relpath for css in project.get_css_providers()):
+            raise ToolError(f"{filename} is already part of the project")
+        for name in uis or []:
+            self._ui(name)
+
+        with self._step("Add CSS"):
+            css = project.add_css(full)
+            if css is None:
+                raise ToolError(f"Could not add {filename}")
+            if content is None and css.css is None:
+                content = ""
+            self._css_apply(css, content, priority, is_global, uis)
+        return {"css": css.filename}
+
+    @tool("Change the content or settings of a CSS file", required=["css"], css=STR, **CSS_ARGS)
+    def css_set(self, css, content=None, priority=None, is_global=None, uis=None):
+        provider = self._css(css)
+        for name in uis or []:
+            self._ui(name)
+        with self._step("Change CSS"):
+            self._css_apply(provider, content, priority, is_global, uis)
+        return {"css": css}
+
+    @tool("Get a CSS file", required=["css"], css=STR)
+    def css_info(self, css):
+        provider = self._css(css)
+        return {
+            "css": css,
+            "content": provider.css,
+            "priority": provider.priority,
+            "is_global": bool(provider.is_global),
+            "uis": [ui.filename for ui in self.project.get_ui_list() if ui.ui_id in provider.provider_for],
+        }
+
+    @tool("Remove a CSS file from the project, the file stays on disk", required=["css"], css=STR)
+    def css_remove(self, css):
+        provider = self._css(css)
+        with self._step("Remove CSS"):
+            self.project.remove_css(provider)
+        return {"removed": css}
+
+    # GResource
+
+    def _gresource_rows(self, parent_id=None):
+        """Children of a resource node as (id, name) in order"""
+        column, where = ("gresources_filename", "parent_id IS NULL") if parent_id is None else (
+            "coalesce(gresource_prefix, file_filename)", "parent_id=?")
+        query = f"SELECT gresource_id, {column} FROM gresource WHERE {where} ORDER BY position;"
+        return self.project.db.execute(query, () if parent_id is None else (parent_id,)).fetchall()
+
+    def _gresource_find(self, name, parent_id=None):
+        for gresource_id, value in self._gresource_rows(parent_id):
+            if value == name:
+                return gresource_id
+        return None
+
+    def _gresource_tree(self):
+        return [
+            {
+                "resource": filename,
+                "prefixes": [
+                    {"prefix": prefix, "files": [name for _id, name in self._gresource_rows(prefix_id)]}
+                    for prefix_id, prefix in self._gresource_rows(bundle_id)
+                ],
+            }
+            for bundle_id, filename in self._gresource_rows()
+        ]
+
+    @tool("Add a file to a GResource bundle, creating the bundle and prefix as needed",
+          required=["resource", "file"], resource={"type": "string", "description": "*.gresource.xml file"},
+          prefix={"type": "string", "description": "like /org/example/app"},
+          file={"type": "string", "description": "path relative to the bundle file"},
+          alias=STR, compressed=BOOL, preprocess=STR)
+    def resource_add(self, resource, file, prefix="/", alias=None, compressed=None, preprocess=None):
+        project = self._project()
+        full = self._project_path(resource)
+        if not full.endswith(".gresource.xml"):
+            raise ToolError("Resource bundle name must end in .gresource.xml")
+        relpath = os.path.relpath(full, os.path.dirname(project.filename))
+        self._path(os.path.join(os.path.dirname(full), file))
+
+        bundle_id = self._gresource_find(relpath)
+        if bundle_id is None and os.path.exists(full):
+            raise ToolError(f"{resource} already exists and is not part of the project")
+        prefix_id = None if bundle_id is None else self._gresource_find(prefix, bundle_id)
+        if prefix_id is not None and self._gresource_find(file, prefix_id) is not None:
+            raise ToolError(f"{file} is already in {prefix}")
+
+        def add(resource_type, **kwargs):
+            node = project.add_gresource(resource_type, **kwargs)
+            if node is None:
+                raise ToolError(f"Could not add the {resource_type}")
+            return node.gresource_id
+
+        with self._step("Add resource"):
+            if bundle_id is None:
+                bundle_id = add("gresources", gresources_filename=relpath)
+            if prefix_id is None:
+                prefix_id = add("gresource", parent_id=bundle_id, gresource_prefix=prefix)
+            add("file", parent_id=prefix_id, file_filename=file, file_alias=alias,
+                file_compressed=compressed, file_preprocess=preprocess)
+        return {"resource": relpath, "prefix": prefix, "file": file}
+
+    @tool("Remove a file, a prefix or a whole bundle from the GResource list, files stay on disk",
+          required=["resource"], resource=STR, prefix=STR, file=STR)
+    def resource_remove(self, resource, prefix=None, file=None):
+        project = self._project()
+        node_id = self._gresource_find(resource)
+        if node_id is None:
+            raise ToolError(f"No resource bundle {resource!r}, see project_tree")
+        if file is not None and prefix is None:
+            prefix = "/"
+        for name in (prefix, file):
+            if name is not None:
+                node_id = self._gresource_find(name, node_id)
+                if node_id is None:
+                    raise ToolError(f"{name!r} is not in {resource}")
+        with self._step("Remove resource"):
+            project.remove_gresource(project.get_gresource_by_id(node_id))
+        return {"removed": file or prefix or resource}
+
     # Discovery
 
     @tool("List the element types that can be created", query={"type": "string", "description": "Name filter"},
@@ -608,7 +885,7 @@ class CmbAgentSession:
             retval.append(type_id)
         return {"types": sorted(retval)}
 
-    @tool("Describe the properties and signals of a type", required=["type"], type=STR,
+    @tool("Describe the properties, signals and custom data of a type", required=["type"], type=STR,
           query={"type": "string", "description": "Only members whose name contains this"})
     def type_info(self, type, query=""):
         info = self._type(type)
@@ -626,7 +903,14 @@ class CmbAgentSession:
                 data["since"] = prop.version
             properties[key] = data
         signals = sorted(key for key in self._type_members(info, "signals") if query in key)
-        return {"type": type, "parents": list(info.hierarchy), "properties": properties, "signals": signals}
+        data = {key: self._describe_spec(spec) for key, spec in self._data_specs(info).items() if query in key}
+        return {
+            "type": type,
+            "parents": list(info.hierarchy),
+            "properties": properties,
+            "signals": signals,
+            "data": data,
+        }
 
     # History
 

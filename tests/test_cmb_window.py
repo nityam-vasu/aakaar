@@ -290,6 +290,18 @@ def test_gtk3_cmb_window_ui_stack_fragment():
 
 
 # Reset UI to start with the same tests for Gtk 4
+def test_menu_actions():
+    for action in ["donate", "liberapay", "patreon"]:
+        assert window.lookup_action(action) is None
+    assert window.lookup_action("agent_connection") is not None
+
+    # About is built from the metainfo and the credits list
+    window._on_about_activate(None, None)
+    window.get_visible_dialog().force_close()
+    window._on_agent_connection_activate(None, None)
+    window.get_visible_dialog().force_close()
+
+
 def test_cmb_window_close():
     global window
 

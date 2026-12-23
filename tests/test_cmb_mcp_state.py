@@ -1,0 +1,74 @@
+import io
+import os
+import json
+import pytest
+
+from cambalache import cmb_mcp_state as state
+from cambalache.cmb_mcp_server import McpServer
+from cambalache.cmb_mcp_tools import TOOLS, CmbAgentSession, ToolError
+
+
+@pytest.fixture(autouse=True)
+def config_home(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+
+
+def call(server, method, **params):
+    request = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    output = io.StringIO()
+    server.run(io.StringIO(json.dumps(request) + "\n"), output)
+    return json.loads(output.getvalue())["result"]
+
+
+def test_settings():
+    assert state.load_settings() == {"enabled": True, "folder": ""}
+    state.save_settings(folder="/somewhere")
+    state.save_settings(enabled=False)
+    assert state.load_settings() == {"enabled": False, "folder": "/somewhere"}
+
+
+def test_status_lasts_as_long_as_the_server():
+    status = state.ServerStatus("/project")
+    status.update(client="Tester")
+    assert [(s["folder"], s["client"]) for s in state.list_servers()] == [("/project", "Tester")]
+    status.close()
+    assert state.list_servers() == []
+
+
+def test_status_of_a_dead_server_is_removed():
+    status = state.ServerStatus("/project")
+    # The lock goes away with the process, the file is left behind
+    status.fd.close()
+    assert state.list_servers() == []
+    assert not os.path.exists(status.path)
+
+
+def test_turning_off_blocks_a_running_server(tmp_path):
+    status = state.ServerStatus(str(tmp_path))
+    server = McpServer(CmbAgentSession(str(tmp_path)), TOOLS, ToolError, "1.0", status)
+
+    call(server, "initialize", clientInfo={"name": "Tester"})
+    state.save_settings(enabled=False)
+    result = call(server, "tools/call", name="project_create", arguments={"path": "a.cmb"})
+    assert result["isError"] and "turned off" in result["content"][0]["text"]
+    assert not os.path.exists(tmp_path / "a.cmb")
+
+    state.save_settings(enabled=True)
+    assert not call(server, "tools/call", name="project_create", arguments={"path": "a.cmb"})["isError"]
+    assert state.list_servers()[0]["client"] == "Tester"
+    assert state.list_servers()[0]["last_tool"] == "project_create"
+    status.close()
+
+
+def test_host_configuration():
+    config = json.loads(state.host_config("/my projects"))["mcpServers"]["aakaar"]
+    assert config["args"][-2:] == ["--root", "/my projects"]
+    assert state.claude_command("/my projects").endswith("--root '/my projects'")
+
+
+def test_no_notification_server_by_default(monkeypatch):
+    from cambalache.cmb_notification import CmbNotificationCenter
+
+    monkeypatch.delenv("CMB_NOTIFICATION_URL")
+    center = CmbNotificationCenter()
+    assert center.connection is None

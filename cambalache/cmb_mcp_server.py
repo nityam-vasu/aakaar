@@ -25,7 +25,10 @@ so it is implemented here instead of adding dependencies to the application.
 import os
 import sys
 import json
+import time
 import argparse
+
+from .cmb_mcp_state import ServerStatus, load_settings
 
 PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"]
 
@@ -42,14 +45,26 @@ def claim_stdout():
 
 
 class McpServer:
-    def __init__(self, session, tools, tool_error, version):
+    def __init__(self, session, tools, tool_error, version, status=None):
+        self.status = status
         self.session = session
         self.tools = tools
         self.tool_error = tool_error
         self.version = version
 
+    def _update_status(self, **changes):
+        if self.status is None:
+            return
+        try:
+            self.status.update(**changes)
+        except OSError as e:
+            print(f"Could not write status: {e}", file=sys.stderr)
+
     def _call_tool(self, params):
         try:
+            if not load_settings()["enabled"]:
+                raise self.tool_error("The user turned off the agent connection in Aakaar")
+            self._update_status(last_tool=str(params.get("name")), last_time=time.time())
             data = self.session.call(params.get("name"), params.get("arguments") or {})
             is_error = False
         except self.tool_error as e:
@@ -74,6 +89,9 @@ class McpServer:
         response = {"jsonrpc": "2.0", "id": message["id"]}
 
         if method == "initialize":
+            client = params.get("clientInfo")
+            if isinstance(client, dict):
+                self._update_status(client=str(client.get("title") or client.get("name")))
             requested = params.get("protocolVersion")
             response["result"] = {
                 "protocolVersion": requested if requested in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0],
@@ -126,5 +144,15 @@ def main(output=None):
     except ToolError as e:
         sys.exit(str(e))
 
-    McpServer(session, TOOLS, ToolError, config.VERSION).run(sys.stdin, output)
+    try:
+        status = ServerStatus(session.root)
+    except OSError as e:
+        print(f"Could not write status: {e}", file=sys.stderr)
+        status = None
+
+    try:
+        McpServer(session, TOOLS, ToolError, config.VERSION, status).run(sys.stdin, output)
+    finally:
+        if status:
+            status.close()
     return 0
