@@ -785,7 +785,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
             file_object.saving = True
             with open(fullpath, "w") as fd:
-                fd.write(css_text)
+                fd.write(css_text or "")
 
             file_object.saving = False
         else:
