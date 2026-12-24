@@ -40,5 +40,6 @@ install_data([
     'cmb_tutor.py',
     'cmb_tutorial.py',
     'cmb_window.py',
+    'cmb_workbench.py',
     ],
     install_dir: moduledir)

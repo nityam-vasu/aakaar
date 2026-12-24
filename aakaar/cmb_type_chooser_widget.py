@@ -48,6 +48,7 @@ class CmbTypeChooserWidget(Gtk.Box):
     parent_type_id = GObject.Property(type=str, flags=GObject.ParamFlags.READWRITE)
     derived_type_id = GObject.Property(type=str, flags=GObject.ParamFlags.READWRITE)
 
+    searchentry = Gtk.Template.Child()
     scrolledwindow = Gtk.Template.Child()
     listview = Gtk.Template.Child()
 

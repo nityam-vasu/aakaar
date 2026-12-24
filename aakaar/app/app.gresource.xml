@@ -4,6 +4,7 @@
   <gresource prefix="/io/github/nityam_vasu/Aakaar/app">
     <file>metainfo.xml</file>
     <file>cmb_window.ui</file>
+    <file>cmb_workbench.ui</file>
     <file>cmb_np_dialog.ui</file>
     <file>cmb_help_window.ui</file>
     <file>cmb_shortcuts.ui</file>

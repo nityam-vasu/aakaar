@@ -32,6 +32,7 @@ from gi.repository import GLib, GObject, Gio, Gdk, Gtk, Pango, Adw, GtkSource
 from .cmb_tutor import CmbTutor, CmbTutorState
 from .cmb_agent_dialog import CmbAgentDialog
 from .cmb_np_dialog import CmbNewProjectDialog
+from .cmb_workbench import CmbWorkbench
 from . import cmb_tutorial
 
 from aakaar import (
@@ -86,6 +87,8 @@ class CmbWindow(Adw.ApplicationWindow):
     title = Gtk.Template.Child()
     recent_menu = Gtk.Template.Child()
     open_button = Gtk.Template.Child()
+    add_button = Gtk.Template.Child()
+    settings_button = Gtk.Template.Child()
     undo_button = Gtk.Template.Child()
     redo_button = Gtk.Template.Child()
     stack = Gtk.Template.Child()
@@ -138,6 +141,7 @@ class CmbWindow(Adw.ApplicationWindow):
         self.__project = None
         self.__last_saved_index = None
         self.__last_saved_index_version = None
+        self.workbench = None
 
         super().__init__(**kwargs)
 
@@ -312,6 +316,15 @@ class CmbWindow(Adw.ApplicationWindow):
             GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL,
         )
 
+        # New layout, until it can replace this one
+        if os.environ.get("CMB_UI_SHELL") == "workbench":
+            self.workbench = CmbWorkbench()
+            self.workbench.adopt(self)
+            self.workbench.elements.connect("type-selected", self.__on_type_chooser_type_selected)
+            self.type_chooser.connect("notify::selected-type", self.__on_selected_type_notify)
+            self.actions["intro"].set_enabled(False)
+            self.__update_action_intro()
+
         self.view.connect("notify::gtk-theme", self.__on_view_gtk_theme_notify)
         self.connect("notify::focus-widget", self.__on_focus_widget_notify)
         self.connect("close-request", self.__on_close_request)
@@ -355,6 +368,8 @@ class CmbWindow(Adw.ApplicationWindow):
         self.view.project = project
         self.type_chooser.project = project
         self.list_view.project = project
+        if self.workbench:
+            self.workbench.project = project
 
         # Clear Editors
         self.ui_editor.object = None
@@ -459,6 +474,11 @@ class CmbWindow(Adw.ApplicationWindow):
         elif obj:
             # Create toplevel object/window
             self._add_object(obj.ui_id, info.type_id)
+
+    def __on_selected_type_notify(self, chooser, pspec):
+        info = chooser.selected_type
+        message = _("Click an empty place in the preview to add {type}").format(type=info.type_id) if info else None
+        self._show_message(message)
 
     @Gtk.Template.Callback("on_type_chooser_chooser_popup")
     def __on_type_chooser_chooser_popup(self, chooser, popup):
@@ -638,7 +658,8 @@ class CmbWindow(Adw.ApplicationWindow):
     def __update_action_intro(self):
         enabled = False
 
-        if not self.completed_intro:
+        # The introduction points at widgets of the classic layout
+        if not self.completed_intro and self.workbench is None:
             enabled = True
             self.intro_button.props.tooltip_text = _("Start interactive introduction")
 

@@ -7,6 +7,8 @@ aakaar/app/cmb_tutorial.py
 aakaar/app/cmb_agent_dialog.py
 aakaar/app/cmb_window.py
 aakaar/app/cmb_window.ui
+aakaar/app/cmb_workbench.py
+aakaar/app/cmb_workbench.ui
 aakaar/cmb_accessible_editor.py
 aakaar/cmb_binding_popover.ui
 aakaar/cmb_context_menu.py
