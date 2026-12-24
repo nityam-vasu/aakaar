@@ -13,6 +13,20 @@ First Aakaar version.
 - Saving a project with a new, empty stylesheet no longer fails
 - Preview of a simpler window layout, start with `CMB_UI_SHELL=workbench` to try it:
   elements with plain names which are added with one click, and the most used properties first
+- Start page in the new layout with templates (app window, settings, list and detail, dialog) for GTK 4 and GTK 3,
+  a Notes demo to look around in and the recent projects
+- The new project window warns before a screen file would be replaced
+- "New to GTK?" explains the words Aakaar uses and how to use a screen in an application
+- The first steps are shown over the canvas until closed, and what to do in an empty screen
+- Settings of screens, styles and resource bundles have plain names in the new layout.
+  Bundles are edited in one place and styles next to the screen they change
+- New screens, styles and bundles get a file name in the new layout, so saving writes them
+- Saving a project in another folder asks before replacing files which are already there
+- Importing a folder no longer hides its errors, and undo takes back all of it
+- A screen file deleted by something else is written again when the project is saved
+- The canvas is no longer empty after opening or reloading a project over another one
+- Windows have their own title in the canvas and the preview, instead of the name of their class
+- A resource bundle without a file name no longer breaks the canvas
 - Links: a button, switch or field can show, hide or open another element, or go to a page.
   The Links mode of the new layout draws them as arrows and the preview runs them.
   The `.ui` file has the name of the function your application runs for each one

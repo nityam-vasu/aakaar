@@ -16,7 +16,7 @@
             <child>
               <object class="GtkShortcutsShortcut">
                 <property name="accelerator">&lt;primary&gt;n</property>
-                <property name="title" translatable="yes">Create new project</property>
+                <property name="title" translatable="yes">New project</property>
               </object>
             </child>
             <child>
@@ -58,13 +58,13 @@
             <child>
               <object class="GtkShortcutsShortcut">
                 <property name="accelerator">&lt;primary&gt;question</property>
-                <property name="title" translatable="yes">Keyboard Shortcuts</property>
+                <property name="title" translatable="yes">Keyboard shortcuts</property>
               </object>
             </child>
             <child>
               <object class="GtkShortcutsShortcut">
                 <property name="accelerator">&lt;primary&gt;q</property>
-                <property name="title" translatable="yes">Quit application</property>
+                <property name="title" translatable="yes">Quit</property>
               </object>
             </child>
           </object>
@@ -76,31 +76,31 @@
             <child>
               <object class="GtkShortcutsShortcut">
                 <property name="accelerator">Delete</property>
-                <property name="title" translatable="yes">Delete object</property>
+                <property name="title" translatable="yes">Remove what is selected</property>
               </object>
             </child>
             <child>
               <object class="GtkShortcutsShortcut">
                 <property name="accelerator">&lt;primary&gt;Insert</property>
-                <property name="title" translatable="yes">Add  slot/column</property>
+                <property name="title" translatable="yes">Add a place or column</property>
               </object>
             </child>
             <child>
               <object class="GtkShortcutsShortcut">
                 <property name="accelerator">&lt;primary&gt;Delete</property>
-                <property name="title" translatable="yes">Remove slot/column</property>
+                <property name="title" translatable="yes">Remove a place or column</property>
               </object>
             </child>
             <child>
               <object class="GtkShortcutsShortcut">
                 <property name="accelerator">&lt;primary&gt;&lt;shift&gt;Insert</property>
-                <property name="title" translatable="yes">Add row</property>
+                <property name="title" translatable="yes">Add a row</property>
               </object>
             </child>
             <child>
               <object class="GtkShortcutsShortcut">
                 <property name="accelerator">&lt;primary&gt;&lt;shift&gt;Delete</property>
-                <property name="title" translatable="yes">Remove row</property>
+                <property name="title" translatable="yes">Remove a row</property>
               </object>
             </child>
           </object>

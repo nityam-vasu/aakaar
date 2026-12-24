@@ -33,6 +33,7 @@ from .cmb_tutor import CmbTutor, CmbTutorState
 from .cmb_agent_dialog import CmbAgentDialog
 from .cmb_error_dialog import CmbErrorDialog, get_error_text
 from .cmb_np_dialog import CmbNewProjectDialog
+from .cmb_starters import DEMO, fill_screen
 from .cmb_workbench import CmbWorkbench
 from . import cmb_tutorial
 
@@ -59,7 +60,8 @@ from aakaar.app import (
 )
 
 from aakaar.cmb_blueprint import CmbBlueprintError
-from aakaar.cmb_plain_names import get_object_name, get_type_name
+from aakaar.cmb_placement import history_group
+from aakaar.cmb_plain_names import get_new_file_name, get_object_name, get_type_name
 
 logger = getLogger(__name__)
 
@@ -489,7 +491,7 @@ class CmbWindow(Adw.ApplicationWindow):
 
     @Gtk.Template.Callback("on_type_chooser_chooser_popup")
     def __on_type_chooser_chooser_popup(self, chooser, popup):
-        self._show_message(_("Hold <alt> to create object in place"))
+        self._show_message(_("Hold Alt to choose the place"))
 
     @Gtk.Template.Callback("on_type_chooser_chooser_popdown")
     def __on_type_chooser_chooser_popdown(self, chooser, popup):
@@ -555,8 +557,10 @@ class CmbWindow(Adw.ApplicationWindow):
     def __update_action_undo_redo(self):
         if self.__is_project_visible():
             undo_msg, redo_msg = self.project.get_undo_redo_msg()
-            self.undo_button.set_tooltip_markup(f"Undo: {undo_msg}" if undo_msg is not None else None)
-            self.redo_button.set_tooltip_markup(f"Redo: {redo_msg}" if redo_msg is not None else None)
+            undo_text = _("Undo: {action}").format(action=undo_msg) if undo_msg is not None else None
+            redo_text = _("Redo: {action}").format(action=redo_msg) if redo_msg is not None else None
+            self.undo_button.set_tooltip_markup(undo_text)
+            self.redo_button.set_tooltip_markup(redo_text)
 
             history_index = self.project.history_index
             history_index_max = self.project.history_index_max
@@ -642,6 +646,8 @@ class CmbWindow(Adw.ApplicationWindow):
         elif isinstance(obj, CmbCSS):
             self.current_file_object = None
             self.css_editor.object = obj
+            if self.workbench:
+                self.workspace_stack.set_visible_child_name("ui")
             self.editor_stack.set_visible_child_name("css")
             obj = None
         elif isinstance(obj, CmbGResource):
@@ -880,7 +886,7 @@ class CmbWindow(Adw.ApplicationWindow):
                     list = [_("    • {message}").format(message=message) for message in msg]
 
                     # Translators: This will be the heading of a list of unsupported features
-                    first_msg = _("Aakaar encounter the following issues:")
+                    first_msg = _("Some things in the file are not supported:")
 
                     # Translators: this is the last message after the list of unsupported features
                     last_msg = _("Your file will be saved as '{name}.cmb.ui' to avoid data loss.").format(name=name)
@@ -893,7 +899,7 @@ class CmbWindow(Adw.ApplicationWindow):
                 else:
                     unsupported_feature = msg[0]
                     text = _(
-                        "Aakaar encounter {unsupported_feature}\n"
+                        "Aakaar found {unsupported_feature}\n"
                         "Your file will be saved as '{name}.cmb.ui' to avoid data loss."
                     ).format(unsupported_feature=unsupported_feature, name=name)
 
@@ -922,12 +928,12 @@ class CmbWindow(Adw.ApplicationWindow):
         dialog = Gtk.MessageDialog(
             transient_for=self,
             message_type=Gtk.MessageType.QUESTION,
-            text=_("Which is the target Gtk version of {filename}?").format(filename=basename),
+            text=_("Is {filename} for GTK 3 or GTK 4?").format(filename=basename),
             modal=True,
         )
 
-        dialog.add_button("Gtk 3", 3)
-        dialog.add_button("Gtk 4", 4)
+        dialog.add_button("GTK 3", 3)
+        dialog.add_button("GTK 4", 4)
         dialog.set_default_response(4)
 
         def on_ask_gtk_version_response(d, r):
@@ -938,17 +944,32 @@ class CmbWindow(Adw.ApplicationWindow):
         dialog.connect("response", on_ask_gtk_version_response)
         dialog.present()
 
-    def create_project(self, target_tk, filename, uipath):
+    def create_project(self, target_tk, filename, uipath, starter="blank"):
         if self.project:
             return
 
-        self.project = CmbProject(filename=filename, target_tk=target_tk)
-        self.__last_saved_index = self.project.history_index
-        self.__last_saved_index_version = self.project.history_index_version
+        project = CmbProject(filename=filename, target_tk=target_tk)
+        # Not saved yet
+        self.__last_saved_index = project.history_index
+        self.__last_saved_index_version = project.history_index_version
 
         # Create UI and select it
-        ui = self.project.add_ui(uipath)
-        self.project.set_selection([ui])
+        ui = project.add_ui(uipath)
+        if starter != "blank":
+            fill_screen(ui, starter)
+            # Nobody wants to go back to an empty screen, or to half of it
+            project.clear_history()
+            self.__last_saved_index = -1
+
+        if starter == DEMO:
+            # Closing it without changes should not ask anything
+            ui.filename = "notes.ui"
+            project.clear_history()
+            self.__last_saved_index = project.history_index
+            self.__last_saved_index_version = project.history_index_version
+
+        self.project = project
+        project.set_selection([ui])
 
         self.__set_page("workspace")
         self.__update_actions()
@@ -1004,17 +1025,41 @@ class CmbWindow(Adw.ApplicationWindow):
         dialog.open(self, None, dialog_callback)
 
     def _on_create_new_activate(self, action, data):
+        self.new_project()
+
+    def open_demo(self):
+        self.props.application.activate_action("new", GLib.Variant("(ssss)", ("gtk-4.0", "", "", DEMO)))
+
+    def import_screen(self):
+        """Start a project from a screen made somewhere else"""
+
+        def dialog_callback(dialog, res):
+            try:
+                file = dialog.open_finish(res)
+            except Exception as e:
+                # Closed without choosing one
+                logger.debug(e)
+                return
+            self.__app_activate_open(file.get_path())
+
+        file_filter = Gtk.FileFilter(name=_("Screens (.ui, .glade)"), patterns=["*.ui", "*.glade"])
+        dialog = self.__file_open_dialog_new(_("Choose a screen"), filter_obj=file_filter, accept_label=_("Import"))
+        dialog.open(self, None, dialog_callback)
+
+    def new_project(self, starter=None):
         self.new_project_dialog = CmbNewProjectDialog()
+        if starter:
+            self.new_project_dialog.starter = starter
         self.new_project_dialog.connect("create-new-project", self.__on_create_new_project)
         self.new_project_dialog.present(self)
 
-    def __on_create_new_project(self, dialog, target_tk, filename, uipath):
+    def __on_create_new_project(self, dialog, target_tk, filename, uipath, starter):
         # Close dialog
         self.new_project_dialog.close()
         self.new_project_dialog = None
 
         # Emit application new action
-        self.props.application.activate_action("new", GLib.Variant("(sss)", (target_tk, filename, uipath)))
+        self.props.application.activate_action("new", GLib.Variant("(ssss)", (target_tk, filename, uipath, starter)))
 
         # Switch to workspace page if project was created
         self.__set_page("workspace" if self.project else "aakaar")
@@ -1050,6 +1095,16 @@ class CmbWindow(Adw.ApplicationWindow):
     def _on_save_activate(self, action, data):
         self.save_project()
 
+    def __get_files_to_replace(self, filename):
+        """The files of the project go next to it, somebody else could be using the names there"""
+        project, dirname = self.project, os.path.dirname(filename)
+        if project.filename and os.path.dirname(project.filename) == dirname:
+            return []
+
+        names = [ui.filename for ui in project.get_ui_list()] + [css.filename for css in project.get_css_providers()]
+        names += [row[0] for row in project.db.execute("SELECT gresources_filename FROM gresource;")]
+        return [name for name in names if name and not os.path.isabs(name) and os.path.exists(os.path.join(dirname, name))]
+
     def __save_dialog_callback(self, dialog, res):
         filename = None
         try:
@@ -1065,8 +1120,19 @@ class CmbWindow(Adw.ApplicationWindow):
             if self.__check_if_filename_is_in_portal(filename):
                 raise Exception(self.__portal_access_msg)
 
-            self.project.filename = filename
-            self.__save()
+            def save():
+                self.project.filename = filename
+                self.__save()
+
+            if existing := self.__get_files_to_replace(filename):
+                self.__ask(
+                    _("Replace files in the folder?"),
+                    _("It already has {names}. Saving here replaces what is in them.").format(names=", ".join(existing)),
+                    _("Replace"),
+                    save,
+                )
+            else:
+                save()
         except Exception as e:
             filename = os.path.basename(filename) if filename else filename
             logger.warning(f"Error saving {filename}", exc_info=True)
@@ -1079,18 +1145,29 @@ class CmbWindow(Adw.ApplicationWindow):
         dialog = self.__file_open_dialog_new(_("Choose a new file to save the project"))
         dialog.save(self, None, self.__save_dialog_callback)
 
+    def __add_file(self, title, add, field, name, extension):
+        """Without a name it would be kept in the project file only, where no application finds it"""
+        if self.workbench is None:
+            return add()
+
+        with history_group(self.project, title):
+            filename = get_new_file_name(self.project, name, extension)
+            item = add()
+            setattr(item, field, filename)
+        return item
+
     def _on_add_ui_activate(self, action, data):
         if self.project is None:
             return
 
-        ui = self.project.add_ui()
+        ui = self.__add_file(_("Add a screen"), self.project.add_ui, "filename", "screen", ".ui")
         self.project.set_selection([ui])
 
     def _on_add_css_activate(self, action, data):
         if self.project is None:
             return
 
-        css = self.project.add_css()
+        css = self.__add_file(_("Add styles"), self.project.add_css, "filename", "style", ".css")
         self.project.set_selection([css])
 
     def __remove_object_with_confirmation(self, obj):
@@ -1099,7 +1176,8 @@ class CmbWindow(Adw.ApplicationWindow):
             modal=True,
             message_type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.YES_NO,
-            text=_("Do you really want to remove {name}?").format(name=obj.display_name),
+            text=_("Remove {name} from the project?").format(name=obj.display_name),
+            secondary_text=_("The file stays in its folder."),
             use_markup=True,
         )
 
@@ -1205,7 +1283,7 @@ class CmbWindow(Adw.ApplicationWindow):
             list = [_("    • {message}").format(message=message) for message in msg]
 
             # Translators: This will be the heading of a list of unsupported features
-            first_msg = _("Aakaar encounter the following issues:")
+            first_msg = _("Some things in the file are not supported:")
 
             # Translators: this is the last message after the list of unsupported features
             last_msg = _("Your file will be saved as '{name}.cmb.ui' to avoid data loss.").format(name=name)
@@ -1214,7 +1292,7 @@ class CmbWindow(Adw.ApplicationWindow):
         else:
             unsupported_feature = msg[0]
             text = _(
-                "Aakaar encounter {unsupported_feature}\nYour file will be saved as '{name}.cmb.ui' to avoid data loss."
+                "Aakaar found {unsupported_feature}\nYour file will be saved as '{name}.cmb.ui' to avoid data loss."
             ).format(unsupported_feature=unsupported_feature, name=name)
 
         self.present_message_to_user(
@@ -1228,10 +1306,25 @@ class CmbWindow(Adw.ApplicationWindow):
 
         if content_type in ["application/x-gtk-builder", "application/x-glade", "text/x-blueprint"]:
             return self.import_ui(path, autoselect=autoselect, present_errors=present_errors)
-        elif content_type == "text/css":
-            self.project.add_css(path)
-        elif content_type == "application/xml" and path.endswith("gresource.xml"):
-            self.project.import_gresource(path)
+
+        title = _("Error importing {filename}").format(filename=os.path.basename(path))
+        try:
+            if content_type == "text/css":
+                fullpath, relpath = self.project.get_abs_path(path)
+                item = next((css for css in self.project.get_css_providers() if css.filename == relpath), None)
+                item = item or self.project.add_css(path)
+            elif path.endswith("gresource.xml"):
+                item = self.project.import_gresource(path)
+            else:
+                raise Exception(_("Only screens (.ui), styles (.css) and resource bundles (.gresource.xml) can be imported."))
+        except Exception as e:
+            logger.warning(f"Error importing {path}", exc_info=True)
+            if present_errors:
+                self.present_error_to_user(title, e)
+            return (title, str(e))
+
+        if autoselect and item:
+            self.project.set_selection([item])
 
         return (None, None)
 
@@ -1241,10 +1334,14 @@ class CmbWindow(Adw.ApplicationWindow):
 
         def dialog_callback(dialog, res):
             try:
-                for file in dialog.open_multiple_finish(res):
-                    self.import_file(file.get_path())
+                files = dialog.open_multiple_finish(res)
             except Exception as e:
-                logger.warning(f"Error {e}")
+                # Closed without choosing one
+                logger.debug(e)
+                return
+
+            for file in files:
+                self.import_file(file.get_path())
 
         if self.project.target_tk == "gtk-4.0":
             import_filters = self.gtk4_import_filters
@@ -1259,86 +1356,92 @@ class CmbWindow(Adw.ApplicationWindow):
         )
         dialog.open_multiple(self, None, dialog_callback)
 
+    def __progress_dialog_new(self):
+        dialog = Gtk.Window(title=_("Importing folder"), transient_for=self, default_width=640, modal=True)
+        progressbar = Gtk.ProgressBar(
+            text=_("Looking for files"),
+            ellipsize=Pango.EllipsizeMode.START,
+            show_text=True,
+            vexpand=True,
+            margin_top=32,
+            margin_bottom=32,
+            margin_start=16,
+            margin_end=16,
+        )
+        dialog.set_child(progressbar)
+        dialog.present()
+
+        return dialog, progressbar
+
+    def import_folder(self, dirpath):
+        """Import every screen, styles and resource bundle in dirpath"""
+        main_loop = GLib.MainContext.default()
+        project = self.project
+        name = os.path.basename(dirpath)
+        errors = []
+
+        def iterate():
+            while main_loop.pending():
+                main_loop.iteration(False)
+
+        def pulse():
+            progressbar.pulse()
+            iterate()
+
+        progress, progressbar = self.__progress_dialog_new()
+        try:
+            files = project._list_supported_files(dirpath, pulse)
+
+            if files:
+                with history_group(project, _("Import {n} files from {name}").format(n=len(files), name=name)):
+                    for i, path in enumerate(files):
+                        progressbar.set_text(os.path.relpath(path, dirpath))
+                        progressbar.set_fraction(i / len(files))
+                        iterate()
+                        error, details = self.import_file(path, autoselect=False, present_errors=False) or (None, None)
+                        if error:
+                            errors.append(f"{error}\n{details}")
+        except Exception as e:
+            logger.warning(f"Error importing {dirpath}", exc_info=True)
+            self.present_error_to_user(_("Error importing {name}").format(name=name), e)
+            return
+        finally:
+            progress.close()
+
+        if errors:
+            self.present_message_to_user(
+                _("Some files of {name} could not be imported completely").format(name=name),
+                secondary_text=_("{errors} of {n} files had problems.").format(errors=len(errors), n=len(files)),
+                details=errors,
+            )
+            return
+
+        if files:
+            message = ngettext("{n} file imported", "{n} files imported", len(files)).format(n=len(files))
+        else:
+            message = _("There are no screens, styles or resource bundles in the folder")
+
+        if self.workbench:
+            self.workbench.show_toast(message)
+        else:
+            self._show_message(message)
+
     def _on_import_directory_activate(self, action, data):
         if self.project is None:
             return
 
-        def progress_dialog_new():
-            dialog = Gtk.Window(
-                title="Importing directory",
-                transient_for=self,
-                default_width=640,
-                modal=True
-            )
-            progressbar = Gtk.ProgressBar(
-                text=_("Loading directory contents"),
-                ellipsize=Pango.EllipsizeMode.START,
-                show_text=True,
-                vexpand=True,
-                margin_top=32,
-                margin_bottom=32,
-                margin_start=16,
-                margin_end=16,
-            )
-            dialog.set_child(progressbar)
-            dialog.present()
-
-            return dialog, progressbar
-
         def dialog_callback(dialog, res):
-            main_loop = GLib.MainContext.default()
-
             try:
-                dir = dialog.select_folder_finish(res)
-                dirpath = dir.get_path()
-
-                progress, progressbar = progress_dialog_new()
-
-                def pulse():
-                    progressbar.pulse()
-                    while main_loop.pending():
-                        main_loop.iteration(False)
-
-                files = self.project._list_supported_files(dirpath, pulse)
-                n_files = len(files)
-
-                self.project.history_push(_('Import {n} directory "{dirpath}"').format(dirpath=dirpath, n=n_files))
-
-                basedir = self.project.dirname + "/"
-
-                errors = []
-
-                for i, path in enumerate(files):
-                    progressbar.set_text(path.removeprefix(basedir))
-                    progressbar.set_fraction(i/n_files)
-                    error, error_details = self.import_file(path, autoselect=False, present_errors=False)
-
-                    if error:
-                        errors.append(f"\n<b>{error}</b>\n{error_details}")
-
-                    while main_loop.pending():
-                        main_loop.iteration(False)
-
-                self.project.history_pop()
-
-                if errors:
-                    text = _("{errors} files out of {n} had errors while loading").format(errors=len(errors), n=n_files)
-                    self.present_message_to_user(
-                        _("Error importing directory {basename}").format(basename=os.path.basename(dirpath)),
-                        secondary_text=text,
-                        details=errors
-                    )
-                else:
-                    self._show_message(_("Imported {n} files").format(n=n_files))
-
-                progress.close()
-
+                dirpath = dialog.select_folder_finish(res).get_path()
             except Exception as e:
-                logger.warning(f"Error {e}")
+                # Closed without choosing one
+                logger.debug(e)
+                return
+            self.import_folder(dirpath)
 
         dialog = self.__file_open_dialog_new(
-            _("Choose directory to import"),
-            accept_label=_("Import directory"),
+            _("Choose a folder to import"),
+            accept_label=_("Import folder"),
             use_project_dir=True
         )
         dialog.select_folder(self, None, dialog_callback)
@@ -1347,7 +1450,14 @@ class CmbWindow(Adw.ApplicationWindow):
         if self.project is None:
             return
 
-        gresource = self.project.add_gresource("gresources")
+        def add():
+            bundle = self.project.add_gresource("gresources")
+            if self.workbench:
+                self.workbench.bundle_editor.object = bundle
+                self.workbench.bundle_editor.add_group()
+            return bundle
+
+        gresource = self.__add_file(_("Add a resource bundle"), add, "gresources_filename", "app", ".gresource.xml")
         self.project.set_selection([gresource])
 
     def __on_code_changed_notify(self, obj, pspec):
@@ -1366,7 +1476,7 @@ class CmbWindow(Adw.ApplicationWindow):
         except CmbBlueprintError as e:
             self.present_message_to_user(
                 _("Error saving project"),
-                secondary_text=ngettext("blueprintcompiler encounter the following error:", "blueprintcompiler encounter the following errors:", len(e.errors)),
+                secondary_text=ngettext("blueprintcompiler found the following error:", "blueprintcompiler found the following errors:", len(e.errors)),
                 details=[str(e)]
             )
         except Exception as e:
@@ -1656,6 +1766,7 @@ class CmbWindow(Adw.ApplicationWindow):
         mime_types = constants.PROJECT_MIME_TYPES
 
         self.recent_menu.remove_all()
+        projects = []
 
         for recent in self.__recent_manager.get_items():
             if recent.get_mime_type() not in mime_types:
@@ -1670,6 +1781,10 @@ class CmbWindow(Adw.ApplicationWindow):
             item.set_label(recent.get_display_name().replace("_", "__"))
             item.set_action_and_target_value("win.open_recent", GLib.Variant("s", filename))
             self.recent_menu.append_item(item)
+            projects.append((filename, recent.get_modified()))
+
+        if self.workbench:
+            self.workbench.start_page.set_recent(projects[:5])
 
         # set menu if there is anything
         self.open_button.props.menu_model = self.recent_menu if self.recent_menu.get_n_items() else None

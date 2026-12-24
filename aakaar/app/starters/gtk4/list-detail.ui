@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <object class="GtkWindow" id="window">
+    <property name="default-height">480</property>
+    <property name="default-width">720</property>
+    <property name="title" translatable="yes">My list</property>
+    <child>
+      <object class="GtkPaned" id="split_view">
+        <property name="position">220</property>
+        <property name="resize-start-child">False</property>
+        <property name="shrink-end-child">False</property>
+        <property name="shrink-start-child">False</property>
+        <property name="start-child">
+          <object class="GtkBox" id="side">
+            <property name="margin-bottom">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-start">12</property>
+            <property name="margin-top">12</property>
+            <property name="orientation">vertical</property>
+            <property name="spacing">12</property>
+            <child>
+              <object class="GtkSearchEntry" id="search">
+                <property name="placeholder-text" translatable="yes">Search</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkListBox" id="list">
+                <property name="vexpand">True</property>
+                <child>
+                  <object class="GtkLabel" id="first_item">
+                    <property name="label" translatable="yes">First item</property>
+                    <property name="margin-bottom">6</property>
+                    <property name="margin-top">6</property>
+                    <property name="xalign">0.0</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="second_item">
+                    <property name="label" translatable="yes">Second item</property>
+                    <property name="margin-bottom">6</property>
+                    <property name="margin-top">6</property>
+                    <property name="xalign">0.0</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="third_item">
+                    <property name="label" translatable="yes">Third item</property>
+                    <property name="margin-bottom">6</property>
+                    <property name="margin-top">6</property>
+                    <property name="xalign">0.0</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+        <property name="end-child">
+          <object class="GtkBox" id="detail">
+            <property name="margin-bottom">24</property>
+            <property name="margin-end">24</property>
+            <property name="margin-start">24</property>
+            <property name="margin-top">24</property>
+            <property name="orientation">vertical</property>
+            <property name="spacing">12</property>
+            <child>
+              <object class="GtkLabel" id="detail_title">
+                <property name="label" translatable="yes">First item</property>
+                <property name="xalign">0.0</property>
+                <style>
+                  <class name="title-2"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="detail_text">
+                <property name="label" translatable="yes">What is chosen in the list is shown here.</property>
+                <property name="wrap">True</property>
+                <property name="xalign">0.0</property>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </child>
+  </object>
+</interface>

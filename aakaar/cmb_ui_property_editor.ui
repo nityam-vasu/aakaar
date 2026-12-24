@@ -201,8 +201,8 @@
         <property name="halign">start</property>
         <property name="model">
           <object class="GtkStringList">
-            <property name="strings">Gtk Builder
-Blueprint</property>
+            <property name="strings">GTK Builder (.ui)
+Blueprint (.blp)</property>
           </object>
         </property>
         <layout>

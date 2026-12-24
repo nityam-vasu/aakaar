@@ -27,6 +27,7 @@ import os
 
 from gi.repository import Gtk, Adw, GObject, GLib
 from aakaar import getLogger, _, utils
+from .cmb_starters import get_starters
 
 logger = getLogger(__name__)
 
@@ -35,13 +36,15 @@ logger = getLogger(__name__)
 class CmbNewProjectDialog(Adw.Dialog):
     __gtype_name__ = "CmbNewProjectDialog"
     __gsignals__ = {
-        "create-new-project": (GObject.SignalFlags.ACTION, None, (str, str, str))
+        "create-new-project": (GObject.SignalFlags.ACTION, None, (str, str, str, str))
     }
 
     name_entry = Gtk.Template.Child()
     ui_filename_entry = Gtk.Template.Child()
     location_row = Gtk.Template.Child()
     toolkit_chooser = Gtk.Template.Child()
+    starter_row = Gtk.Template.Child()
+    problem_label = Gtk.Template.Child()
     create_button = Gtk.Template.Child()
 
     def __init__(self, **kwargs):
@@ -51,6 +54,23 @@ class CmbNewProjectDialog(Adw.Dialog):
         projects = os.path.join(home, "Projects")
         self.location = projects if os.path.isdir(projects) else home
 
+        self.__starters = get_starters()
+        self.starter_row.props.model = Gtk.StringList.new([starter.name for starter in self.__starters])
+        self.starter_row.connect("notify::selected", lambda o, p: self.__update_starter())
+        self.__update_starter()
+
+    @GObject.Property(type=str)
+    def starter(self):
+        """Id of the template to start from"""
+        return self.__starters[self.starter_row.props.selected].id
+
+    @starter.setter
+    def _set_starter(self, starter_id):
+        self.starter_row.props.selected = [starter.id for starter in self.__starters].index(starter_id)
+
+    def __update_starter(self):
+        self.starter_row.props.subtitle = self.__starters[self.starter_row.props.selected].description
+
     @GObject.Property(type=str)
     def location(self):
         return self.__location
@@ -59,38 +79,57 @@ class CmbNewProjectDialog(Adw.Dialog):
     def location(self, location):
         self.__location = location
         self.location_row.props.subtitle = utils.friendly_homedir(location)
+        self.__update_problem()
+
+    def __get_paths(self):
+        """Project and screen files"""
+        name = os.path.splitext(self.name_entry.props.text.strip())[0]
+        uiname = self.ui_filename_entry.props.text.strip() or name + ".ui"
+        return os.path.join(self.location, name + ".cmb"), os.path.join(self.location, uiname)
+
+    def __get_problem(self):
+        """The entry with something wrong and what to do about it"""
+        name = self.name_entry.props.text.strip()
+        filename, uipath = self.__get_paths()
+
+        if "/" in name:
+            return self.name_entry, _("The name can not have a slash.")
+        elif os.path.exists(filename):
+            return self.name_entry, _("There is a project with this name in the folder. Try another name.")
+        elif os.path.exists(uipath):
+            return self.ui_filename_entry, _("There is a file with this name in the folder. Try another name.")
+
+        return None, None
+
+    def __update_problem(self):
+        named = bool(self.name_entry.props.text.strip())
+        entry, problem = self.__get_problem() if named else (None, None)
+
+        for row in (self.name_entry, self.ui_filename_entry):
+            row.remove_css_class("error")
+        if entry:
+            entry.add_css_class("error")
+
+        self.problem_label.props.label = problem or ""
+        self.problem_label.props.visible = problem is not None
+        self.create_button.set_sensitive(named and problem is None)
 
     @Gtk.Template.Callback("on_name_entry_changed")
     def __on_name_entry_changed(self, entry):
-        name = entry.get_text()
-        sensitive = len(name) > 0
-        filename = ""
+        name = os.path.splitext(entry.get_text().strip())[0]
 
-        if sensitive:
-            name, ext = os.path.splitext(name)
-            filename = os.path.join(self.location, name + ".cmb")
+        self.ui_filename_entry.set_text(name + ".ui" if name else "")
+        self.ui_filename_entry.set_sensitive(bool(name))
+        self.__update_problem()
 
-            if os.path.exists(filename):
-                error_msg = _("File name already exists, choose a different name.")
-                self.name_entry.props.tooltip_text = error_msg
-                self.create_button.props.tooltip_text = error_msg
+    @Gtk.Template.Callback("on_ui_filename_entry_changed")
+    def __on_ui_filename_entry_changed(self, entry):
+        self.__update_problem()
 
-                self.name_entry.add_css_class("warning")
-
-                self.create_button.set_sensitive(False)
-            else:
-                self.name_entry.remove_css_class("warning")
-                self.name_entry.props.tooltip_text = None
-                self.create_button.props.tooltip_text = None
-                self.create_button.set_sensitive(True)
-
-            self.ui_filename_entry.set_text(name + ".ui")
-        else:
-            self.name_entry.add_css_class("warning")
-            self.ui_filename_entry.set_text("")
-
-        self.location_row.set_sensitive(sensitive)
-        self.ui_filename_entry.set_sensitive(sensitive)
+    @Gtk.Template.Callback("on_entry_activated")
+    def __on_entry_activated(self, entry):
+        if self.create_button.get_sensitive():
+            self.create_button.emit("clicked")
 
     @Gtk.Template.Callback("on_location_button_clicked")
     def __on_location_button_clicked(self, button):
@@ -98,31 +137,18 @@ class CmbNewProjectDialog(Adw.Dialog):
             try:
                 self.location = dialog.select_folder_finish(res).get_path()
             except Exception as e:
-                logger.warning(f"Error {e}")
+                # Closed without choosing one
+                logger.debug(e)
 
-        dialog = Gtk.FileDialog(title=_("Select project location"), modal=True)
+        dialog = Gtk.FileDialog(title=_("Choose a folder for the project"), modal=True)
         dialog.select_folder(self.props.root, None, dialog_callback)
 
     @Gtk.Template.Callback("on_create_button_clicked")
     def __on_create_button_clicked(self, button):
-        name = self.name_entry.props.text
-        uiname = self.ui_filename_entry.props.text
-        filename = ""
-        uipath = ""
-        target_tk = self.toolkit_chooser.props.active_name
+        # Somebody could have made the files in the meantime
+        self.__update_problem()
+        if not self.create_button.get_sensitive():
+            return
 
-        if len(name):
-            name, ext = os.path.splitext(name)
-            filename = os.path.join(self.location, name + ".cmb")
-
-            if len(uiname) == 0:
-                uiname = self.name_entry.props.text + ".ui"
-
-            if os.path.exists(filename):
-                self.name_entry.props.title = _("File name already exists, choose a different name.")
-                self.set_focus(self.name_entry)
-                return
-
-            uipath = os.path.join(self.location, uiname)
-
-        self.emit("create-new-project", target_tk, filename, uipath)
+        filename, uipath = self.__get_paths()
+        self.emit("create-new-project", self.toolkit_chooser.props.active_name, filename, uipath, self.starter)

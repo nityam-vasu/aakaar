@@ -7,6 +7,7 @@ pytests = [
     ['test_code_edit.py', 120],
     ['test_elements.py', 30],
     ['test_links.py', 60],
+    ['test_start.py', 120],
     ['test_cmb_quit.py', 30],
     ['test_import_export.py', 30],
     ['test_merengue_xml.py', 30],

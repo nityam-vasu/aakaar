@@ -9,35 +9,35 @@
   <menu id="main_menu">
     <item>
       <attribute name="action">win.create_new</attribute>
-      <attribute name="label" translatable="yes">New Project</attribute>
+      <attribute name="label" translatable="yes">New project</attribute>
     </item>
     <section>
       <submenu>
         <attribute name="label" translatable="yes">Add file</attribute>
         <item>
           <attribute name="action">win.add_ui</attribute>
-          <attribute name="label" translatable="yes">Add UI</attribute>
+          <attribute name="label" translatable="yes">Screen</attribute>
         </item>
         <item>
           <attribute name="action">win.add_css</attribute>
-          <attribute name="label" translatable="yes">Add CSS</attribute>
+          <attribute name="label" translatable="yes">Styles</attribute>
         </item>
         <item>
           <attribute name="action">win.add_gresource</attribute>
-          <attribute name="label" translatable="yes">Add GResource</attribute>
+          <attribute name="label" translatable="yes">Resource bundle</attribute>
         </item>
       </submenu>
       <item>
         <attribute name="action">win.import</attribute>
-        <attribute name="label" translatable="yes">Import file</attribute>
+        <attribute name="label" translatable="yes">Import file…</attribute>
       </item>
       <item>
         <attribute name="action">win.import_directory</attribute>
-        <attribute name="label" translatable="yes">Import directory</attribute>
+        <attribute name="label" translatable="yes">Import folder…</attribute>
       </item>
       <item>
         <attribute name="action">win.settings</attribute>
-        <attribute name="label" translatable="yes">Settings</attribute>
+        <attribute name="label" translatable="yes">Project settings</attribute>
       </item>
     </section>
     <section>
@@ -47,17 +47,18 @@
       </item>
       <item>
         <attribute name="action">win.save_as</attribute>
-        <attribute name="label" translatable="yes">Save As</attribute>
+        <attribute name="label" translatable="yes">Save as…</attribute>
       </item>
       <item>
         <attribute name="action">win.close</attribute>
-        <attribute name="label" translatable="yes">Close Project</attribute>
+        <attribute name="label" translatable="yes">Close project</attribute>
       </item>
     </section>
     <section>
       <item>
         <attribute name="action">win.intro</attribute>
-        <attribute name="label" translatable="yes">Interactive intro</attribute>
+        <attribute name="hidden-when">action-disabled</attribute>
+        <attribute name="label" translatable="yes">Tour of the window</attribute>
       </item>
       <item>
         <attribute name="action">win.contact</attribute>
@@ -67,11 +68,15 @@
     <section>
       <item>
         <attribute name="action">win.agent_connection</attribute>
-        <attribute name="label" translatable="yes">Agent Connection</attribute>
+        <attribute name="label" translatable="yes">Agent connection</attribute>
       </item>
       <item>
         <attribute name="action">win.show-help-overlay</attribute>
-        <attribute name="label" translatable="yes">Keyboard Shortcuts</attribute>
+        <attribute name="label" translatable="yes">Keyboard shortcuts</attribute>
+      </item>
+      <item>
+        <attribute name="action">app.guide</attribute>
+        <attribute name="label" translatable="yes">New to GTK?</attribute>
       </item>
       <item>
         <attribute name="action">app.help</attribute>
@@ -107,7 +112,7 @@
             <child>
               <object class="AdwSplitButton" id="open_button">
                 <property name="action-name">win.open</property>
-                <property name="dropdown-tooltip" translatable="yes">Recent Projects</property>
+                <property name="dropdown-tooltip" translatable="yes">Recent projects</property>
                 <property name="label" translatable="yes">_Open</property>
                 <property name="menu-model">recent_menu</property>
                 <property name="use-underline">True</property>
@@ -169,7 +174,7 @@
               <object class="GtkButton" id="add_button">
                 <property name="action-name">win.add_ui</property>
                 <property name="has-frame">False</property>
-                <property name="tooltip-text" translatable="yes">Add new UI to project</property>
+                <property name="tooltip-text" translatable="yes">Add a screen</property>
                 <child>
                   <object class="GtkImage">
                     <property name="icon-name">list-add-symbolic</property>

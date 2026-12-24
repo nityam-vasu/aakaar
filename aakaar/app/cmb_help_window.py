@@ -36,6 +36,8 @@ class CmbHelpWindow(Adw.ApplicationWindow):
 
     source_style = GObject.Property(type=GtkSource.StyleScheme, flags=GObject.ParamFlags.READWRITE)
 
+    content_stack = Gtk.Template.Child()
+
     resource = None
 
     def __init__(self, **kwargs):
@@ -59,6 +61,9 @@ class CmbHelpWindow(Adw.ApplicationWindow):
         if cls.resource is None:
             cls.resource = Gio.Resource.load(os.path.join(config.pkgdatadir, "help.gresource"))
             cls.resource._register()
+
+    def show_page(self, name):
+        self.content_stack.set_visible_child_name(name)
 
     @Gtk.Template.Callback("on_close_request")
     def __on_close_request(self, win):

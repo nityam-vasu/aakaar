@@ -96,20 +96,20 @@ class CmbFileStatusBar(Gtk.Box):
     def __on_file_status_notify(self, obj, pspec):
         if obj.file_status == FileStatus.CHANGED:
             self.label.props.label = _(
-                "<b>File Has Changed on Disk</b>\n<small>The file has been modified by another application.</small>"
+                "<b>The file has changed</b>\n<small>Another application saved it.</small>"
             )
-            self.button.props.label = _("Discard Changes and Reload")
+            self.button.props.label = _("Discard my changes and reload")
         elif obj.file_status == FileStatus.NOT_FOUND:
-            self.label.props.label = _("<b>File Not Found</b>\n<small>The file does not exists.</small>")
-            self.button.props.label = _("Remove")
+            self.label.props.label = _("<b>The file is missing</b>\n<small>Put it back, or remove it from the project.</small>")
+            self.button.props.label = _("Remove from project")
         elif obj.file_status == FileStatus.DELETED:
-            self.label.props.label = _("<b>File Deleted</b>\n<small>The file has been deleted by another application.</small>")
-            self.button.props.label = _("Remove")
+            self.label.props.label = _("<b>The file was deleted</b>\n<small>Put it back, or remove it from the project.</small>")
+            self.button.props.label = _("Remove from project")
         elif obj.file_status == FileStatus.RENAMED:
             self.label.props.label = _(
-                "<b>File Renamed</b>\n<small>The file has been renamed to {filename} by another application.</small>"
+                "<b>The file has another name</b>\n<small>It is {filename} now.</small>"
             ).format(filename=obj.new_filename)
-            self.button.props.label = _("Update")
+            self.button.props.label = _("Use the new name")
 
         self.revealer.props.reveal_child = obj.file_status
 

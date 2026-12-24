@@ -254,7 +254,7 @@ class CmbApplication(Adw.Application):
             self.open_project(filename, target_tk)
 
     def _on_new_activate(self, action, data):
-        target_tk, filename, uipath = data.unpack()
+        target_tk, filename, uipath, starter = data.unpack()
 
         # FIXME: use nullable parameter
         target_tk = target_tk if target_tk else None
@@ -266,7 +266,7 @@ class CmbApplication(Adw.Application):
         if window is None or window.project is not None:
             window = self.add_new_window()
 
-        window.create_project(target_tk, filename, uipath)
+        window.create_project(target_tk, filename, uipath, starter)
         window.present()
 
     def _on_help_activate(self, action, data):
@@ -274,6 +274,10 @@ class CmbApplication(Adw.Application):
             self.__help_window = CmbHelpWindow(application=self)
 
         self.__help_window.present()
+
+    def _on_guide_activate(self, action, data):
+        self._on_help_activate(action, data)
+        self.__help_window.show_page("start")
 
     # GApplication interface
     def do_open(self, files, nfiles, hint):
@@ -292,8 +296,9 @@ class CmbApplication(Adw.Application):
         for action, accelerators, parameter_type in [
             ("quit", ["<Primary>q"], None),
             ("open", None, "(ss)"),
-            ("new", None, "(sss)"),
+            ("new", None, "(ssss)"),
             ("help", ["F1"], None),
+            ("guide", None, None),
         ]:
             gaction = Gio.SimpleAction.new(action, GLib.VariantType.new(parameter_type) if parameter_type else None)
             gaction.connect("activate", getattr(self, f"_on_{action}_activate"))

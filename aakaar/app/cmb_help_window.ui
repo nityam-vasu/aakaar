@@ -27,6 +27,163 @@
                       <object class="GtkScrolledWindow">
                         <child>
                           <object class="AdwClamp">
+                            <property name="maximum-size">800</property>
+                            <child>
+                              <object class="GtkBox">
+                                <property name="orientation">vertical</property>
+                                <property name="valign">start</property>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="can-focus">False</property>
+                                    <property name="halign">start</property>
+                                    <property name="label" translatable="yes">New to GTK?</property>
+                                    <property name="selectable">True</property>
+                                    <style>
+                                      <class name="title-1"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="can-focus">False</property>
+                                    <property name="halign">start</property>
+                                    <property name="label" translatable="yes">What is GTK?</property>
+                                    <property name="selectable">True</property>
+                                    <style>
+                                      <class name="title-3"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="can-focus">False</property>
+                                    <property name="label" translatable="yes">• A set of ready-made parts for the windows of an application: buttons, lists, text fields.
+• Many Linux applications are made with it. They follow the light or dark style of the desktop.
+• GTK 4 is the current version. GTK 3 is for applications which already use it.
+• Your code can be in Python, C, Rust, JavaScript or Vala, among others.
+• Aakaar makes the screens. Your code says what they do.</property>
+                                    <property name="selectable">True</property>
+                                    <property name="wrap">True</property>
+                                    <property name="xalign">0.0</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="can-focus">False</property>
+                                    <property name="halign">start</property>
+                                    <property name="label" translatable="yes">The words used here</property>
+                                    <property name="selectable">True</property>
+                                    <style>
+                                      <class name="title-3"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="can-focus">False</property>
+                                    <property name="label" translatable="yes">Screen: a file with one or more windows, saved as a .ui file.
+Window: what opens on the desktop, with a title and a close button. Everything else goes in one.
+Element: anything you put in a window, such as a button or some text. GTK calls it a widget.
+Container: an element with others inside. A column puts them below each other, a row next to each other.
+Layers: the list of what is inside what.
+Action: the function of your code that runs when somebody clicks or types. GTK calls it a signal.
+Link: a button which opens a window or shows something. You can try it in the preview.</property>
+                                    <property name="selectable">True</property>
+                                    <property name="wrap">True</property>
+                                    <property name="xalign">0.0</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="can-focus">False</property>
+                                    <property name="halign">start</property>
+                                    <property name="label" translatable="yes">Your first screen</property>
+                                    <property name="selectable">True</property>
+                                    <style>
+                                      <class name="title-3"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="can-focus">False</property>
+                                    <property name="label" translatable="yes">1. Start a project and choose the App window template.
+2. Click an element on the left, such as Button. It goes next to what is selected.
+3. Click it in the window, then change its text on the right.
+4. Press the play button at the top to try it. Escape brings you back.
+5. Save. The .ui file next to your project is what your application loads.</property>
+                                    <property name="selectable">True</property>
+                                    <property name="wrap">True</property>
+                                    <property name="xalign">0.0</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="can-focus">False</property>
+                                    <property name="halign">start</property>
+                                    <property name="label" translatable="yes">Use it in your application</property>
+                                    <property name="selectable">True</property>
+                                    <style>
+                                      <class name="title-3"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="can-focus">False</property>
+                                    <property name="label" translatable="yes">Open the Actions page of a button and add an action. The name you see there is the function to write in your code. This is all it takes in Python for a window with the name in code “window”:</property>
+                                    <property name="selectable">True</property>
+                                    <property name="wrap">True</property>
+                                    <property name="xalign">0.0</property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel" id="guide_code">
+                                    <property name="can-focus">False</property>
+                                    <property name="label">import gi
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk
+
+class Functions:
+    def on_start_button_clicked(self, button):
+        print("Clicked")
+
+def on_activate(app):
+    builder = Gtk.Builder(Functions())
+    builder.add_from_file("main.ui")
+    window = builder.get_object("window")
+    window.set_application(app)
+    window.present()
+
+app = Gtk.Application(application_id="org.example.app")
+app.connect("activate", on_activate)
+app.run()</property>
+                                    <property name="selectable">True</property>
+                                    <property name="xalign">0.0</property>
+                                    <style>
+                                      <class name="code"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <style>
+                                  <class name="docs"/>
+                                </style>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
+                    <property name="name">start</property>
+                    <property name="title" translatable="yes">New to GTK?</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkStackPage">
+                    <property name="child">
+                      <object class="GtkScrolledWindow">
+                        <child>
+                          <object class="AdwClamp">
                             <property name="maximum-size">1024</property>
                             <child>
                               <object class="GtkBox">
@@ -90,11 +247,9 @@ These blocks are called widgets and you can use this application to arrange them
                                     <property name="can-focus">False</property>
                                     <property name="label" translatable="yes">Aakaar has one simple goal, spare you from writing XML UI files by hand.
 
-Which means the intended audience are developers familiar with Gtk and the GtkBuilder format.
+It is for people who write applications with GTK, and for people who want to begin.
 
-If you are not, I recommend following the excellent  &lt;a href="https://www.gtk.org/docs/getting-started/" title="https://www.gtk.org/docs/getting-started/"&gt;Gtk documentation&lt;/a&gt; and get familiar with the concepts of widgets, properties, signals and layout/container widgets like GtkBox and GtkGrid.
-
-It is also a good idea to write some simple GtkBuilder files by hand to learn the fundamentals of GtkBuilder before starting to use this application for your day to day work.</property>
+If you have not used GTK before, read “New to GTK?” first. The  &lt;a href="https://www.gtk.org/docs/getting-started/" title="https://www.gtk.org/docs/getting-started/"&gt;GTK documentation&lt;/a&gt; is the next step when you write the code of your application.</property>
                                     <property name="selectable">True</property>
                                     <property name="use-markup">True</property>
                                     <property name="wrap">True</property>

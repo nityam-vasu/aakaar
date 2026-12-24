@@ -22,7 +22,7 @@
 
 from gi.repository import GObject, Gtk
 
-from aakaar import CmbProject, _
+from aakaar import CmbProject
 from aakaar.cmb_plain_names import get_elements
 from aakaar.cmb_type_info import CmbTypeInfo
 
@@ -89,7 +89,7 @@ class CmbElementsPanel(Gtk.Box):
                 continue
 
             label = Gtk.Label(label=element.name, xalign=0, ellipsize="end")
-            row = Gtk.ListBoxRow(child=label, tooltip_text=_("Add {name} · {type}").format(name=element.name, type=type_id))
+            row = Gtk.ListBoxRow(child=label, tooltip_text=f"{element.purpose}\n{type_id}")
             row.element = element
             row.type_id = type_id
             self.listbox.append(row)

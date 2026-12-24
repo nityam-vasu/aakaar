@@ -31,12 +31,15 @@ class MrgCommand():
         if command_socket:
             self.init_connection(command_socket)
 
-    def __on_data_output(self, source, res):
+    def __on_data_output(self, source, res, cancellable):
+        # About a connection that was closed, there could be a new one already
+        if cancellable.is_cancelled():
+            return
+
         try:
             status, bytes_written = source.write_all_finish(res)
         except Exception as e:
-            if e.code != Gio.IOErrorEnum.CANCELLED:
-                logger.warning(f"Error writing command {e}")
+            logger.warning(f"Error writing command {e}")
             self.close_connection()
             return
 
@@ -57,7 +60,8 @@ class MrgCommand():
             self.__outgoing_data,
             0,
             self.__cancellable,
-            self.__on_data_output
+            self.__on_data_output,
+            self.__cancellable
         )
 
     def write_command(self, command, args=None):
@@ -74,12 +78,15 @@ class MrgCommand():
     def handle_command(self, line):
         pass
 
-    def __on_data_input(self, source, res):
+    def __on_data_input(self, source, res, cancellable):
+        # About a connection that was closed, there could be a new one already
+        if cancellable.is_cancelled():
+            return
+
         try:
             data = source.read_bytes_finish(res)
         except Exception as e:
-            if e.code != Gio.IOErrorEnum.CANCELLED:
-                logger.warning(f"Error reading command {e}")
+            logger.warning(f"Error reading command {e}")
             self.close_connection()
             return
 
@@ -93,7 +100,7 @@ class MrgCommand():
             self.__incoming_total -= data.get_size()
 
             # Read the rest
-            source.read_bytes_async(self.__incoming_total, 0, self.__cancellable, self.__on_data_input)
+            source.read_bytes_async(self.__incoming_total, 0, self.__cancellable, self.__on_data_input, self.__cancellable)
             return
 
         if self.__incoming_data is not None:
@@ -101,15 +108,22 @@ class MrgCommand():
             self.__incoming_total = 0
             self.__incoming_data = None
 
-        # Queue next command read
-        source.read_bytes_async(4, 0, self.__cancellable, self.__on_data_len_input)
+        # What the command did could have closed the connection
+        if cancellable.is_cancelled():
+            return
 
-    def __on_data_len_input(self, source, res):
+        # Queue next command read
+        source.read_bytes_async(4, 0, self.__cancellable, self.__on_data_len_input, self.__cancellable)
+
+    def __on_data_len_input(self, source, res, cancellable):
+        # About a connection that was closed, there could be a new one already
+        if cancellable.is_cancelled():
+            return
+
         try:
             data = source.read_bytes_finish(res)
         except Exception as e:
-            if e.code != Gio.IOErrorEnum.CANCELLED:
-                logger.warning(f"Error reading command {e}")
+            logger.warning(f"Error reading command {e}")
             self.close_connection()
             return
 
@@ -121,7 +135,7 @@ class MrgCommand():
             self.__incoming_total = int.from_bytes(data.get_data())
 
         # Read command data
-        source.read_bytes_async(self.__incoming_total, 0, self.__cancellable, self.__on_data_input)
+        source.read_bytes_async(self.__incoming_total, 0, self.__cancellable, self.__on_data_input, self.__cancellable)
 
     def init_connection(self, fd):
         self.__cancellable = Gio.Cancellable()
@@ -131,7 +145,7 @@ class MrgCommand():
         self.__data_input = Gio.DataInputStream.new(self.__conn.props.input_stream)
 
         # Queue first command read
-        self.__data_input.read_bytes_async(4, 0, self.__cancellable, self.__on_data_len_input)
+        self.__data_input.read_bytes_async(4, 0, self.__cancellable, self.__on_data_len_input, self.__cancellable)
 
     def close_connection(self):
         # Cancel all pending IO

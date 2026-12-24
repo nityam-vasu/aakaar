@@ -66,7 +66,6 @@ class CmbMerengueProcess(GObject.Object, MrgCommand):
 
     def __init__(self, **kwargs):
         self.__file = os.path.join(config.merenguedir, "merengue", "merengue")
-        self.__server_socket = None
         self.__pid = 0
 
         self.init_command()
@@ -90,11 +89,8 @@ class CmbMerengueProcess(GObject.Object, MrgCommand):
         # Create socketpair for commands comunication
         client, server = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
 
-        # Keep a reference in python to avoid socket close
-        self.__server_socket = server
-
-        # Init connection
-        self.init_connection(server.fileno())
+        # The connection closes it. Python doing it too could close what uses the same number by then
+        self.init_connection(server.detach())
 
         # Get a socket already connected to the compositor
         wayland_socket = self.compositor.get_client_socket_fd()
@@ -142,10 +138,6 @@ class CmbMerengueProcess(GObject.Object, MrgCommand):
         if valid:
             self.__pid = pid
             GLib.child_watch_add(GLib.PRIORITY_DEFAULT_IDLE, pid, self.__on_exit, None)
-
-    def close_connection(self):
-        super().close_connection()
-        self.__server_socket = None
 
     def stop(self):
         self.close_connection()
@@ -199,6 +191,7 @@ class CmbView(Gtk.Box):
     def __init__(self, **kwargs):
         self.__project = None
         self.__ui = None
+        self.__last_ui = None
         self.__theme = None
         self.__css_update_timeout = {}
         self.__picture_requested = False
@@ -257,8 +250,8 @@ class CmbView(Gtk.Box):
                         ui_source = _("Error exporting project")
                         ui_source += "\n"
                         ui_source += ngettext(
-                            "blueprintcompiler encounter the following error:",
-                            "blueprintcompiler encounter the following errors:",
+                            "blueprintcompiler found the following error:",
+                            "blueprintcompiler found the following errors:",
                             len(e.errors)
                         )
                         ui_source += "\n"
@@ -418,6 +411,13 @@ class CmbView(Gtk.Box):
 
         return objects
 
+    def __get_last_ui(self):
+        """The one on screen before, or any if it is not there anymore"""
+        ui_list = self.__project.get_ui_list()
+        if self.__last_ui in ui_list:
+            return self.__last_ui
+        return ui_list[0] if ui_list else None
+
     def __on_project_selection_changed(self, project):
         selection = project.get_selection()
 
@@ -429,12 +429,15 @@ class CmbView(Gtk.Box):
             elif isinstance(obj, CmbObject):
                 ui = obj.ui
             else:
-                return
+                # Styles and bundles are edited next to a screen
+                ui = self.__ui or self.__get_last_ui()
+                if ui is None:
+                    return
 
-            ui_id = obj.ui_id
+            ui_id = ui.ui_id
 
             if self.__ui != ui:
-                self.__ui = ui
+                self.__ui = self.__last_ui = ui
                 self.__merengue_update_ui(ui.ui_id)
 
             objects = self.__get_selection_objects(selection, ui.ui_id)
@@ -556,7 +559,7 @@ class CmbView(Gtk.Box):
             self.__merengue.disconnect_by_func(self.__on_merengue_handle_command)
             self.__merengue.stop()
             self.__merengue_started = None
-            self.__ui = None
+            self.__ui = self.__last_ui = None
 
         self.__project = project
         self.db_inspector.project = project
@@ -638,9 +641,9 @@ class CmbView(Gtk.Box):
         retval = CmbContextMenu(enable_theme=True)
         retval.set_parent(self)
 
-        retval.main_section.append(_("Restart workspace"), "win.workspace_restart")
-        retval.main_section.append(_("Inspect UI definition"), "win.inspect")
-        retval.main_section.append(_("Gtk Inspector"), "win.open_inspector")
+        retval.main_section.append(_("Restart the canvas"), "win.workspace_restart")
+        retval.main_section.append(_("Show the code"), "win.inspect")
+        retval.main_section.append(_("GTK Inspector"), "win.open_inspector")
 
         return retval
 

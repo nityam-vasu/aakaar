@@ -101,7 +101,7 @@ class CmbContextMenu(Gtk.PopoverMenu):
 
         if self.theme_submenu is None:
             self.theme_submenu = Gio.Menu()
-            self.main_section.prepend_submenu(_("CSS theme"), self.theme_submenu)
+            self.main_section.prepend_submenu(_("Theme"), self.theme_submenu)
 
         # Remove all items from theme submenu
         self.theme_submenu.remove_all()

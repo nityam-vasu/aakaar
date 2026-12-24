@@ -22,22 +22,28 @@
 
 import re
 
-from gi.repository import Adw, Gdk, GObject, Gtk, Pango
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 
 from aakaar import CmbCSS, CmbGResource, CmbObject, CmbUI, _
 from aakaar.cmb_actions_editor import CmbActionsEditor
 from aakaar.cmb_advanced_editor import CmbCodeSnippet, CmbStyleTags, CmbTemplateRow
+from aakaar.cmb_base_file_monitor import FileStatus
+from aakaar.cmb_bundle_editor import CmbBundleEditor
 from aakaar.cmb_design_editor import CmbDesignEditor
+from aakaar.cmb_form import create_field, create_hint, create_section, create_switch_row
 from aakaar.cmb_linked_values import CmbLinkedValuesEditor
 from aakaar.cmb_links import get_triggers
 from aakaar.cmb_links_editor import CmbLinksEditor
 from aakaar.cmb_placement import add_element
-from aakaar.cmb_plain_names import get_elements, get_object_name, get_object_text, get_type_name, has_plain_name
+from aakaar.cmb_plain_names import (
+    get_elements, get_file_name, get_object_name, get_object_text, get_type_name, has_plain_name
+)
 from aakaar.control import CmbEntry
 from .cmb_code_editor import CmbCodeEditor  # noqa: F401 used in the template
 from .cmb_elements_panel import CmbElementsPanel  # noqa: F401 used in the template
 from .cmb_links_view import CmbLinksView  # noqa: F401 used in the template
 from .cmb_palette import CmbCommand, CmbPalette
+from .cmb_start_page import CmbStartPage
 
 SHORTCUTS = {
     Gdk.KEY_1: ("panel", "elements"),
@@ -47,7 +53,6 @@ SHORTCUTS = {
     Gdk.KEY_c: ("mode", "code"),
     Gdk.KEY_p: ("preview", True),
 }
-
 
 
 def name_icon_buttons(widget):
@@ -77,6 +82,8 @@ class CmbWorkbench(Gtk.Box):
     mode = GObject.Property(type=str, default="design")
     # Only the user interface being designed, nothing around it
     preview = GObject.Property(type=bool, default=False)
+    # The first steps were closed, there is no need to see them again
+    completed_steps = GObject.Property(type=bool, default=False)
 
     rail = Gtk.Template.Child()
     rail_separator = Gtk.Template.Child()
@@ -95,10 +102,14 @@ class CmbWorkbench(Gtk.Box):
     toasts = Gtk.Template.Child()
     inspector = Gtk.Template.Child()
     inspector_title = Gtk.Template.Child()
+    steps = Gtk.Template.Child()
+    steps_label = Gtk.Template.Child()
+    steps_buttons = Gtk.Template.Child()
 
     def __init__(self, **kwargs):
         self.__project = None
         self.__handlers = []
+        self.__status_handlers = []
         self.__undo_toast = None
         self.palette = None
 
@@ -114,6 +125,8 @@ class CmbWorkbench(Gtk.Box):
         self.connect("notify::panel", lambda o, p: self.__buttons[self.panel].set_active(True))
         self.connect("notify::mode", self.__on_mode_notify)
         self.connect("notify::preview", self.__on_preview_notify)
+        for prop in ["mode", "preview", "completed-steps"]:
+            self.connect(f"notify::{prop}", lambda o, p: self.__update_steps())
 
         self.files.set_header_func(self.__files_header_func)
 
@@ -152,6 +165,11 @@ class CmbWorkbench(Gtk.Box):
             "empty",
         )
         self.__group_editors(window.object_editor)
+        self.__arrange_screen_editor(window.ui_editor)
+        self.__arrange_styles_editor(window.css_editor)
+        self.__add_bundle_editor(window)
+        self.__add_start_page(window)
+        window.settings.bind("completed-steps", self, "completed-steps", Gio.SettingsBindFlags.DEFAULT)
         self.__add_header_widgets(window)
         self.bind_property("preview", window.view, "preview", GObject.BindingFlags.DEFAULT)
         self.bind_property("preview", window.view, "run-links", GObject.BindingFlags.DEFAULT)
@@ -313,6 +331,131 @@ class CmbWorkbench(Gtk.Box):
         box.insert_child_after(expander, before)
         return expander
 
+    def __take(self, grid, column, row):
+        widget = grid.get_child_at(column, row)
+        grid.remove(widget)
+        return widget
+
+    def __replace_contents(self, editor, widgets):
+        """Only what is in widgets is left"""
+        while child := editor.get_first_child():
+            editor.remove(child)
+
+        box = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL, spacing=18, margin_start=6, margin_end=6, margin_top=6, margin_bottom=12
+        )
+        for widget in widgets:
+            box.append(widget)
+        editor.append(Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
+
+    def __arrange_screen_editor(self, editor):
+        """What every screen needs first, in one page instead of three"""
+        grid = editor.property_editor
+        controls = [self.__take(grid, 1, row) for row in range(8)]
+        filename, screen_format, template, description, copyright, authors, domain, comment = controls
+        for widget in (filename, screen_format, template, domain):
+            widget.set_halign(Gtk.Align.FILL)
+
+        format_field = create_field(
+            _("Format"), screen_format, _("Your application loads a .ui file, Blueprint has to be compiled")
+        )
+        screen_format.bind_property("visible", format_field, "visible", GObject.BindingFlags.SYNC_CREATE)
+
+        for widget in (editor.requires_editor, editor.fragment_editor):
+            widget.get_parent().remove(widget)
+        editor.requires_editor.set_column_spacing(12)
+        editor.fragment_editor.set_size_request(-1, 240)
+
+        self.about_screen = create_section(
+            _("About this file"),
+            create_field(_("Description"), description),
+            create_field(_("Authors"), authors),
+            create_field(_("Copyright"), copyright),
+            create_field(_("Comment"), comment),
+            create_field(_("Translation domain"), domain, _("Only if its texts are translated apart from your application")),
+        )
+        self.libraries = create_section(
+            _("Library versions"),
+            create_hint(_("The oldest version your screen has to work with. Leave it empty to use what the elements need.")),
+            editor.requires_editor,
+        )
+        self.__replace_contents(
+            editor,
+            [
+                create_field(_("File name"), filename),
+                format_field,
+                create_field(_("Reusable part"), template, _("Other screens can use this element by its name in code")),
+                self.about_screen,
+                self.libraries,
+                create_section(_("Extra code"), editor.fragment_editor),
+                self.__create_remove_file_button(_("Remove screen")),
+            ],
+        )
+
+    def __arrange_styles_editor(self, editor):
+        status, grid = editor.get_first_child(), editor.get_last_child()
+        filename, priority, is_global, provider_for = [self.__take(grid, 1, row) for row in range(4)]
+        source = self.__take(grid, 0, 4)
+        source.set_size_request(-1, 240)
+        provider_for.set_halign(Gtk.Align.FILL)
+
+        screens = create_field(_("Used in"), provider_for)
+        is_global.bind_property(
+            "active", screens, "visible", GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.INVERT_BOOLEAN
+        )
+        code = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        code.append(create_field(_("Styles"), source, _("The screen changes while you type")))
+        editor.view.update_property([Gtk.AccessibleProperty.LABEL], [_("Styles")])
+        full = Gtk.Button(label=_("Open full code"), halign=Gtk.Align.START)
+        full.connect("clicked", lambda button: self.set_property("mode", "code"))
+        code.append(full)
+
+        self.__replace_contents(
+            editor,
+            [
+                status,
+                create_field(_("File name"), filename),
+                create_switch_row(_("Use in every screen"), is_global),
+                screens,
+                code,
+                create_section(
+                    _("Priority"),
+                    create_field(_("When two styles disagree"), priority, _("The one with the higher number wins")),
+                ),
+                create_hint(_("Your application has to load this file when it starts.")),
+                self.__create_remove_file_button(_("Remove styles")),
+            ],
+        )
+
+    def __add_bundle_editor(self, window):
+        """Everything in the bundle at once, instead of a page for each part"""
+        self.bundle_editor = CmbBundleEditor()
+        window.gresource_editor.bind_property("object", self.bundle_editor, "object", GObject.BindingFlags.SYNC_CREATE)
+
+        editor = window.gresource_editor
+        self.__replace_contents(editor, [self.bundle_editor, self.__create_remove_file_button(_("Remove bundle"))])
+
+    def __create_remove_file_button(self, title):
+        button = Gtk.Button(label=title, halign=Gtk.Align.START, css_classes=["destructive-action"])
+        button.connect("clicked", self.__on_remove_file_clicked)
+        return button
+
+    def __on_remove_file_clicked(self, button):
+        # A part of a bundle can be selected too
+        self.__project.set_selection([self.__get_current_file()])
+        self.window.remove_selection()
+
+    def __add_start_page(self, window):
+        page = self.start_page = CmbStartPage()
+        page.adopt(window.logo, window.version_label)
+        # It has the notifications over it
+        window.stack.get_child_by_name("aakaar").set_child(page)
+
+        page.connect("starter-selected", lambda page, starter: window.new_project(starter))
+        page.connect("demo-selected", lambda page: window.open_demo())
+        page.connect("import-selected", lambda page: window.import_screen())
+        page.connect("project-selected", lambda page, path: window.actions["open_recent"].activate(GLib.Variant("s", path)))
+
     def __add_header_widgets(self, window):
         modes = Adw.ToggleGroup()
         modes.add(Adw.Toggle(name="design", label=_("Design")))
@@ -359,6 +502,7 @@ class CmbWorkbench(Gtk.Box):
         self.code_editor.show_item(None)
         self.__project = project
         self.__handlers = []
+        self.bundle_editor.object = None
         self.elements.project = project
         self.links_view.project = project
         self.preview = False
@@ -387,15 +531,40 @@ class CmbWorkbench(Gtk.Box):
         return [*self.__project.get_ui_list(), *self.__project.get_css_providers(), *filter(None, bundles)]
 
     def __update_files(self):
+        for item, handler in self.__status_handlers:
+            item.disconnect(handler)
+        self.__status_handlers = []
         self.files.remove_all()
 
         for item in self.__get_files():
-            label = Gtk.Label(label=item.display_name, use_markup=True, xalign=0, ellipsize="middle")
-            row = Gtk.ListBoxRow(child=label)
+            box = Gtk.Box(spacing=6)
+            box.append(Gtk.Label(label=get_file_name(item), xalign=0, ellipsize="middle", hexpand=True))
+            row = Gtk.ListBoxRow(child=box)
             row.item = item
+            row.warning = Gtk.Image(icon_name="dialog-warning-symbolic", css_classes=["warning"])
+            box.append(row.warning)
             self.files.append(row)
 
+            self.__update_file_status(row)
+            handler = item.connect("notify::file-status", lambda item, pspec, row=row: self.__update_file_status(row))
+            self.__status_handlers.append((item, handler))
+
         self.__select_file()
+
+    def __update_file_status(self, row):
+        """Tell what happened to the file, the bar over the canvas offers what to do about it"""
+        item = row.item
+        text = {
+            FileStatus.DELETED: _("The file was deleted"),
+            FileStatus.CHANGED: _("Another application changed the file"),
+            FileStatus.NOT_FOUND: _("The file is missing"),
+            FileStatus.RENAMED: _("The file has another name"),
+        }.get(item.file_status, None)
+        filename = item.gresources_filename if isinstance(item, CmbGResource) else item.filename
+
+        row.warning.set_visible(text is not None)
+        row.set_tooltip_text(text or filename or _("Give it a file name to use it in your application"))
+        row.update_property([Gtk.AccessibleProperty.DESCRIPTION], [text or ""])
 
     def __on_file_changed(self, project, item, field):
         if field in ["filename", "gresources_filename", "template_id"]:
@@ -456,7 +625,12 @@ class CmbWorkbench(Gtk.Box):
         selection = self.__project.get_selection() if self.__project else []
         item = selection[0] if selection else None
 
-        self.inspector_title.set_visible(isinstance(item, CmbObject))
+        self.inspector_title.set_visible(item is not None)
+        self.inspector_title.set_tooltip_text(None)
+        if current := self.__get_current_file():
+            kinds = {CmbUI: _("Screen"), CmbCSS: _("Styles"), CmbGResource: _("Resource bundle")}
+            self.inspector_title.set_title(kinds[type(current)])
+            self.inspector_title.set_subtitle(get_file_name(current))
         if isinstance(item, CmbObject):
             self.inspector_title.set_title(get_object_name(item) if has_plain_name(item) else item.type_id)
             self.inspector_title.set_subtitle(item.name or "")
@@ -472,7 +646,47 @@ class CmbWorkbench(Gtk.Box):
             )
 
         self.__select_file()
+        self.__update_steps()
         self.__update_code()
+
+    # First steps
+
+    def __update_steps(self):
+        """What to do next, over the canvas"""
+        current = self.__get_current_file()
+        empty = isinstance(current, CmbUI) and current.n_items == 0
+        steps = not self.completed_steps
+
+        self.steps.set_visible(
+            self.mode == "design" and not self.preview and isinstance(current, CmbUI) and (empty or steps)
+        )
+        self.steps_buttons.set_visible(steps)
+        self.steps_label.set_label(
+            _("This screen is empty. Click an element on the left to add it.")
+            if empty
+            else _("Select anything to change its text and look on the right.")
+        )
+
+    @Gtk.Template.Callback("on_add_step_clicked")
+    def __on_add_step_clicked(self, button):
+        self.panel = "elements"
+        self.elements.searchentry.grab_focus()
+
+    @Gtk.Template.Callback("on_edit_step_clicked")
+    def __on_edit_step_clicked(self, button):
+        """Show what there is to edit with the first thing in the window"""
+        current = self.__get_current_file()
+        if not isinstance(self.__project.get_selection()[0], CmbObject) and current.n_items:
+            self.__project.set_selection([current.get_item(0)])
+        self.window.object_editor.stack.set_visible_child_name("properties")
+
+    @Gtk.Template.Callback("on_preview_step_clicked")
+    def __on_preview_step_clicked(self, button):
+        self.preview = True
+
+    @Gtk.Template.Callback("on_close_steps_clicked")
+    def __on_close_steps_clicked(self, button):
+        self.completed_steps = True
 
     # Code
 
@@ -489,6 +703,7 @@ class CmbWorkbench(Gtk.Box):
         if self.__undo_toast and project.history_index != self.__undo_toast.index:
             self.__undo_toast.dismiss()
 
+        self.__update_steps()
         self.__update_code()
 
     def __on_open_code(self, snippet):
@@ -652,6 +867,8 @@ class CmbWorkbench(Gtk.Box):
         shortcuts = _("Keyboard shortcuts")
         add(shortcuts, _("keys help"), lambda: window.activate_action("win.show-help-overlay"), "Ctrl+?", True)
         add(_("Help"), _("manual documentation"), lambda: window.activate_action("app.help"), hidden=True)
+        add(_("New to GTK?"), _("guide start learn words"), lambda: window.activate_action("app.guide"), hidden=True)
+        add_action(_("Import a folder"), _("open directory ui css"), "import_directory", hidden=True)
 
         category = _("Add an element")
         for element in get_elements():
@@ -666,9 +883,7 @@ class CmbWorkbench(Gtk.Box):
 
         category = _("Go to")
         for item in self.__get_files():
-            # It is marked up if there is something wrong with the file
-            name = Pango.parse_markup(item.display_name or "", -1, "\0")[2]
-            add(name, "", lambda item=item: self.__project.set_selection([item]), hidden=True)
+            add(get_file_name(item), "", lambda item=item: self.__project.set_selection([item]), hidden=True)
 
         rows = self.__project.db.execute("SELECT ui_id, object_id FROM object ORDER BY ui_id, object_id;").fetchall()
         for ui_id, object_id in rows:

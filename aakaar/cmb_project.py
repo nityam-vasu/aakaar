@@ -225,11 +225,12 @@ class CmbProject(GObject.Object, Gio.ListModel):
             """
             SELECT p.gresources_filename, g.gresource_prefix
             FROM gresource AS g,gresource AS p ON g.parent_id=p.gresource_id
-            WHERE g.resource_type='gresource' AND g.gresource_prefix IS NOT NULL;
+            WHERE g.resource_type='gresource' AND g.gresource_prefix IS NOT NULL AND p.gresources_filename IS NOT NULL;
             """
         ).fetchall():
             gresources_filename, gresource_prefix = row
-            fullpath, relpath = self.get_abs_path(os.path.dirname(gresources_filename))
+            # GLib ignores relative paths
+            fullpath = os.path.abspath(self.get_abs_path(os.path.dirname(gresources_filename))[0])
             overlays.append(f"{gresource_prefix}={fullpath}")
 
         # Aliases
@@ -237,11 +238,12 @@ class CmbProject(GObject.Object, Gio.ListModel):
             """
             SELECT gp.gresources_filename, p.gresource_prefix, g.file_filename, g.file_alias
             FROM gresource AS g,gresource AS p, gresource AS gp ON g.parent_id=p.gresource_id AND p.parent_id=gp.gresource_id
-            WHERE g.resource_type='file' AND g.file_alias IS NOT NULL;
+            WHERE g.resource_type='file' AND g.file_alias IS NOT NULL AND gp.gresources_filename IS NOT NULL;
             """
         ).fetchall():
             gresources_filename, gresource_prefix, file_filename, file_alias = row
-            fullpath, relpath = self.get_abs_path(os.path.dirname(gresources_filename))
+            # GLib ignores relative paths
+            fullpath = os.path.abspath(self.get_abs_path(os.path.dirname(gresources_filename))[0])
             overlays.append(f"{gresource_prefix}/{file_alias}={fullpath}/{file_filename}")
 
         return chr(GLib.SEARCHPATH_SEPARATOR).join(overlays) if overlays else None
@@ -674,7 +676,8 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
                 comment.text = new_comment
 
-        if original_hash is None or original_hash != hexdigest:
+        # Somebody could have deleted it
+        if original_hash is None or original_hash != hexdigest or not os.path.exists(fullpath):
             file_object.saving = True
 
             if use_blp:

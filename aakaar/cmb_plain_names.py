@@ -20,8 +20,12 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
+import os
 import re
 
+from .cmb_css import CmbCSS
+from .cmb_gresource import CmbGResource
+from .cmb_ui import CmbUI
 from .constants import CUSTOM_TYPE, EXTERNAL_TYPE
 from aakaar import _
 
@@ -29,9 +33,11 @@ from aakaar import _
 class CmbElement:
     """Something which can be added to a screen"""
 
-    def __init__(self, category, name, types, words="", properties=None):
+    def __init__(self, category, name, purpose, types, words="", properties=None):
         self.category = category
         self.name = name
+        # What it is for, in a few words
+        self.purpose = purpose
         # The first one available in the project is used
         self.types = types
         # What people may search for
@@ -54,46 +60,106 @@ def get_elements():
     column = {"orientation": "vertical", "spacing": "12"}
 
     return [
-        CmbElement(layout, _("Column"), ["GtkBox"], _("box stack vertical container"), column),
-        CmbElement(layout, _("Row"), ["GtkBox"], _("box horizontal container"), {"spacing": "12"}),
-        CmbElement(layout, _("Grid"), ["GtkGrid"], _("table columns rows"), {"row-spacing": "12", "column-spacing": "12"}),
-        CmbElement(layout, _("Split view"), ["GtkPaned"], _("sidebar panes resize")),
-        CmbElement(layout, _("Scroll area"), ["GtkScrolledWindow"], _("scrollbar long"), {"vexpand": "True"}),
-        CmbElement(layout, _("Pages"), ["GtkStack"], _("stack screens switch tabs")),
-        CmbElement(layout, _("Tabs"), ["GtkNotebook"], _("notebook pages")),
-        CmbElement(layout, _("Centered content"), ["AdwClamp", "HdyClamp"], _("clamp width")),
-        CmbElement(display, _("Text"), ["GtkLabel"], _("label title heading paragraph"), {"label": _("Text")}),
-        CmbElement(display, _("Image"), ["GtkImage"], _("icon picture"), {"icon-name": "image-x-generic", "pixel-size": "48"}),
-        CmbElement(display, _("List"), ["GtkListBox"], _("rows items")),
         CmbElement(
-            display, _("List row"), ["AdwActionRow", "HdyActionRow", "GtkListBoxRow"], _("item"), {"title": _("Title")}
-        ),
-        CmbElement(display, _("Progress bar"), ["GtkProgressBar"], _("loading percent"), {"fraction": "0.5"}),
-        CmbElement(display, _("Line"), ["GtkSeparator"], _("separator divider")),
-        CmbElement(controls, _("Button"), ["GtkButton"], _("click press"), {"label": _("Button")}),
-        CmbElement(
-            controls, _("Text field"), ["GtkEntry"], _("entry input type write"), {"placeholder-text": _("Type here")}
+            layout, _("Column"), _("Puts things below each other"), ["GtkBox"], _("box stack vertical container"), column
         ),
         CmbElement(
-            controls, _("Search field"), ["GtkSearchEntry"], _("entry input find"), {"placeholder-text": _("Search")}
-        ),
-        CmbElement(controls, _("Password field"), ["GtkPasswordEntry"], _("entry secret login")),
-        CmbElement(controls, _("Text area"), ["GtkTextView"], _("paragraph lines editor write"), {"height-request": "96"}),
-        CmbElement(controls, _("On / off switch"), ["GtkSwitch"], _("toggle"), {"halign": "start", "valign": "center"}),
-        CmbElement(controls, _("Check box"), ["GtkCheckButton"], _("tick option"), {"label": _("Option")}),
-        CmbElement(controls, _("Number field"), ["GtkSpinButton"], _("spin count")),
-        CmbElement(controls, _("Slider"), ["GtkScale"], _("scale range volume"), {"hexpand": "True"}),
-        CmbElement(controls, _("Drop-down"), ["GtkDropDown", "GtkComboBoxText"], _("select choose combo menu")),
-        CmbElement(ready, _("Window"), ["GtkWindow"], _("screen app"), {"default-width": "480", "default-height": "360"}),
-        CmbElement(ready, _("Dialog"), ["AdwDialog", "GtkDialog"], _("popup")),
-        CmbElement(ready, _("Header bar"), ["AdwHeaderBar", "GtkHeaderBar"], _("title top toolbar")),
-        CmbElement(
-            ready, _("Settings group"), ["AdwPreferencesGroup", "HdyPreferencesGroup"], _("preferences card"),
-            {"title": _("Settings")}
+            layout, _("Row"), _("Puts things next to each other"), ["GtkBox"], _("box horizontal container"),
+            {"spacing": "12"}
         ),
         CmbElement(
-            ready, _("Empty page"), ["AdwStatusPage", "HdyStatusPage"], _("status message welcome"),
-            {"title": _("Nothing here yet")}
+            layout, _("Grid"), _("Lines things up in rows and columns"), ["GtkGrid"], _("table columns rows"),
+            {"row-spacing": "12", "column-spacing": "12"}
+        ),
+        CmbElement(
+            layout, _("Split view"), _("Two areas with a line to drag between them"), ["GtkPaned"],
+            _("sidebar panes resize")
+        ),
+        CmbElement(
+            layout, _("Scroll area"), _("Scrolls when the content does not fit"), ["GtkScrolledWindow"],
+            _("scrollbar long"), {"vexpand": "True"}
+        ),
+        CmbElement(
+            layout, _("Pages"), _("Several pages in the same place, one at a time"), ["GtkStack"],
+            _("stack screens switch tabs")
+        ),
+        CmbElement(layout, _("Tabs"), _("Several pages with a tab for each one"), ["GtkNotebook"], _("notebook pages")),
+        CmbElement(
+            layout, _("Centered content"), _("Keeps the content readable in wide windows"), ["AdwClamp", "HdyClamp"],
+            _("clamp width")
+        ),
+        CmbElement(
+            display, _("Text"), _("Words to read, such as a title or an explanation"), ["GtkLabel"],
+            _("label title heading paragraph"), {"label": _("Text")}
+        ),
+        CmbElement(
+            display, _("Image"), _("An icon or a small picture"), ["GtkImage"], _("icon picture"),
+            {"icon-name": "image-x-generic", "pixel-size": "48"}
+        ),
+        CmbElement(display, _("List"), _("Rows below each other, one can be chosen"), ["GtkListBox"], _("rows items")),
+        CmbElement(
+            display, _("List row"), _("A row of a list"), ["AdwActionRow", "HdyActionRow", "GtkListBoxRow"], _("item"),
+            {"title": _("Title")}
+        ),
+        CmbElement(
+            display, _("Progress bar"), _("Shows how much is done"), ["GtkProgressBar"], _("loading percent"),
+            {"fraction": "0.5"}
+        ),
+        CmbElement(display, _("Line"), _("A thin line between two parts"), ["GtkSeparator"], _("separator divider")),
+        CmbElement(
+            controls, _("Button"), _("Does something when it is clicked"), ["GtkButton"], _("click press"),
+            {"label": _("Button")}
+        ),
+        CmbElement(
+            controls, _("Text field"), _("One line to type in"), ["GtkEntry"], _("entry input type write"),
+            {"placeholder-text": _("Type here")}
+        ),
+        CmbElement(
+            controls, _("Search field"), _("A field to look for something"), ["GtkSearchEntry"], _("entry input find"),
+            {"placeholder-text": _("Search")}
+        ),
+        CmbElement(
+            controls, _("Password field"), _("Hides what is typed in it"), ["GtkPasswordEntry"], _("entry secret login")
+        ),
+        CmbElement(
+            controls, _("Text area"), _("Several lines to type in"), ["GtkTextView"], _("paragraph lines editor write"),
+            {"height-request": "96"}
+        ),
+        CmbElement(
+            controls, _("On / off switch"), _("Turns something on or off"), ["GtkSwitch"], _("toggle"),
+            {"halign": "start", "valign": "center"}
+        ),
+        CmbElement(
+            controls, _("Check box"), _("Picks an option, or several of them"), ["GtkCheckButton"], _("tick option"),
+            {"label": _("Option")}
+        ),
+        CmbElement(
+            controls, _("Number field"), _("A number to type or change in steps"), ["GtkSpinButton"], _("spin count")
+        ),
+        CmbElement(
+            controls, _("Slider"), _("Picks a value by dragging"), ["GtkScale"], _("scale range volume"),
+            {"hexpand": "True"}
+        ),
+        CmbElement(
+            controls, _("Drop-down"), _("Picks one option from a list"), ["GtkDropDown", "GtkComboBoxText"],
+            _("select choose combo menu")
+        ),
+        CmbElement(
+            ready, _("Window"), _("Everything else goes in one"), ["GtkWindow"], _("screen app"),
+            {"default-width": "480", "default-height": "360"}
+        ),
+        CmbElement(ready, _("Dialog"), _("A small window which asks something"), ["AdwDialog", "GtkDialog"], _("popup")),
+        CmbElement(
+            ready, _("Header bar"), _("The bar at the top with the title and buttons"), ["AdwHeaderBar", "GtkHeaderBar"],
+            _("title top toolbar")
+        ),
+        CmbElement(
+            ready, _("Settings group"), _("A titled group of rows for settings"),
+            ["AdwPreferencesGroup", "HdyPreferencesGroup"], _("preferences card"), {"title": _("Settings")}
+        ),
+        CmbElement(
+            ready, _("Empty page"), _("Explains why there is nothing to see yet"), ["AdwStatusPage", "HdyStatusPage"],
+            _("status message welcome"), {"title": _("Nothing here yet")}
         ),
     ]
 
@@ -149,3 +215,30 @@ def has_plain_name(obj):
     """Menus, expressions and objects from somewhere else explain themselves better"""
     special = obj.info.is_menu_builtin or obj.type_id in [CUSTOM_TYPE, EXTERNAL_TYPE]
     return not special and not obj.info.is_a("GtkExpression")
+
+
+def get_file_name(item):
+    """Name of a screen, styles or resource bundle to show in lists"""
+    filename = item.gresources_filename if isinstance(item, CmbGResource) else item.filename
+    if filename:
+        return os.path.basename(filename)
+
+    if isinstance(item, CmbUI):
+        template = item.project.get_object_by_id(item.ui_id, item.template_id) if item.template_id else None
+        return template.name if template and template.name else _("Screen {n}, not named yet").format(n=item.ui_id)
+    elif isinstance(item, CmbCSS):
+        return _("Styles {n}, not named yet").format(n=item.css_id)
+
+    return _("Bundle {n}, not named yet").format(n=item.gresource_id)
+
+
+def get_new_file_name(project, name, extension):
+    """A name nobody uses, main.ui or main2.ui"""
+    used = [ui.filename for ui in project.get_ui_list()] + [css.filename for css in project.get_css_providers()]
+    used += [row[0] for row in project.db.execute("SELECT gresources_filename FROM gresource;")]
+    n = 1
+    while True:
+        filename = f"{name}{n if n > 1 else ''}{extension}"
+        if filename not in used and not os.path.exists(os.path.join(project.dirname, filename)):
+            return filename
+        n += 1

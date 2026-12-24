@@ -9,6 +9,10 @@
       <default>false</default>
     </key>
 
+    <key name='completed-steps' type='b'>
+      <default>false</default>
+    </key>
+
     <child name="state" schema="io.github.nityam_vasu.Aakaar.state"/>
 
     <child name="notification" schema="io.github.nityam_vasu.Aakaar.notification"/>

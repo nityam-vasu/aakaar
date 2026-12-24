@@ -7,6 +7,7 @@
 #   python3 tests/merengue_links.py 3.0
 
 import base64
+import importlib.util
 import os
 import sys
 import time
@@ -19,10 +20,12 @@ gi.require_version("Gtk", version)
 
 from gi.repository import GLib, Gtk
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "aakaar"))
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 sys.modules["merengue"] = type(sys)("merengue")
 sys.modules["merengue"].getLogger = lambda name: __import__("logging").getLogger(name)
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "aakaar", "merengue"))
+# The sources, or where it is installed
+package = importlib.util.find_spec("aakaar").submodule_search_locations[0]
+sys.path[:0] = [os.path.join(package, "merengue"), os.path.join(package, "priv", "merengue")]
 
 from mrg_links import MrgLinks
 

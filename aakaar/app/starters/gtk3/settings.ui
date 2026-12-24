@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk+" version="3.24"/>
+  <object class="GtkWindow" id="settings_window">
+    <property name="default-height">420</property>
+    <property name="default-width">480</property>
+    <property name="title" translatable="yes">Settings</property>
+    <child>
+      <object class="GtkBox" id="content">
+        <property name="margin-bottom">24</property>
+        <property name="margin-end">24</property>
+        <property name="margin-start">24</property>
+        <property name="margin-top">24</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">12</property>
+        <property name="visible">True</property>
+        <child>
+          <object class="GtkLabel" id="general_title">
+            <property name="label" translatable="yes">General</property>
+            <property name="visible">True</property>
+            <property name="xalign">0.0</property>
+            <style>
+              <class name="heading"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkFrame" id="general">
+            <property name="label-xalign">0</property>
+            <property name="shadow-type">in</property>
+            <property name="visible">True</property>
+            <child>
+              <object class="GtkBox" id="general_rows">
+                <property name="orientation">vertical</property>
+                <property name="visible">True</property>
+                <child>
+                  <object class="GtkBox" id="notifications_row">
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="spacing">12</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkLabel" id="notifications_label">
+                        <property name="hexpand">True</property>
+                        <property name="label" translatable="yes">Show notifications</property>
+                        <property name="visible">True</property>
+                        <property name="xalign">0.0</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkSwitch" id="notifications">
+                        <property name="can-focus">True</property>
+                        <property name="valign">center</property>
+                        <property name="active">True</property>
+                        <property name="visible">True</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="start_automatically_row">
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="spacing">12</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkLabel" id="start_automatically_label">
+                        <property name="hexpand">True</property>
+                        <property name="label" translatable="yes">Start automatically</property>
+                        <property name="visible">True</property>
+                        <property name="xalign">0.0</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkSwitch" id="start_automatically">
+                        <property name="can-focus">True</property>
+                        <property name="valign">center</property>
+                        <property name="active">False</property>
+                        <property name="visible">True</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="user_name_row">
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="spacing">12</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkLabel" id="user_name_label">
+                        <property name="hexpand">True</property>
+                        <property name="label" translatable="yes">Your name</property>
+                        <property name="visible">True</property>
+                        <property name="xalign">0.0</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkEntry" id="user_name">
+                        <property name="can-focus">True</property>
+                        <property name="valign">center</property>
+                        <property name="placeholder-text" translatable="yes">Type your name</property>
+                        <property name="visible">True</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="reset_button">
+            <property name="can-focus">True</property>
+            <property name="halign">start</property>
+            <property name="label" translatable="yes">Reset settings</property>
+            <property name="visible">True</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

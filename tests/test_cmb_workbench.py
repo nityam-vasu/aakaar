@@ -782,8 +782,9 @@ def test_icon_buttons_have_names(project):
     def find(widget):
         if isinstance(widget, (Gtk.Button, Gtk.MenuButton)) and widget.props.icon_name and widget.get_child_visible():
             yield widget
-        # GTK takes care of the ones in a number field
-        child = None if isinstance(widget, Gtk.SpinButton) else widget.get_first_child()
+        # GTK and libadwaita take care of the ones in a number field and a toast
+        theirs = isinstance(widget, Gtk.SpinButton) or type(widget).__gtype__.name == "AdwToastWidget"
+        child = None if theirs else widget.get_first_child()
         while child:
             yield from find(child)
             child = child.get_next_sibling()

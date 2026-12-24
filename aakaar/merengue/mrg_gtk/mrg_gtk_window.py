@@ -81,7 +81,8 @@ class MrgGtkWindow(MrgGtkBin):
                 self.object.get_style_context().add_class("gtk3")
 
     def _update_name(self):
-        if self.object is None:
+        # Only if there is nothing better to show
+        if self.object is None or self.object.props.title:
             return
 
         # TODO: find a way to get object name instead of ID

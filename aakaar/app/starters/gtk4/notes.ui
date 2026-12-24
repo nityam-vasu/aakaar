@@ -1,0 +1,253 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <object class="GtkWindow" id="notes_window">
+    <property name="default-height">480</property>
+    <property name="default-width">560</property>
+    <property name="title" translatable="yes">Notes</property>
+    <child type="titlebar">
+      <object class="GtkHeaderBar" id="header_bar">
+        <child>
+          <object class="GtkButton" id="new_note">
+            <property name="label" translatable="yes">New note</property>
+            <style>
+              <class name="suggested-action"/>
+            </style>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkBox" id="content">
+        <property name="margin-bottom">18</property>
+        <property name="margin-end">18</property>
+        <property name="margin-start">18</property>
+        <property name="margin-top">18</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">12</property>
+        <child>
+          <object class="GtkSearchEntry" id="search">
+            <property name="placeholder-text" translatable="yes">Search notes</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="page_buttons">
+            <property name="halign">center</property>
+            <property name="spacing">6</property>
+            <child>
+              <object class="GtkButton" id="all_notes">
+                <property name="label" translatable="yes">All notes</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="favorites">
+                <property name="label" translatable="yes">Favorites</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStack" id="pages">
+            <property name="vexpand">True</property>
+            <child>
+              <object class="GtkListBox" id="all_page">
+                <child>
+                  <object class="GtkBox" id="note_1">
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">3</property>
+                    <child>
+                      <object class="GtkLabel" id="note_1_title">
+                        <property name="label" translatable="yes">Shopping</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="note_1_text">
+                        <property name="label" translatable="yes">Milk, bread and apples</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="note_2">
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">3</property>
+                    <child>
+                      <object class="GtkLabel" id="note_2_title">
+                        <property name="label" translatable="yes">Garden</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="note_2_text">
+                        <property name="label" translatable="yes">Water the tomatoes on Friday</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="note_3">
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">3</property>
+                    <child>
+                      <object class="GtkLabel" id="note_3_title">
+                        <property name="label" translatable="yes">Books to read</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="note_3_text">
+                        <property name="label" translatable="yes">Ask Mira for the list</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkListBox" id="favorites_page">
+                <child>
+                  <object class="GtkBox" id="favorite_1">
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">3</property>
+                    <child>
+                      <object class="GtkLabel" id="favorite_1_title">
+                        <property name="label" translatable="yes">Garden</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="favorite_1_text">
+                        <property name="label" translatable="yes">Water the tomatoes on Friday</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="footer">
+            <property name="spacing">12</property>
+            <child>
+              <object class="GtkLabel" id="count_label">
+                <property name="label" translatable="yes">Show how many</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkSwitch" id="show_count">
+                <property name="active">True</property>
+                <property name="valign">center</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="count">
+                <property name="label" translatable="yes">3 notes</property>
+                <style>
+                  <class name="dim-label"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+  <object class="GtkWindow" id="editor">
+    <property name="default-height">300</property>
+    <property name="default-width">360</property>
+    <property name="modal">True</property>
+    <property name="title" translatable="yes">New note</property>
+    <property name="transient-for">notes_window</property>
+    <child>
+      <object class="GtkBox" id="editor_content">
+        <property name="margin-bottom">18</property>
+        <property name="margin-end">18</property>
+        <property name="margin-start">18</property>
+        <property name="margin-top">18</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">12</property>
+        <child>
+          <object class="GtkEntry" id="note_title">
+            <property name="placeholder-text" translatable="yes">Title</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkScrolledWindow" id="note_area">
+            <property name="has-frame">True</property>
+            <property name="vexpand">True</property>
+            <child>
+              <object class="GtkTextView" id="note_text">
+                <property name="wrap-mode">word</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="editor_buttons">
+            <property name="halign">end</property>
+            <property name="spacing">6</property>
+            <child>
+              <object class="GtkButton" id="cancel">
+                <property name="label" translatable="yes">Cancel</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="save">
+                <property name="label" translatable="yes">Save</property>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

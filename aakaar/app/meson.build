@@ -42,6 +42,8 @@ install_data([
     'cmb_palette.py',
     'cmb_picture.py',
     'cmb_scrolled_window.py',
+    'cmb_start_page.py',
+    'cmb_starters.py',
     'cmb_tutor.py',
     'cmb_tutorial.py',
     'cmb_window.py',

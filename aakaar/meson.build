@@ -69,6 +69,8 @@ install_data([
     'cmb_object_data_editor.py',
     'cmb_actions_editor.py',
     'cmb_advanced_editor.py',
+    'cmb_bundle_editor.py',
+    'cmb_form.py',
     'cmb_linked_values.py',
     'cmb_links.py',
     'cmb_links_editor.py',
