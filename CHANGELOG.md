@@ -38,7 +38,7 @@ First Aakaar version. It is based on Cambalache 1.3.
 
 ### For AI agents
 
-- MCP server, and a screen to connect an agent, choose its folder and turn it off
+- MCP server for any agent which supports it, and a screen with the command to connect one, which also turns it off
 - Offers to reload when an agent saves the open project
 - Agents can start from the templates, link elements and make a value follow another one
 

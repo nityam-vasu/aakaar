@@ -5,6 +5,7 @@
 import io
 import os
 import json
+import shlex
 import pytest
 
 from aakaar import aakaar_mcp_state as state
@@ -67,7 +68,9 @@ def test_turning_off_blocks_a_running_server(tmp_path):
 def test_host_configuration():
     config = json.loads(state.host_config("/my projects"))["mcpServers"]["aakaar"]
     assert config["args"][-2:] == ["--root", "/my projects"]
-    assert state.claude_command("/my projects").endswith("--root '/my projects'")
+    command = state.shell_command("/my projects")
+    assert command.endswith("--root '/my projects'")
+    assert shlex.split(command) == [config["command"], *config["args"]]
 
 
 def test_no_notification_server_by_default(monkeypatch):

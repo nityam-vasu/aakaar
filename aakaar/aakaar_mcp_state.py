@@ -115,6 +115,11 @@ def list_servers():
     return sorted(retval, key=lambda data: data.get("started", 0))
 
 
+def default_folder():
+    """Where agents work when nobody chose another place, only what is for them is there"""
+    return os.path.join(os.path.expanduser("~"), "Aakaar")
+
+
 def server_command(folder):
     """Command line an agent host has to run to use folder"""
     if os.path.exists("/.flatpak-info"):
@@ -129,8 +134,9 @@ def server_command(folder):
     return command + ["--root", folder]
 
 
-def claude_command(folder):
-    return "claude mcp add aakaar -- " + shlex.join(server_command(folder))
+def shell_command(folder):
+    """The same in one line, to paste in a terminal"""
+    return shlex.join(server_command(folder))
 
 
 def host_config(folder):

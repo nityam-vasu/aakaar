@@ -10,7 +10,7 @@ original design, §12 lists what the implementation does differently.
 
 ## 1. Goal
 
-An AI agent (Claude, or any MCP-capable host) connects to Aakaar and incrementally builds
+An AI agent (any MCP-capable host) connects to Aakaar and incrementally builds
 a GTK UI from a natural-language spec: create the project, add widgets, set properties,
 wire signals — getting structured feedback at each step — and end with valid `.ui` files
 the Aakaar GUI (or any GtkBuilder app) can open.
@@ -91,7 +91,7 @@ MCP resources: project tree (objects, properties, signals), target catalog
    validate against `AakaarPropertyInfo` (type, enum/flags, version) and return errors.
 2. **Session semantics.** One `AakaarProject` per connection; one undo history group per
    agent request so a failed multi-tool step can be reverted atomically.
-3. **Connection guide.** Host config (Claude Code / Claude Desktop stdio entry) and a
+3. **Connection guide.** Host config (stdio entry) and a
    tool reference for agent prompts.
 
 ## 7. MCP configuration screen (in-app)
@@ -105,9 +105,10 @@ The screen owns what a user needs to run agent-driven building:
 
 - **Allow agents** — on/off switch for the agent connection (refuses requests when off)
 - **Connect an agent** — one-click copy of the ready-to-paste connection info
-  (Claude command / JSON host config):
+  (command line / JSON host config), ready without choosing anything first:
   **local-only stdio — no network listener, no socket, no auth tokens (D-17)**
-- **Scope** — the folder agents may edit (`--root`; project files only, see non-goals)
+- **Scope** — the folder agents may edit (`--root`; project files only, see non-goals): the one of the open project,
+  the last one chosen, or `~/Aakaar`
 - **Status** — running servers with their last request/time (the agent app starts and
   stops the server; no start button)
 
@@ -160,7 +161,7 @@ signal_add → export_ui`, then open the `.ui` in Aakaar.
 
 ## 11. Connecting an agent
 
-The easiest way is **main menu → Agent Connection**: choose the folder, then copy the command.
+The easiest way is **main menu → Agent connection**: copy the command or the settings from there.
 
 The server speaks MCP over stdio and needs no display. It only reads and writes inside
 the folder given with `--root`.
@@ -194,7 +195,8 @@ From the source tree:
 }
 ```
 
-Claude Code: `claude mcp add aakaar -- flatpak run --command=aakaar-mcp io.github.nityam_vasu.Aakaar --root ~/projects`
+Agents in the terminal usually have a command to add a server, which takes the command line of Aakaar at the end, such as
+`<agent> mcp add aakaar -- flatpak run --command=aakaar-mcp io.github.nityam_vasu.Aakaar --root ~/projects`
 
 ### Tools
 

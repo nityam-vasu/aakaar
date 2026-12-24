@@ -23,7 +23,7 @@ import time
 
 from gi.repository import GLib, Gio, Gtk, Adw
 
-from aakaar import _
+from aakaar import _, utils
 from aakaar import aakaar_mcp_state as state
 
 
@@ -31,10 +31,10 @@ class AakaarAgentDialog(Adw.PreferencesDialog):
     __gtype_name__ = "AakaarAgentDialog"
 
     def __init__(self, project_folder=None, **kwargs):
-        super().__init__(title=_("Agent Connection"), content_width=640, content_height=640, **kwargs)
+        super().__init__(title=_("Agent Connection"), content_width=640, content_height=740, **kwargs)
 
         settings = state.load_settings()
-        self.folder = project_folder or settings["folder"]
+        self.folder = project_folder or settings["folder"] or state.default_folder()
         self._status_rows = []
         self._servers = None
         self._timeout = None
@@ -54,21 +54,31 @@ class AakaarAgentDialog(Adw.PreferencesDialog):
         self.enabled_row.connect("notify::active", self._on_enabled_changed)
         group.add(self.enabled_row)
 
-        self.folder_row = Adw.ActionRow(title=_("Folder agents can use"), use_markup=False, subtitle_selectable=True)
-        button = Gtk.Button(label=_("Choose…"), valign=Gtk.Align.CENTER)
-        button.connect("clicked", self._on_choose_clicked)
-        self.folder_row.add_suffix(button)
-        group.add(self.folder_row)
-
         # Connection instructions
         group = Adw.PreferencesGroup(
             title=_("Connect an agent"),
-            description=_("Add Aakaar to your agent app once, it will start the connection when needed"),
+            description=_("Add one of these to your agent once, as an MCP server. It starts Aakaar's part when needed."),
         )
         page.add(group)
 
-        self.claude_row, self.claude_button = self._copy_row(group, "Claude Code", state.claude_command)
-        self.config_row, self.config_button = self._copy_row(group, _("Other agent apps (JSON)"), state.host_config)
+        self.command_row = self._copy_row(group, _("Command, for agents in the terminal"), state.shell_command)
+        self.config_row = self._copy_row(group, _("Settings (JSON), for other apps and editors"), state.host_config)
+
+        # Scope
+        group = Adw.PreferencesGroup(
+            title=_("Where agents work"),
+            description=_(
+                "Through Aakaar, agents only open and save files in this folder. Copy the command or the settings "
+                "again after changing it."
+            ),
+        )
+        page.add(group)
+
+        self.folder_row = Adw.ActionRow(title=_("Projects folder"), use_markup=False, subtitle_selectable=True)
+        button = Gtk.Button(label=_("Change…"), valign=Gtk.Align.CENTER)
+        button.connect("clicked", self._on_choose_clicked)
+        self.folder_row.add_suffix(button)
+        group.add(self.folder_row)
 
         # Status
         self.status_group = Adw.PreferencesGroup(title=_("Status"))
@@ -81,29 +91,32 @@ class AakaarAgentDialog(Adw.PreferencesDialog):
         self.connect("unmap", self._on_unmap)
 
     def _copy_row(self, group, title, get_text):
-        row = Adw.ActionRow(title=title, use_markup=False, subtitle_lines=2)
+        row = Adw.ActionRow(title=title, use_markup=False, subtitle_lines=3, css_classes=["property"])
         button = Gtk.Button(
             icon_name="edit-copy-symbolic", tooltip_text=_("Copy"), valign=Gtk.Align.CENTER, css_classes=["flat"]
         )
 
         def on_clicked(_button):
+            # The agent can not start without it
+            try:
+                os.makedirs(self.folder, exist_ok=True)
+            except OSError as e:
+                self.add_toast(Adw.Toast(title=_("Can not create the folder: {error}").format(error=e.strerror)))
+                return
+
             self.get_clipboard().set(get_text(self.folder))
             self.add_toast(Adw.Toast(title=_("Copied")))
 
         button.connect("clicked", on_clicked)
         row.add_suffix(button)
+        row.copy_button = button
         group.add(row)
-        return row, button
+        return row
 
     def _update_folder(self):
-        self.folder_row.set_subtitle(self.folder or _("Not chosen yet"))
-
-        for row, button, get_text in [
-            (self.claude_row, self.claude_button, state.claude_command),
-            (self.config_row, self.config_button, state.host_config),
-        ]:
-            button.set_sensitive(bool(self.folder))
-            row.set_subtitle(" ".join(get_text(self.folder).split()) if self.folder else _("Choose a folder first"))
+        self.folder_row.set_subtitle(utils.friendly_homedir(self.folder))
+        self.command_row.set_subtitle(state.shell_command(self.folder))
+        self.config_row.set_subtitle(" ".join(state.host_config(self.folder).split()))
 
     def set_folder(self, folder):
         self.folder = folder
@@ -111,8 +124,8 @@ class AakaarAgentDialog(Adw.PreferencesDialog):
         self._update_folder()
 
     def _on_choose_clicked(self, button):
-        dialog = Gtk.FileDialog(modal=True, title=_("Folder agents can use"))
-        if self.folder and os.path.isdir(self.folder):
+        dialog = Gtk.FileDialog(modal=True, title=_("Projects folder"))
+        if os.path.isdir(self.folder):
             dialog.set_initial_folder(Gio.File.new_for_path(self.folder))
 
         def on_done(dialog, result):

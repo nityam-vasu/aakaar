@@ -44,18 +44,20 @@ Never used GTK? **Main menu → New to GTK?** explains it in a few lines, with a
 
 ## Work with an AI assistant
 
-Aakaar has an [MCP](https://modelcontextprotocol.io) server. MCP is the common way for assistants such as Claude Code to
-use other tools.
+Aakaar has an [MCP](https://modelcontextprotocol.io) server. MCP is the common way for AI assistants to use other tools,
+so any assistant which supports it works: in the terminal, in an editor or as an application.
 
-1. In Aakaar, open **Main menu → Agent connection** and choose the folder it may work in.
-2. Copy the command or settings shown there into your assistant.
+1. In Aakaar, open **Main menu → Agent connection**.
+2. Copy the **command** if your assistant runs in the terminal, or the **settings** for other apps, and add it there as an
+   MCP server.
 3. Ask for what you want:
 
    > Make a settings window with a switch for notifications and a field for my name.
 
 When the assistant saves, Aakaar offers to reload the project and shows you the result.
 
-No assistant is connected until you add it yourself, and it can only work in the folder you choose. Turn off **Allow
+No assistant is connected until you add it yourself. Through Aakaar it can only open and save files in one folder, which
+the same screen shows and lets you change: the one of the open project, or `Aakaar` in your home. Turn off **Allow
 agents** to stop it at any time. Aakaar's part runs on your computer and opens no network port, but what you ask, and the
 files the assistant reads, go to the service behind it. More in the
 [agent guide](docs/mcp-server.md#11-connecting-an-agent) and in [privacy](docs/privacy.md).
