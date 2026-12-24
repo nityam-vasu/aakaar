@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Aakaar</title>
   <path d="M24 8 H80 L108 36 V112 Q108 120 100 120 H28 Q20 120 20 112 V16 Q20 8 28 8 Z" fill="#ffffff" stroke="#3584e4" stroke-width="6" stroke-linejoin="round"/>
-  <path transform="translate(43 50) scale(0.6)" d="M0 100 L35 0 L70 100 M14 62 H56" fill="none" stroke="#3584e4" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#3584e4">
+    <g transform="translate(-34.288 -37.906) scale(0.64706)"><path d="m 202.9,144 v 2 h -10 v 54 h -14 v -54 h -16 v 54 h -14 v -21.7 h -7.4 v 0.4 q 0,8.2 -6.3,12.4 -6.3,4.2 -16.6,4.2 -17.7,0 -17.7,-14.2 0,-3.9 2.2,-6.4 2.2,-2.5 5.6,-2.5 3.4,0 5.3,1.9 2,1.9 2,4.6 0,2.7 -1.5,4.3 -1.5,1.6 -3.3,2 -4.7,1.3 -4.7,3.4 0,2.1 2.5,3.3 2.6,1.2 5.7,1.2 12.3,0 12.3,-14.2 0,-6.1 -2.9,-9.4 Q 121.2,166 114,166 h -1.5 v -2 h 1.5 q 10.5,0 10.5,-10.3 0,-7.7 -7.3,-7.7 -3.6,0 -6.5,2.3 l -0.8,-1.4 q 5.4,-4.1 13.1,-4.1 7.8,0 11.4,2.9 3.7,2.9 3.7,7.2 0,8.9 -11.8,11.4 v 0.4 q 6.3,0.4 10.3,3.4 4,2.9 4.7,8.2 h 7.6 V 146 h -5.7 v -2 z"/></g>
+  </g>
 </svg>
