@@ -60,6 +60,14 @@ from aakaar import config, getLogger, _, ngettext
 logger = getLogger(__name__)
 
 
+class CmbCodeError(Exception):
+    """Code that can not be used, line is where the problem is if it is known"""
+
+    def __init__(self, message, line=None):
+        super().__init__(_("Line {line}: {message}").format(line=line, message=message) if line else message)
+        self.line = line
+
+
 class CmbProject(GObject.Object, Gio.ListModel):
     __gtype_name__ = "CmbProject"
 
@@ -897,7 +905,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
             "unknown-signal": (_("one unknown signal '{detail}'"), _("{n} unknown signals ({detail})")),
             "unknown-tag": (_("one unknown tag '{detail}'"), _("{n} unknown tags ({detail})")),
             "unknown-attr": (_("one unknown attribute '{detail}'"), _("{n} unknown attributes ({detail})")),
-            "missing-tag": (_("one missing attribute '{detail}'"), _("{n} missing attributes ({detail})")),
+            "missing-attr": (_("one missing attribute '{detail}'"), _("{n} missing attributes ({detail})")),
             "not-inline-object": (_("one wrong inline object '{detail}'"), _("{n} wrong inline object ({detail})")),
             "template-missing-parent": (
                 _("a missing parent attribute for template '{detail}'"),
@@ -911,7 +919,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
             "unknown-signal": _("xml:{line} unknown signal '{detail}'"),
             "unknown-tag": _("xml:{line} unknown tag '{detail}'"),
             "unknown-attr": _("xml:{line} unknown attribute '{detail}'"),
-            "missing-tag": _("xml:{line} missing attribute '{detail}'"),
+            "missing-attr": _("xml:{line} missing attribute '{detail}'"),
             "not-inline-object": _("xml:{line} not an inline object '{detail}'"),
             "template-missing-parent": _("xml:{line} missing template parent attribute '{detail}'"),
         }
@@ -1002,6 +1010,169 @@ class CmbProject(GObject.Object, Gio.ListModel):
         ui = self.get_object_by_id(ui_id)
 
         return (ui, msgs, detail_msg)
+
+    def __check_code(self, ui, root):
+        """What the import accepts but would make a UI that can not be loaded"""
+        names = {}
+        for node in root.iter("object", "menu", "lookup", "constant", "closure"):
+            name = node.get("id")
+            if name in names:
+                raise CmbCodeError(_("the name “{name}” is used twice").format(name=name), node.sourceline)
+            if name:
+                names[name] = node
+
+        # Other files depend on the class
+        template = self.get_object_by_id(ui.ui_id, ui.template_id) if ui.template_id else None
+        if template and template.name:
+            node = root.find("template")
+            used = self.db.execute(
+                "SELECT count(*) FROM object WHERE type_id=? AND ui_id != ?;", (template.name, ui.ui_id)
+            ).fetchone()[0]
+            if used and (node is None or node.get("class") != template.name):
+                raise CmbCodeError(_("other files use the class “{name}”, it can not be renamed or removed here").format(
+                    name=template.name
+                ), node.sourceline if node is not None else None)
+
+    def __parse_code(self, text):
+        try:
+            # libxml2 refuses a string with an encoding declaration
+            return etree.fromstring(text.encode())
+        except etree.XMLSyntaxError as e:
+            raise CmbCodeError(e.msg.rsplit(", line ", 1)[0], e.lineno)
+
+    def __replace_from_code(self, message, remove, load):
+        """Run remove and load as one undo step. Nothing changes if the code has something unsupported"""
+        self.db.foreign_keys = False
+
+        try:
+            self.history_push(message)
+            remove()
+            load()
+
+            msgs, detail_msg = self.__get_import_errors()
+            if msgs:
+                raise CmbCodeError("\n".join(detail_msg))
+
+            self.db.execute("INSERT INTO history (history_id, command) VALUES (?, 'POP')", (self.history_index_max + 1,))
+            self.db.commit()
+        except CmbCodeError:
+            self.db.conn.rollback()
+            raise
+        except Exception as e:
+            self.db.conn.rollback()
+            # The import does not always survive a missing attribute, which is reported before
+            msgs, detail_msg = self.__get_import_errors() if self.db.errors else (None, None)
+            logger.debug("Error loading code", exc_info=True)
+            raise CmbCodeError("\n".join(detail_msg) if msgs else str(e))
+        finally:
+            self.db.errors = None
+            self.db.foreign_keys = True
+
+    def set_ui_code(self, ui, text):
+        """
+        Replace the contents of ui with a GtkBuilder XML string.
+        The file, styles and templates that use it are kept.
+        """
+        root = self.__parse_code(text)
+        self.__check_code(ui, root)
+        self.__enable_used_libraries(root)
+
+        ui_id = ui.ui_id
+        selection = self.__get_selection_keys()
+        n_items = ui.n_items
+
+        self.__replace_from_code(
+            _("Edit the code of {name}").format(name=ui.display_name),
+            lambda: self.db.remove_ui_objects(ui_id),
+            lambda: self.db.import_from_node(root, None, ui_id=ui_id),
+        )
+
+        # The objects are new even if they have the same id
+        prefix = f"{ui_id}."
+        for key in [key for key in self._object_id if isinstance(key, str) and key.startswith(prefix)]:
+            obj = self._object_id.pop(key)
+            self.__selection_forget(obj)
+            obj._disconnect_ui(ui)
+        kept = self.__selection
+
+        self.__update_replaced_template(ui)
+        ui.items_changed(0, n_items, ui.n_items)
+        ui.notify("n-items")
+        self.emit("ui-changed", ui, "code")
+        # The tree selects something else when its row goes away
+        self.set_selection(kept or self.__find_selection(selection))
+        self.emit("changed")
+
+    def __update_replaced_template(self, ui):
+        type_id, template_id = self.__template_info.get(ui.ui_id, (None, None))
+        template = self.get_object_by_id(ui.ui_id, ui.template_id) if ui.template_id else None
+
+        if template is None or template.name != type_id:
+            self.__update_template_type_info(ui)
+        elif type_id:
+            info = self.type_info[type_id]
+            info.parent_id = template.type_id
+            info.parent = self.type_info.get(template.type_id, None)
+            self.__template_info[ui.ui_id] = (type_id, ui.template_id)
+
+    def set_gresource_code(self, gresource, text):
+        """Replace the contents of a gresources bundle with an XML string"""
+        root = self.__parse_code(text)
+        gresource_id = gresource.gresource_id
+        n_items = gresource.n_items
+        rows = self.db.execute(
+            """
+            WITH RECURSIVE tree(gresource_id, depth) AS (
+              SELECT gresource_id, 0 FROM gresource WHERE parent_id=?
+              UNION ALL
+              SELECT g.gresource_id, tree.depth + 1 FROM gresource AS g JOIN tree ON g.parent_id = tree.gresource_id
+            )
+            SELECT gresource_id FROM tree ORDER BY depth DESC, gresource_id DESC;
+            """,
+            (gresource_id,),
+        ).fetchall()
+
+        self.__replace_from_code(
+            _("Edit the code of {name}").format(name=gresource.display_name),
+            lambda: self.db.executemany("DELETE FROM gresource WHERE gresource_id=?;", rows),
+            lambda: self.db.import_gresource_from_node(root, None, gresource_id=gresource_id),
+        )
+
+        selection = self.__selection
+        for row in rows:
+            if old := self.__gresource_id.pop(row[0], None):
+                self.__selection_forget(old)
+        kept = self.__selection
+
+        gresource.items_changed(0, n_items, gresource.n_items)
+        gresource.notify("n-items")
+        self.set_selection(kept or ([gresource] if selection else []))
+        self.emit("changed")
+
+    def __selection_forget(self, obj):
+        """Like __selection_remove() for when something else is going to be selected right after"""
+        if obj in self.__selection:
+            self.__selection = [o for o in self.__selection if o is not obj]
+
+    def __get_selection_keys(self):
+        """What is needed to find the selection again if the objects are replaced"""
+        return [
+            (obj.ui_id, obj.object_id, obj.name, obj.type_id) for obj in self.__selection if isinstance(obj, CmbObject)
+        ]
+
+    def __find_selection(self, keys):
+        """What replaced the selected objects, or at least the same UI"""
+        found = []
+        for ui_id, object_id, name, type_id in keys:
+            obj = self.get_object_by_name(ui_id, name) if name else None
+            if obj is None:
+                obj = self.get_object_by_id(ui_id, object_id)
+                obj = obj if obj and obj.type_id == type_id and (obj.name or None) == (name or None) else None
+            if obj:
+                found.append(obj)
+
+        ui = self.get_object_by_id(keys[0][0]) if keys else None
+        return found or ([ui] if ui else [])
 
     def _list_supported_files(self, dirpath, step_cb=None):
         def read_dir(path):
@@ -1886,6 +2057,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
     def __undo_redo(self, undo):
         selection = self.get_selection()
+        selection_keys = self.__get_selection_keys()
 
         command, range_id, table = self.db.execute(
             "SELECT command, range_id, table_name FROM history WHERE history_id=?", (self.history_index,)
@@ -1945,7 +2117,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
             if n_old != n_new:
                 parent.notify("n-items")
 
-        self.set_selection(selection)
+        self.set_selection(selection or self.__find_selection(selection_keys))
 
     def _get_object_list_names(self, ui_id, object_list):
         if object_list is None or object_list == "":
@@ -2203,6 +2375,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
         self.history_index += 1
         self.__undo_redo(False)
+        self.emit("changed")
 
     def get_type_properties(self, name):
         info = self.type_info.get(name, None)

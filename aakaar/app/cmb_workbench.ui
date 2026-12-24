@@ -140,16 +140,7 @@
                       <object class="GtkStackPage">
                         <property name="name">code</property>
                         <property name="child">
-                          <object class="GtkScrolledWindow">
-                            <property name="child">
-                              <object class="CmbSourceView" id="code_view">
-                                <property name="editable">False</property>
-                                <property name="lang">xml</property>
-                                <property name="monospace">True</property>
-                                <property name="show-line-numbers">True</property>
-                              </object>
-                            </property>
-                          </object>
+                          <object class="CmbCodeEditor" id="code_editor"/>
                         </property>
                       </object>
                     </child>

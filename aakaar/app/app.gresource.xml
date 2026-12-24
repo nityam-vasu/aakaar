@@ -5,6 +5,7 @@
     <file>metainfo.xml</file>
     <file>cmb_window.ui</file>
     <file>cmb_workbench.ui</file>
+    <file>cmb_code_editor.ui</file>
     <file>cmb_elements_panel.ui</file>
     <file>cmb_np_dialog.ui</file>
     <file>cmb_help_window.ui</file>

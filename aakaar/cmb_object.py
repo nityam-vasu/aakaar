@@ -379,20 +379,8 @@ class CmbObject(CmbBaseObject, Gio.ListModel):
         return self.project.get_object_by_id(self.ui_id, self.parent_id)
 
     def _add_signal(self, signal_pk, owner_id, signal_id, handler, detail=None, user_data=0, swap=False, after=False):
-        signal = CmbSignal(
-            project=self.project,
-            signal_pk=signal_pk,
-            ui_id=self.ui_id,
-            object_id=self.object_id,
-            owner_id=owner_id,
-            signal_id=signal_id,
-            handler=handler,
-            detail=detail,
-            user_data=user_data if user_data is not None else 0,
-            swap=swap,
-            after=after,
-        )
-
+        # Everything else comes from the DB, user_data can still be a name there while redoing an import
+        signal = CmbSignal(project=self.project, signal_pk=signal_pk)
         self.__add_signal_object(signal)
 
         return self.__signals_dict[signal.signal_pk]
@@ -669,6 +657,11 @@ class CmbObject(CmbBaseObject, Gio.ListModel):
             if was_template or self.__is_template:
                 self.notify("display-name")
                 self.notify("display-name-type")
+
+    def _disconnect_ui(self, ui):
+        """Used when the object is replaced but its UI is not"""
+        ui.disconnect_by_func(self._on_ui_notify)
+        ui.disconnect_by_func(self._on_ui_library_changed)
 
     def _on_ui_library_changed(self, ui, library_id):
         self.__update_version_warning()

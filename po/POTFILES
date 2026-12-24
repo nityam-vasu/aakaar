@@ -1,4 +1,6 @@
 aakaar/app/cmb_application.py
+aakaar/app/cmb_code_editor.py
+aakaar/app/cmb_code_editor.ui
 aakaar/app/cmb_elements_panel.py
 aakaar/app/cmb_elements_panel.ui
 aakaar/app/cmb_help_window.ui

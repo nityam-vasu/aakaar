@@ -27,6 +27,7 @@ from aakaar.cmb_design_editor import CmbDesignEditor
 from aakaar.cmb_placement import add_element
 from aakaar.cmb_plain_names import get_object_name, get_type_name, has_plain_name
 from aakaar.control import CmbEntry
+from .cmb_code_editor import CmbCodeEditor  # noqa: F401 used in the template
 from .cmb_elements_panel import CmbElementsPanel  # noqa: F401 used in the template
 
 SHORTCUTS = {
@@ -65,7 +66,7 @@ class CmbWorkbench(Gtk.Box):
     files = Gtk.Template.Child()
     mode_stack = Gtk.Template.Child()
     canvas = Gtk.Template.Child()
-    code_view = Gtk.Template.Child()
+    code_editor = Gtk.Template.Child()
     exit_preview_button = Gtk.Template.Child()
     inspector = Gtk.Template.Child()
     inspector_title = Gtk.Template.Child()
@@ -85,7 +86,7 @@ class CmbWorkbench(Gtk.Box):
             button.connect("toggled", self.__on_panel_button_toggled, name)
 
         self.connect("notify::panel", lambda o, p: self.__buttons[self.panel].set_active(True))
-        self.connect("notify::mode", lambda o, p: self.__update_code())
+        self.connect("notify::mode", self.__on_mode_notify)
         self.connect("notify::preview", self.__on_preview_notify)
 
         self.files.set_header_func(self.__files_header_func)
@@ -261,6 +262,8 @@ class CmbWorkbench(Gtk.Box):
         for handler in self.__handlers:
             self.__project.disconnect(handler)
 
+        # Whoever closes the project already asked what to do with it
+        self.code_editor.show_item(None)
         self.__project = project
         self.__handlers = []
         self.elements.project = project
@@ -377,23 +380,62 @@ class CmbWorkbench(Gtk.Box):
         self.__select_file()
         self.__update_code()
 
+    # Code
+
+    def __is_in_project(self, item):
+        if isinstance(item, CmbUI):
+            return self.__project.get_object_by_id(item.ui_id) is item
+        elif isinstance(item, CmbCSS):
+            return self.__project.get_css_by_id(item.css_id) is item
+
+        return self.__project.get_gresource_by_id(item.gresource_id) is item
+
     def __update_code(self):
         if self.mode != "code" or self.__project is None:
             return
 
-        current = self.__get_current_file()
-        if isinstance(current, CmbUI):
-            lang, text = "xml", self.__project.db.tostring(current.ui_id)
-        elif isinstance(current, CmbCSS):
-            lang, text = "css", current.css
-        elif isinstance(current, CmbGResource):
-            lang, text = "xml", self.__project.db.gresource_tostring(current.gresource_id)
-        else:
-            lang, text = "xml", None
+        editor = self.code_editor
+        if editor.applying:
+            return
 
-        self.code_view.lang = lang
-        if (self.code_view.text or "") != (text or ""):
-            self.code_view.text = text
+        if editor.changed and not self.__is_in_project(editor.item):
+            editor.discard()
+
+        current = self.__get_current_file()
+        if editor.changed and current is not editor.item:
+            # Going to another file, or nowhere
+            if current is None or not editor.apply():
+                self.__project.set_selection([editor.item])
+                return
+
+        editor.show_item(current)
+
+    def __on_mode_notify(self, obj, pspec):
+        # Stay if there is an error to fix or discard
+        if self.mode != "code" and not self.code_editor.apply():
+            self.mode = "code"
+            return
+
+        self.__update_code()
+
+    def __can_undo_code(self, undo):
+        if self.mode != "code":
+            return False
+
+        buffer = self.code_editor.view.buffer
+        return buffer.props.can_undo if undo else buffer.props.can_redo
+
+    def undo_code(self, undo):
+        """Undo or redo what was typed first, False if there is nothing left"""
+        if not self.__can_undo_code(undo):
+            return False
+
+        buffer = self.code_editor.view.buffer
+        buffer.undo() if undo else buffer.redo()
+        return True
+
+    can_undo_code = property(lambda self: self.__can_undo_code(True))
+    can_redo_code = property(lambda self: self.__can_undo_code(False))
 
     # Panels and modes
 
@@ -406,6 +448,9 @@ class CmbWorkbench(Gtk.Box):
 
         if preview:
             self.mode = "design"
+            if self.mode != "design":
+                self.preview = False
+                return
 
         for widget in [self.rail, self.rail_separator, self.side_stack, self.inspector, self.window.headerbar]:
             widget.set_visible(not preview)

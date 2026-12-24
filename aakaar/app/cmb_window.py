@@ -321,6 +321,9 @@ class CmbWindow(Adw.ApplicationWindow):
         if os.environ.get("CMB_UI_SHELL") == "workbench":
             self.workbench = CmbWorkbench()
             self.workbench.adopt(self)
+            self.workbench.code_editor.connect("notify::changed", self.__on_code_changed_notify)
+            for prop in ["can-undo", "can-redo"]:
+                self.workbench.code_editor.view.buffer.connect(f"notify::{prop}", self.__on_code_changed_notify)
             self.type_chooser.connect("notify::selected-type", self.__on_selected_type_notify)
             self.actions["intro"].set_enabled(False)
             self.__update_action_intro()
@@ -557,8 +560,9 @@ class CmbWindow(Adw.ApplicationWindow):
 
             history_index = self.project.history_index
             history_index_max = self.project.history_index_max
-            self.actions["undo"].set_enabled(history_index > 0)
-            self.actions["redo"].set_enabled(history_index < history_index_max)
+            bench = self.workbench
+            self.actions["undo"].set_enabled(history_index > 0 or bool(bench and bench.can_undo_code))
+            self.actions["redo"].set_enabled(history_index < history_index_max or bool(bench and bench.can_redo_code))
         else:
             self.actions["undo"].set_enabled(False)
             self.actions["redo"].set_enabled(False)
@@ -702,6 +706,9 @@ class CmbWindow(Adw.ApplicationWindow):
     def __needs_saving(self):
         if self.project is None:
             return False
+
+        if self.workbench and self.workbench.code_editor.changed:
+            return True
 
         return self.__is_project_visible() and (
             self.project.history_index != self.__last_saved_index or
@@ -1003,6 +1010,8 @@ class CmbWindow(Adw.ApplicationWindow):
 
     def __on_undo_redo_activate(self, undo):
         if self.project is None:
+            return
+        if self.workbench and self.workbench.undo_code(undo):
             return
         try:
             if undo:
@@ -1322,8 +1331,16 @@ class CmbWindow(Adw.ApplicationWindow):
         gresource = self.project.add_gresource("gresources")
         self.project.set_selection([gresource])
 
+    def __on_code_changed_notify(self, obj, pspec):
+        self.__update_action_undo_redo()
+        self.__update_action_save()
+
     def __save(self):
         retval = False
+
+        # It shows what is wrong with the code
+        if self.workbench and not self.workbench.code_editor.apply():
+            return
 
         try :
             retval = self.project.save()

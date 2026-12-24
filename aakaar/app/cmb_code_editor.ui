@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <!-- interface-name cmb_code_editor.ui -->
+  <requires lib="gtk" version="4.12"/>
+  <requires lib="gtksource" version="5.0"/>
+  <template class="CmbCodeEditor" parent="GtkBox">
+    <property name="orientation">vertical</property>
+    <child>
+      <object class="GtkScrolledWindow">
+        <property name="vexpand">True</property>
+        <property name="child">
+          <object class="CmbSourceView" id="view">
+            <property name="lang">xml</property>
+            <property name="monospace">True</property>
+            <property name="show-line-numbers">True</property>
+          </object>
+        </property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkBox" id="bar">
+        <property name="spacing">6</property>
+        <property name="visible">False</property>
+        <child>
+          <object class="GtkLabel" id="status">
+            <property name="hexpand">True</property>
+            <property name="selectable">True</property>
+            <property name="wrap">True</property>
+            <property name="xalign">0.0</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton">
+            <property name="label" translatable="yes">Discard</property>
+            <property name="tooltip-text" translatable="yes">Go back to the code of the design</property>
+            <property name="valign">center</property>
+            <signal name="clicked" handler="on_discard_button_clicked"/>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton">
+            <property name="label" translatable="yes">Apply</property>
+            <property name="tooltip-text" translatable="yes">Update the design (Ctrl+Enter)</property>
+            <property name="valign">center</property>
+            <signal name="clicked" handler="on_apply_button_clicked"/>
+            <style>
+              <class name="suggested-action"/>
+            </style>
+          </object>
+        </child>
+        <style>
+          <class name="toolbar"/>
+        </style>
+      </object>
+    </child>
+  </template>
+</interface>

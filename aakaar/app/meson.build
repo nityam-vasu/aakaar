@@ -33,6 +33,7 @@ install_data([
     '__init__.py',
     'cmb_agent_dialog.py',
     'cmb_application.py',
+    'cmb_code_editor.py',
     'cmb_elements_panel.py',
     'cmb_help_window.py',
     'cmb_np_dialog.py',

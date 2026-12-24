@@ -2110,9 +2110,15 @@ class CmbDB(GObject.GObject):
             (ui_id,),
         )
 
-    def import_from_node(self, root, relpath):
+    def import_from_node(self, root, relpath, ui_id=None):
+        """
+        Import into a new UI, or into ui_id which should have no objects. In that case the
+        caller takes care of the transaction and foreign keys.
+        """
         custom_fragments = []
-        self.foreign_keys = False
+        replace = ui_id is not None
+        if not replace:
+            self.foreign_keys = False
 
         # Clear parsing errors
         self.errors = {}
@@ -2154,8 +2160,11 @@ class CmbDB(GObject.GObject):
         # Make sure there is no attributes in root tag other than domain
         domain, = self.__node_get(root, ["domain"])
 
-        basename = os.path.basename(relpath) if relpath else None
-        ui_id = self.add_ui(basename, relpath, requirements, domain, comment)
+        if replace:
+            self.__update_ui(ui_id, requirements, domain, comment)
+        else:
+            basename = os.path.basename(relpath) if relpath else None
+            ui_id = self.add_ui(basename, relpath, requirements, domain, comment)
 
         # These values come from Glade
         license_map = {
@@ -2206,16 +2215,21 @@ class CmbDB(GObject.GObject):
             else:
                 custom_fragments.append(child)
 
+            # Nothing should run while the UI is half replaced
             main_loop = GLib.MainContext.default()
-            while main_loop.pending():
+            while not replace and main_loop.pending():
                 main_loop.iteration(False)
 
         # Fix object references!
         self.__fix_object_references(ui_id)
 
         fragment = self.__custom_fragments_tostring(custom_fragments)
-        if fragment:
+        if fragment or replace:
             c.execute("UPDATE ui SET custom_fragment=? WHERE ui_id=?", (fragment, ui_id))
+
+        if replace:
+            c.close()
+            return ui_id
 
         # Check for parsing errors and append .cmb if something is not supported
         if relpath and len(self.errors):
@@ -2229,14 +2243,53 @@ class CmbDB(GObject.GObject):
 
         return ui_id
 
-    def import_gresource_from_node(self, root, relpath):
+    def __update_ui(self, ui_id, requirements, domain, comment):
+        # Glade data comes from comments, these are the ones that are not there anymore
+        self.execute(
+            """
+            UPDATE ui SET translation_domain=?, comment=?, name=NULL, description=NULL, copyright=NULL, authors=NULL,
+              license_id=NULL
+            WHERE ui_id=?;
+            """,
+            (domain, comment, ui_id),
+        )
+
+        self.execute("DELETE FROM ui_library WHERE ui_id=?;", (ui_id, ))
+        self.executemany(
+            "INSERT INTO ui_library (ui_id, library_id, version, comment) VALUES (?, ?, ?, ?);",
+            [(ui_id, lib, req["version"], req["comment"]) for lib, req in requirements.items()],
+        )
+
+    def remove_ui_objects(self, ui_id):
+        """
+        Delete everything in a UI but the UI itself, without the help of foreign keys.
+        Children go before their parent so that undo creates them in the right order.
+        """
+        for table in ["object_data_arg", "object_data", "object_signal", "object_layout_property", "object_property"]:
+            self.execute(f"DELETE FROM {table} WHERE ui_id=?;", (ui_id, ))
+
+        rows = self.execute(
+            """
+            WITH RECURSIVE tree(object_id, depth) AS (
+              SELECT object_id, 0 FROM object WHERE ui_id=? AND parent_id IS NULL
+              UNION ALL
+              SELECT o.object_id, tree.depth + 1 FROM object AS o JOIN tree ON o.parent_id = tree.object_id WHERE o.ui_id=?
+            )
+            SELECT object_id FROM tree ORDER BY depth DESC, object_id DESC;
+            """,
+            (ui_id, ui_id),
+        ).fetchall()
+        self.executemany("DELETE FROM object WHERE ui_id=? AND object_id=?;", [(ui_id, row[0]) for row in rows])
+
+    def import_gresource_from_node(self, root, relpath, gresource_id=None):
         # Clear parsing errors
         self.errors = {}
 
         if root.tag != "gresources":
             raise Exception(_("Unknown root tag {tag}").format(tag=root.tag))
 
-        gresource_id = self.add_gresource("gresources", gresources_filename=relpath)
+        if gresource_id is None:
+            gresource_id = self.add_gresource("gresources", gresources_filename=relpath)
 
         for child in root.iterchildren():
             if child.tag != "gresource":
@@ -3403,7 +3456,9 @@ class CmbDB(GObject.GObject):
         return retval
 
     def clear_history(self):
-        self.conn.executescript(self.__clear_history)
+        # executescript() would commit the current transaction
+        for command in self.__clear_history.split(";"):
+            self.execute(command)
 
     def update_children_position(self, ui_id, parent_id=None):
         parent_clause = "parent_id IS NULL" if parent_id is None else "parent_id=?"

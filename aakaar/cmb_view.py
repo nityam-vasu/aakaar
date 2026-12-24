@@ -312,7 +312,7 @@ class CmbView(Gtk.Box):
         self.__update_view()
 
     def __on_ui_changed(self, project, ui, field):
-        if field in ["custom-fragment", "filename"]:
+        if field in ["custom-fragment", "filename", "code"]:
             self.__merengue_update_ui(ui.ui_id)
 
     def __on_object_added(self, project, obj):

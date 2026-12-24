@@ -153,12 +153,12 @@ def test_code_follows_the_design(project):
     button = get_button(project)
     project.set_selection([button])
     bench.mode = "code"
-    assert 'id="button"' in bench.code_view.text
+    assert 'id="button"' in bench.code_editor.text
 
     next(p for p in button.properties if p.property_id == "label").value = "Hello"
-    assert "Hello" in bench.code_view.text
+    assert "Hello" in bench.code_editor.text
     project.undo()
-    assert "Hello" not in bench.code_view.text
+    assert "Hello" not in bench.code_editor.text
 
     bench.mode = "design"
     assert bench.mode_stack.get_visible_child_name() == "design"
@@ -295,3 +295,109 @@ def test_close_project(project):
     assert get_files() == []
     assert not press("p")
     assert not bench.preview
+
+
+def edit_code(old, new):
+    assert old in bench.code_editor.text
+    bench.code_editor.text = bench.code_editor.text.replace(old, new)
+
+
+def test_edit_code(project):
+    project.set_selection([get_button(project)])
+    bench.mode = "code"
+    index = project.history_index
+
+    edit_code('id="button"/>', 'id="button"><property name="label">Hi</property></object>')
+    assert bench.code_editor.changed
+    assert window.actions["save"].get_enabled()
+    # Nothing happens until it is applied
+    assert project.history_index == index
+
+    bench.mode = "design"
+    button = get_button(project)
+    assert button.properties_dict["label"].value == "Hi"
+    assert project.get_selection() == [button]
+    assert not bench.code_editor.changed
+
+    window.actions["undo"].activate(None)
+    assert not get_button(project).properties_dict["label"].value
+    window.actions["redo"].activate(None)
+    assert get_button(project).properties_dict["label"].value == "Hi"
+
+
+def test_code_errors(project):
+    project.set_selection([get_ui(project)])
+    bench.mode = "code"
+    edit_code("</interface>", "<oops></interface>")
+
+    # It stays there with the problem, whatever the user tries
+    bench.mode = "design"
+    assert bench.mode == "code"
+    bench.preview = True
+    assert not bench.preview and bench.mode == "code"
+    assert window.headerbar.get_visible()
+    project.set_selection([project.get_css_providers()[0]])
+    assert project.get_selection() == [get_ui(project)]
+    window.save_project()
+    assert window.actions["save"].get_enabled()
+    assert "<oops>" in bench.code_editor.text
+    assert "Line " in bench.code_editor.status.get_label()
+
+    bench.code_editor.discard()
+    assert "<oops>" not in bench.code_editor.text
+    assert not bench.code_editor.changed
+    bench.mode = "design"
+    assert bench.mode == "design"
+
+    # Closing the project does not apply anything
+    bench.mode = "code"
+    edit_code("</interface>", "<oops></interface>")
+    window.project = None
+    assert not bench.code_editor.changed
+
+
+def test_undo_typing_first(project):
+    project.set_selection([get_ui(project)])
+    bench.mode = "code"
+    original = bench.code_editor.text
+    index = project.history_index
+    bench.code_editor.view.buffer.insert_at_cursor(" ")
+    window.actions["undo"].activate(None)
+    assert bench.code_editor.text == original
+    assert not bench.code_editor.changed
+    assert project.history_index == index
+
+
+def test_code_of_other_files(project, tmp_path):
+    css = project.get_css_providers()[0]
+    project.set_selection([css])
+    bench.mode = "code"
+    bench.code_editor.text = "button { color: red; }"
+
+    # Going to another file applies it
+    project.set_selection([get_ui(project)])
+    assert css.css == "button { color: red; }"
+    assert "<interface>" in bench.code_editor.text
+
+    bundle = project.add_gresource("gresources", gresources_filename="app.gresource.xml")
+    project.set_selection([bundle])
+    edit_code("<gresources/>", '<gresources><gresource prefix="/app"><file>a.png</file></gresource></gresources>')
+    assert window.save_project() is False
+    assert "a.png" in (tmp_path / "app.gresource.xml").read_text()
+    assert "color: red" in (tmp_path / "style.css").read_text()
+    assert bundle.get_item(0).get_item(0).file_filename == "a.png"
+
+
+def test_design_changes_while_editing(project):
+    project.set_selection([get_ui(project)])
+    bench.mode = "code"
+    edit_code('id="button"', 'id="other"')
+    get_button(project).properties_dict["label"].value = "Hello"
+    assert 'id="other"' in bench.code_editor.text
+    assert bench.code_editor.apply()
+    assert get_button(project) is None
+
+    # Nothing left to edit
+    edit_code('id="other"', 'id="another"')
+    project.remove_ui(get_ui(project))
+    assert not bench.code_editor.changed

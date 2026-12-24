@@ -1,0 +1,248 @@
+#
+# CmbCodeEditor - Edit the code of a whole file
+#
+# Copyright (C) 2026  Aakaar developers
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation;
+# version 2.1 of the License.
+#
+# library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+#
+# SPDX-License-Identifier: LGPL-2.1-only
+#
+
+from gi.repository import GLib, GObject, Gtk
+from lxml import etree
+
+from aakaar import CmbCSS, CmbGResource, CmbUI, _
+from aakaar.cmb_blueprint import CmbBlueprintError, cmb_blueprint_compile, cmb_blueprint_decompile
+from aakaar.cmb_project import CmbCodeError
+
+# Wait for a pause in typing to complain about the code
+CHECK_DELAY = 600
+
+
+@Gtk.Template(resource_path="/io/github/nityam_vasu/Aakaar/app/cmb_code_editor.ui")
+class CmbCodeEditor(Gtk.Box):
+    """
+    Shows the code of a CmbUI, CmbCSS or CmbGResource. What the user types is kept here until
+    apply() makes it part of the project.
+    """
+
+    __gtype_name__ = "CmbCodeEditor"
+
+    # There is something to apply
+    changed = GObject.Property(type=bool, default=False)
+
+    view = Gtk.Template.Child()
+    bar = Gtk.Template.Child()
+    status = Gtk.Template.Child()
+
+    def __init__(self, **kwargs):
+        self.item = None
+        # The project is being updated with the code
+        self.applying = False
+        self.__original = ""
+        self.__loading = False
+        self.__check_id = 0
+
+        super().__init__(**kwargs)
+
+        self.bind_property("changed", self.bar, "visible", GObject.BindingFlags.SYNC_CREATE)
+        self.__error_tag = self.view.buffer.create_tag("code-error", underline="error")
+        self.view.connect("notify::text", self.__on_text_notify)
+
+        keys = Gtk.ShortcutController(scope=Gtk.ShortcutScope.LOCAL)
+        keys.add_shortcut(
+            Gtk.Shortcut(
+                trigger=Gtk.ShortcutTrigger.parse_string("<Primary>Return"),
+                action=Gtk.CallbackAction.new(lambda w, args: self.apply() or True),
+            )
+        )
+        self.add_controller(keys)
+
+    @GObject.Property(type=str)
+    def text(self):
+        return self.view.text or ""
+
+    @text.setter
+    def _set_text(self, value):
+        self.view.text = value
+
+    # Project to code
+
+    def __export(self, item):
+        """Language and text for item"""
+        if isinstance(item, CmbUI):
+            text = item.project.db.tostring(item.ui_id)
+
+            if item.filename and item.filename.endswith(".blp"):
+                try:
+                    return "blueprint", cmb_blueprint_decompile(text)
+                except CmbBlueprintError:
+                    pass
+
+            return "xml", text
+        elif isinstance(item, CmbCSS):
+            return "css", item.css
+        elif isinstance(item, CmbGResource):
+            return "xml", item.project.db.gresource_tostring(item.gresource_id)
+
+        return "xml", None
+
+    def show_item(self, item):
+        """Show the current code of item, unless the user is changing it"""
+        if self.changed and item is self.item:
+            if (self.__export(item)[1] or "") != self.__original:
+                self.__set_status(_("The design changed too. Apply replaces it with this code."))
+            return
+
+        same_item = item is self.item
+        self.item = item
+        self.__language, text = self.__export(item)
+        text = text or ""
+
+        self.view.set_editable(item is not None)
+        self.view.lang = self.__language
+        self.__original = text
+
+        if self.text != text:
+            buffer = self.view.buffer
+            position = buffer.props.cursor_position if same_item else 0
+
+            # Undo of something shown before would be a change of the user
+            self.__loading = True
+            buffer.begin_irreversible_action()
+            buffer.set_text(text)
+            buffer.end_irreversible_action()
+            self.__loading = False
+            buffer.place_cursor(buffer.get_iter_at_offset(position))
+
+        self.__reset()
+
+    def __reset(self):
+        if self.__check_id:
+            GLib.source_remove(self.__check_id)
+            self.__check_id = 0
+
+        self.__clear_error()
+        self.changed = False
+
+    def discard(self):
+        """Forget what the user typed"""
+        self.__reset()
+        self.show_item(self.item)
+
+    # Code to project
+
+    def __compile(self):
+        if self.__language != "blueprint":
+            return self.text
+
+        try:
+            return cmb_blueprint_compile(self.text).decode()
+        except Exception as e:
+            raise CmbCodeError(str(e))
+
+    def apply(self):
+        """Returns False if the code has errors, the project is not modified in that case"""
+        if not self.changed or self.applying:
+            return True
+
+        item = self.item
+        project = item.project
+
+        self.applying = True
+        try:
+            if isinstance(item, CmbUI):
+                project.set_ui_code(item, self.__compile())
+            elif isinstance(item, CmbGResource):
+                project.set_gresource_code(item, self.text)
+            else:
+                item.css = self.text
+        except CmbCodeError as e:
+            self.__show_error(e)
+            return False
+        finally:
+            self.applying = False
+
+        self.discard()
+        return True
+
+    def __on_text_notify(self, view, pspec):
+        if self.__loading:
+            return
+
+        self.__clear_error()
+        self.changed = self.text != self.__original
+
+        if self.__check_id:
+            GLib.source_remove(self.__check_id)
+        self.__check_id = GLib.timeout_add(CHECK_DELAY, self.__on_check_timeout) if self.changed else 0
+
+    def __on_check_timeout(self):
+        self.__check_id = 0
+
+        if self.__language == "xml":
+            try:
+                etree.fromstring(self.text.encode())
+            except etree.XMLSyntaxError as e:
+                self.__show_error(CmbCodeError(e.msg.rsplit(", line ", 1)[0], e.lineno), scroll=False)
+
+        return GLib.SOURCE_REMOVE
+
+    # Status
+
+    def __set_status(self, text, error=False):
+        self.status.set_label(text)
+        if error:
+            self.status.add_css_class("error")
+        else:
+            self.status.remove_css_class("error")
+
+    def __clear_error(self):
+        buffer = self.view.buffer
+        buffer.remove_tag(self.__error_tag, *buffer.get_bounds())
+        self.__set_status(_("Not part of the design yet"))
+
+    def __show_error(self, error, scroll=True):
+        self.__clear_error()
+        self.__set_status(str(error), True)
+
+        if not error.line:
+            return
+
+        buffer = self.view.buffer
+        found, start = buffer.get_iter_at_line(error.line - 1)
+        if not found:
+            return
+
+        end = start.copy()
+        if not end.ends_line():
+            end.forward_to_line_end()
+        buffer.apply_tag(self.__error_tag, start, end)
+
+        if scroll:
+            buffer.place_cursor(start)
+            self.view.scroll_to_mark(buffer.get_insert(), 0.1, False, 0, 0)
+            self.view.grab_focus()
+
+    @Gtk.Template.Callback("on_apply_button_clicked")
+    def __on_apply_button_clicked(self, button):
+        self.apply()
+
+    @Gtk.Template.Callback("on_discard_button_clicked")
+    def __on_discard_button_clicked(self, button):
+        self.discard()
+
+
+Gtk.WidgetClass.set_css_name(CmbCodeEditor, "CmbCodeEditor")
