@@ -37,6 +37,7 @@ install_data([
     'cmb_elements_panel.py',
     'cmb_help_window.py',
     'cmb_np_dialog.py',
+    'cmb_palette.py',
     'cmb_picture.py',
     'cmb_scrolled_window.py',
     'cmb_tutor.py',

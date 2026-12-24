@@ -68,6 +68,8 @@ install_data([
     'cmb_object_data.py',
     'cmb_object_data_editor.py',
     'cmb_actions_editor.py',
+    'cmb_advanced_editor.py',
+    'cmb_linked_values.py',
     'cmb_design_editor.py',
     'cmb_placement.py',
     'cmb_plain_events.py',

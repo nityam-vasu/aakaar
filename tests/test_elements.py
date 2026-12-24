@@ -249,3 +249,44 @@ def test_events(project):
     signal = switch.add_signal(event.owner_id, "notify", "other", detail="css-name")
     assert get_event_title(switch, signal) == "When “css-name” changes"
     assert '<signal name="notify::active" handler="toggle_dark"/>' in project.db.tostring(switch.ui_id)
+
+
+def test_link_values(project):
+    from aakaar.cmb_linked_values import get_linked_properties, get_sources, link_value
+
+    label = add(project, "GtkLabel")
+    entry = add(project, "GtkEntry", label.parent)
+    switch = add(project, "GtkSwitch", label.parent)
+    prop = label.properties_dict["label"]
+    assert get_linked_properties(label) == []
+
+    sources = dict(get_sources(prop))
+    assert label not in sources
+    assert sources[entry][0].property_id == "text"
+    link_value(prop, sources[entry][0])
+    assert get_linked_properties(label) == [prop]
+    # It needs a name to be found
+    assert entry.name == "entry"
+    code = project.db.tostring(label.ui_id)
+    assert 'bind-source="entry" bind-property="text" bind-flags="sync-create"' in code
+
+    # One step, name included
+    project.undo()
+    assert entry.name is None and not get_linked_properties(label)
+    project.redo()
+
+    link_value(prop, dict(get_sources(prop))[switch][0], both_ways=True)
+    assert prop.bind_property.object is switch
+    assert "bidirectional" in prop.bind_flags
+    prop.clear_binding()
+    assert "bind-" not in project.db.tostring(label.ui_id)
+
+
+def test_object_code(project):
+    button = add(project, "GtkButton")
+    button.name = "save"
+    code = project.db.object_tostring(button.ui_id, button.object_id)
+    assert code.startswith('<object class="GtkButton" id="save"')
+    button.parent.name = "MyWindow"
+    button.ui.template_id = button.parent.object_id
+    assert '<template class="MyWindow" parent="GtkWindow">' in project.db.object_tostring(button.ui_id, 1)

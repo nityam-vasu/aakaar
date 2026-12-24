@@ -77,6 +77,14 @@ def _get_groups():
     ]
 
 
+def get_property_names():
+    """Plain names by property id, in the order people look for them"""
+    names = {"active": _("On"), "value": _("Value"), "selected": _("Chosen option")}
+    for group, properties in _get_groups():
+        names.update(properties)
+    return names
+
+
 def _get_looks(obj):
     """Style classes GTK and libadwaita have, from the first type which matches"""
     gtk4 = obj.project.target_tk == "gtk-4.0"
@@ -131,19 +139,46 @@ def set_look(obj, name):
             if child.get_arg("name") in known:
                 style.remove_data(child)
 
-        styles = [data for data in obj.data if data.info.key == "style"]
-
         if name:
-            if not styles:
-                data = obj.add_data("style")
-                # The listed wrapper is the one which keeps track of children
-                styles = [obj.data_dict.get(data.get_id_string(), data)]
-            child = styles[0].add_data("class")
-            child.set_arg("name", name)
+            _add_class(obj, name)
         else:
-            for style in styles:
+            for style in [data for data in obj.data if data.info.key == "style"]:
                 if not style.children:
                     obj.remove_data(style)
+
+
+def get_style_classes(obj):
+    return [child.get_arg("name") for style, child in _find_classes(obj) if child.get_arg("name")]
+
+
+def _add_class(obj, name):
+    styles = [data for data in obj.data if data.info.key == "style"]
+
+    if not styles:
+        data = obj.add_data("style")
+        # The listed wrapper is the one which keeps track of children
+        styles = [obj.data_dict.get(data.get_id_string(), data)]
+
+    styles[0].add_data("class").set_arg("name", name)
+
+
+def add_style_class(obj, name):
+    if name in get_style_classes(obj):
+        return
+
+    with history_group(obj.project, _("Add style {name}").format(name=name)):
+        _add_class(obj, name)
+
+
+def remove_style_class(obj, name):
+    with history_group(obj.project, _("Remove style {name}").format(name=name)):
+        for style, child in _find_classes(obj):
+            if child.get_arg("name") == name:
+                style.remove_data(child)
+
+        for style in [data for data in obj.data if data.info.key == "style"]:
+            if not style.children:
+                obj.remove_data(style)
 
 
 class CmbDesignEditor(Gtk.Box):

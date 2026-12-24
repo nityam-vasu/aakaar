@@ -132,7 +132,9 @@ def test_inspector_pages(project):
     bench.more_properties.set_expanded(True)
     assert window.object_editor.layout_editor.is_ancestor(stack.get_child_by_name("properties"))
     bench.more_properties.set_expanded(False)
-    assert window.object_editor.fragment_editor.is_ancestor(stack.get_child_by_name("accessible"))
+    assert bench.extra_code.is_ancestor(stack.get_child_by_name("accessible"))
+    assert bench.extra_code.get_child() is window.object_editor.fragment_editor
+    assert not bench.accessibility.get_expanded() and not bench.extra_code.get_expanded()
 
 
 def test_files(project):
@@ -453,3 +455,157 @@ def test_actions(project):
     assert not editor.get_rows()
     assert editor.events.get_row_at_index(0).event.title == "When the user closes it"
     window.object_editor.stack.set_visible_child_name("properties")
+
+
+def test_linked_values(project):
+    from aakaar.cmb_linked_values import CmbLinkValueForm
+
+    button = get_button(project)
+    window_object = button.parent
+    editor = bench.linked_values
+    project.set_selection([window_object])
+    index = project.history_index
+    assert not editor.get_rows() and editor.hint.get_visible()
+
+    form = CmbLinkValueForm(window_object)
+    form.target.props.selected = [p.property_id for p in form.targets].index("title")
+    assert [source for source, props in form.sources] == [button]
+    assert form.sources[0][1][0].property_id == "label"
+    form.button.emit("clicked")
+    assert editor.get_rows()[0].description.get_label() == "Follows Button button · Text on screen"
+    code = project.db.tostring(button.ui_id)
+    assert 'name="title" bind-source="button" bind-property="label" bind-flags="sync-create"' in code
+    assert project.history_index > index
+
+    window.actions["undo"].activate(None)
+    assert not editor.get_rows() and "bind-source" not in project.db.tostring(button.ui_id)
+    window.actions["redo"].activate(None)
+    editor.get_rows()[0].remove_button.emit("clicked")
+    assert not editor.get_rows() and "bind-source" not in project.db.tostring(button.ui_id)
+
+
+def test_advanced(project):
+    button = get_button(project)
+    stack = window.object_editor.stack
+    stack.set_visible_child_name("accessible")
+    project.set_selection([button])
+    utils.process_all_pending_gtk_events()
+    assert bench.code_snippet.view.text.startswith("<object")
+    assert not bench.template_row.get_visible()
+
+    tags = bench.style_tags
+    tags.entry.props.text = "pill .big"
+    tags.entry.emit("activate")
+    assert [b.name for b in tags.get_buttons()] == ["pill", "big"]
+    assert '<class name="big"/>' in bench.code_snippet.view.text
+    tags.entry.props.text = "1 <"
+    tags.entry.emit("activate")
+    assert tags.entry.has_css_class("error")
+    tags.entry.props.text = ""
+    tags.get_buttons()[0].emit("clicked")
+    assert [b.name for b in tags.get_buttons()] == ["big"]
+    window.actions["undo"].activate(None)
+    assert sorted(b.name for b in tags.get_buttons()) == ["big", "pill"]
+
+    # The whole screen as a template
+    project.set_selection([button.parent])
+    assert bench.template_row.get_visible()
+    bench.template_row.switch.set_active(True)
+    assert '<template class="win" parent="GtkWindow">' in bench.code_snippet.view.text
+    window.actions["undo"].activate(None)
+    assert not bench.template_row.switch.get_active()
+
+    project.set_selection([button])
+    bench.code_snippet.emit("open-code")
+    assert bench.mode == "code"
+    buffer = bench.code_editor.view.buffer
+    line = buffer.get_iter_at_mark(buffer.get_insert()).get_line()
+    assert 'id="button"' in bench.code_editor.text.splitlines()[line]
+    bench.mode = "design"
+    stack.set_visible_child_name("properties")
+
+
+def search(text):
+    bench.open_palette()
+    palette = bench.palette
+    palette.entry.props.text = text
+    palette.entry.emit("search-changed")
+    return palette, [row.command.title for row in palette.get_results()]
+
+
+def test_palette(project):
+    palette, titles = search("")
+    assert "Save" not in titles and "Try preview" in titles
+    assert not any(title.startswith("Add Button") for title in titles)
+    palette.force_close()
+    assert bench.palette is None
+
+    palette, titles = search("add text field")
+    assert titles == ["Add Text field"]
+    palette.entry.emit("activate")
+    assert bench.palette is None
+    assert project.get_selection()[0].type_id == "GtkEntry"
+
+    palette, titles = search("button button")
+    assert "Button button" in titles
+    palette.run(palette.get_results()[titles.index("Button button")].command)
+    assert project.get_selection() == [get_button(project)]
+
+    palette, titles = search("style.css")
+    assert titles == ["style.css"]
+    palette.entry.emit("activate")
+    assert isinstance(project.get_selection()[0], CmbCSS)
+
+    # What can not be done now is not there
+    palette, titles = search("remove")
+    assert titles == ["Remove file"]
+    palette.force_close()
+    project.set_selection([])
+    assert "Remove file" not in search("remove")[1]
+    bench.palette.force_close()
+
+    palette, titles = search("database")
+    palette.entry.emit("activate")
+    assert window.view.stack.get_visible_child_name() == "data_model"
+    window.view.stack.set_visible_child_name("ui_view")
+
+    palette, titles = search("zzz")
+    assert titles == []
+    palette.entry.emit("activate")
+    assert bench.palette
+    palette.force_close()
+
+
+def test_undo_toast(project):
+    toasts = []
+    bench.toasts.add_toast, original = lambda toast: toasts.append(toast) or original(toast), bench.toasts.add_toast
+    try:
+        project.set_selection([get_button(project)])
+        window.set_focus(None)
+        window.actions["delete"].activate(None)
+        assert toasts[-1].get_title() == "Button removed"
+        assert get_button(project) is None
+        toasts[-1].emit("button-clicked")
+        assert get_button(project)
+
+        # The button works while writing, when the key is for the text
+        project.set_selection([get_button(project)])
+        bench.name_entry.grab_focus()
+        assert bench.remove_button.get_sensitive()
+        bench.remove_button.emit("clicked")
+        assert get_button(project) is None
+        toasts[-1].emit("button-clicked")
+        window.set_focus(None)
+
+        # Too late to undo it from there
+        project.set_selection([get_button(project)])
+        window.actions["delete"].activate(None)
+        project.add_css()
+        count = len(project.get_css_providers())
+        toasts[-1].emit("button-clicked")
+        assert len(project.get_css_providers()) == count
+
+        window.save_project()
+        assert toasts[-1].get_title() == "Saved"
+    finally:
+        del bench.toasts.add_toast

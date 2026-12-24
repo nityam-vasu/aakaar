@@ -20,16 +20,19 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import Adw, Gdk, GObject, Gtk
+from gi.repository import Adw, Gdk, GObject, Gtk, Pango
 
 from aakaar import CmbCSS, CmbGResource, CmbObject, CmbUI, _
 from aakaar.cmb_actions_editor import CmbActionsEditor
+from aakaar.cmb_advanced_editor import CmbCodeSnippet, CmbStyleTags, CmbTemplateRow
 from aakaar.cmb_design_editor import CmbDesignEditor
+from aakaar.cmb_linked_values import CmbLinkedValuesEditor
 from aakaar.cmb_placement import add_element
-from aakaar.cmb_plain_names import get_object_name, get_type_name, has_plain_name
+from aakaar.cmb_plain_names import get_elements, get_object_name, get_object_text, get_type_name, has_plain_name
 from aakaar.control import CmbEntry
 from .cmb_code_editor import CmbCodeEditor  # noqa: F401 used in the template
 from .cmb_elements_panel import CmbElementsPanel  # noqa: F401 used in the template
+from .cmb_palette import CmbCommand, CmbPalette
 
 SHORTCUTS = {
     Gdk.KEY_1: ("panel", "elements"),
@@ -69,12 +72,15 @@ class CmbWorkbench(Gtk.Box):
     canvas = Gtk.Template.Child()
     code_editor = Gtk.Template.Child()
     exit_preview_button = Gtk.Template.Child()
+    toasts = Gtk.Template.Child()
     inspector = Gtk.Template.Child()
     inspector_title = Gtk.Template.Child()
 
     def __init__(self, **kwargs):
         self.__project = None
         self.__handlers = []
+        self.__undo_toast = None
+        self.palette = None
 
         super().__init__(**kwargs)
 
@@ -222,6 +228,9 @@ class CmbWorkbench(Gtk.Box):
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(self.actions_editor)
+        self.linked_values = CmbLinkedValuesEditor(margin_start=6, margin_end=6)
+        editor.bind_property("object", self.linked_values, "object", GObject.BindingFlags.SYNC_CREATE)
+        box.append(self.linked_values)
         box.append(self.all_signals)
         editor.signal_editor.append(Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
 
@@ -239,11 +248,39 @@ class CmbWorkbench(Gtk.Box):
         name.append(self.name_entry)
         box.prepend(name)
 
+        margins = {"margin_start": 6, "margin_end": 6, "margin_bottom": 12}
+        self.template_row = CmbTemplateRow(**margins)
+        self.style_tags = CmbStyleTags(**margins)
+        self.code_snippet = CmbCodeSnippet(**margins)
+        self.code_snippet.connect("open-code", self.__on_open_code)
+        for widget in (self.template_row, self.style_tags, self.code_snippet):
+            editor.bind_property("object", widget, "object", GObject.BindingFlags.SYNC_CREATE)
+
+        box.insert_child_after(self.template_row, name)
+        box.insert_child_after(self.style_tags, self.template_row)
+        # Long and seldom needed
+        box.remove(editor.fragment_editor.get_prev_sibling())
+        self.accessibility = self.__fold(box, editor.accessible_editor, _("Screen reader"))
+        self.extra_code = self.__fold(box, editor.fragment_editor, _("Extra code"))
+        editor.fragment_page.bind_property("visible", self.extra_code, "visible", GObject.BindingFlags.SYNC_CREATE)
+        box.append(self.code_snippet)
+
         remove = Gtk.Button(
-            label=_("Remove element"), action_name="win.delete", halign=Gtk.Align.START, margin_top=12, margin_start=6
+            label=_("Remove element"), halign=Gtk.Align.START, margin_top=12, margin_start=6
         )
+        # The action is for the Delete key, which belongs to the text entries while they have the focus
+        remove.connect("clicked", lambda button: self.window.remove_selection())
+        self.remove_button = remove
         remove.add_css_class("destructive-action")
         box.append(remove)
+
+    def __fold(self, box, widget, title):
+        """Hide widget until asked for"""
+        before = widget.get_prev_sibling()
+        box.remove(widget)
+        expander = Gtk.Expander(label=title, child=widget, margin_start=6, margin_bottom=12)
+        box.insert_child_after(expander, before)
+        return expander
 
     def __add_header_widgets(self, window):
         modes = Adw.ToggleGroup()
@@ -259,9 +296,12 @@ class CmbWorkbench(Gtk.Box):
         window.headerbar.pack_start(modes)
         window.headerbar.pack_end(save)
         window.headerbar.pack_end(preview)
+        search = Gtk.Button(icon_name="edit-find-symbolic", tooltip_text=_("Search (Ctrl+K)"))
+        search.connect("clicked", lambda b: self.open_palette())
+        window.headerbar.pack_end(search)
 
         # Meaningless without a project
-        for widget in (modes, preview, save):
+        for widget in (modes, search, preview, save):
             window.bind_property(
                 "project", widget, "visible", GObject.BindingFlags.SYNC_CREATE, lambda b, project: project is not None
             )
@@ -279,6 +319,10 @@ class CmbWorkbench(Gtk.Box):
         for handler in self.__handlers:
             self.__project.disconnect(handler)
 
+        # Everything in it is about the project
+        if self.palette:
+            self.palette.force_close()
+
         # Whoever closes the project already asked what to do with it
         self.code_editor.show_item(None)
         self.__project = project
@@ -292,7 +336,7 @@ class CmbWorkbench(Gtk.Box):
                 self.__handlers.append(project.connect(signal, lambda *args: self.__update_files()))
             for signal in ["ui-changed", "css-changed", "gresource-changed"]:
                 self.__handlers.append(project.connect(signal, self.__on_file_changed))
-            self.__handlers.append(project.connect("changed", lambda p: self.__update_code()))
+            self.__handlers.append(project.connect("changed", self.__on_project_changed))
             self.__handlers.append(project.connect("selection-changed", self.__on_selection_changed))
 
         self.__update_files()
@@ -407,6 +451,19 @@ class CmbWorkbench(Gtk.Box):
 
         return self.__project.get_gresource_by_id(item.gresource_id) is item
 
+    def __on_project_changed(self, project):
+        # It would undo something else now
+        if self.__undo_toast and project.history_index != self.__undo_toast.index:
+            self.__undo_toast.dismiss()
+
+        self.__update_code()
+
+    def __on_open_code(self, snippet):
+        name = snippet.object.name
+        self.mode = "code"
+        if name:
+            self.code_editor.go_to(name)
+
     def __update_code(self):
         if self.mode != "code" or self.__project is None:
             return
@@ -454,6 +511,131 @@ class CmbWorkbench(Gtk.Box):
     can_undo_code = property(lambda self: self.__can_undo_code(True))
     can_redo_code = property(lambda self: self.__can_undo_code(False))
 
+    # Messages
+
+    def show_toast(self, title, undo_index=None):
+        """Short message, with a button to go back to undo_index in the history if there is one"""
+        toast = Adw.Toast(title=title, use_markup=False, timeout=3 if undo_index is None else 6)
+
+        if undo_index is not None:
+            project = self.__project
+            toast.index = project.history_index
+            toast.set_button_label(_("Undo"))
+            toast.connect("button-clicked", self.__on_undo_toast_clicked, project, undo_index)
+            toast.connect("dismissed", self.__on_undo_toast_dismissed)
+            self.__undo_toast = toast
+
+        self.toasts.add_toast(toast)
+        return toast
+
+    def __on_undo_toast_dismissed(self, toast):
+        if self.__undo_toast is toast:
+            self.__undo_toast = None
+
+    def __on_undo_toast_clicked(self, toast, project, undo_index):
+        self.__undo_toast = None
+        if project.history_index != toast.index:
+            return
+
+        while project is self.__project and project.history_index > undo_index:
+            project.undo()
+
+    # Search
+
+    def __get_commands(self):
+        window = self.window
+        category = _("Commands")
+        commands = []
+
+        def add(title, words, callback, shortcut=None, hidden=False):
+            commands.append(CmbCommand(category, title, callback, words, shortcut, hidden))
+
+        def add_action(title, words, name, shortcut=None, hidden=False):
+            action = window.actions[name]
+            if action.get_enabled():
+                add(title, words, lambda: action.activate(None), shortcut, hidden)
+
+        def show(prop, value):
+            return lambda: self.set_property(prop, value)
+
+        add(_("Try preview"), _("run test play"), show("preview", True), "P")
+        if self.mode == "code":
+            add(_("Show the design"), _("canvas"), show("mode", "design"), "C")
+        else:
+            add(_("Show the code"), _("xml source css"), show("mode", "code"), "C")
+        add_action(_("Undo"), _("back revert"), "undo", "Ctrl+Z")
+        add_action(_("Redo"), _("again"), "redo", "Ctrl+Shift+Z")
+        add_action(_("Save"), _("export write"), "save", "Ctrl+S")
+        if selection := self.__project.get_selection():
+            title = _("Remove element") if isinstance(selection[0], CmbObject) else _("Remove file")
+            add(title, _("delete"), window.remove_selection, _("Delete"))
+        add_action(_("Add a screen"), _("new file ui window"), "add_ui")
+        add_action(_("Add styles"), _("new file css colors"), "add_css")
+
+        add(_("Show the elements"), _("panel add widgets"), show("panel", "elements"), "1", True)
+        add(_("Show the layers"), _("panel tree"), show("panel", "layers"), "2", True)
+        add(_("Show the files"), _("panel screens"), show("panel", "files"), "3", True)
+        add_action(_("Add a resource bundle"), _("new file gresource images"), "add_gresource", hidden=True)
+        add_action(_("Copy"), "", "copy", "Ctrl+C", True)
+        add_action(_("Cut"), "", "cut", "Ctrl+X", True)
+        add_action(_("Paste"), "", "paste", "Ctrl+V", True)
+        add_action(_("Import a file"), _("open ui glade blueprint"), "import", "Ctrl+I", True)
+        add_action(_("New project"), _("create"), "create_new", "Ctrl+N", True)
+        add_action(_("Open a project"), _("load"), "open", "Ctrl+O", True)
+        add_action(_("Save as"), _("copy name"), "save_as", "Ctrl+Shift+S", True)
+        add_action(_("Close project"), "", "close", "Ctrl+W", True)
+        add_action(_("Project settings"), _("preferences libraries libadwaita"), "settings", hidden=True)
+        add_action(_("Connect an agent"), _("mcp ai assistant"), "agent_connection", hidden=True)
+        add_action(_("Restart the canvas"), _("reload workspace"), "workspace_restart", hidden=True)
+        add(_("Inspect the project data"), _("data model database tables"), self.show_data_model, hidden=True)
+        shortcuts = _("Keyboard shortcuts")
+        add(shortcuts, _("keys help"), lambda: window.activate_action("win.show-help-overlay"), "Ctrl+?", True)
+        add(_("Help"), _("manual documentation"), lambda: window.activate_action("app.help"), hidden=True)
+
+        category = _("Add an element")
+        for element in get_elements():
+            if type_id := element.get_type_id(self.__project):
+                info = self.__project.type_info[type_id]
+                add(
+                    _("Add {name}").format(name=element.name),
+                    f"{element.words} {type_id}",
+                    lambda info=info, element=element: self.__on_element_selected(None, info, element),
+                    hidden=True,
+                )
+
+        category = _("Go to")
+        for item in self.__get_files():
+            # It is marked up if there is something wrong with the file
+            name = Pango.parse_markup(item.display_name or "", -1, "\0")[2]
+            add(name, "", lambda item=item: self.__project.set_selection([item]), hidden=True)
+
+        rows = self.__project.db.execute("SELECT ui_id, object_id FROM object ORDER BY ui_id, object_id;").fetchall()
+        for ui_id, object_id in rows:
+            obj = self.__project.get_object_by_id(ui_id, object_id)
+            if obj is None or not has_plain_name(obj):
+                continue
+            title = f"{get_object_name(obj)} {get_object_text(obj)}".strip()
+            add(title, f"{obj.name or ''} {obj.type_id}", lambda obj=obj: self.__project.set_selection([obj]), hidden=True)
+
+        return commands
+
+    def open_palette(self):
+        if self.palette:
+            return
+
+        self.palette = CmbPalette(self.__get_commands())
+        self.palette.connect("closed", self.__on_palette_closed)
+        self.palette.present(self.window)
+
+    def __on_palette_closed(self, palette):
+        self.palette = None
+
+    def show_data_model(self):
+        """For the curious, there is a switcher in it to go back"""
+        self.mode = "design"
+        if self.mode == "design":
+            self.window.view.stack.set_visible_child_name("data_model")
+
     # Panels and modes
 
     def __on_panel_button_toggled(self, button, name):
@@ -484,8 +666,7 @@ class CmbWorkbench(Gtk.Box):
         if self.__project is None or self.preview:
             return False
 
-        self.panel = "elements"
-        self.elements.searchentry.grab_focus()
+        self.open_palette()
         return True
 
     def __on_capture_key_pressed(self, controller, keyval, keycode, state):

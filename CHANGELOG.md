@@ -13,10 +13,15 @@ First Aakaar version.
 - Saving a project with a new, empty stylesheet no longer fails
 - Preview of a simpler window layout, start with `CMB_UI_SHELL=workbench` to try it:
   elements with plain names which are added with one click, and the most used properties first
+- A value can follow the one of another element, such as a label showing what is typed in a field
+- The Advanced page of the new layout has style tags, reusable parts and the code of the element
+- Ctrl+K searches for anything to do, add or go to in the new layout
+- Removing an element in the new layout offers to undo it
 - The Actions page of the new layout has plain names for what can happen to an element,
   and suggests a name for the function to run
 - The code of screens, styles and resource bundles can be edited in the new layout,
   a mistake is shown with its line and leaves the design as it was
+- A project with a new stylesheet which has no file yet can be saved
 - Redo of an imported signal which refers to another object no longer fails
 - A missing attribute in an imported file is reported instead of failing with an unrelated error
 - Redo after wrapping and reordering an element no longer fails

@@ -798,7 +798,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
             file_object.saving = False
         else:
             # Load from project
-            content = E.content(css_text)
+            content = E.content(css_text or "")
             css.append(content)
 
         return css

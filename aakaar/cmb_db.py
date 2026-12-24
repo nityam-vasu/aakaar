@@ -3287,6 +3287,16 @@ class CmbDB(GObject.GObject):
 
         return etree.ElementTree(node)
 
+    def object_tostring(self, ui_id, object_id):
+        """Code of an object alone, as it is in the code of the user interface"""
+        row = self.execute(
+            "SELECT u.template_id FROM ui AS u, object AS o WHERE u.ui_id=? AND o.ui_id=u.ui_id AND o.object_id=?;",
+            (ui_id, object_id),
+        ).fetchone()
+        node = self.__export_object(ui_id, object_id, template_id=row[0]) if row else None
+
+        return etree.tostring(node, pretty_print=True, encoding="unicode") if node is not None else ""
+
     def tostring(self, ui_id, merengue=False):
         ui = self.export_ui(ui_id, merengue=merengue)
 

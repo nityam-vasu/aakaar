@@ -222,7 +222,7 @@ class CmbProperty(CmbBaseProperty):
             bind_source_id = obj.object_id
             bind_owner_id = bind_property.owner_id
             bind_property_id = bind_property.property_id
-            bind_flags = bind_property.bind_flags
+            bind_flags = self.bind_flags
 
             if obj.ui_id == self.ui_id and obj.object_id == self.bind_source_id and \
                self.bind_property_id == bind_property.property_id:

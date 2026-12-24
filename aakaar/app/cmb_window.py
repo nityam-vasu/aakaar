@@ -58,7 +58,7 @@ from aakaar.app import (
 )
 
 from aakaar.cmb_blueprint import CmbBlueprintError
-from aakaar.cmb_plain_names import get_type_name
+from aakaar.cmb_plain_names import get_object_name, get_type_name
 
 logger = getLogger(__name__)
 
@@ -1121,10 +1121,17 @@ class CmbWindow(Adw.ApplicationWindow):
             self.__update_action_clipboard_paste()
 
     def _on_delete_activate(self, action, data):
+        self.remove_selection()
+
+    def remove_selection(self):
         if self.project is None:
             return
 
         selection = self.project.get_selection()
+        elements = [obj for obj in selection if isinstance(obj, CmbObject)]
+        name = get_object_name(elements[0]) if len(elements) == 1 else None
+        index = self.project.history_index
+
         for obj in selection:
             try:
                 if isinstance(obj, CmbObject):
@@ -1141,6 +1148,9 @@ class CmbWindow(Adw.ApplicationWindow):
                     _("Error deleting {name}").format(name=obj.display_name),
                     secondary_text=str(e)
                 )
+
+        if self.workbench and elements and self.project.history_index > index:
+            self.workbench.show_toast(_("{name} removed").format(name=name) if name else _("Elements removed"), index)
 
     def _on_add_object_activate(self, action, data):
         info = self.type_chooser.props.selected_type
@@ -1359,6 +1369,8 @@ class CmbWindow(Adw.ApplicationWindow):
                 self.__last_saved_index_version = self.project.history_index_version
                 self.__update_action_save()
                 self.emit("project-saved", self.project)
+                if self.workbench:
+                    self.workbench.show_toast(_("Saved"))
 
     def save_project(self):
         if self.project is None:

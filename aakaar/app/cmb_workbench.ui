@@ -124,43 +124,47 @@
             <property name="shrink-end-child">False</property>
             <property name="shrink-start-child">False</property>
             <property name="start-child">
-              <object class="GtkOverlay">
+              <object class="AdwToastOverlay" id="toasts">
                 <property name="child">
-                  <object class="GtkStack" id="mode_stack">
-                    <property name="transition-type">crossfade</property>
-                    <child>
-                      <object class="GtkStackPage">
-                        <property name="name">design</property>
-                        <property name="child">
-                          <object class="AdwBin" id="canvas"/>
-                        </property>
+                  <object class="GtkOverlay">
+                    <property name="child">
+                      <object class="GtkStack" id="mode_stack">
+                        <property name="transition-type">crossfade</property>
+                        <child>
+                          <object class="GtkStackPage">
+                            <property name="name">design</property>
+                            <property name="child">
+                              <object class="AdwBin" id="canvas"/>
+                            </property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkStackPage">
+                            <property name="name">code</property>
+                            <property name="child">
+                              <object class="CmbCodeEditor" id="code_editor"/>
+                            </property>
+                          </object>
+                        </child>
                       </object>
-                    </child>
-                    <child>
-                      <object class="GtkStackPage">
-                        <property name="name">code</property>
-                        <property name="child">
-                          <object class="CmbCodeEditor" id="code_editor"/>
-                        </property>
+                    </property>
+                    <child type="overlay">
+                      <object class="GtkButton" id="exit_preview_button">
+                        <property name="halign">center</property>
+                        <property name="label" translatable="yes">Exit preview</property>
+                        <property name="margin-bottom">24</property>
+                        <property name="tooltip-text" translatable="yes">Esc</property>
+                        <property name="valign">end</property>
+                        <property name="visible">False</property>
+                        <signal name="clicked" handler="on_exit_preview_button_clicked"/>
+                        <style>
+                          <class name="osd"/>
+                          <class name="pill"/>
+                        </style>
                       </object>
                     </child>
                   </object>
                 </property>
-                <child type="overlay">
-                  <object class="GtkButton" id="exit_preview_button">
-                    <property name="halign">center</property>
-                    <property name="label" translatable="yes">Exit preview</property>
-                    <property name="margin-bottom">24</property>
-                    <property name="tooltip-text" translatable="yes">Esc</property>
-                    <property name="valign">end</property>
-                    <property name="visible">False</property>
-                    <signal name="clicked" handler="on_exit_preview_button_clicked"/>
-                    <style>
-                      <class name="osd"/>
-                      <class name="pill"/>
-                    </style>
-                  </object>
-                </child>
               </object>
             </property>
             <property name="end-child">

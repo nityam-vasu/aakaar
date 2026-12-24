@@ -20,6 +20,8 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
+import re
+
 from gi.repository import GLib, GObject, Gtk
 from lxml import etree
 
@@ -128,6 +130,18 @@ class CmbCodeEditor(Gtk.Box):
             buffer.place_cursor(buffer.get_iter_at_offset(position))
 
         self.__reset()
+
+    def go_to(self, name):
+        """Move to the element or template with this name"""
+        for i, line in enumerate(self.text.splitlines()):
+            if re.search(rf'''<(object|menu)\b.*\bid=["\']{re.escape(name)}["\']|<template\b.*\bclass=["\']{re.escape(name)}["\']''', line):
+                buffer = self.view.buffer
+                buffer.place_cursor(buffer.get_iter_at_line(i)[1])
+                self.view.scroll_to_mark(buffer.get_insert(), 0.1, True, 0, 0.3)
+                self.view.grab_focus()
+                return True
+
+        return False
 
     def __reset(self):
         if self.__check_id:
