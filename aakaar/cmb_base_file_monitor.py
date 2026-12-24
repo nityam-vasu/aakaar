@@ -58,8 +58,8 @@ class CmbBaseFileMonitor(CmbBase):
         if self.saving:
             return
 
-            self.file_status = FileStatus.CHANGED
-        elif event_type in [Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.MOVED_OUT]:
+        # Content changes are reported for the whole project by CmbProjectWatch
+        if event_type in [Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.MOVED_OUT]:
             # TODO: if moved out but still inside the directory hierarchy we should update the path
             self.file_status = FileStatus.DELETED
         elif event_type == Gio.FileMonitorEvent.RENAMED:

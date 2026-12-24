@@ -74,6 +74,7 @@ install_data([
     'cmb_poll_notification_view.py',
     'cmb_poll_option_check.py',
     'cmb_project.py',
+    'cmb_project_watch.py',
     'cmb_project_settings.py',
     'cmb_property.py',
     'cmb_property_info.py',

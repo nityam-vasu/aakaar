@@ -65,6 +65,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
     __gsignals__ = {
         "changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
+        "saved": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "ui-added": (GObject.SignalFlags.RUN_FIRST, None, (CmbUI,)),
         "ui-removed": (GObject.SignalFlags.RUN_FIRST, None, (CmbUI,)),
         "ui-changed": (GObject.SignalFlags.RUN_FIRST, None, (CmbUI, str)),
@@ -862,8 +863,24 @@ class CmbProject(GObject.Object, Gio.ListModel):
             fd.close()
 
         c.close()
+        self.emit("saved")
 
         return True
+
+    def get_files(self):
+        """Full path of the project file and every file it references"""
+        if self.filename is None:
+            return []
+
+        c = self.db.cursor()
+        query = (
+            "SELECT filename FROM ui UNION SELECT filename FROM css "
+            "UNION SELECT gresources_filename FROM gresource WHERE resource_type='gresources';"
+        )
+        names = [row[0] for row in c.execute(query) if row[0]]
+        c.close()
+
+        return [self.filename] + [os.path.join(self.dirname, name) for name in names]
 
     def __get_import_errors(self):
         errors = self.db.errors

@@ -1,4 +1,5 @@
 #!/usr/bin/pytest
+# SPDX-License-Identifier: LGPL-2.1-only
 #
 # GUI Unit Tests
 #
@@ -24,8 +25,11 @@
 #
 
 import os
+import pytest
 import cairo
 
+from aakaar import CmbProject
+from aakaar.cmb_mcp_tools import CmbAgentSession
 from . import utils
 
 basedir = os.path.dirname(__file__)
@@ -361,3 +365,73 @@ def test_gtk4_cmb_window_ui_stack_requires():
 
 def test_gtk4_cmb_window_ui_stack_fragment():
     _test_cmb_window_ui_stack_fragment("gtk-4.0")
+
+
+# Reload of a project saved by an agent
+
+
+@pytest.fixture
+def project(tmp_path):
+    path = str(tmp_path / "app.cmb")
+    window.project = CmbProject(filename=path, target_tk="gtk-4.0")
+    window.project.add_ui("app.ui")
+    window.project.save()
+    yield path
+    window.project = None
+
+
+def agent_adds_a_window(path):
+    agent = CmbAgentSession(path.rsplit("/", 1)[0])
+    agent.call("project_open", {"path": path})
+    ui = agent.call("project_tree", {})["uis"][0]["ui"]
+    agent.call("object_add", {"ui": ui, "type": "GtkWindow", "name": "from_agent"})
+    agent.call("project_save", {})
+
+
+def settle():
+    # Longer than the time the watch waits for more changes
+    utils.process_all_pending_gtk_events(15)
+
+
+def objects():
+    return [obj.name for obj in window.project.get_ui_list()[0]]
+
+
+def test_own_save_is_not_reported(project):
+    window.project.add_object(window.project.get_ui_list()[0].ui_id, "GtkBox")
+    assert window.save_project() is False
+    settle()
+    assert not window.disk_banner.get_revealed()
+
+
+def test_agent_save_is_offered_and_reloaded(project):
+    agent_adds_a_window(project)
+    settle()
+    assert window.disk_banner.get_revealed()
+
+    window.reload_project()
+    assert objects() == ["from_agent"]
+    assert not window.disk_banner.get_revealed()
+    assert not window.actions["save"].get_enabled()
+
+
+def test_saving_over_an_agent_asks_first(project):
+    window.project.add_object(window.project.get_ui_list()[0].ui_id, "GtkBox")
+    agent_adds_a_window(project)
+    with open(project, "rb") as fd:
+        saved_by_agent = fd.read()
+
+    assert window.save_project() is True
+    assert window.get_visible_dialog().get_heading() == "Overwrite changes on disk?"
+    with open(project, "rb") as fd:
+        assert fd.read() == saved_by_agent
+    window.get_visible_dialog().force_close()
+
+
+def test_reload_keeps_the_project_when_the_file_is_broken(project):
+    old = window.project
+    with open(project, "w") as fd:
+        fd.write("not a project")
+
+    window.reload_project()
+    assert window.project is old

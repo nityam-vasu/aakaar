@@ -4,7 +4,8 @@ Feasibility study and design for an MCP (Model Context Protocol) server in Aakaa
 agents can connect and build UIs directly from user specifications.
 
 Status: **server implemented 2026-12-23** (A8-01…A8-10, A8-12, A8-13).
-Reload-on-change in the app (A8-14) is not built yet. To use it, see §11; §5 is the
+The app notices when an agent saves the open project and offers to reload it (A8-14).
+To use the server see §11; §5 is the
 original design, §12 lists what the implementation does differently.
 
 ## 1. Goal
@@ -237,5 +238,6 @@ Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`aakaar/cmb_mcp_state.py
 - **Removing** a CSS or resource entry only removes it from the project, files stay on disk.
 - **Blueprint** is GTK 4 only, so GTK 3 projects use `.ui` files. It needs `blueprintcompiler`,
   which is available in the Flatpak.
-- Do not edit a project in the GUI and through the server at the same time: the server
-  does not reload changes made on disk.
+- The app shows a Reload bar when the server saves the project that is open in it, and asks
+  before discarding or overwriting. The server does not reload changes made in the app, so
+  run `project_open` again after saving there.

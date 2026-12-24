@@ -40,6 +40,7 @@ from aakaar import (
     CmbGResource,
     CmbObject,
     CmbProject,
+    CmbProjectWatch,
     CmbUI,
     _,
     config,
@@ -81,6 +82,7 @@ class CmbWindow(Adw.ApplicationWindow):
     gresource_filter = Gtk.Template.Child()
 
     headerbar = Gtk.Template.Child()
+    disk_banner = Gtk.Template.Child()
     title = Gtk.Template.Child()
     recent_menu = Gtk.Template.Child()
     open_button = Gtk.Template.Child()
@@ -138,6 +140,9 @@ class CmbWindow(Adw.ApplicationWindow):
         self.__last_saved_index_version = None
 
         super().__init__(**kwargs)
+
+        self.__watch = CmbProjectWatch()
+        self.__watch.connect("changed", lambda watch, changed: self.disk_banner.set_revealed(changed))
 
         self.gtk4_import_filters = Gio.ListStore()
 
@@ -341,6 +346,7 @@ class CmbWindow(Adw.ApplicationWindow):
     def _set_project(self, project):
         if self.__project:
             self.__project.disconnect_by_func(self.__on_project_filename_notify)
+            self.__project.disconnect_by_func(self.__on_project_saved)
             self.__project.disconnect_by_func(self.__on_project_selection_changed)
             self.__project.disconnect_by_func(self.__on_project_gresource_changed)
             self.__project.disconnect_by_func(self.__on_project_changed)
@@ -356,12 +362,57 @@ class CmbWindow(Adw.ApplicationWindow):
 
         if project:
             self.__project.connect("notify::filename", self.__on_project_filename_notify)
+            self.__project.connect("saved", self.__on_project_saved)
             self.__project.connect("selection-changed", self.__on_project_selection_changed)
             self.__project.connect("gresource-changed", self.__on_project_gresource_changed)
             self.__project.connect("changed", self.__on_project_changed)
             self.__on_project_selection_changed(project)
 
+        self.__watch.watch(project.get_files() if project else [])
         self.__update_window_title()
+        self.__update_actions()
+
+    def __on_project_saved(self, project):
+        self.__watch.watch(project.get_files())
+
+    @Gtk.Template.Callback("on_disk_banner_button_clicked")
+    def __on_disk_banner_button_clicked(self, banner):
+        if not self.actions["save"].get_enabled():
+            self.reload_project()
+            return
+
+        self.__ask(
+            _("Discard your unsaved changes?"),
+            _("Reloading replaces them with what is on disk."),
+            _("Discard and Reload"),
+            self.reload_project,
+        )
+
+    def __ask(self, heading, body, label, action):
+        dialog = Adw.AlertDialog(heading=heading, body=body)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("accept", label)
+        dialog.set_response_appearance("accept", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.connect("response", lambda d, response: action() if response == "accept" else None)
+        dialog.present(self)
+
+    def reload_project(self):
+        filename = self.project.filename
+
+        try:
+            # Keep the current project if the new content can not be loaded
+            project = CmbProject(filename=filename, target_tk=self.project.target_tk)
+        except Exception as e:
+            logger.warning(f"Error reloading {filename}", exc_info=True)
+            self.present_message_to_user(
+                _("Error loading {filename}").format(filename=os.path.basename(filename)), secondary_text=str(e)
+            )
+            return
+
+        self.current_file_object = None
+        self.project = project
+        self.__last_saved_index = project.history_index
+        self.__last_saved_index_version = project.history_index_version
         self.__update_actions()
 
     def __on_project_filename_notify(self, obj, pspec):
@@ -1274,6 +1325,16 @@ class CmbWindow(Adw.ApplicationWindow):
         if self.project.filename is None:
             dialog = self.__file_open_dialog_new(_("Choose a file to save the project"))
             dialog.save(self, None, self.__save_dialog_callback)
+            return True
+
+        # Do not silently replace what another application saved
+        if self.__watch.is_changed():
+            self.__ask(
+                _("Overwrite changes on disk?"),
+                _("Another application changed the project since you opened it."),
+                _("Overwrite"),
+                self.__save,
+            )
             return True
 
         # Save project and update last saved index
