@@ -557,6 +557,12 @@ class AakaarView(Gtk.Box):
             self.__project.disconnect_by_func(self.__on_css_changed)
             self.__project.disconnect_by_func(self.__on_library_info_changed)
             self.__merengue.disconnect_by_func(self.__on_merengue_handle_command)
+
+            # It was for this project, not for the one which comes next
+            if self.__restart_merenge_timeout_source:
+                GLib.source_remove(self.__restart_merenge_timeout_source)
+                self.__restart_merenge_timeout_source = 0
+
             self.__merengue.stop()
             self.__merengue_started = None
             self.__ui = self.__last_ui = None

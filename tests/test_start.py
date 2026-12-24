@@ -447,6 +447,16 @@ def test_replaced_project_is_shown(tmp_path):
         assert pump(20, lambda: view._AakaarView__merengue_started)
 
 
+def test_late_restart_is_not_for_the_next_project(tmp_path):
+    """Changing a resource bundle restarts the canvas a few seconds later"""
+    process = window.view._AakaarView__merengue
+    project = create(tmp_path, starter="app-window")
+    project.notify("gresource-overlays")
+    window.project = None
+    pump(4.5, lambda: process.pid)
+    assert process.pid == 0
+
+
 # Import and export
 
 UI = """<interface><requires lib="gtk" version="4.0"/>
