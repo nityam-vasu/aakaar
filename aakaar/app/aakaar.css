@@ -23,74 +23,74 @@
  *
  */
 
-window.cmb-window label.message {
+window.aakaar-window label.message {
   padding: 1ex 1em;
   border-radius: 1ex 1ex 0 0;
   color: white;
   background-color: rgba(0, 0, 0, .6);
 }
 
-window.cmb-window.dark .message {
+window.aakaar-window.dark .message {
   color: black;
   background-color: rgba(255, 255, 255, .6);
 }
 
-window.cmb-window stackswitcher.compact > button {
+window.aakaar-window stackswitcher.compact > button {
   min-width: unset;
 }
 
-popover.cmb-tutor > * {
+popover.aakaar-tutor > * {
   padding: 1em;
 }
 
-popover.cmb-tutor label {
+popover.aakaar-tutor label {
   font-size: 18px;
   font-weight: bold;
 }
 
-popover.cmb-tutor image {
+popover.aakaar-tutor image {
   padding-right: 1em;
   -gtk-icon-size: 48px;
 }
 
-button.cmb-tutor-highlight,
-modelbutton.cmb-tutor-highlight,
-buttonbox.cmb-tutor-highlight > button,
-menubutton.cmb-tutor-highlight > button,
-stackswitcher.cmb-tutor-highlight > button,
-stack.cmb-tutor-highlight,
-entry.cmb-tutor-highlight,
-treeview.cmb-tutor-highlight,
-box.cmb-tutor-highlight,
-CmbView.cmb-tutor-highlight {
+button.aakaar-tutor-highlight,
+modelbutton.aakaar-tutor-highlight,
+buttonbox.aakaar-tutor-highlight > button,
+menubutton.aakaar-tutor-highlight > button,
+stackswitcher.aakaar-tutor-highlight > button,
+stack.aakaar-tutor-highlight,
+entry.aakaar-tutor-highlight,
+treeview.aakaar-tutor-highlight,
+box.aakaar-tutor-highlight,
+AakaarView.aakaar-tutor-highlight {
   box-shadow: inset 0px 0px 6px @theme_selected_bg_color;
   transition: box-shadow .75s ease;
 }
 
-CmbView.cmb-tutor-highlight {
+AakaarView.aakaar-tutor-highlight {
   padding: 6px;
 }
 
-CmbTypeChooser {
+AakaarTypeChooser {
   padding: 4px;
 }
 
-CmbUIPropertyEditor,
-CmbFragmentEditor,
-CmbObjectPropertyEditor,
-CmbAccessibleEditor {
+AakaarUIPropertyEditor,
+AakaarFragmentEditor,
+AakaarObjectPropertyEditor,
+AakaarAccessibleEditor {
   padding: 0 4px 4px 4px;
 }
 
-CmbCSSEditor,
-CmbGResourceEditor,
-CmbGResourceFileEditor,
+AakaarCSSEditor,
+AakaarGResourceEditor,
+AakaarGResourceFileEditor,
 stackswitcher.property-pane {
   padding: 4px;
 }
 
-CmbTextView > textview,
-CmbObjectListEditor > textview {
+AakaarTextView > textview,
+AakaarObjectListEditor > textview {
   border: solid @borders 1px;
 }
 
@@ -115,30 +115,30 @@ popover.notifications > * {
 }
 
 /* Help window */
-window.cmb-help box.docs {
+window.aakaar-help box.docs {
   margin: 1em 3em;
 }
 
-window.cmb-help box.docs > picture:first-child {
+window.aakaar-help box.docs > picture:first-child {
   margin-bottom:  2em;
 }
 
-window.cmb-help box.docs > picture {
+window.aakaar-help box.docs > picture {
   margin:  1em 0;
 }
 
-window.cmb-help label.title-1 {
+window.aakaar-help label.title-1 {
   margin-bottom: 1ex;
 }
 
-window.cmb-help label.title-2,
-window.cmb-help label.title-3,
-window.cmb-help label.title-4 {
+window.aakaar-help label.title-2,
+window.aakaar-help label.title-3,
+window.aakaar-help label.title-4 {
   margin-top: 1em;
   margin-bottom: 1ex;
 }
 
-window.cmb-help label.message {
+window.aakaar-help label.message {
   margin-top: 1em;
   margin-bottom: 1ex;
   padding: 1ex 1em;
@@ -147,12 +147,12 @@ window.cmb-help label.message {
   background-color: rgba(0, 0, 0, .6);
 }
 
-window.cmb-help.dark .message {
+window.aakaar-help.dark .message {
   color: black;
   background-color: rgba(255, 255, 255, .6);
 }
 
-window.cmb-help .code {
+window.aakaar-help .code {
   margin: 1em 0;
   padding: 1ex 1em;
   border-radius: 1ex;
@@ -161,12 +161,12 @@ window.cmb-help .code {
 }
 
 /* Labels of the arrows in Links mode */
-CmbLinkLabel {
+AakaarLinkLabel {
   border-radius: 6px;
   padding: 0;
 }
 
-CmbLinkLabel > button {
+AakaarLinkLabel > button {
   min-height: 0;
   min-width: 0;
   padding: 3px 6px;

@@ -64,7 +64,7 @@ class MrgGtkPopover(MrgGtkWidget):
             return
 
         self.selection = MrgSelection(app=self.app, container=self.object)
-        AakaarPrivate.widget_set_application_id(self.window, f"Cmb:{self.ui_id}.{self.object_id}")
+        AakaarPrivate.widget_set_application_id(self.window, f"Aakaar:{self.ui_id}.{self.object_id}")
 
         # TODO: keep track when these prop changes and update window
         if Gtk.MAJOR_VERSION == 4:

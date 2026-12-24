@@ -136,7 +136,7 @@ how one application can show GTK 3 and GTK 4.
 
 ![Merengue diagram](../aakaar/app/images/merengue.svg)
 
-## cmb-catalog-gen
+## aakaar-catalog-gen
 
 This tool is used to generate **Aakaar catalogs** from GIR files.
 

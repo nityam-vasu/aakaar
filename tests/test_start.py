@@ -31,9 +31,9 @@ import pytest
 
 from gi.repository import Adw
 
-from aakaar import CmbProject
-from aakaar.cmb_links import get_links
-from aakaar.cmb_plain_names import get_elements, get_file_name, get_new_file_name
+from aakaar import AakaarProject
+from aakaar.aakaar_links import get_links
+from aakaar.aakaar_plain_names import get_elements, get_file_name, get_new_file_name
 from . import utils
 
 TOOLKITS = ["gtk-4.0", "gtk+-3.0"]
@@ -46,13 +46,13 @@ bench = None
 def setup_module(module):
     global app, window, bench
 
-    app, window = utils.cmb_create_app("workbench")
+    app, window = utils.aakaar_create_app("workbench")
     bench = window.workbench
 
 
 def teardown_module(module):
     global app, window, bench
-    utils.cmb_destroy_app(app, window)
+    utils.aakaar_destroy_app(app, window)
     app = window = bench = None
 
 
@@ -320,7 +320,7 @@ def test_screen_settings(tmp_path, target_tk):
     assert window.editor_stack.get_visible_child_name() == "ui"
     assert bench.inspector_title.get_title() == "Screen"
 
-    assert editor.filename.get_mapped() and editor.filename.cmb_value == "app.ui"
+    assert editor.filename.get_mapped() and editor.filename.aakaar_value == "app.ui"
     # Only GTK 4 has another format
     assert editor.format.get_mapped() == (target_tk == "gtk-4.0")
     assert not bench.about_screen.get_expanded()
@@ -348,7 +348,7 @@ def test_styles(tmp_path):
     css = project.get_selection()[0]
 
     # The screen is next to it
-    assert view._CmbView__ui is project.get_ui_list()[0]
+    assert view._AakaarView__ui is project.get_ui_list()[0]
     editor = window.css_editor
     assert editor.get_mapped() and editor.view.get_mapped()
     editor.view.buffer.set_text("button { color: red; }")
@@ -394,7 +394,7 @@ def test_bundle(tmp_path):
     index = project.history_index
     editor.add_files(group.item, [str(tmp_path / "icons" / "a.svg"), str(tmp_path / "b.css")])
     rows = get_children(get_children(editor.groups)[0].files)
-    assert [row.filename.cmb_value for row in rows] == ["icons/a.svg", "b.css"]
+    assert [row.filename.aakaar_value for row in rows] == ["icons/a.svg", "b.css"]
     rows[0].compressed.set_active(True)
     rows[0].alias.props.text = "logo.svg"
     rows[0].preprocess.props.text = "xml-stripblanks"
@@ -434,8 +434,8 @@ def test_replaced_project_is_shown(tmp_path):
     """The old connection was closing the one of the new preview process"""
     view = window.view
     create(tmp_path, starter="app-window")
-    process = view._CmbView__merengue
-    assert pump(20, lambda: view._CmbView__merengue_started)
+    process = view._AakaarView__merengue
+    assert pump(20, lambda: view._AakaarView__merengue_started)
 
     for i in range(2):
         pid = process.pid
@@ -444,7 +444,7 @@ def test_replaced_project_is_shown(tmp_path):
         directory.mkdir()
         create(directory, starter="app-window")
         assert process.pid not in [0, pid]
-        assert pump(20, lambda: view._CmbView__merengue_started)
+        assert pump(20, lambda: view._AakaarView__merengue_started)
 
 
 # Import and export
@@ -537,14 +537,14 @@ def test_saving_somewhere_else(tmp_path):
             return Gio.File.new_for_path(res)
 
     asked = []
-    ask, window._CmbWindow__ask = window._CmbWindow__ask, lambda *args: asked.append(args)
+    ask, window._AakaarWindow__ask = window._AakaarWindow__ask, lambda *args: asked.append(args)
     try:
         create(tmp_path, starter="app-window")
         window.save_project()
         other = tmp_path / "other"
         other.mkdir()
         (other / "app.ui").write_text("not mine")
-        save = window._CmbWindow__save_dialog_callback
+        save = window._AakaarWindow__save_dialog_callback
 
         save(Dialog(), str(other / "app.aakaar"))
         assert "app.ui" in asked[0][1]
@@ -560,7 +560,7 @@ def test_saving_somewhere_else(tmp_path):
         assert len(asked) == 1
         assert (tmp_path / "empty" / "app.ui").exists()
     finally:
-        del window._CmbWindow__ask
+        del window._AakaarWindow__ask
 
 
 # Project files
@@ -570,7 +570,7 @@ def test_saving_somewhere_else(tmp_path):
 def old_project(tmp_path):
     """Open one made by Cambalache, with a change to save"""
     path = tmp_path / "old.cmb"
-    project = CmbProject(target_tk="gtk-4.0", filename=str(path))
+    project = AakaarProject(target_tk="gtk-4.0", filename=str(path))
     ui = project.add_ui(str(tmp_path / "old.ui"))
     project.add_object(ui.ui_id, "GtkWindow", "win")
     project.save()
@@ -664,7 +664,7 @@ def test_name_without_extension(tmp_path):
 
     create(tmp_path, starter="app-window")
     window.save_project()
-    save = window._CmbWindow__save_dialog_callback
+    save = window._AakaarWindow__save_dialog_callback
     save(Dialog(), str(tmp_path / "copy"))
     assert window.project.filename == str(tmp_path / "copy.aakaar")
 
@@ -686,9 +686,9 @@ def test_name_without_extension(tmp_path):
 def test_guide(tmp_path):
     app.activate_action("guide")
     utils.process_all_pending_gtk_events()
-    from aakaar.app.cmb_help_window import CmbHelpWindow
+    from aakaar.app.aakaar_help_window import AakaarHelpWindow
 
-    help_window = next(w for w in app.get_windows() if isinstance(w, CmbHelpWindow))
+    help_window = next(w for w in app.get_windows() if isinstance(w, AakaarHelpWindow))
     assert help_window.content_stack.get_visible_child_name() == "start"
     help_window.close()
 
@@ -700,7 +700,7 @@ def test_guide(tmp_path):
     project.save()
     shutil.copy(tmp_path / "app.ui", tmp_path / "main.ui")
 
-    builder = os.path.join(os.path.dirname(__file__), "..", "aakaar", "app", "cmb_help_window.ui")
+    builder = os.path.join(os.path.dirname(__file__), "..", "aakaar", "app", "aakaar_help_window.ui")
     if not os.path.exists(builder):
         return
     from lxml import etree
@@ -722,7 +722,7 @@ def test_elements_have_a_purpose(tmp_path):
 
 
 def test_open_with_missing_name(tmp_path):
-    project = CmbProject(target_tk="gtk-4.0", filename=str(tmp_path / "a.cmb"))
+    project = AakaarProject(target_tk="gtk-4.0", filename=str(tmp_path / "a.cmb"))
     ui = project.add_ui()
     assert get_file_name(ui) == "Screen 1, not named yet"
     assert get_file_name(project.add_css()) == "Styles 1, not named yet"

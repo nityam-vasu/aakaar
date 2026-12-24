@@ -8,7 +8,7 @@ import .ui files into aakaar and export to compare results
 import os
 import pytest
 
-from aakaar import CmbProject, config
+from aakaar import AakaarProject, config
 
 
 @pytest.mark.parametrize("target_tk,filename", [
@@ -62,7 +62,7 @@ def test_(target_tk, filename):
     path = os.path.join(os.path.dirname(__file__), target_tk, filename)
     str_original = open(path, "r").read()
 
-    project = CmbProject(target_tk=target_tk)
+    project = AakaarProject(target_tk=target_tk)
     ui, msgs, detail_msg = project.import_file(path)
 
     assert (ui)
@@ -84,7 +84,7 @@ def test_import_enables_library(tmp_path, library_id, prefix, requires):
     """
     Types of a disabled library would be imported as one block that can not be edited
     """
-    project = CmbProject(target_tk="gtk-4.0")
+    project = AakaarProject(target_tk="gtk-4.0")
     if library_id not in project.library_info:
         pytest.skip(f"built without {library_id}")
 
@@ -112,6 +112,6 @@ def test_import_enables_library(tmp_path, library_id, prefix, requires):
 
 
 def test_import_leaves_unused_libraries_disabled():
-    project = CmbProject(target_tk="gtk-4.0")
+    project = AakaarProject(target_tk="gtk-4.0")
     project.import_file(os.path.join(os.path.dirname(__file__), "gtk-4.0", "window.ui"))
     assert not any(info.enabled for info in project.library_info.values() if info.third_party)

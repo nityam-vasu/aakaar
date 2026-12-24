@@ -23,12 +23,13 @@ First Aakaar version. It is based on Cambalache 1.3.
   the canvas until closed
 - Removing an element offers to undo it, and errors say what to do, with the technical details on request
 - Fields, menus and buttons have names for screen readers, also in the templates. F6 goes to the next part of the window
-- The previous window is still there, start with `CMB_UI_SHELL=classic` to use it
+- The previous window is still there, start with `AAKAAR_UI_SHELL=classic` to use it
 
 ### Projects and files
 
 - Projects are saved as `.aakaar`. `.cmb` projects still open, and saving one offers to switch or to keep `.cmb`,
   which Cambalache can open again. It removes the links when it saves
+- Catalogs made for Cambalache still work. The tool that makes them is now `aakaar-catalog-gen`
 - New screens, styles and bundles get a file name, so saving writes them
 - The new project window warns before a screen file would be replaced, and saving a project in another folder asks
   before replacing files which are already there

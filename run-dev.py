@@ -28,10 +28,10 @@ import sys
 import locale
 import gettext
 
-from tools.cmb_init_dev import cmb_init_dev
+from tools.aakaar_init_dev import aakaar_init_dev
 
 # Compile deps and install things in .local
-cmb_init_dev()
+aakaar_init_dev()
 
 basedir = os.path.join(os.path.split(os.path.dirname(__file__))[0])
 
@@ -43,6 +43,6 @@ locale.textdomain("aakaar")
 gettext.bindtextdomain("aakaar", os.path.join(basedir, ".local", "share", "locale"))
 gettext.textdomain("aakaar")
 
-from aakaar.app import CmbApplication  # noqa E402
+from aakaar.app import AakaarApplication  # noqa E402
 
-CmbApplication().run(sys.argv)
+AakaarApplication().run(sys.argv)

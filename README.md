@@ -78,7 +78,7 @@ You need `make`, `flatpak` and `flatpak-builder`. Other ways are in [Building Aa
 - Your `.cmb` projects open. When you save, Aakaar asks whether to switch to its own `.aakaar` format or to keep `.cmb`,
   which Cambalache can open again.
 - Links between elements are only in Aakaar, Cambalache removes them when it saves the project.
-- The window you know is still there: start Aakaar with `CMB_UI_SHELL=classic`.
+- The window you know is still there: start Aakaar with `AAKAAR_UI_SHELL=classic`.
 
 ## Help and ideas
 

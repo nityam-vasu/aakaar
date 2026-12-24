@@ -27,8 +27,8 @@ import sys
 
 import pytest
 
-from aakaar import CmbProject
-from aakaar.cmb_links import (
+from aakaar import AakaarProject
+from aakaar.aakaar_links import (
     add_link,
     change_link,
     get_actions,
@@ -43,7 +43,7 @@ from aakaar.cmb_links import (
 
 @pytest.fixture(params=["gtk-4.0", "gtk+-3.0"])
 def project(request, tmp_path):
-    project = CmbProject(target_tk=request.param, filename=str(tmp_path / "test.aakaar"))
+    project = AakaarProject(target_tk=request.param, filename=str(tmp_path / "test.aakaar"))
     ui = project.add_ui(str(tmp_path / "main.ui"))
     win = project.add_object(ui.ui_id, "GtkWindow", "win")
     box = project.add_object(ui.ui_id, "GtkBox", "box", win.object_id)
@@ -127,7 +127,7 @@ def test_change_and_remove(project):
 
 
 def test_change_trigger(tmp_path):
-    project = CmbProject(target_tk="gtk-4.0", filename=str(tmp_path / "test.aakaar"))
+    project = AakaarProject(target_tk="gtk-4.0", filename=str(tmp_path / "test.aakaar"))
     ui = project.add_ui(str(tmp_path / "main.ui"))
     win = project.add_object(ui.ui_id, "GtkWindow", "win")
     box = project.add_object(ui.ui_id, "GtkBox", "box", win.object_id)
@@ -157,14 +157,14 @@ def test_save_and_load(project, tmp_path):
     assert "<link" not in ui
     assert '<signal name="clicked" handler="on_button_clicked"/>' in ui
 
-    loaded = CmbProject(filename=path)
+    loaded = AakaarProject(filename=path)
     after = summary(loaded)
     assert after[0] == CLICK
     assert after[1] == before[1] == ("switch", "notify::active", "open", "other", "on_switch_active_changed")
     # Nothing twice
     loaded.save()
     assert (tmp_path / "main.ui").read_text() == ui
-    assert summary(CmbProject(filename=path)) == after
+    assert summary(AakaarProject(filename=path)) == after
 
 
 def test_ui_file_has_the_last_word(project, tmp_path):
@@ -174,7 +174,7 @@ def test_ui_file_has_the_last_word(project, tmp_path):
 
     ui = tmp_path / "main.ui"
     ui.write_text(ui.read_text().replace('<signal name="clicked" handler="on_button_clicked"/>', ""))
-    loaded = CmbProject(filename=project.filename)
+    loaded = AakaarProject(filename=project.filename)
     assert [link[0] for link in summary(loaded)] == ["switch"]
 
 

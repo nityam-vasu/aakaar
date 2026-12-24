@@ -45,13 +45,13 @@ bench = None
 def setup_module(module):
     global app, window, bench
 
-    app, window = utils.cmb_create_app("workbench")
+    app, window = utils.aakaar_create_app("workbench")
     bench = window.workbench
 
 
 def teardown_module(module):
     global app, window, bench
-    utils.cmb_destroy_app(app, window)
+    utils.aakaar_destroy_app(app, window)
     app = window = bench = None
 
 
@@ -135,14 +135,14 @@ def test_first_screen(tmp_path, toolkit):
     assert project.get_object_by_id(text.ui_id, project.get_object_by_id(text.ui_id, text.parent_id).parent_id).type_id == "GtkWindow"
 
     # Change
-    get_field("Text on screen").cmb_value = "Say hello"
+    get_field("Text on screen").aakaar_value = "Say hello"
     looks = get_field("Look")
     names = [looks.get_model().get_string(i) for i in range(looks.get_model().get_n_items())]
     looks.set_selected(names.index("Highlighted"))
     pump(0.1)
     project.set_selection([text])
     pump(0.2)
-    get_field("Text on screen").cmb_value = "Welcome"
+    get_field("Text on screen").aakaar_value = "Welcome"
     for page in ["signals", "properties"]:
         window.object_editor.stack.set_visible_child_name(page)
         pump(0.1)

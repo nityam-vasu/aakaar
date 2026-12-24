@@ -3,14 +3,14 @@
 <gresources>
   <gresource prefix="/io/github/nityam_vasu/Aakaar/app">
     <file>metainfo.xml</file>
-    <file>cmb_window.ui</file>
-    <file>cmb_workbench.ui</file>
-    <file>cmb_code_editor.ui</file>
-    <file>cmb_elements_panel.ui</file>
-    <file>cmb_np_dialog.ui</file>
-    <file>cmb_help_window.ui</file>
-    <file>cmb_shortcuts.ui</file>
-    <file>cmb_start_page.ui</file>
+    <file>aakaar_window.ui</file>
+    <file>aakaar_workbench.ui</file>
+    <file>aakaar_code_editor.ui</file>
+    <file>aakaar_elements_panel.ui</file>
+    <file>aakaar_np_dialog.ui</file>
+    <file>aakaar_help_window.ui</file>
+    <file>aakaar_shortcuts.ui</file>
+    <file>aakaar_start_page.ui</file>
     <file compressed="true">starters/gtk3/app-window.ui</file>
     <file compressed="true">starters/gtk3/dialog.ui</file>
     <file compressed="true">starters/gtk3/list-detail.ui</file>

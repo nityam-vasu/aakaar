@@ -29,7 +29,7 @@ from aakaar import _
 # Icon Naming Specification: http://standards.freedesktop.org/icon-naming-spec
 
 standard_icon_context = {
-    "cmb_all": _("All"),
+    "aakaar_all": _("All"),
     "Actions": _("Actions"),
     "Animations": _("Animations"),
     "Applications": _("Applications"),

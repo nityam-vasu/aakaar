@@ -1,0 +1,278 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <!-- interface-name aakaar_workbench.ui -->
+  <!-- interface-copyright Aakaar developers -->
+  <requires lib="gtk" version="4.22"/>
+  <requires lib="libadwaita" version="1.7"/>
+  <menu id="add_file_menu">
+    <item>
+      <attribute name="action">win.add_ui</attribute>
+      <attribute name="label" translatable="yes">Screen</attribute>
+    </item>
+    <item>
+      <attribute name="action">win.add_css</attribute>
+      <attribute name="label" translatable="yes">Styles</attribute>
+    </item>
+    <item>
+      <attribute name="action">win.add_gresource</attribute>
+      <attribute name="label" translatable="yes">Resource bundle</attribute>
+    </item>
+  </menu>
+  <template class="AakaarWorkbench" parent="GtkBox">
+    <child>
+      <object class="GtkBox" id="rail">
+        <property name="orientation">vertical</property>
+        <property name="spacing">6</property>
+        <child>
+          <object class="GtkToggleButton" id="elements_button">
+            <property name="active">True</property>
+            <property name="icon-name">list-add-symbolic</property>
+            <accessibility>
+              <property name="label" translatable="yes">Elements</property>
+            </accessibility>
+            <property name="tooltip-text" translatable="yes">Elements (1)</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkToggleButton" id="layers_button">
+            <property name="group">elements_button</property>
+            <property name="icon-name">view-list-symbolic</property>
+            <accessibility>
+              <property name="label" translatable="yes">Layers</property>
+            </accessibility>
+            <property name="tooltip-text" translatable="yes">Layers (2)</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkToggleButton" id="files_button">
+            <property name="group">elements_button</property>
+            <property name="icon-name">folder-symbolic</property>
+            <accessibility>
+              <property name="label" translatable="yes">Files</property>
+            </accessibility>
+            <property name="tooltip-text" translatable="yes">Files (3)</property>
+          </object>
+        </child>
+        <style>
+          <class name="toolbar"/>
+        </style>
+      </object>
+    </child>
+    <child>
+      <object class="GtkSeparator" id="rail_separator"/>
+    </child>
+    <child>
+      <object class="GtkPaned">
+        <property name="hexpand">True</property>
+        <property name="position">240</property>
+        <property name="resize-start-child">False</property>
+        <property name="shrink-end-child">False</property>
+        <property name="shrink-start-child">False</property>
+        <property name="start-child">
+          <object class="GtkStack" id="side_stack">
+            <property name="transition-type">crossfade</property>
+            <property name="width-request">200</property>
+            <child>
+              <object class="GtkStackPage">
+                <property name="name">elements</property>
+                <property name="child">
+                  <object class="AakaarElementsPanel" id="elements"/>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkStackPage">
+                <property name="name">layers</property>
+                <property name="child">
+                  <object class="AdwBin" id="layers"/>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkStackPage">
+                <property name="name">files</property>
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <child>
+                      <object class="GtkMenuButton">
+                        <property name="halign">end</property>
+                        <property name="icon-name">list-add-symbolic</property>
+                        <property name="margin-end">6</property>
+                        <property name="margin-top">6</property>
+                        <property name="menu-model">add_file_menu</property>
+                        <property name="tooltip-text" translatable="yes">Add a file</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkScrolledWindow">
+                        <property name="hscrollbar-policy">never</property>
+                        <property name="vexpand">True</property>
+                        <property name="child">
+                          <object class="GtkListBox" id="files">
+                            <signal name="row-activated" handler="on_files_row_activated"/>
+                            <style>
+                              <class name="navigation-sidebar"/>
+                            </style>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </child>
+          </object>
+        </property>
+        <property name="end-child">
+          <object class="GtkPaned">
+            <property name="resize-end-child">False</property>
+            <property name="shrink-end-child">False</property>
+            <property name="shrink-start-child">False</property>
+            <property name="start-child">
+              <object class="AdwToastOverlay" id="toasts">
+                <property name="child">
+                  <object class="GtkOverlay">
+                    <property name="child">
+                      <object class="GtkStack" id="mode_stack">
+                        <property name="transition-type">crossfade</property>
+                        <child>
+                          <object class="GtkStackPage">
+                            <property name="name">design</property>
+                            <property name="child">
+                              <object class="GtkOverlay">
+                                <property name="child">
+                                  <object class="AdwBin" id="canvas"/>
+                                </property>
+                                <child type="overlay">
+                                  <object class="GtkBox" id="steps">
+                                    <property name="halign">center</property>
+                                    <property name="margin-bottom">78</property>
+                                    <property name="margin-end">12</property>
+                                    <property name="margin-start">12</property>
+                                    <property name="orientation">vertical</property>
+                                    <property name="spacing">6</property>
+                                    <property name="valign">end</property>
+                                    <property name="visible">False</property>
+                                    <child>
+                                      <object class="GtkLabel" id="steps_label">
+                                        <property name="justify">center</property>
+                                        <property name="margin-bottom">6</property>
+                                        <property name="margin-end">12</property>
+                                        <property name="margin-start">12</property>
+                                        <property name="margin-top">6</property>
+                                        <property name="wrap">True</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox" id="steps_buttons">
+                                        <property name="halign">center</property>
+                                        <property name="spacing">6</property>
+                                        <child>
+                                          <object class="GtkButton" id="add_step">
+                                            <property name="label" translatable="yes">1 Add</property>
+                                            <property name="tooltip-text" translatable="yes">Choose an element on the left</property>
+                                            <signal name="clicked" handler="on_add_step_clicked"/>
+                                            <style>
+                                              <class name="flat"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="edit_step">
+                                            <property name="label" translatable="yes">2 Edit</property>
+                                            <property name="tooltip-text" translatable="yes">Change what is selected on the right</property>
+                                            <signal name="clicked" handler="on_edit_step_clicked"/>
+                                            <style>
+                                              <class name="flat"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="preview_step">
+                                            <property name="label" translatable="yes">3 Preview</property>
+                                            <property name="tooltip-text" translatable="yes">Try it as your users will</property>
+                                            <signal name="clicked" handler="on_preview_step_clicked"/>
+                                            <style>
+                                              <class name="flat"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="close_steps">
+                                            <property name="icon-name">window-close-symbolic</property>
+                                            <property name="tooltip-text" translatable="yes">Do not show the steps again</property>
+                                            <signal name="clicked" handler="on_close_steps_clicked"/>
+                                            <style>
+                                              <class name="flat"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                    <style>
+                                      <class name="osd"/>
+                                      <class name="toolbar"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child type="overlay">
+                                  <object class="AakaarLinksView" id="links_view">
+                                    <property name="visible">False</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkStackPage">
+                            <property name="name">code</property>
+                            <property name="child">
+                              <object class="AakaarCodeEditor" id="code_editor"/>
+                            </property>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
+                    <child type="overlay">
+                      <object class="GtkButton" id="exit_preview_button">
+                        <property name="halign">center</property>
+                        <property name="label" translatable="yes">Exit preview</property>
+                        <property name="margin-bottom">24</property>
+                        <property name="tooltip-text" translatable="yes">Esc</property>
+                        <property name="valign">end</property>
+                        <property name="visible">False</property>
+                        <signal name="clicked" handler="on_exit_preview_button_clicked"/>
+                        <style>
+                          <class name="osd"/>
+                          <class name="pill"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+            <property name="end-child">
+              <object class="GtkBox" id="inspector">
+                <property name="orientation">vertical</property>
+                <property name="width-request">320</property>
+                <child>
+                  <object class="AdwWindowTitle" id="inspector_title">
+                    <property name="margin-bottom">6</property>
+                    <property name="margin-top">12</property>
+                    <property name="visible">False</property>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </child>
+  </template>
+</interface>

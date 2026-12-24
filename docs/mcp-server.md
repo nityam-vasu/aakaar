@@ -17,30 +17,30 @@ the Aakaar GUI (or any GtkBuilder app) can open.
 
 ## 2. Verdict
 
-**Feasible, small scope.** The hard part already exists: `CmbProject`/`CmbDB` are a
+**Feasible, small scope.** The hard part already exists: `AakaarProject`/`AakaarDB` are a
 complete CRUD API over the project model with undo history, name validation and `.ui`
 export. The MCP server is a thin façade over that API. One refactor is required
 (package init is GUI-coupled), plus a validation layer the model intentionally lacks.
 
 ## 3. Why the architecture fits
 
-- **The model layer is already headless-shaped.** `cmb_db.py` needs only
-  `GLib/Gio/GObject` + `lxml`; the SQL history triggers (`db/cmb_history.sql`,
-  `cmb_db.py` history trigger generation) give transactional undo/redo for free.
+- **The model layer is already headless-shaped.** `aakaar_db.py` needs only
+  `GLib/Gio/GObject` + `lxml`; the SQL history triggers (`db/aakaar_history.sql`,
+  `aakaar_db.py` history trigger generation) give transactional undo/redo for free.
 - **Full object/property/signal API.** `add_object(ui_id, type_id, name, parent_id,
-  position)` (`cmb_project.py:1354`), `remove_object`, `CmbObject.parent_id` setter,
-  `reorder_child(child, position)` (`cmb_object.py:501`),
+  position)` (`aakaar_project.py:1354`), `remove_object`, `AakaarObject.parent_id` setter,
+  `reorder_child(child, position)` (`aakaar_object.py:501`),
   `add_signal(owner_id, signal_id, handler, detail, user_data, swap, after)`
-  (`cmb_object.py:394`), property edits via `CmbProperty.value` setters.
-- **Export path exists.** `CmbProject.save()` writes `.ui` (GtkBuilder XML), `.css` and
+  (`aakaar_object.py:394`), property edits via `AakaarProperty.value` setters.
+- **Export path exists.** `AakaarProject.save()` writes `.ui` (GtkBuilder XML), `.css` and
   `app.gresource.xml`; the project itself persists as `.aakaar` XML (or `.cmb`, which Cambalache can open).
 - **Import path with structured errors.** `import_file` accepts `.ui` and `.blp`
   (Blueprint) and reports unknown types/properties/signals with line numbers — ideal
-  agent error feedback. `cmb_blueprint.py` adds compile/decompile (optional
+  agent error feedback. `aakaar_blueprint.py` adds compile/decompile (optional
   `blueprintcompiler` dependency).
-- **Type discovery data exists.** Type catalogs (`catalogs/`, loaded by `cmb_db.py`,
-  generated from typelibs by `tools/cmb_catalog_gen`) expose per-type properties,
-  signals, child rules (`_check_can_add`, `cmb_project.py:1330`) and version info.
+- **Type discovery data exists.** Type catalogs (`catalogs/`, loaded by `aakaar_db.py`,
+  generated from typelibs by `tools/aakaar_catalog_gen`) expose per-type properties,
+  signals, child rules (`_check_can_add`, `aakaar_project.py:1330`) and version info.
 - **Live GUI sync is nearly free.** The model emits GObject signals (`do_object_added`,
   `do_object_property_changed`, …) that the app views already bind to — the same
   server can run headless *or* inside the running app, with a human watching the agent
@@ -51,14 +51,14 @@ export. The MCP server is a thin façade over that API. One refactor is required
 `aakaar/__init__.py:50-60` runs GUI bootstrap at import time: loads
 `aakaar.gresource`, installs CSS, calls `Gdk.Display.get_default()`, sets the icon
 theme — then exports both model classes and every editor widget. So
-`from aakaar import CmbProject` currently needs a display and an installed runtime.
+`from aakaar import AakaarProject` currently needs a display and an installed runtime.
 
 The model modules themselves only import `_, getLogger, config, utils, ngettext` from the
 package root. Fix: move display/CSS/gresource/editor-widget bootstrap into `app/` and
 keep the package root as config + logging + model exports. This also makes the existing
 pytest suite display-free.
 
-Residual headless risk: `cmb_type_info.py` imports `Gtk` and `cmb_project.py:138` uses
+Residual headless risk: `aakaar_type_info.py` imports `Gtk` and `aakaar_project.py:138` uses
 `Gtk.StringList()`. These should work without a display (no `Gdk` use); if GTK init turns
 out to require one, fall back to running the server under GTK's Broadway backend
 (`broadwayd`) — still no real display.
@@ -67,29 +67,29 @@ out to require one, fall back to running the server under GTK's Broadway backend
 
 | MCP tool | Model API |
 |---|---|
-| `project_create` / `project_open` / `project_save` | `CmbProject(filename=…)`, `save()` |
+| `project_create` / `project_open` / `project_save` | `AakaarProject(filename=…)`, `save()` |
 | `ui_add` / `ui_remove` | `add_ui(filename, requirements)`, `remove_ui` |
 | `object_add` | `add_object(ui_id, type_id, name, parent_id, position)` |
 | `object_remove` / `object_reparent` / `object_reorder` | `remove_object`, `parent_id` setter, `reorder_child` |
-| `property_set` / `property_unset` | `CmbProperty.value` setter |
-| `layout_property_set` | `CmbLayoutProperty` (child properties) |
-| `signal_add` / `signal_remove` | `CmbObject.add_signal(...)` |
-| `data_set` | `CmbObjectData` (templates, custom data) |
-| `type_list` / `type_info` / `child_types` | `CmbTypeInfo`, `CmbPropertyInfo`, `CmbSignalInfo`, `_check_can_add` |
+| `property_set` / `property_unset` | `AakaarProperty.value` setter |
+| `layout_property_set` | `AakaarLayoutProperty` (child properties) |
+| `signal_add` / `signal_remove` | `AakaarObject.add_signal(...)` |
+| `data_set` | `AakaarObjectData` (templates, custom data) |
+| `type_list` / `type_info` / `child_types` | `AakaarTypeInfo`, `AakaarPropertyInfo`, `AakaarSignalInfo`, `_check_can_add` |
 | `import_ui` (`.ui` / `.blp`) | `import_file` + structured error list |
 | `export_ui` | `save()` (`.ui` XML files) |
 | `undo` / `redo` / `history_group_begin` / `history_group_end` | `undo()`, `redo()`, `history_push()` / `history_pop()` |
-| `blueprint_compile` / `blueprint_decompile` | `cmb_blueprint.py` |
+| `blueprint_compile` / `blueprint_decompile` | `aakaar_blueprint.py` |
 
 MCP resources: project tree (objects, properties, signals), target catalog
 (GTK3/GTK4 + libadwaita), per-type property/signal documentation.
 
 ## 6. Gaps the server must fill
 
-1. **Value validation.** `CmbProperty._set_value` (`cmb_property.py:125`) writes strings
+1. **Value validation.** `AakaarProperty._set_value` (`aakaar_property.py:125`) writes strings
    to the DB unchecked; invalid values surface only at `.ui` load. The server must
-   validate against `CmbPropertyInfo` (type, enum/flags, version) and return errors.
-2. **Session semantics.** One `CmbProject` per connection; one undo history group per
+   validate against `AakaarPropertyInfo` (type, enum/flags, version) and return errors.
+2. **Session semantics.** One `AakaarProject` per connection; one undo history group per
    agent request so a failed multi-tool step can be reverted atomically.
 3. **Connection guide.** Host config (Claude Code / Claude Desktop stdio entry) and a
    tool reference for agent prompts.
@@ -111,7 +111,7 @@ The screen owns what a user needs to run agent-driven building:
 - **Status** — running servers with their last request/time (the agent app starts and
   stops the server; no start button)
 
-Implementation: `aakaar/app/cmb_agent_dialog.py`, `aakaar/cmb_mcp_state.py`,
+Implementation: `aakaar/app/aakaar_agent_dialog.py`, `aakaar/aakaar_mcp_state.py`,
 menu item "Agent Connection" (tracker A8-12/A8-13). It is a screen in the Aakaar GUI,
 not an MCP tool.
 
@@ -153,8 +153,8 @@ signal_add → export_ui`, then open the `.ui` in Aakaar.
 | Risk | Mitigation |
 |---|---|
 | GTK init needs a display for some model objects | Broadway fallback; prove in A8-02 before building the server |
-| Unvalidated property values poison the project | Server-side `CmbPropertyInfo` validation (A8-06) + optional `validate_ui` |
-| Catalogs must be installed (build-time generated) | Server runs against the `tools/cmb_init_dev.py` dev bootstrap or a normal install |
+| Unvalidated property values poison the project | Server-side `AakaarPropertyInfo` validation (A8-06) + optional `validate_ui` |
+| Catalogs must be installed (build-time generated) | Server runs against the `tools/aakaar_init_dev.py` dev bootstrap or a normal install |
 | Single-threaded GObject model | One process per session; asyncio host keeps the server event loop free |
 | MCP SDK dependency | Official Python SDK (`mcp`, stdio transport), pinned; server-only dependency |
 
@@ -188,7 +188,7 @@ From the source tree:
   "mcpServers": {
     "aakaar": {
       "command": "python3",
-      "args": ["/path/to/aakaar/tools/cmb_mcp_server.py", "--root", "/home/you/projects"]
+      "args": ["/path/to/aakaar/tools/aakaar_mcp_server.py", "--root", "/home/you/projects"]
     }
   }
 }
@@ -224,12 +224,12 @@ Changes are only written to disk by `project_save`.
 - **Status** lists the running servers with their last request. The agent app starts and
   stops the server, so there is no start button.
 
-Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`aakaar/cmb_mcp_state.py`).
+Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`aakaar/aakaar_mcp_state.py`).
 
 ## 12. Implementation notes
 
-- **Code:** `aakaar/cmb_mcp_tools.py` (tools), `aakaar/cmb_mcp_server.py` (protocol),
-  `aakaar/aakaar-mcp.in` (installed launcher), `tests/test_cmb_mcp.py`.
+- **Code:** `aakaar/aakaar_mcp_tools.py` (tools), `aakaar/aakaar_mcp_server.py` (protocol),
+  `aakaar/aakaar-mcp.in` (installed launcher), `tests/test_aakaar_mcp.py`.
 - **No MCP SDK dependency** (changes §10): only tool calls are needed, so the protocol is
   implemented directly to keep the Flatpak free of the SDK's dependency chain. Checked
   against the official Python SDK client.

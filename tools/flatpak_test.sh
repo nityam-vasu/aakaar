@@ -39,16 +39,16 @@ rm -rf "$tree/tests/__pycache__"
 touch "$tree/tools/__init__.py"
 
 # Use the installed application where the tests expect the development tools
-cat > "$tree/tools/cmb_init_dev.py" <<'PY'
+cat > "$tree/tools/aakaar_init_dev.py" <<'PY'
 import sys
 
 
-def cmb_init_dev():
+def aakaar_init_dev():
     from aakaar import config
 
     sys.path[1:1] = [config.pkgdatadir, config.merenguedir]
 PY
-cat > "$tree/tools/cmb_mcp_server.py" <<'PY'
+cat > "$tree/tools/aakaar_mcp_server.py" <<'PY'
 import os
 import sys
 

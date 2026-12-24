@@ -1,0 +1,520 @@
+#!/usr/bin/pytest
+# SPDX-FileCopyrightText: Aakaar developers
+# SPDX-License-Identifier: LGPL-2.1-only
+#
+# Tests for the MCP server (no display needed)
+#
+
+import os
+import sys
+import json
+import subprocess
+
+import pytest
+from lxml import etree
+
+from aakaar import config
+from aakaar.aakaar_db import AakaarDB
+from aakaar.aakaar_mcp_server import McpServer
+from aakaar.aakaar_mcp_tools import TOOLS, AakaarAgentSession, ToolError
+
+basedir = os.path.dirname(__file__)
+
+
+@pytest.fixture(autouse=True)
+def config_home(tmp_path_factory, monkeypatch):
+    # Server settings and status must not touch the real user configuration
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))
+
+
+@pytest.fixture
+def session(tmp_path):
+    root = tmp_path / "root"
+    root.mkdir()
+    session = AakaarAgentSession(str(root))
+    session.call("project_create", {"path": "app/app.cmb"})
+    session.call("ui_add", {"filename": "main.ui"})
+    return session
+
+
+def build_window(session):
+    session.call("object_add", {"type": "GtkWindow", "name": "window"})
+    session.call("object_add", {"type": "GtkBox", "name": "box", "parent": "window",
+                                "properties": {"orientation": "vertical", "spacing": 6}})
+    session.call("object_add", {"type": "GtkLabel", "name": "title", "parent": "box"})
+    session.call("object_add", {"type": "GtkButton", "name": "save", "parent": "box"})
+
+
+def names(session):
+    def walk(nodes):
+        for node in nodes:
+            yield node["name"]
+            yield from walk(node.get("children", []))
+
+    return list(walk(session.call("project_tree", {})["uis"][0]["objects"]))
+
+
+def exported(session):
+    return etree.fromstring(session.call("export_ui", {})["xml"].encode())
+
+
+def test_build_save_and_reload(session):
+    build_window(session)
+    session.call("property_set", {"object": "title", "property": "label", "value": "Hello", "translatable": True})
+    session.call("property_set", {"object": "save", "property": "halign", "value": "center"})
+    session.call("signal_add", {"object": "save", "signal": "clicked", "handler": "on_save_clicked"})
+    session.call("project_save", {})
+
+    path = os.path.join(session.root, "app", "main.ui")
+    root = etree.parse(path).getroot()
+    assert root.find(".//object[@id='title']/property[@name='label']").text == "Hello"
+    assert root.find(".//object[@id='title']/property[@name='label']").get("translatable") == "yes"
+    assert root.find(".//object[@id='save']/signal").get("handler") == "on_save_clicked"
+    assert root.find(".//object[@id='box']/property[@name='orientation']").text == "vertical"
+
+    other = AakaarAgentSession(session.root)
+    other.call("project_open", {"path": "app/app.cmb"})
+    assert names(other) == ["window", "box", "title", "save"]
+
+
+@pytest.mark.parametrize("name, arguments, message", [
+    ("property_set", {"object": "box", "property": "spacing", "value": "wide"}, "needs a number"),
+    ("property_set", {"object": "box", "property": "orientation", "value": "diagonal"}, "accepts"),
+    ("property_set", {"object": "title", "property": "wrap", "value": "maybe"}, "true or false"),
+    ("property_set", {"object": "title", "property": "nope", "value": "1"}, "has no property"),
+    ("object_add", {"type": "GtkNope"}, "Unknown type"),
+    ("object_add", {"type": "GtkWindow", "parent": "box"}, "can not be a child"),
+    ("object_add", {"type": "GtkLabel", "name": "title"}, "already used"),
+    ("object_add", {"type": "GtkLabel", "name": "other", "properties": {"xalign": "left"}}, "needs a number"),
+    ("object_reparent", {"object": "window", "parent": "box"}, "can not be a child"),
+    ("object_reparent", {"object": "box", "parent": "box"}, "inside itself"),
+    ("signal_add", {"object": "save", "signal": "exploded", "handler": "x"}, "has no signal"),
+    ("ui_add", {"filename": "../../escape.ui"}, "outside the allowed folder"),
+    ("project_open", {"path": "/etc/passwd"}, "outside the allowed folder"),
+    ("object_add", {}, "Missing arguments"),
+])
+def test_errors_change_nothing(session, name, arguments, message):
+    build_window(session)
+    before = session.call("export_ui", {})["xml"]
+    index = session.project.history_index
+
+    with pytest.raises(ToolError, match=message):
+        session.call(name, arguments)
+
+    assert session.call("export_ui", {})["xml"] == before
+    assert session.project.history_index == index
+
+
+def test_failure_in_the_middle_of_a_step_is_rolled_back(session, monkeypatch):
+    build_window(session)
+    before = names(session)
+
+    def fail(*args):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(session, "_property", fail)
+    with pytest.raises(RuntimeError):
+        session.call("object_add", {"type": "GtkLabel", "name": "extra", "parent": "box",
+                                    "properties": {"label": "x"}})
+
+    assert names(session) == before
+
+
+def test_one_call_is_one_undo_step(session):
+    build_window(session)
+    session.call("object_add", {"type": "GtkLabel", "name": "extra", "parent": "box",
+                                "properties": {"label": "x", "wrap": True}})
+    session.call("undo", {})
+    assert names(session) == ["window", "box", "title", "save"]
+    session.call("redo", {})
+    assert exported(session).find(".//object[@id='extra']/property[@name='label']").text == "x"
+
+
+def test_move_and_remove(session):
+    build_window(session)
+    session.call("object_reorder", {"object": "save", "position": 0})
+    assert names(session) == ["window", "box", "save", "title"]
+
+    session.call("object_add", {"type": "GtkBox", "name": "inner", "parent": "box"})
+    session.call("object_reparent", {"object": "title", "parent": "inner"})
+    assert names(session) == ["window", "box", "save", "inner", "title"]
+
+    session.call("object_remove", {"object": "inner"})
+    assert names(session) == ["window", "box", "save"]
+    session.call("undo", {})
+    assert names(session) == ["window", "box", "save", "inner", "title"]
+
+
+def test_discovery(session):
+    assert "GtkButton" in session.call("type_list", {"query": "button"})["types"]
+    assert "GtkWindow" not in session.call("type_list", {"parent_type": "GtkBox"})["types"]
+    info = session.call("type_info", {"type": "GtkButton"})
+    assert "clicked" in info["signals"]
+    assert "center" in info["properties"]["halign"]["enum"]
+
+
+def test_import(session):
+    build_window(session)
+    path = os.path.join(session.root, "other.ui")
+    with open(path, "w") as fd:
+        fd.write('<interface><object class="GtkLabel" id="imported"><property name="bogus">1</property>'
+                 '<signal name="exploded" handler="h"/></object></interface>')
+
+    result = session.call("import_ui", {"path": "other.ui"})
+    assert "exploded" in " ".join(result["warnings"])
+    # A file which was not fully understood must not be overwritten on save
+    assert result["ui"] == "../other.aakaar.ui"  # relative to the project folder
+    # Unknown properties are kept as they are
+    assert "bogus" in session.call("export_ui", {"ui": result["ui"]})["xml"]
+
+    with open(os.path.join(session.root, "broken.ui"), "w") as fd:
+        fd.write("<interface><object")
+    with pytest.raises(ToolError, match="Could not parse"):
+        session.call("import_ui", {"path": "broken.ui"})
+
+
+def test_project_can_not_reference_files_outside_root(tmp_path):
+    root = tmp_path / "root"
+    root.mkdir()
+    (tmp_path / "secret.ui").write_text("<interface/>")
+    (root / "bad.cmb").write_text(
+        '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
+        '<!DOCTYPE aakaar-project SYSTEM "aakaar-project.dtd">\n'
+        f'<aakaar-project version="{config.FILE_FORMAT_VERSION}" target_tk="gtk-4.0">\n'
+        '  <ui filename="../secret.ui"/>\n'
+        "</aakaar-project>\n"
+    )
+    session = AakaarAgentSession(str(root))
+    with pytest.raises(ToolError, match="outside the allowed folder"):
+        session.call("project_open", {"path": "bad.cmb"})
+    assert session.project is None
+
+
+def test_protocol(tmp_path):
+    server = McpServer(AakaarAgentSession(str(tmp_path)), TOOLS, ToolError, "1")
+
+    def request(method, params=None):
+        return server.handle({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+
+    assert request("initialize", {"protocolVersion": "2025-03-26"})["result"]["protocolVersion"] == "2025-03-26"
+    assert server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
+    assert len(request("tools/list")["result"]["tools"]) == len(TOOLS)
+    assert request("tools/call", {"name": "project_tree"})["result"]["isError"]
+    assert request("nope")["error"]["code"] == -32601
+
+
+def test_stdio_process(tmp_path):
+    messages = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+         "params": {"name": "project_create", "arguments": {"path": "app.cmb"}}},
+    ]
+    result = subprocess.run(
+        [sys.executable, os.path.join(basedir, "..", "tools", "aakaar_mcp_server.py"), "--root", str(tmp_path)],
+        input="".join(json.dumps(m) + "\n" for m in messages),
+        capture_output=True,
+        text=True,
+        timeout=50,
+    )
+
+    # Nothing but protocol messages may reach stdout
+    responses = [json.loads(line) for line in result.stdout.splitlines()]
+    assert [r["id"] for r in responses] == [1, 2], result.stderr
+    assert not responses[1]["result"]["isError"]
+    assert os.path.exists(tmp_path / "app.cmb")
+
+
+def test_blueprint_is_gtk4_only(tmp_path):
+    session = AakaarAgentSession(str(tmp_path))
+    session.call("project_create", {"path": "old.cmb", "target": "gtk3"})
+    session.call("ui_add", {"filename": "main.ui"})
+
+    for name, arguments in [("export_ui", {"format": "blueprint"}), ("ui_add", {"filename": "other.blp"})]:
+        with pytest.raises(ToolError, match="only supports GTK 4"):
+            session.call(name, arguments)
+
+
+def test_remaining_tools(session):
+    build_window(session)
+
+    session.call("property_set", {"object": "title", "property": "label", "value": "Hello"})
+    session.call("property_unset", {"object": "title", "property": "label"})
+    assert "label" not in session.call("object_info", {"object": "title"})["properties"]
+
+    assert "row-span" not in session.call("object_info", {"object": "title"})["layout_properties_available"]
+    session.call("object_add", {"type": "GtkGrid", "name": "grid", "parent": "box"})
+    session.call("object_add", {"type": "GtkLabel", "name": "cell", "parent": "grid"})
+    session.call("layout_property_set", {"object": "cell", "property": "column", "value": 1})
+    assert session.call("object_info", {"object": "cell"})["layout"] == {"column": "1"}
+    assert exported(session).find(".//object[@id='cell']/layout/property[@name='column']").text == "1"
+
+    signal = session.call("signal_add", {"object": "save", "signal": "clicked", "handler": "on_save"})
+    assert len(session.call("object_info", {"object": "save"})["signals"]) == 1
+    session.call("signal_remove", {"object": "save", "signal_pk": signal["signal_pk"]})
+    assert session.call("object_info", {"object": "save"})["signals"] == []
+    session.call("undo", {})
+    assert len(session.call("object_info", {"object": "save"})["signals"]) == 1
+
+    session.call("object_rename", {"object": "title", "name": "heading"})
+    assert "heading" in names(session)
+
+    session.call("ui_add", {"filename": "second.ui"})
+    session.call("ui_remove", {"ui": "second.ui"})
+    assert [u["ui"] for u in session.call("project_tree", {})["uis"]] == ["main.ui"]
+    session.call("undo", {})
+    assert len(session.call("project_tree", {})["uis"]) == 2
+
+
+def test_blueprint_round_trip(session):
+    build_window(session)
+    blueprint = session.call("export_ui", {"format": "blueprint"})["blueprint"]
+    with open(os.path.join(session.root, "copy.blp"), "w") as fd:
+        fd.write(blueprint.replace("Window window", "Window copy"))
+
+    result = session.call("import_ui", {"path": "copy.blp"})
+    xml = session.call("export_ui", {"ui": result["ui"]})["xml"]
+    assert 'id="copy"' in xml and 'id="title"' in xml
+
+
+def test_custom_data(session):
+    build_window(session)
+    assert "class" in session.call("type_info", {"type": "GtkButton"})["data"]["style"]["children"]
+
+    style = session.call("data_add", {"object": "save", "key": "style"})["data"]
+    added = session.call("data_add", {"object": "save", "key": "class", "parent": style,
+                                      "args": {"name": "suggested-action"}})
+    assert exported(session).find(".//object[@id='save']/style/class").get("name") == "suggested-action"
+    assert session.call("object_info", {"object": "save"})["data"][0]["children"][0]["args"] == {
+        "name": "suggested-action"
+    }
+
+    # One call is one step, including its arguments
+    session.call("undo", {})
+    assert exported(session).find(".//object[@id='save']/style/class") is None
+    session.call("redo", {})
+    assert exported(session).find(".//object[@id='save']/style/class").get("name") == "suggested-action"
+
+    session.call("data_remove", {"object": "save", "data": added["data"]})
+    assert exported(session).find(".//object[@id='save']/style/class") is None
+
+    before = session.call("export_ui", {})["xml"]
+    for arguments, message in [
+        ({"key": "nope"}, "No data key"),
+        ({"key": "style", "value": "x"}, "takes no value"),
+        ({"key": "class", "parent": style, "args": {"colour": "red"}}, "has no argument"),
+    ]:
+        with pytest.raises(ToolError, match=message):
+            session.call("data_add", {"object": "save", **arguments})
+    assert session.call("export_ui", {})["xml"] == before
+
+
+def test_custom_data_with_values(session):
+    build_window(session)
+    session.call("object_add", {"type": "GtkStringList", "name": "choices"})
+    items = session.call("data_add", {"object": "choices", "key": "items"})["data"]
+    for value in ("One", "Two"):
+        session.call("data_add", {"object": "choices", "key": "item", "parent": items, "value": value})
+
+    found = [item.text for item in exported(session).findall(".//object[@id='choices']/items/item")]
+    assert found == ["One", "Two"]
+
+
+def read(session, name):
+    with open(os.path.join(session.root, "app", name)) as fd:
+        return fd.read()
+
+
+def test_template(session):
+    build_window(session)
+    with pytest.raises(ToolError, match="toplevel"):
+        session.call("template_set", {"object": "title"})
+
+    session.call("template_set", {"object": "window"})
+    assert exported(session).find("template").get("class") == "window"
+    assert session.call("project_tree", {})["uis"][0]["template"] == "window"
+
+    session.call("undo", {})
+    assert exported(session).find("template") is None
+    session.call("redo", {})
+    session.call("template_set", {})
+    assert exported(session).find("template") is None
+
+
+def test_css(session):
+    build_window(session)
+    session.call("css_add", {"filename": "style.css", "content": "label { color: red; }"})
+    session.call("project_save", {})
+    assert read(session, "style.css") == "label { color: red; }"
+
+    session.call("css_set", {"css": "style.css", "content": "", "is_global": False, "uis": ["main.ui"]})
+    info = session.call("css_info", {"css": "style.css"})
+    assert (info["is_global"], info["uis"]) == (False, ["main.ui"])
+
+    session.call("undo", {})
+    info = session.call("css_info", {"css": "style.css"})
+    assert (info["content"], info["is_global"], info["uis"]) == ("label { color: red; }", True, [])
+
+    # An existing file is loaded, an empty new one can be saved
+    with open(os.path.join(session.root, "app", "old.css"), "w") as fd:
+        fd.write("box {}")
+    session.call("css_add", {"filename": "old.css"})
+    assert session.call("css_info", {"css": "old.css"})["content"] == "box {}"
+    session.call("css_add", {"filename": "empty.css"})
+    session.call("css_remove", {"css": "old.css"})
+    session.call("project_save", {})
+    assert read(session, "empty.css") == "" and read(session, "old.css") == "box {}"
+
+    other = AakaarAgentSession(session.root)
+    other.call("project_open", {"path": "app/app.cmb"})
+    assert other.call("project_tree", {})["css"] == ["style.css", "empty.css"]
+
+    for arguments in [{"filename": "../../out.css"}, {"filename": "style.css"}, {"filename": "style.txt"}]:
+        with pytest.raises(ToolError):
+            session.call("css_add", arguments)
+
+
+def test_resources(session):
+    build_window(session)
+    bundle = "app.gresource.xml"
+    session.call("resource_add", {"resource": bundle, "prefix": "/org/app", "file": "main.ui"})
+    session.call("resource_add", {"resource": bundle, "prefix": "/org/app", "file": "icon.svg", "compressed": True})
+
+    expected = [{"resource": bundle, "prefixes": [{"prefix": "/org/app", "files": ["main.ui", "icon.svg"]}]}]
+    assert session.call("project_tree", {})["resources"] == expected
+
+    session.call("project_save", {})
+    xml = etree.fromstring(read(session, bundle).encode())
+    assert [f.text for f in xml.findall("gresource[@prefix='/org/app']/file")] == ["main.ui", "icon.svg"]
+
+    session.call("resource_remove", {"resource": bundle, "prefix": "/org/app", "file": "icon.svg"})
+    assert session.call("project_tree", {})["resources"][0]["prefixes"][0]["files"] == ["main.ui"]
+    session.call("undo", {})
+    assert session.call("project_tree", {})["resources"] == expected
+    session.call("resource_remove", {"resource": bundle})
+    assert session.call("project_tree", {})["resources"] == []
+
+    for arguments, message in [
+        ({"resource": bundle, "file": "../../etc/passwd"}, "outside"),
+        ({"resource": "x.xml", "file": "a"}, "must end in"),
+    ]:
+        with pytest.raises(ToolError, match=message):
+            session.call("resource_add", arguments)
+
+
+@pytest.mark.parametrize("name", ["Aakaar", "Cambalache"])
+def test_file_header_is_not_taken_as_a_comment(session, name):
+    with open(os.path.join(session.root, "old.ui"), "w") as fd:
+        fd.write(f'<?xml version="1.0"?><!-- Created with {name} 1.0 --><interface></interface>')
+
+    ui = session.call("import_ui", {"path": "old.ui"})["ui"]
+    xml = session.call("export_ui", {"ui": ui})["xml"]
+    assert xml.count("Created with") == 1 and "Created with Aakaar" in xml
+
+
+def test_project_written_by_cambalache(session):
+    build_window(session)
+    session.call("project_save", {})
+
+    old = read(session, "app.cmb").replace("aakaar-project", "cambalache-project")
+    with open(os.path.join(session.root, "app", "old.cmb"), "w") as fd:
+        fd.write(old)
+    assert AakaarDB.get_target_from_file(os.path.join(session.root, "app", "old.cmb")) == "gtk-4.0"
+
+    other = AakaarAgentSession(session.root)
+    other.call("project_open", {"path": "app/old.cmb"})
+    assert names(other) == ["window", "box", "title", "save"]
+
+    # Cambalache has to be able to open it again
+    other.call("project_save", {})
+    assert "<cambalache-project" in read(session, "old.cmb")
+    assert "aakaar-project" not in read(session, "old.cmb")
+
+    # The own format
+    session.call("project_create", {"path": "app/new.aakaar"})
+    assert "<aakaar-project" in read(session, "new.aakaar")
+    other.call("project_open", {"path": "app/new.aakaar"})
+
+
+# Templates, links and values which follow others
+
+@pytest.mark.parametrize("target", ["gtk4", "gtk3"])
+def test_templates(session, target):
+    session.call("project_create", {"path": f"{target}.aakaar", "target": target})
+    for template in ["app-window", "settings", "list-detail", "dialog"]:
+        result = session.call("ui_add", {"filename": f"{template}.ui", "start_from": template})
+        assert result["objects"][0]["type"] == "GtkWindow"
+    session.call("undo", {})
+    assert len(session.call("project_tree", {})["uis"]) == 3
+
+    with pytest.raises(ToolError, match="must be one of blank, app-window"):
+        session.call("ui_add", {"filename": "x.ui", "start_from": "notes"})
+    assert session.call("ui_add", {"filename": "empty.ui"})["objects"] == []
+
+
+def test_links(session):
+    build_window(session)
+    session.call("object_add", {"type": "GtkWindow", "name": "about"})
+
+    link = session.call("link_add", {"source": "save", "target": "about"})
+    assert (link["action"], link["event"], link["handler"]) == ("open", "clicked", "on_save_clicked")
+    assert session.call("project_tree", {})["uis"][0]["links"] == [link]
+    assert session.call("object_info", {"object": "save"})["links"] == [link]
+    toggle = session.call("link_add", {"source": "save", "target": "title", "action": "hide"})
+    assert toggle["action"] == "hide" and toggle["link_id"] != link["link_id"]
+
+    for arguments, message in [
+        ({"source": "title", "target": "about"}, "can not start a link"),
+        ({"source": "save", "target": "save"}, "it can to: .*about"),
+        ({"source": "save", "target": "title", "action": "open"}, "must be one of toggle, show, hide"),
+        ({"source": "save", "target": "title", "event": "destroy"}, "must be one of clicked"),
+        ({"source": "save", "target": "nobody"}, "not found"),
+    ]:
+        with pytest.raises(ToolError, match=message):
+            session.call("link_add", arguments)
+
+    session.call("project_save", {})
+    assert "on_save_clicked" in read(session, "main.ui")
+    other = AakaarAgentSession(session.root)
+    other.call("project_open", {"path": "app/app.cmb"})
+    assert len(other.call("project_tree", {})["uis"][0]["links"]) == 2
+
+    session.call("link_remove", {"link_id": toggle["link_id"]})
+    session.call("link_remove", {"link_id": link["link_id"]})
+    assert "links" not in session.call("project_tree", {})["uis"][0]
+    assert "handler" not in session.call("export_ui", {})["xml"]
+    session.call("undo", {})
+    assert session.call("project_tree", {})["uis"][0]["links"] == [link]
+    with pytest.raises(ToolError, match="No link 99"):
+        session.call("link_remove", {"link_id": 99})
+
+
+def test_value_follow(session):
+    build_window(session)
+    session.call("object_add", {"type": "GtkEntry", "name": "field", "parent": "box"})
+    arguments = {"object": "title", "property": "label", "source": "field", "source_property": "text"}
+    expected = {"source": "field", "source_property": "text", "both_ways": False}
+    assert session.call("value_follow", arguments) == expected
+    assert session.call("object_info", {"object": "title"})["follows"] == {"label": expected}
+    prop = exported(session).find(".//object[@id='title']/property[@name='label']")
+    assert prop.get("bind-source") == "field" and prop.get("bind-property") == "text"
+
+    with pytest.raises(ToolError, match="usable: .*text"):
+        session.call("value_follow", {**arguments, "source_property": "layout-manager"})
+
+    session.call("property_unset", {"object": "title", "property": "label"})
+    assert "follows" not in session.call("object_info", {"object": "title"})
+    session.call("undo", {})
+    assert session.call("object_info", {"object": "title"})["follows"]
+
+
+def test_agents_do_not_need_the_editors(tmp_path):
+    """They would be slow to load and may need a display"""
+    code = """
+import sys
+from tools.aakaar_init_dev import aakaar_init_dev
+aakaar_init_dev()
+import aakaar.aakaar_mcp_tools
+assert not [name for name in sys.modules if name.startswith("aakaar.control") or name.startswith("aakaar.app")]
+"""
+    env = {key: value for key, value in os.environ.items() if key not in ["DISPLAY", "WAYLAND_DISPLAY"]}
+    subprocess.run([sys.executable, "-c", code], check=True, env=env, cwd=os.path.join(basedir, ".."))

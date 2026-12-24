@@ -61,17 +61,17 @@ def getLogger(name):
 
     return logger
 
-from .cmb_base_objects import CmbBaseObject
-from .cmb_base_file_monitor import CmbBaseFileMonitor
-from .cmb_project_watch import CmbProjectWatch
-from .cmb_css import CmbCSS
-from .cmb_ui import CmbUI
-from .cmb_object import CmbObject
-from .cmb_gresource import CmbGResource
+from .aakaar_base_objects import AakaarBaseObject
+from .aakaar_base_file_monitor import AakaarBaseFileMonitor
+from .aakaar_project_watch import AakaarProjectWatch
+from .aakaar_css import AakaarCSS
+from .aakaar_ui import AakaarUI
+from .aakaar_object import AakaarObject
+from .aakaar_gresource import AakaarGResource
 
-# from .cmb_object_data import CmbObjectData
-from .cmb_property import CmbProperty
-from .cmb_property_label import CmbPropertyLabel
-from .cmb_layout_property import CmbLayoutProperty
-from .cmb_type_info import CmbTypeInfo
-from .cmb_project import CmbProject
+# from .aakaar_object_data import AakaarObjectData
+from .aakaar_property import AakaarProperty
+from .aakaar_property_label import AakaarPropertyLabel
+from .aakaar_layout_property import AakaarLayoutProperty
+from .aakaar_type_info import AakaarTypeInfo
+from .aakaar_project import AakaarProject

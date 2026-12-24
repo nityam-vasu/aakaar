@@ -1,0 +1,158 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Aakaar 1.1.0 -->
+<interface>
+  <!-- interface-name aakaar_np_page.ui -->
+  <!-- interface-copyright Matthieu Lorier -->
+  <requires lib="gio" version="2.0"/>
+  <requires lib="gtk" version="4.14"/>
+  <requires lib="libadwaita" version="1.8"/>
+  <template class="AakaarNewProjectDialog" parent="AdwDialog">
+    <property name="child">
+      <object class="AdwToolbarView">
+        <property name="content">
+          <object class="AdwPreferencesPage">
+            <child>
+              <object class="AdwPreferencesGroup">
+                <child>
+                  <object class="AdwEntryRow" id="name_entry">
+                    <property name="title" translatable="yes">Name</property>
+                    <signal name="changed" handler="on_name_entry_changed"/>
+                    <signal name="entry-activated" handler="on_entry_activated"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwEntryRow" id="ui_filename_entry">
+                    <property name="sensitive">False</property>
+                    <property name="title" translatable="yes">Screen file</property>
+                    <property name="tooltip-text" translatable="yes">The .ui file your application loads</property>
+                    <signal name="changed" handler="on_ui_filename_entry_changed"/>
+                    <signal name="entry-activated" handler="on_entry_activated"/>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="location_row">
+                    <property name="title" translatable="yes">Folder</property>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="child">
+                          <object class="AdwButtonContent">
+                            <property name="icon-name">folder-open-symbolic</property>
+                          </object>
+                        </property>
+                        <property name="tooltip-text" translatable="yes">Choose a folder</property>
+                        <property name="valign">center</property>
+                        <signal name="clicked" handler="on_location_button_clicked"/>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow">
+                    <property name="subtitle" translatable="yes">GTK 4 for new apps, GTK 3 for older ones</property>
+                    <property name="title" translatable="yes">Toolkit</property>
+                    <child>
+                      <object class="AdwToggleGroup" id="toolkit_chooser">
+                        <property name="active-name">gtk-4.0</property>
+                        <property name="homogeneous">True</property>
+                        <property name="valign">center</property>
+                        <child>
+                          <object class="AdwToggle">
+                            <property name="child">
+                              <object class="GtkBox">
+                                <property name="margin-end">5</property>
+                                <property name="margin-start">5</property>
+                                <property name="spacing">3</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">aakaar-gtk3</property>
+                                    <style>
+                                      <class name="icon-size-24"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label" translatable="yes">GTK 3</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </property>
+                            <property name="name">gtk+-3.0</property>
+                            <property name="tooltip" translatable="yes">For apps which already use it</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="AdwToggle">
+                            <property name="child">
+                              <object class="GtkBox">
+                                <property name="margin-end">5</property>
+                                <property name="margin-start">5</property>
+                                <property name="spacing">3</property>
+                                <child>
+                                  <object class="GtkImage">
+                                    <property name="icon-name">aakaar-gtk4</property>
+                                    <style>
+                                      <class name="icon-size-24"/>
+                                    </style>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel">
+                                    <property name="label" translatable="yes">GTK 4</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </property>
+                            <property name="name">gtk-4.0</property>
+                            <property name="tooltip" translatable="yes">Recommended for new projects</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwComboRow" id="starter_row">
+                    <property name="title" translatable="yes">Template</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwPreferencesGroup">
+                <child>
+                  <object class="GtkLabel" id="problem_label">
+                    <property name="margin-bottom">12</property>
+                    <property name="visible">False</property>
+                    <property name="wrap">True</property>
+                    <style>
+                      <class name="error"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="create_button">
+                    <property name="halign">center</property>
+                    <property name="label" translatable="yes">Create</property>
+                    <property name="sensitive">False</property>
+                    <signal name="clicked" handler="on_create_button_clicked"/>
+                    <style>
+                      <class name="suggested-action"/>
+                      <class name="pill"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+        <child type="top">
+          <object class="AdwHeaderBar"/>
+        </child>
+      </object>
+    </property>
+    <property name="content-height">480</property>
+    <property name="content-width">650</property>
+    <property name="title" translatable="yes">New project</property>
+  </template>
+</interface>

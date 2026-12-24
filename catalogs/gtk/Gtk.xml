@@ -9,7 +9,7 @@
 
  SPDX-License-Identifier: LGPL-2.1-only
 -->
-<meta xmlns:Cmb="aakaar">
+<meta xmlns:Aakaar="aakaar">
   <types>
     <GtkWidget abstract="False" workspace-type="GtkBox">
       <data>
@@ -147,7 +147,7 @@
         </columns>
         <data>
           <row>
-            <col id="gint" Cmb:translatable="True">gchararray</col>
+            <col id="gint" Aakaar:translatable="True">gchararray</col>
           </row>
         </data>
       </data>
@@ -166,7 +166,7 @@
         <property id="application" disable-inline-object="True"/>
         <property id="default-widget" disable-inline-object="True"/>
         <property id="focus-widget" disable-inline-object="True"/>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="title" translatable="True"/>
         <property id="transient-for" disable-inline-object="True"/>
       </properties>
@@ -205,7 +205,7 @@
     <GtkToolButton target="Gtk+-3.0">
       <properties>
         <property id="label" translatable="True"/>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
       </properties>
     </GtkToolButton>
 
@@ -216,7 +216,7 @@
         </attributes>
       </data>
       <properties>
-        <property id="label" translatable="True"  type="CmbText"/>
+        <property id="label" translatable="True"  type="AakaarText"/>
       </properties>
     </GtkLabel>
 
@@ -239,7 +239,7 @@
     <GtkComboBoxText>
       <data>
         <items>
-          <item id="gchararray" Cmb:translatable="True">gchararray</item>
+          <item id="gchararray" Aakaar:translatable="True">gchararray</item>
         </items>
       </data>
     </GtkComboBoxText>
@@ -247,7 +247,7 @@
     <GtkStringList target="Gtk-4.0">
       <data>
         <items>
-          <item Cmb:translatable="True">gchararray</item>
+          <item Aakaar:translatable="True">gchararray</item>
         </items>
       </data>
     </GtkStringList>
@@ -268,15 +268,15 @@
         <property id="secondary-icon-tooltip-text" translatable="True"/>
         <property id="primary-icon-tooltip-markup" translatable="True"/>
         <property id="secondary-icon-tooltip-markup" translatable="True"/>
-        <property id="primary-icon-name" type="CmbIconName"/>
-        <property id="secondary-icon-name" type="CmbIconName"/>
+        <property id="primary-icon-name" type="AakaarIconName"/>
+        <property id="secondary-icon-name" type="AakaarIconName"/>
       </properties>
     </GtkEntry>
 
     <GtkButton>
       <properties>
         <property id="label" translatable="True"/>
-        <property target="Gtk+-3.0" id="icon-name" type="CmbIconName"/>
+        <property target="Gtk+-3.0" id="icon-name" type="AakaarIconName"/>
       </properties>
     </GtkButton>
 
@@ -362,7 +362,7 @@
         <property id="copyright" translatable="True"/>
         <property id="comments" translatable="True"/>
         <property id="translator-credits" translatable="True"/>
-        <property id="logo-icon-name" type="CmbIconName"/>
+        <property id="logo-icon-name" type="AakaarIconName"/>
       </properties>
     </GtkAboutDialog>
 
@@ -393,7 +393,7 @@
         <property id="label" translatable="True"/>
         <property id="short-label" translatable="True"/>
         <property id="tooltip" translatable="True"/>
-        <property target="Gtk+-3.0" id="icon-name" type="CmbIconName"/>
+        <property target="Gtk+-3.0" id="icon-name" type="AakaarIconName"/>
       </properties>
     </GtkAction>
 
@@ -414,13 +414,13 @@
         <property id="title" translatable="True"/>
         <property id="tooltip-text" translatable="True"/>
         <property id="tooltip-markup" translatable="True"/>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
       </properties>
     </GtkStatusIcon>
 
     <GtkTextBuffer>
       <properties>
-        <property id="text" translatable="True" type="CmbText"/>
+        <property id="text" translatable="True" type="AakaarText"/>
       </properties>
     </GtkTextBuffer>
 
@@ -492,7 +492,7 @@
       <properties>
         <property id="child" required="True"
                   workspace-default="&lt;object class=&quot;GtkLabel&quot;&gt;&lt;property name=&quot;label&quot;&gt;Empty Page&lt;/property&gt;&lt;/object&gt;"/>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="title" translatable="True"/>
       </properties>
     </GtkStackPage>
@@ -533,39 +533,39 @@
 
     <GtkCellRendererPixbuf>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
       </properties>
     </GtkCellRendererPixbuf>
 
     <GtkImage>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
       </properties>
     </GtkImage>
 
     <GtkNumerableIcon target="Gtk+-3.0">
       <properties>
-        <property id="background-icon-name" type="CmbIconName"/>
+        <property id="background-icon-name" type="AakaarIconName"/>
         <property id="label" translatable="True"/>
       </properties>
     </GtkNumerableIcon>
 
     <GtkStackLayoutChild target="Gtk+-3.0">
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="title" translatable="True"/>
       </properties>
     </GtkStackLayoutChild>
 
     <GtkIconPaintable target="Gtk-4.0">
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
       </properties>
     </GtkIconPaintable>
 
     <GtkMenuButton>
       <properties>
-        <property target="Gtk-4.0" id="icon-name" type="CmbIconName"/>
+        <property target="Gtk-4.0" id="icon-name" type="AakaarIconName"/>
         <property id="label" translatable="True"/>
       </properties>
     </GtkMenuButton>

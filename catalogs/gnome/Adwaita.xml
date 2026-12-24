@@ -56,7 +56,7 @@
 
     <AdwActionRow>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="subtitle" translatable="True"/>
       </properties>
       <children-types>
@@ -67,13 +67,13 @@
 
     <AdwAvatar>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
       </properties>
     </AdwAvatar>
 
     <AdwSidebarItem>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="title" translatable="True"/>
         <property id="subtitle" translatable="True"/>
       </properties>
@@ -87,7 +87,7 @@
 
     <AdwToggle>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="label" translatable="True"/>
       </properties>
     </AdwToggle>
@@ -107,14 +107,14 @@
 
     <AdwButtonContent>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="label" translatable="True"/>
       </properties>
     </AdwButtonContent>
 
     <AdwExpanderRow>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="subtitle" translatable="True"/>
       </properties>
       <children-types>
@@ -132,15 +132,15 @@
 
     <AdwPreferencesPage>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="title" translatable="True"/>
       </properties>
     </AdwPreferencesPage>
 
     <AdwButtonRow>
       <properties>
-        <property id="end-icon-name" type="CmbIconName"/>
-        <property id="start-icon-name" type="CmbIconName"/>
+        <property id="end-icon-name" type="AakaarIconName"/>
+        <property id="start-icon-name" type="AakaarIconName"/>
       </properties>
     </AdwButtonRow>
 
@@ -152,7 +152,7 @@
 
     <AdwSplitButton>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="label" translatable="True"/>
         <property id="dropdown-tooltip" translatable="yes"/>
       </properties>
@@ -160,7 +160,7 @@
 
     <AdwStatusPage>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="description" translatable="True"/>
         <property id="title" translatable="True"/>
       </properties>
@@ -176,7 +176,7 @@
       <properties>
         <property id="child" required="True"
                   workspace-default="&lt;object class=&quot;GtkLabel&quot;&gt;&lt;property name=&quot;label&quot;&gt;Empty Page&lt;/property&gt;&lt;/object&gt;"/>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="title" translatable="True"/>
         <property id="section-title" translatable="True"/>
       </properties>
@@ -235,16 +235,16 @@
       <properties>
         <property id="application-name" translatable="True"/>
         <property id="artists" translatable="True"/>
-        <property id="comments" translatable="True" type="CmbText"/>
-        <property id="copyright" translatable="True" type="CmbText"/>
-        <property id="debug-info" translatable="True" type="CmbText"/>
+        <property id="comments" translatable="True" type="AakaarText"/>
+        <property id="copyright" translatable="True" type="AakaarText"/>
+        <property id="debug-info" translatable="True" type="AakaarText"/>
         <property id="designers" translatable="True"/>
         <property id="developer-name" translatable="True"/>
         <property id="developers" translatable="True"/>
         <property id="documenters" translatable="True"/>
-        <property id="license" translatable="True" type="CmbText"/>
-        <property id="release-notes" translatable="True" type="CmbText"/>
-        <property id="translator-credits" translatable="True" type="CmbText"/>
+        <property id="license" translatable="True" type="AakaarText"/>
+        <property id="release-notes" translatable="True" type="AakaarText"/>
+        <property id="translator-credits" translatable="True" type="AakaarText"/>
         <property id="other-apps-title" translatable="True"/>
       </properties>
     </AdwAboutDialog>

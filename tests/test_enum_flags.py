@@ -4,11 +4,11 @@
 
 import os
 
-from aakaar import CmbProject
+from aakaar import AakaarProject
 
 
 def enum_and_flags_test(widget_name):
-    project = CmbProject(target_tk="gtk-4.0")
+    project = AakaarProject(target_tk="gtk-4.0")
     project.import_file(os.path.join(os.path.dirname(__file__), "gtk-4.0", "enum_and_flags.ui"))
 
     widget = project.get_object_by_name(1, widget_name)

@@ -46,3 +46,9 @@ PROJECT_MIME_TYPES = ("application/x-aakaar-project", "application/x-cambalache-
 CATALOG_DOCTYPES = tuple(
     f'<!DOCTYPE {name}-catalog SYSTEM "{name}-catalog.dtd">' for name in ("aakaar", "cambalache")
 )
+
+# Types which every catalog can use, by the name they have in the catalogs of Cambalache
+CAMBALACHE_TYPES = {
+    f"Cmb{name}": f"Aakaar{name}"
+    for name in ("AccessibleList", "BooleanUndefined", "IconName", "StockId", "Text")
+}

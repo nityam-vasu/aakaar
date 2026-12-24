@@ -13,7 +13,7 @@ output = os.fdopen(os.dup(1), "w", encoding="utf-8")
 os.dup2(2, 1)
 sys.stdout = sys.stderr
 
-from aakaar.cmb_mcp_server import main
+from aakaar.aakaar_mcp_server import main
 
 if __name__ == '__main__':
     sys.exit(main(output))

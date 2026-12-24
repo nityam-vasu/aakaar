@@ -52,8 +52,8 @@ def object_get_id(obj):
         return None
 
     builder_id = object_get_builder_id(obj)
-    if builder_id and builder_id.startswith("__cmb__"):
-        return builder_id[7:]
+    if builder_id and builder_id.startswith("__aakaar__"):
+        return builder_id.removeprefix("__aakaar__")
 
     return None
 

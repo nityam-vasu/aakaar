@@ -23,15 +23,15 @@
 
 import pytest
 
-from aakaar import CmbProject
-from aakaar.cmb_placement import add_element
-from aakaar.cmb_plain_events import _get_all_events, get_event_title, get_events, get_handler_name
-from aakaar.cmb_plain_names import get_element_names, get_elements, get_object_name, get_object_text, get_type_name
+from aakaar import AakaarProject
+from aakaar.aakaar_placement import add_element
+from aakaar.aakaar_plain_events import _get_all_events, get_event_title, get_events, get_handler_name
+from aakaar.aakaar_plain_names import get_element_names, get_elements, get_object_name, get_object_text, get_type_name
 
 
 @pytest.fixture(params=["gtk-4.0", "gtk+-3.0"])
 def project(request):
-    return CmbProject(target_tk=request.param)
+    return AakaarProject(target_tk=request.param)
 
 
 def add(project, type_id, select=None):
@@ -127,7 +127,7 @@ def test_title_bar(project):
 
 
 def test_libadwaita():
-    project = CmbProject(target_tk="gtk-4.0")
+    project = AakaarProject(target_tk="gtk-4.0")
     project.library_info["libadwaita"].enabled = True
     window = add(project, "AdwApplicationWindow")
     view = add(project, "AdwToolbarView", window)
@@ -146,7 +146,7 @@ def test_first_screen(tmp_path):
     """What somebody new does: add, change, save and open it again"""
     for target_tk in ["gtk-4.0", "gtk+-3.0"]:
         path = str(tmp_path / f"{target_tk}.aakaar")
-        project = CmbProject(target_tk=target_tk, filename=path)
+        project = AakaarProject(target_tk=target_tk, filename=path)
         ui = project.add_ui(str(tmp_path / f"{target_tk}.ui"))
 
         elements = {element.name: element for element in get_elements()}
@@ -159,7 +159,7 @@ def test_first_screen(tmp_path):
 
         saved = project.db.tostring(ui.ui_id)
         assert "Save" in saved
-        again = CmbProject(target_tk=target_tk, filename=path)
+        again = AakaarProject(target_tk=target_tk, filename=path)
         assert again.db.tostring(again.get_ui_list()[0].ui_id) == saved
 
 
@@ -231,7 +231,7 @@ def test_events_exist():
     """Every event has to be offered for its type in one of the toolkits"""
     missing = {(type_id, signal) for type_id, signal, title in _get_all_events()}
     for target, library in [("gtk-4.0", "libadwaita"), ("gtk+-3.0", "libhandy")]:
-        project = CmbProject(target_tk=target)
+        project = AakaarProject(target_tk=target)
         project.library_info[library].enabled = True
         ui = project.add_ui()
         for type_id, signal in list(missing):
@@ -269,7 +269,7 @@ def test_events(project):
 
 
 def test_link_values(project):
-    from aakaar.cmb_linked_values import get_linked_properties, get_sources, link_value
+    from aakaar.aakaar_linked_values import get_linked_properties, get_sources, link_value
 
     label = add(project, "GtkLabel")
     entry = add(project, "GtkEntry", label.parent)

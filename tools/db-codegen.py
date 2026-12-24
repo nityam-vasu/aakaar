@@ -34,10 +34,10 @@ class AakaarDb:
         dirname = os.path.dirname(__file__) or "."
 
         # Create DB tables
-        with open(os.path.join(dirname, "../aakaar/db/cmb_base.sql"), "r") as sql:
+        with open(os.path.join(dirname, "../aakaar/db/aakaar_base.sql"), "r") as sql:
             self.conn.executescript(sql.read())
 
-        with open(os.path.join(dirname, "../aakaar/db/cmb_project.sql"), "r") as sql:
+        with open(os.path.join(dirname, "../aakaar/db/aakaar_project.sql"), "r") as sql:
             self.conn.executescript(sql.read())
 
         self.conn.commit()
@@ -68,7 +68,7 @@ class AakaarDb:
 
         return columns
 
-    def dump_table_as_class(self, fd, table, klass, parent="CmbBase", mutable=False, construct_only=[]):
+    def dump_table_as_class(self, fd, table, klass, parent="AakaarBase", mutable=False, construct_only=[]):
         c = self.conn.cursor()
         columns = self._get_table_data(table)
 
@@ -173,30 +173,30 @@ class AakaarDb:
 #
 
 from gi.repository import GObject
-from .cmb_base import CmbBase
-from .cmb_base_file_monitor import CmbBaseFileMonitor
+from .aakaar_base import AakaarBase
+from .aakaar_base_file_monitor import AakaarBaseFileMonitor
 """
             )
 
             # Base Objects
-            self.dump_table_as_class(fd, "library", "CmbBaseLibraryInfo", mutable=True)
-            self.dump_table_as_class(fd, "property", "CmbBasePropertyInfo")
-            self.dump_table_as_class(fd, "signal", "CmbSignalInfo")
-            self.dump_table_as_class(fd, "type", "CmbBaseTypeInfo")
-            self.dump_table_as_class(fd, "type_data", "CmbBaseTypeDataInfo")
-            self.dump_table_as_class(fd, "type_data_arg", "CmbBaseTypeDataArgInfo")
-            self.dump_table_as_class(fd, "type_child_type", "CmbTypeChildInfo")
-            self.dump_table_as_class(fd, "type_internal_child", "CmbBaseTypeInternalChildInfo")
+            self.dump_table_as_class(fd, "library", "AakaarBaseLibraryInfo", mutable=True)
+            self.dump_table_as_class(fd, "property", "AakaarBasePropertyInfo")
+            self.dump_table_as_class(fd, "signal", "AakaarSignalInfo")
+            self.dump_table_as_class(fd, "type", "AakaarBaseTypeInfo")
+            self.dump_table_as_class(fd, "type_data", "AakaarBaseTypeDataInfo")
+            self.dump_table_as_class(fd, "type_data_arg", "AakaarBaseTypeDataArgInfo")
+            self.dump_table_as_class(fd, "type_child_type", "AakaarTypeChildInfo")
+            self.dump_table_as_class(fd, "type_internal_child", "AakaarBaseTypeInternalChildInfo")
 
             # Project Objects
-            self.dump_table_as_class(fd, "ui", "CmbBaseUI", mutable=True, parent="CmbBaseFileMonitor")
-            self.dump_table_as_class(fd, "css", "CmbBaseCSS", mutable=True, parent="CmbBaseFileMonitor")
-            self.dump_table_as_class(fd, "gresource", "CmbBaseGResource", mutable=True, parent="CmbBaseFileMonitor", construct_only=["resource_type"])
-            self.dump_table_as_class(fd, "object_property", "CmbBaseProperty", mutable=True)
-            self.dump_table_as_class(fd, "object_layout_property", "CmbBaseLayoutProperty", mutable=True)
-            self.dump_table_as_class(fd, "object_signal", "CmbSignal", mutable=True)
-            self.dump_table_as_class(fd, "object", "CmbBaseObject", mutable=True)
-            self.dump_table_as_class(fd, "object_data", "CmbBaseObjectData", mutable=True)
+            self.dump_table_as_class(fd, "ui", "AakaarBaseUI", mutable=True, parent="AakaarBaseFileMonitor")
+            self.dump_table_as_class(fd, "css", "AakaarBaseCSS", mutable=True, parent="AakaarBaseFileMonitor")
+            self.dump_table_as_class(fd, "gresource", "AakaarBaseGResource", mutable=True, parent="AakaarBaseFileMonitor", construct_only=["resource_type"])
+            self.dump_table_as_class(fd, "object_property", "AakaarBaseProperty", mutable=True)
+            self.dump_table_as_class(fd, "object_layout_property", "AakaarBaseLayoutProperty", mutable=True)
+            self.dump_table_as_class(fd, "object_signal", "AakaarSignal", mutable=True)
+            self.dump_table_as_class(fd, "object", "AakaarBaseObject", mutable=True)
+            self.dump_table_as_class(fd, "object_data", "AakaarBaseObjectData", mutable=True)
             fd.close()
 
         os.system(f"black {filename}")

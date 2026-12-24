@@ -14,20 +14,20 @@
 
     <HdyActionRow>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="subtitle" translatable="True"/>
       </properties>
     </HdyActionRow>
 
     <HdyAvatar>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
       </properties>
     </HdyAvatar>
 
     <HdyExpanderRow>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="subtitle" translatable="True"/>
       </properties>
     </HdyExpanderRow>
@@ -48,7 +48,7 @@
 
     <HdyPreferencesPage>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="title" translatable="True"/>
       </properties>
     </HdyPreferencesPage>
@@ -61,7 +61,7 @@
 
     <HdyStatusPage>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="description" translatable="True"/>
         <property id="title" translatable="True"/>
       </properties>

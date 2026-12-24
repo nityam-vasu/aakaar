@@ -1,0 +1,138 @@
+#
+# Aakaar - settings and status shared between the application and MCP servers
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation;
+# version 2.1 of the License.
+#
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+#
+# SPDX-License-Identifier: LGPL-2.1-only
+#
+"""
+Agent hosts start the server, not the application, so both talk through files in
+the user config folder. Each running server holds a lock on its status file,
+which unlike a process id also works between separate Flatpak sandboxes.
+"""
+
+import os
+import sys
+import json
+import time
+import uuid
+import fcntl
+import shlex
+import shutil
+
+APP_ID = "io.github.nityam_vasu.Aakaar"
+
+
+def _directory():
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    return os.path.join(base, "aakaar")
+
+
+def _read(path):
+    try:
+        with open(path) as fd:
+            data = json.load(fd)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def load_settings():
+    data = _read(os.path.join(_directory(), "mcp.json"))
+    return {"enabled": data.get("enabled", True) is True, "folder": str(data.get("folder", ""))}
+
+
+def save_settings(**changes):
+    settings = {**load_settings(), **changes}
+    os.makedirs(_directory(), exist_ok=True)
+    path = os.path.join(_directory(), "mcp.json")
+    with open(f"{path}.tmp", "w") as fd:
+        json.dump(settings, fd)
+    os.replace(f"{path}.tmp", path)
+
+
+class ServerStatus:
+    """Status of one running server, visible while it keeps the lock"""
+
+    def __init__(self, folder):
+        directory = os.path.join(_directory(), "servers")
+        os.makedirs(directory, exist_ok=True)
+        self.path = os.path.join(directory, f"{uuid.uuid4().hex}.json")
+        self.data = {"folder": folder, "client": None, "started": time.time(), "last_tool": None, "last_time": None}
+        self.fd = open(self.path, "w")
+        fcntl.flock(self.fd, fcntl.LOCK_EX)
+        self.update()
+
+    def update(self, **changes):
+        self.data.update(changes)
+        self.fd.seek(0)
+        self.fd.truncate()
+        json.dump(self.data, self.fd)
+        self.fd.flush()
+
+    def close(self):
+        os.unlink(self.path)
+        self.fd.close()
+
+
+def list_servers():
+    """Return the status of every running server and clean up after dead ones"""
+    directory = os.path.join(_directory(), "servers")
+    retval = []
+
+    try:
+        names = os.listdir(directory)
+    except OSError:
+        return retval
+
+    for name in names:
+        path = os.path.join(directory, name)
+        try:
+            with open(path) as fd:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    data = _read(path)
+                    if data:
+                        retval.append(data)
+                else:
+                    os.unlink(path)
+        except OSError:
+            continue
+
+    return sorted(retval, key=lambda data: data.get("started", 0))
+
+
+def server_command(folder):
+    """Command line an agent host has to run to use folder"""
+    if os.path.exists("/.flatpak-info"):
+        command = ["flatpak", "run", "--command=aakaar-mcp", APP_ID]
+    elif launcher := shutil.which("aakaar-mcp"):
+        command = [launcher]
+    else:
+        # Running from the source tree
+        source = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        command = [sys.executable, os.path.join(source, "tools", "aakaar_mcp_server.py")]
+
+    return command + ["--root", folder]
+
+
+def claude_command(folder):
+    return "claude mcp add aakaar -- " + shlex.join(server_command(folder))
+
+
+def host_config(folder):
+    command = server_command(folder)
+    return json.dumps({"mcpServers": {"aakaar": {"command": command[0], "args": command[1:]}}}, indent=2)

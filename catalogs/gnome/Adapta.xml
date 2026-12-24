@@ -56,7 +56,7 @@
 
     <AdapActionRow>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="subtitle" translatable="True"/>
       </properties>
       <children-types>
@@ -67,20 +67,20 @@
 
     <AdapAvatar>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
       </properties>
     </AdapAvatar>
 
     <AdapButtonContent>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="label" translatable="True"/>
       </properties>
     </AdapButtonContent>
 
     <AdapExpanderRow>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="subtitle" translatable="True"/>
       </properties>
       <children-types>
@@ -98,7 +98,7 @@
 
     <AdapPreferencesPage>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="title" translatable="True"/>
       </properties>
     </AdapPreferencesPage>
@@ -111,7 +111,7 @@
 
     <AdapSplitButton>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="label" translatable="True"/>
         <property id="dropdown-tooltip" translatable="yes"/>
       </properties>
@@ -119,7 +119,7 @@
 
     <AdapStatusPage>
       <properties>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="description" translatable="True"/>
         <property id="title" translatable="True"/>
       </properties>
@@ -134,7 +134,7 @@
     <AdapViewStackPage>
       <properties>
         <property id="child" required="True" workspace-default="&lt;object class=&quot;GtkLabel&quot;&gt;&lt;property name=&quot;label&quot;&gt;Empty Page&lt;/property&gt;&lt;/object&gt;"/>
-        <property id="icon-name" type="CmbIconName"/>
+        <property id="icon-name" type="AakaarIconName"/>
         <property id="title" translatable="True"/>
         </properties>
     </AdapViewStackPage>
@@ -192,16 +192,16 @@
       <properties>
         <property id="application-name" translatable="True"/>
         <property id="artists" translatable="True"/>
-        <property id="comments" translatable="True" type="CmbText"/>
-        <property id="copyright" translatable="True" type="CmbText"/>
-        <property id="debug-info" translatable="True" type="CmbText"/>
+        <property id="comments" translatable="True" type="AakaarText"/>
+        <property id="copyright" translatable="True" type="AakaarText"/>
+        <property id="debug-info" translatable="True" type="AakaarText"/>
         <property id="designers" translatable="True"/>
         <property id="developer-name" translatable="True"/>
         <property id="developers" translatable="True"/>
         <property id="documenters" translatable="True"/>
-        <property id="license" translatable="True" type="CmbText"/>
-        <property id="release-notes" translatable="True" type="CmbText"/>
-        <property id="translator-credits" translatable="True" type="CmbText"/>
+        <property id="license" translatable="True" type="AakaarText"/>
+        <property id="release-notes" translatable="True" type="AakaarText"/>
+        <property id="translator-credits" translatable="True" type="AakaarText"/>
         </properties>
     </AdapAboutDialog>
 

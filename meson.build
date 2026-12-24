@@ -26,7 +26,7 @@ gnome = import('gnome')
 
 i18n = import('i18n')
 privateaakaardir = join_paths(get_option('prefix'), get_option('libdir'), 'aakaar')
-privatecmb_catalog_gendir = join_paths(get_option('prefix'), get_option('libdir'), 'cmb_catalog_gen')
+privateaakaar_catalog_gendir = join_paths(get_option('prefix'), get_option('libdir'), 'aakaar_catalog_gen')
 
 # Hard dependencies
 libxml2_dep = dependency('libxml-2.0', version: '>= 2.15.0')

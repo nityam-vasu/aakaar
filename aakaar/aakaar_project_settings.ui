@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Created with Aakaar 0.99.5 -->
+<interface>
+  <!-- interface-name aakaar_project_editor.ui -->
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="libadwaita" version="1.7"/>
+  <template class="AakaarProjectSettings" parent="AdwPreferencesDialog">
+    <property name="search-enabled">False</property>
+    <property name="title" translatable="yes">Project settings</property>
+    <child>
+      <object class="AdwPreferencesPage">
+        <property name="use-underline">False</property>
+        <child>
+          <object class="AdwPreferencesGroup" id="catalog_group">
+            <property name="description" translatable="yes">More elements to use. Your application needs the library too</property>
+            <property name="separate-rows">False</property>
+            <property name="title" translatable="yes">Libraries</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="icontheme_group">
+            <property name="description" translatable="yes">Where to look for the icons of your application</property>
+            <property name="header-suffix">
+              <object class="GtkButton">
+                <property name="has-frame">False</property>
+                <property name="icon-name">list-add-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Add a folder</property>
+                <property name="valign">center</property>
+                <property name="vexpand">False</property>
+                <signal name="clicked" handler="on_icontheme_add_button_clicked"/>
+              </object>
+            </property>
+            <property name="separate-rows">False</property>
+            <property name="title" translatable="yes">Icon folders</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

@@ -49,8 +49,8 @@ if hasattr(locale, "bindtextdomain"):
 gettext.bindtextdomain("aakaar", localedir)
 gettext.textdomain("aakaar")
 
-from aakaar.app import CmbApplication
+from aakaar.app import AakaarApplication
 
 if __name__ == '__main__':
-    app = CmbApplication()
+    app = AakaarApplication()
     app.run(sys.argv)

@@ -25,8 +25,8 @@ import glob
 import os
 import pytest
 
-from aakaar import CmbProject
-from aakaar.cmb_project import CmbCodeError
+from aakaar import AakaarProject
+from aakaar.aakaar_project import AakaarCodeError
 
 HERE = os.path.dirname(__file__)
 FILES = [
@@ -69,7 +69,7 @@ def walk(parent):
 
 @pytest.fixture
 def ui():
-    project = CmbProject(target_tk="gtk-4.0")
+    project = AakaarProject(target_tk="gtk-4.0")
     ui = project.add_ui()
     project.set_ui_code(ui, CODE)
     project._keep = ui
@@ -80,7 +80,7 @@ def ui():
 def shared():
     """Creating a project is slow, use one for each toolkit"""
     projects = {}
-    yield lambda tk: projects.get(tk) or projects.setdefault(tk, CmbProject(target_tk=tk))
+    yield lambda tk: projects.get(tk) or projects.setdefault(tk, AakaarProject(target_tk=tk))
 
 
 @pytest.mark.parametrize("filename", FILES)
@@ -153,7 +153,7 @@ def test_errors(ui, code, message):
     before = dump(project), project.history_index, project.history_index_max
     button = project.get_object_by_name(ui.ui_id, "button")
 
-    with pytest.raises(CmbCodeError) as error:
+    with pytest.raises(AakaarCodeError) as error:
         project.set_ui_code(ui, code)
     assert message in str(error.value)
 
@@ -196,7 +196,7 @@ def test_template(ui):
     # Used somewhere else
     other = project.add_ui()
     instance = project.add_object(other.ui_id, "MyGrid")
-    with pytest.raises(CmbCodeError):
+    with pytest.raises(AakaarCodeError):
         project.set_ui_code(ui, CODE)
     project.set_ui_code(ui, TEMPLATE.format(name="MyGrid", parent="GtkGrid").replace("True", "False"))
     assert project.get_object_by_id(other.ui_id, instance.object_id) is instance
@@ -207,7 +207,7 @@ def test_template(ui):
 
 
 def test_gresource():
-    project = CmbProject(target_tk="gtk-4.0")
+    project = AakaarProject(target_tk="gtk-4.0")
     bundle = project.add_gresource("gresources", gresources_filename="app.gresource.xml")
     code = '<gresources><gresource prefix="/{0}"><file>a.png</file><file alias="c">b.png</file></gresource></gresources>'
     project.set_gresource_code(bundle, code.format("one"))
@@ -224,6 +224,6 @@ def test_gresource():
     assert dump(project) == before
     assert bundle.get_item(0).get_item(1).file_alias == "c"
 
-    with pytest.raises(CmbCodeError):
+    with pytest.raises(AakaarCodeError):
         project.set_gresource_code(bundle, "<gresources><oops/></gresources>")
     assert dump(project) == before

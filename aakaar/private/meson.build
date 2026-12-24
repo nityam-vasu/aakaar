@@ -1,10 +1,10 @@
 
 sources = [
-  'cmb_private.c',
+  'aakaar_private.c',
 ]
 
 headers = [
-  'cmb_private.h',
+  'aakaar_private.h',
 ]
 
 cc = meson.get_compiler('c')
@@ -20,7 +20,7 @@ endif
 foreach d : private_libs
   ver = d[0]
   dep = d[1]
-  libcmbprivate = shared_library('aakaarprivate-@0@'.format(ver),
+  libaakaarprivate = shared_library('aakaarprivate-@0@'.format(ver),
     sources,
     dependencies: dep,
     install: true,
@@ -31,14 +31,14 @@ foreach d : private_libs
   )
 
   gnome.generate_gir(
-    libcmbprivate,
+    libaakaarprivate,
     sources: sources + headers,
     includes: 'Gtk-@0@.0'.format(ver),
     nsversion: '@0@.0'.format(ver),
     namespace: 'AakaarPrivate',
-    identifier_prefix: 'CmbPrivate',
-    symbol_prefix: 'cmb_private',
-    header: 'cmb_private.h',
+    identifier_prefix: 'AakaarPrivate',
+    symbol_prefix: 'aakaar_private',
+    header: 'aakaar_private.h',
     install: true,
     install_dir_typelib: privateaakaardir,
   )

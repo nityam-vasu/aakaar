@@ -5,7 +5,7 @@ Aakaar has no account, analytics or telemetry.
 ## Network
 
 - **Aakaar sends nothing by default.** It has no notification server. The inherited
-  notification code contacts a server only when `CMB_NOTIFICATION_URL` is set to an HTTPS
+  notification code contacts a server only when `AAKAAR_NOTIFICATION_URL` is set to an HTTPS
   address. It then sends a random ID and a description of the system (distribution, kernel,
   library versions), and any vote on a poll.
 - **The preview can use the network.** A web view in your design loads what you set it to.

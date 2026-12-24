@@ -1,1 +1,1 @@
-subdir('cmb_catalog_gen')
+subdir('aakaar_catalog_gen')

@@ -107,7 +107,7 @@ class MrgSelection(GObject.GObject):
             return True
 
         object_id = utils.object_get_builder_id(obj)
-        return object_id is not None and object_id.startswith("__cmb__")
+        return object_id is not None and object_id.startswith("__aakaar__")
 
     def _find_first_child_inside_container(self, widget, data):
         if data.child is not None or not widget.get_mapped():

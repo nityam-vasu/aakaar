@@ -6,7 +6,7 @@
 Test project export xml for Merengue
 """
 import os
-from aakaar import CmbProject
+from aakaar import AakaarProject
 from gi.repository import GObject, Gtk
 from lxml import etree
 
@@ -44,11 +44,11 @@ def xml_check_object_ws_properties(xml, object_query, ws_properties=[]):
             assert len(prop.xpath(exp)) > 0
 
 
-def cmb_workspace_default_test(target_tk, type_class, ws_properties):
+def aakaar_workspace_default_test(target_tk, type_class, ws_properties):
     """
     Check type_class has ws_properties by default
     """
-    project = CmbProject(target_tk=target_tk)
+    project = AakaarProject(target_tk=target_tk)
 
     # Add an UI
     ui = project.add_ui("workspace_defaults.ui")
@@ -68,9 +68,9 @@ def cmb_workspace_default_test(target_tk, type_class, ws_properties):
 
 def test_object_id():
     """
-    Make sure merengue output has object ids in the form __cmb__{ui_id}.{object_id}
+    Make sure merengue output has object ids in the form __aakaar__{ui_id}.{object_id}
     """
-    project = CmbProject(target_tk="gtk-4.0")
+    project = AakaarProject(target_tk="gtk-4.0")
 
     # Add an UI
     ui = project.add_ui("test.ui")
@@ -102,16 +102,16 @@ def test_object_id():
     builder.add_from_string(str_exported)
 
     for obj in objects:
-        gobject = builder.get_object(f"__cmb__{ui.ui_id}.{obj.object_id}")
+        gobject = builder.get_object(f"__aakaar__{ui.ui_id}.{obj.object_id}")
         assert gobject is not None
         assert GObject.type_name(type(gobject)) == obj.type_id
 
 
 def test_template():
     """
-    Make sure merengue output has object ids in the form __cmb__{ui_id}.{object_id}
+    Make sure merengue output has object ids in the form __aakaar__{ui_id}.{object_id}
     """
-    project = CmbProject(target_tk="gtk-4.0")
+    project = AakaarProject(target_tk="gtk-4.0")
 
     # Add an UI
     ui = project.add_ui("template.ui")
@@ -135,8 +135,8 @@ def test_template():
 
     # Export UI file in merengue mode (Workspace)
     str_exported = project.db.tostring(ui.ui_id, merengue=True)
-    assert xml_get_node(str_exported, "object[@class='GtkWindow' and @id='__cmb__1.1']") is not None
-    assert xml_get_node(str_exported, "object/child/object[@class='GtkButton' and @id='__cmb__1.2']") is not None
+    assert xml_get_node(str_exported, "object[@class='GtkWindow' and @id='__aakaar__1.1']") is not None
+    assert xml_get_node(str_exported, "object/child/object[@class='GtkButton' and @id='__aakaar__1.2']") is not None
 
     ui2 = project.add_ui("test.ui")
     mywin = project.add_object(ui2.ui_id, "MyWindow", "window")
@@ -158,7 +158,7 @@ def test_no_signals():
     """
     path = os.path.join(basedir, "gtk+-3.0", "signals.ui")
 
-    project = CmbProject(target_tk="gtk+-3.0")
+    project = AakaarProject(target_tk="gtk+-3.0")
     ui, msgs, detail_msg = project.import_file(path)
     str_exported = project.db.tostring(ui.ui_id, merengue=True)
 
@@ -168,7 +168,7 @@ def test_no_signals():
 
 
 def test_gtk4_stack_page_workspace_default():
-    cmb_workspace_default_test(
+    aakaar_workspace_default_test(
         "gtk-4.0",
         "GtkStackPage",
         [("child", None, "object[@class='GtkLabel']/property[@name='label' and text()='Empty Page']")],
@@ -176,7 +176,7 @@ def test_gtk4_stack_page_workspace_default():
 
 
 def test_gtk4_template_inline_object():
-    project = CmbProject(filename=os.path.join(basedir, "gtk-4.0", "template_inline_object.cmb"))
+    project = AakaarProject(filename=os.path.join(basedir, "gtk-4.0", "template_inline_object.cmb"))
 
     # Export UI file in merengue mode (Workspace)
     str_exported = project.db.tostring(1, merengue=True)

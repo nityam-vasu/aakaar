@@ -53,33 +53,33 @@ repository.prepend_library_path(config.privateaakaardir)
 gi.require_version('AakaarPrivate', '4.0')
 
 # GUI widget exports (moved from aakaar/__init__.py to keep the model headless)
-from ..cmb_db_inspector import CmbDBInspector
-from ..cmb_file_status_bar import CmbFileStatusBar
-from ..cmb_graphics_offload import CmbGraphicsOffload
-from ..cmb_view import CmbView
-from ..cmb_list_view import CmbListView
-from ..cmb_notification import notification_center, CmbNotification, CmbNotificationCenter
-from ..cmb_notification_list_view import CmbNotificationListView
-from ..cmb_object_property_editor import CmbObjectPropertyEditor
-from ..cmb_actions_editor import CmbActionsEditor
-from ..cmb_advanced_editor import CmbCodeSnippet, CmbStyleTags, CmbTemplateRow
-from ..cmb_linked_values import CmbLinkedValuesEditor
-from ..cmb_links_editor import CmbLinksEditor
-from ..cmb_design_editor import CmbDesignEditor
-from ..cmb_object_editor import CmbObjectEditor
-from ..cmb_signal_editor import CmbSignalEditor
-from ..cmb_ui_property_editor import CmbUIPropertyEditor
-from ..cmb_ui_requires_editor import CmbUIRequiresEditor
-from ..cmb_ui_editor import CmbUIEditor
-from ..cmb_css_editor import CmbCSSEditor
-from ..cmb_gresource_editor import CmbGResourceEditor
-from ..cmb_fragment_editor import CmbFragmentEditor
-from ..cmb_accessible_editor import CmbAccessibleEditor
-from ..cmb_type_chooser import CmbTypeChooser
-from ..cmb_type_chooser_widget import CmbTypeChooserWidget
-from ..cmb_type_chooser_popover import CmbTypeChooserPopover
-from ..cmb_project_settings import CmbProjectSettings
+from ..aakaar_db_inspector import AakaarDBInspector
+from ..aakaar_file_status_bar import AakaarFileStatusBar
+from ..aakaar_graphics_offload import AakaarGraphicsOffload
+from ..aakaar_view import AakaarView
+from ..aakaar_list_view import AakaarListView
+from ..aakaar_notification import notification_center, AakaarNotification, AakaarNotificationCenter
+from ..aakaar_notification_list_view import AakaarNotificationListView
+from ..aakaar_object_property_editor import AakaarObjectPropertyEditor
+from ..aakaar_actions_editor import AakaarActionsEditor
+from ..aakaar_advanced_editor import AakaarCodeSnippet, AakaarStyleTags, AakaarTemplateRow
+from ..aakaar_linked_values import AakaarLinkedValuesEditor
+from ..aakaar_links_editor import AakaarLinksEditor
+from ..aakaar_design_editor import AakaarDesignEditor
+from ..aakaar_object_editor import AakaarObjectEditor
+from ..aakaar_signal_editor import AakaarSignalEditor
+from ..aakaar_ui_property_editor import AakaarUIPropertyEditor
+from ..aakaar_ui_requires_editor import AakaarUIRequiresEditor
+from ..aakaar_ui_editor import AakaarUIEditor
+from ..aakaar_css_editor import AakaarCSSEditor
+from ..aakaar_gresource_editor import AakaarGResourceEditor
+from ..aakaar_fragment_editor import AakaarFragmentEditor
+from ..aakaar_accessible_editor import AakaarAccessibleEditor
+from ..aakaar_type_chooser import AakaarTypeChooser
+from ..aakaar_type_chooser_widget import AakaarTypeChooserWidget
+from ..aakaar_type_chooser_popover import AakaarTypeChooserPopover
+from ..aakaar_project_settings import AakaarProjectSettings
 
-from .cmb_application import CmbApplication
-from .cmb_scrolled_window import CmbScrolledWindow
-from .cmb_picture import CmbPicture
+from .aakaar_application import AakaarApplication
+from .aakaar_scrolled_window import AakaarScrolledWindow
+from .aakaar_picture import AakaarPicture

@@ -38,20 +38,20 @@ jobs:
       matrix:
         include:
           - part: window
-            args: tests/test_cmb_window.py
+            args: tests/test_aakaar_window.py
           - part: layout
-            args: tests/test_cmb_workbench.py tests/test_start.py tests/test_acceptance.py
+            args: tests/test_aakaar_workbench.py tests/test_start.py tests/test_acceptance.py
           - part: agents
             args: >-
-              tests/test_cmb_agent_dialog.py tests/test_cmb_headless.py tests/test_cmb_mcp.py
-              tests/test_cmb_mcp_state.py tests/test_cmb_quit.py
+              tests/test_aakaar_agent_dialog.py tests/test_aakaar_headless.py tests/test_aakaar_mcp.py
+              tests/test_aakaar_mcp_state.py tests/test_aakaar_quit.py
           # Everything else, so that a new test file is never left out
           - part: other
             args: >-
-              tests --ignore=tests/test_cmb_window.py --ignore=tests/test_cmb_workbench.py
-              --ignore=tests/test_start.py --ignore=tests/test_acceptance.py --ignore=tests/test_cmb_agent_dialog.py
-              --ignore=tests/test_cmb_headless.py --ignore=tests/test_cmb_mcp.py
-              --ignore=tests/test_cmb_mcp_state.py --ignore=tests/test_cmb_quit.py
+              tests --ignore=tests/test_aakaar_window.py --ignore=tests/test_aakaar_workbench.py
+              --ignore=tests/test_start.py --ignore=tests/test_acceptance.py --ignore=tests/test_aakaar_agent_dialog.py
+              --ignore=tests/test_aakaar_headless.py --ignore=tests/test_aakaar_mcp.py
+              --ignore=tests/test_aakaar_mcp_state.py --ignore=tests/test_aakaar_quit.py
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4

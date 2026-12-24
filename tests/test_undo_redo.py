@@ -7,13 +7,13 @@ Test Undo/Redo API
 """
 import os
 
-from aakaar import CmbProject
+from aakaar import AakaarProject
 
 
 def undo_test(target_tk, filename, name):
     path = os.path.join(os.path.dirname(__file__), target_tk, filename)
 
-    project = CmbProject(target_tk=target_tk)
+    project = AakaarProject(target_tk=target_tk)
 
     ui, msgs, detail_msg = project.import_file(path)
 

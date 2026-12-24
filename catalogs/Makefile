@@ -1,9 +1,9 @@
-CMB_CATALOG_GEN=flatpak run --devel \
-	--command=cmb-catalog-gen \
+AAKAAR_CATALOG_GEN=flatpak run --devel \
+	--command=aakaar-catalog-gen \
 	io.github.nityam_vasu.Aakaar
 
 # Uncomment to run with local copy
-# CMB_CATALOG_GEN=PYTHONPATH=../tools/ ../.local/bin/cmb-catalog-gen
+# AAKAAR_CATALOG_GEN=PYTHONPATH=../tools/ ../.local/bin/aakaar-catalog-gen
 
 BASE_CATALOG_FILES = \
 	glib/gobject-2.0.xml \
@@ -39,7 +39,7 @@ CATALOG_FILES = \
 all: ${CATALOG_FILES}
 
 glib/gobject-2.0.xml: glib/GObject.xml
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gir /usr/share/gir-1.0/GObject-2.0.gir \
 		--types GObject GBinding GBindingFlags \
 		--boxed-types GStrv GBytes\
@@ -48,7 +48,7 @@ glib/gobject-2.0.xml: glib/GObject.xml
 		--output $@
 
 glib/gio-2.0.xml: glib/Gio.xml
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--dependencies gobject-2.0 \
 		--gir /usr/share/gir-1.0/Gio-2.0.gir \
 		--types GFile GListStore GListModel GMenuModel GIcon GBytesIcon GEmblem GEmblemedIcon GFileIcon GThemedIcon \
@@ -58,7 +58,7 @@ glib/gio-2.0.xml: glib/Gio.xml
 		--output $@
 
 gdkpixbuf/gdkpixbuf-2.0.xml:
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--dependencies gio-2.0 \
 		--gir /usr/share/gir-1.0/GdkPixbuf-2.0.gir \
 		--types GdkPixbuf \
@@ -66,7 +66,7 @@ gdkpixbuf/gdkpixbuf-2.0.xml:
 		--output $@
 
 pango/pango-1.0.xml:
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--dependencies gio-2.0 \
 		--gir /usr/share/gir-1.0/Pango-1.0.gir \
 		--boxed-types PangoAttrList \
@@ -74,7 +74,7 @@ pango/pango-1.0.xml:
 		--output $@
 
 atk/atk-1.0.xml:
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--dependencies gobject-2.0 \
 		--gir /usr/share/gir-1.0/Atk-1.0.gir \
 		--types AtkObject \
@@ -83,7 +83,7 @@ atk/atk-1.0.xml:
 		--output $@
 
 gtk/gdk-3.0.xml:
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=3 \
 		--dependencies pango-1.0 gdkpixbuf-2.0 \
 		--gir /usr/share/gir-1.0/Gdk-3.0.gir \
@@ -92,7 +92,7 @@ gtk/gdk-3.0.xml:
 		--output $@
 
 gtk/gdk-4.0.xml:
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=4 \
 		--dependencies pango-1.0 gdkpixbuf-2.0 \
 		--gir /usr/share/gir-1.0/Gdk-4.0.gir \
@@ -103,7 +103,7 @@ gtk/gdk-4.0.xml:
 		--output $@
 
 gtk/gsk-4.0.xml:
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=4 \
 		--dependencies pango-1.0 gdkpixbuf-2.0 \
 		--gir /usr/share/gir-1.0/Gsk-4.0.gir \
@@ -112,7 +112,7 @@ gtk/gsk-4.0.xml:
 		--output $@
 
 gtk/gtk+-3.0.xml: gtk/Gtk.xml ${GTK3_DEPS}
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=3 \
 		--dependencies atk-1.0 gdk-3.0 \
 		--gir /usr/share/gir-1.0/Gtk-3.0.gir \
@@ -121,7 +121,7 @@ gtk/gtk+-3.0.xml: gtk/Gtk.xml ${GTK3_DEPS}
 		--output $@
 
 gtk/gtk-4.0.xml: gtk/Gtk.xml ${GTK4_DEPS}
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=4 \
 		--dependencies gdk-4.0 gsk-4.0 \
 		--gir /usr/share/gir-1.0/Gtk-4.0.gir \
@@ -131,7 +131,7 @@ gtk/gtk-4.0.xml: gtk/Gtk.xml ${GTK4_DEPS}
 		--output $@ && true
 
 gnome/libhandy-1.xml: gtk/gtk+-3.0.xml
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=3 \
 		--dependencies gtk+-3.0 \
 		--gir /app/share/gir-1.0/Handy-1.gir \
@@ -141,7 +141,7 @@ gnome/libhandy-1.xml: gtk/gtk+-3.0.xml
 		--output $@
 
 gnome/webkit2gtk-4.1.xml: gtk/gtk+-3.0.xml
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=3 \
 		--dependencies gtk+-3.0 \
 		--gir /usr/share/gir-1.0/WebKit2-4.1.gir \
@@ -152,7 +152,7 @@ gnome/webkit2gtk-4.1.xml: gtk/gtk+-3.0.xml
 		--output $@
 
 gnome/libadwaita-1.xml: gtk/gtk-4.0.xml
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=4 \
 		--dependencies gtk-4.0 \
 		--gir /usr/share/gir-1.0/Adw-1.gir \
@@ -162,7 +162,7 @@ gnome/libadwaita-1.xml: gtk/gtk-4.0.xml
 		--output $@
 
 gnome/libadapta-1.xml: gtk/gtk-4.0.xml
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=4 \
 		--dependencies gtk-4.0 \
 		--gir /app/share/gir-1.0/Adap-1.gir \
@@ -172,7 +172,7 @@ gnome/libadapta-1.xml: gtk/gtk-4.0.xml
 		--output $@
 
 gnome/webkitgtk-6.0.xml: gtk/gtk-4.0.xml
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=4 \
 		--dependencies gtk-4.0 \
 		--gir /usr/share/gir-1.0/WebKit-6.0.gir \
@@ -183,7 +183,7 @@ gnome/webkitgtk-6.0.xml: gtk/gtk-4.0.xml
 		--output $@
 
 gnome/casilda-1.0.xml: gtk/gtk-4.0.xml
-	${CMB_CATALOG_GEN} \
+	${AAKAAR_CATALOG_GEN} \
 		--gtk-version=4 \
 		--dependencies gtk-4.0 \
 		--gir /app/share/gir-1.0/Casilda-1.0.gir \

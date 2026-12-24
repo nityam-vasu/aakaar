@@ -1,0 +1,284 @@
+#
+# Find where a new element goes
+#
+# Copyright (C) 2026  Aakaar developers
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation;
+# version 2.1 of the License.
+#
+# library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+#
+# SPDX-License-Identifier: LGPL-2.1-only
+#
+
+from contextlib import contextmanager
+
+from .aakaar_object import AakaarObject
+from aakaar import _
+
+# Containers with room for one child, or None for any number of them. Subclasses count too
+ROOM = {
+    "GtkBox": None,
+    "GtkGrid": None,
+    "GtkFlowBox": None,
+    "GtkFixed": None,
+    "GtkListBox": None,
+    "GtkStack": None,
+    "GtkNotebook": None,
+    "GtkHeaderBar": None,
+    "GtkActionBar": None,
+    "GtkPaned": 2,
+    "GtkWindow": 1,
+    "GtkScrolledWindow": 1,
+    "GtkViewport": 1,
+    "GtkFrame": 1,
+    "GtkRevealer": 1,
+    "GtkExpander": 1,
+    "GtkPopover": 1,
+    "GtkOverlay": 1,
+    "AdwHeaderBar": None,
+    "AdwPreferencesGroup": None,
+    "AdwPreferencesPage": None,
+    "AdwPreferencesDialog": None,
+    "AdwPreferencesWindow": None,
+    "AdwCarousel": None,
+    "AdwWrapBox": None,
+    "AdwViewStack": None,
+    "AdwBin": 1,
+    "AdwClamp": 1,
+    "AdwDialog": 1,
+    "AdwStatusPage": 1,
+    "AdwToastOverlay": 1,
+    "AdwToolbarView": 1,
+    "HdyClamp": 1,
+    "HdyPreferencesGroup": None,
+    "HdyPreferencesPage": None,
+}
+
+# These take nothing else
+ONLY = {
+    "AdwPreferencesPage": "AdwPreferencesGroup",
+    "AdwPreferencesDialog": "AdwPreferencesPage",
+    "AdwPreferencesWindow": "AdwPreferencesPage",
+    "HdyPreferencesPage": "HdyPreferencesGroup",
+}
+
+# Containers in theory, but what is inside is theirs
+CLOSED = [
+    "GtkPopoverMenu",
+    "GtkAboutDialog",
+    "GtkAssistant",
+    "GtkMessageDialog",
+    "GtkFileChooserDialog",
+    "GtkShortcutsWindow",
+    "AdwAboutDialog",
+    "AdwAboutWindow",
+    "AdwAlertDialog",
+    "AdwMessageDialog",
+    "AdwPreferencesRow",
+]
+
+HEADER_BARS = ["GtkHeaderBar", "AdwHeaderBar"]
+
+
+def is_toplevel(info):
+    return info.is_a("GtkWindow") or info.is_a("AdwDialog") or not info.is_a("GtkWidget")
+
+
+def _get_children(obj):
+    """Children in the main area, without title bars, actions and controllers"""
+    children = [obj.get_item(i) for i in range(obj.get_n_items())]
+    return [
+        child
+        for child in children
+        if isinstance(child, AakaarObject)
+        and child.info.is_a("GtkWidget")
+        and not child.type
+        and child.inline_property_id in [None, "child", "content", "start-child", "end-child"]
+    ]
+
+
+def _get_kind(info, types):
+    # From the most specific class to the most generic
+    return next((name for name in [info.type_id, *info.hierarchy] if name in types), None)
+
+
+def _get_grid_cell(obj, children):
+    """Next free cell, from left to right in at least two columns"""
+    gtk3 = obj.project.target_tk == "gtk+-3.0"
+    names = ["left-attach", "top-attach", "width", "height"] if gtk3 else ["column", "row", "column-span", "row-span"]
+    used = set()
+
+    for child in children:
+        props = [child.layout_dict.get(name, None) for name in names]
+        x, y, w, h = [int(p.value or 0) if p else 0 for p in props]
+        used.update((i, j) for i in range(x, x + max(w, 1)) for j in range(y, y + max(h, 1)))
+
+    n_columns = max([x + 1 for x, y in used] + [2])
+    i = 0
+    while (i % n_columns, i // n_columns) in used:
+        i += 1
+
+    return {names[0]: i % n_columns, names[1]: i // n_columns}
+
+
+def get_room(obj, info):
+    """Extra arguments for AakaarProject.add_object(), None if there is no room for it"""
+    if not obj.project._check_can_add(info.type_id, obj.type_id) or _get_kind(obj.info, CLOSED):
+        return None
+
+    header_bar = _get_kind(info, HEADER_BARS)
+
+    if header_bar and obj.info.is_a("AdwToolbarView"):
+        return {"child_type": "top"}
+
+    # Libadwaita windows have no place for a title bar
+    if header_bar and obj.info.is_a("GtkWindow") and _get_kind(obj.info, ["AdwWindow", "AdwApplicationWindow"]) is None:
+        children = [obj.get_item(i) for i in range(obj.get_n_items())]
+        return None if any(getattr(c, "type", None) == "titlebar" for c in children) else {"child_type": "titlebar"}
+
+    children = _get_children(obj)
+
+    if obj.type_id == "GtkCenterBox":
+        types = [obj.get_item(i).type for i in range(obj.get_n_items())]
+        return next(({"child_type": t} for t in ["start", "center", "end"] if t not in types), None)
+
+    kind = _get_kind(obj.info, ROOM)
+    if kind is None:
+        return None
+
+    only = _get_kind(obj.info, ONLY)
+    if only and not info.is_a(ONLY[only]):
+        return None
+
+    if ROOM[kind] is not None and len(children) >= ROOM[kind]:
+        return None
+
+    return {"layout": _get_grid_cell(obj, children)} if kind == "GtkGrid" else {}
+
+
+def find_place(obj, info):
+    """
+    Where to add info when obj is selected: in it, in something inside it or in what it is in.
+    Returns the parent and the arguments for add_object()
+    """
+
+    def look_inside(parent):
+        room = get_room(parent, info)
+        if room is not None:
+            return parent, room
+
+        for child in reversed(_get_children(parent)):
+            place = look_inside(child)
+            if place:
+                return place
+
+        return None
+
+    place = look_inside(obj)
+    parent = obj.parent
+
+    while place is None and parent:
+        room = get_room(parent, info)
+        if room is not None:
+            place = parent, room
+        parent = parent.parent
+
+    return place
+
+
+def find_wrappable(obj, info):
+    """The only child of a full container, a column around it makes room for more"""
+    while obj:
+        if _get_kind(obj.info, CLOSED) is None and _get_kind(obj.info, ONLY) is None:
+            children = _get_children(obj)
+            kind = _get_kind(obj.info, ROOM)
+
+            if kind and ROOM[kind] == 1 and len(children) == 1 and not children[0].internal:
+                if obj.project._check_can_add("GtkBox", obj.type_id) and info.is_a("GtkWidget"):
+                    return children[0]
+        obj = obj.parent
+
+    return None
+
+
+@contextmanager
+def history_group(project, message):
+    """One undo step for everything done inside"""
+    project.history_push(message)
+    try:
+        yield
+    finally:
+        project.history_pop()
+
+
+def _set_properties(obj, properties):
+    for property_id, value in properties.items():
+        prop = obj.properties_dict.get(property_id, None)
+        if prop:
+            prop.value = value
+            if prop.info.translatable:
+                prop.translatable = True
+
+
+def add_element(project, info, properties=None, name=None):
+    """
+    Add an element next to what is selected, making room for it if needed.
+    Returns None if there is no obvious place.
+    """
+    selection = project.get_selection()
+    selected = selection[0] if selection else None
+    uis = project.get_ui_list()
+    ui = getattr(selected, "ui", selected)
+
+    if ui not in uis:
+        ui = uis[0] if uis else None
+
+    with history_group(project, _("Add {name}").format(name=name or info.type_id)):
+        if ui is None:
+            ui = project.add_ui()
+
+        if is_toplevel(info):
+            obj = project.add_object(ui.ui_id, info.type_id)
+        else:
+            if not isinstance(selected, AakaarObject):
+                roots = [ui.get_item(i) for i in range(ui.get_n_items())]
+                roots = [root for root in roots if root.info.is_a("GtkWidget")]
+                selected = roots[0] if roots else None
+
+            if selected is None:
+                # A window to put it in
+                selected = project.add_object(ui.ui_id, "GtkWindow")
+                _set_properties(selected, {"default-width": "480", "default-height": "360"})
+
+            place = find_place(selected, info)
+
+            if place is None:
+                child = find_wrappable(selected, info)
+                if child is None:
+                    return None
+
+                project.add_parent("GtkBox", child)
+                column = project.get_selection()[0]
+                _set_properties(column, {"orientation": "vertical", "spacing": "12"})
+                place = column, {}
+
+            parent, args = place
+            obj = project.add_object(ui.ui_id, info.type_id, None, parent.object_id, **args)
+
+        if obj:
+            _set_properties(obj, properties or {})
+
+    if obj:
+        project.set_selection([obj])
+
+    return obj

@@ -23,27 +23,27 @@
  *
  */
 
-CmbView {
+AakaarView {
   background-color: @theme_base_color;
 }
 
-popover.cmb-icon-chooser iconview:not(:selected) {
+popover.aakaar-icon-chooser iconview:not(:selected) {
   background-color: unset;
 }
 
 button.hidden,
 menubutton.hidden,
-CmbPropertyLabel.hidden > box > image {
+AakaarPropertyLabel.hidden > box > image {
   opacity: 0;
   transition: opacity 200ms ease-in-out 0;
 }
 
 button.hidden:hover,
-CmbPropertyLabel.hidden:hover > box > image  {
+AakaarPropertyLabel.hidden:hover > box > image  {
   opacity: 1;
 }
 
-button.cmb-close {
+button.aakaar-close {
   padding: unset;
   margin: unset;
   border: unset;
@@ -52,7 +52,7 @@ button.cmb-close {
   min-height: 20px;
 }
 
-CmbPropertyLabel {
+AakaarPropertyLabel {
   min-width:unset;
   min-height: unset;
   padding: unset;
@@ -63,11 +63,11 @@ CmbPropertyLabel {
   outline: unset;
 }
 
-CmbPropertyLabel > box > label {
+AakaarPropertyLabel > box > label {
   padding: 2px 4px;
 }
 
-CmbPropertyLabel:focus > box > label {
+AakaarPropertyLabel:focus > box > label {
 /*
   FIXME: use focus_border_color
   $focus_border_color: if($variant == 'light', transparentize($selected_bg_color, 0.5), transparentize($selected_bg_color, 0.3));
@@ -79,52 +79,52 @@ CmbPropertyLabel:focus > box > label {
   border-radius: 6px;
 }
 
-CmbPropertyLabel.modified > box > label {
+AakaarPropertyLabel.modified > box > label {
   font-style: italic;
 }
 
-CmbPropertyLabel.warning > box > label {
+AakaarPropertyLabel.warning > box > label {
   text-decoration: underline wavy @warning_color;
 }
 
-listview.cmb-list-view {
+listview.aakaar-list-view {
  background-color: @theme_bg_color;
 }
 
-listview.cmb-list-view > row {
+listview.aakaar-list-view > row {
   padding: 2px 8px;
   min-height: 30px;
   box-shadow: none;
 }
 
-listview.cmb-list-view > row:drop(active):not(.drop-after):not(.drop-before) {
+listview.aakaar-list-view > row:drop(active):not(.drop-after):not(.drop-before) {
   outline: 2px solid color-mix(in srgb, @theme_bg_color 80%, black);
   outline-offset: -4px;
 }
 
-listview.cmb-list-view > row.drop-before:drop(active) {
+listview.aakaar-list-view > row.drop-before:drop(active) {
   border: 0;
   border-radius: 0;
   border-top: 2px solid color-mix(in srgb, @theme_bg_color 80%, black);
   margin-top: -2px;
 }
 
-listview.cmb-list-view > row.drop-after:drop(active) {
+listview.aakaar-list-view > row.drop-after:drop(active) {
   border: 0;
   border-radius: 0;
   border-bottom: 2px solid color-mix(in srgb, @theme_bg_color 80%, black);
   margin-bottom: 0;
 }
 
-listview.cmb-list-view > row > treeexpander.cmb-path  > expander {
+listview.aakaar-list-view > row > treeexpander.aakaar-path  > expander {
   -gtk-icon-source: -gtk-icontheme("folder-symbolic");
 }
 
-listview.cmb-list-view > row > treeexpander.cmb-path  > expander:checked {
+listview.aakaar-list-view > row > treeexpander.aakaar-path  > expander:checked {
   -gtk-icon-source: -gtk-icontheme("folder-open-symbolic");
 }
 
-listview.cmb-list-view > row > treeexpander.cmb-unsaved-path  > expander {
+listview.aakaar-list-view > row > treeexpander.aakaar-unsaved-path  > expander {
   -gtk-icon-source: -gtk-icontheme("view-list-symbolic");
 }
 
@@ -133,16 +133,16 @@ button.compact {
   font-weight: normal;
 }
 
-box.cmb-file-changed-bar {
+box.aakaar-file-changed-bar {
   padding: 1ex;
   background-color: var(--warning-bg-color);
 }
 
-CmbProjectSettings preferencesgroup row {
+AakaarProjectSettings preferencesgroup row {
   padding: 1em;
 }
 
-CmbCSSEditor GtkSourceAssistant.background {
+AakaarCSSEditor GtkSourceAssistant.background {
   padding: 6px 10px;
   border-radius: 8px;
   background-color: rgba(0, 0, 0, 0.8);
@@ -165,20 +165,20 @@ list.notifications > row:last-child {
   border-width: 0;
 }
 
-row.cmb-notification-list-row button.cmb-close {
+row.aakaar-notification-list-row button.aakaar-close {
   opacity: 0;
   transition: opacity 200ms ease-in-out 0;
 }
 
-row.cmb-notification-list-row:hover button.cmb-close {
+row.aakaar-notification-list-row:hover button.aakaar-close {
   opacity: 1;
 }
 
-CmbTextView > overlay > button {
+AakaarTextView > overlay > button {
   opacity: 0.7;
   background: unset;
 }
 
-CmbTextView > overlay > button:hover {
+AakaarTextView > overlay > button:hover {
   opacity: 1;
 }

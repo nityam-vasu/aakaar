@@ -169,16 +169,16 @@ def find_by_buildable_id(widget, name):
     return retval
 
 
-def cmb_create_app(layout="classic"):
-    # Until cmb_destroy_app(), the application may open more windows
-    os.environ["CMB_UI_SHELL"] = layout
+def aakaar_create_app(layout="classic"):
+    # Until aakaar_destroy_app(), the application may open more windows
+    os.environ["AAKAAR_UI_SHELL"] = layout
 
-    from aakaar.app import CmbApplication
+    from aakaar.app import AakaarApplication
 
     settings = Gtk.Settings.get_default()
     settings.props.gtk_enable_animations = False
 
-    app = CmbApplication()
+    app = AakaarApplication()
     # The name stays taken, another test file in the same process needs its own
     app.set_application_id(f"{app.get_application_id()}.test{next(app_number)}")
     app.register()
@@ -199,8 +199,8 @@ def cmb_create_app(layout="classic"):
     return app, window
 
 
-def cmb_destroy_app(app, window):
-    os.environ.pop("CMB_UI_SHELL", None)
+def aakaar_destroy_app(app, window):
+    os.environ.pop("AAKAAR_UI_SHELL", None)
     window.activate_action("close", None)
     process_all_pending_gtk_events()
     window.destroy()

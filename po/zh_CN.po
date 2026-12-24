@@ -19,23 +19,23 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Gtranslator 48.0\n"
 
-#: aakaar/app/cmb_application.py:49
+#: aakaar/app/aakaar_application.py:49
 msgid "Print version"
 msgstr "输出版本信息"
 
-#: aakaar/app/cmb_application.py:52
+#: aakaar/app/aakaar_application.py:52
 msgid "Deprecated: Export project"
 msgstr "已弃用：导出项目"
 
-#: aakaar/app/cmb_application.py:141
+#: aakaar/app/aakaar_application.py:141
 msgid "Select which files:"
 msgstr "选择文件："
 
-#: aakaar/app/cmb_donate_dialog.ui:31
+#: aakaar/app/aakaar_donate_dialog.ui:31
 msgid "Liberapay"
 msgstr ""
 
-#: aakaar/app/cmb_donate_dialog.ui:41
+#: aakaar/app/aakaar_donate_dialog.ui:41
 #, fuzzy
 msgid ""
 "\n"
@@ -60,17 +60,17 @@ msgstr ""
 "\n"
 "• ~5% 支付处理费"
 
-#: aakaar/app/cmb_donate_dialog.ui:61
-#: aakaar/app/cmb_donate_dialog.ui:122 aakaar/app/cmb_tutorial.py:84
-#: aakaar/app/cmb_window.ui:68
+#: aakaar/app/aakaar_donate_dialog.ui:61
+#: aakaar/app/aakaar_donate_dialog.ui:122 aakaar/app/aakaar_tutorial.py:84
+#: aakaar/app/aakaar_window.ui:68
 msgid "Donate"
 msgstr "捐赠"
 
-#: aakaar/app/cmb_donate_dialog.ui:92
+#: aakaar/app/aakaar_donate_dialog.ui:92
 msgid "Patreon"
 msgstr ""
 
-#: aakaar/app/cmb_donate_dialog.ui:102
+#: aakaar/app/aakaar_donate_dialog.ui:102
 #, fuzzy
 msgid ""
 "\n"
@@ -95,11 +95,11 @@ msgstr ""
 "\n"
 "• ~8% 的支付处理费用"
 
-#: aakaar/app/cmb_donate_dialog.ui:140
+#: aakaar/app/aakaar_donate_dialog.ui:140
 msgid "Help us continue developing"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:46
+#: aakaar/app/aakaar_help_window.ui:46
 msgid ""
 "Aakaar is a WYSIWYG (What You See Is What You Get) tool that allows you "
 "to create and edit user interfaces for Gtk 4 and 3 applications.\n"
@@ -112,15 +112,15 @@ msgid ""
 "application source code."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:60
+#: aakaar/app/aakaar_help_window.ui:60
 msgid "Etymology"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:87
+#: aakaar/app/aakaar_help_window.ui:87
 msgid "Target audience"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:97
+#: aakaar/app/aakaar_help_window.ui:97
 msgid ""
 "Aakaar has one simple goal, spare you from writing XML UI files by "
 "hand.\n"
@@ -139,42 +139,42 @@ msgid ""
 "for your day to day work."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:120
+#: aakaar/app/aakaar_help_window.ui:120
 #, fuzzy
 msgid "Introduction"
 msgstr "国际"
 
-#: aakaar/app/cmb_help_window.ui:137 aakaar/app/cmb_help_window.ui:278
+#: aakaar/app/aakaar_help_window.ui:137 aakaar/app/aakaar_help_window.ui:278
 msgid "Architecture"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:147
+#: aakaar/app/aakaar_help_window.ui:147
 msgid "Aakaar relies heavily on the model view controller design pattern."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:158 aakaar/cmb_view.ui:126
+#: aakaar/app/aakaar_help_window.ui:158 aakaar/aakaar_view.ui:126
 msgid "Data Model"
 msgstr "数据模型"
 
-#: aakaar/app/cmb_help_window.ui:168
+#: aakaar/app/aakaar_help_window.ui:168
 msgid ""
 "The data model is a SQLite relational DB which models the GObject type "
 "system and uses triggers to keep the undo/redo history stack."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:184
+#: aakaar/app/aakaar_help_window.ui:184
 msgid ""
 "All the type data is populated from GObject introspection files (Gir files) "
-"by a script called <b>cmb-catalog-gen</b> and stored in one catalog file per "
+"by a script called <b>aakaar-catalog-gen</b> and stored in one catalog file per "
 "widget library and loaded at initialization time."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:196 aakaar/app/cmb_shortcuts.ui:74
-#: aakaar/app/cmb_window.ui:489
+#: aakaar/app/aakaar_help_window.ui:196 aakaar/app/aakaar_shortcuts.ui:74
+#: aakaar/app/aakaar_window.ui:489
 msgid "Workspace"
 msgstr "工作区"
 
-#: aakaar/app/cmb_help_window.ui:206
+#: aakaar/app/aakaar_help_window.ui:206
 msgid ""
 "The workspace view runs in a separate process called <b>Merengue</b> and is "
 "responsible to create and update the widgets you are editing according to "
@@ -192,12 +192,12 @@ msgid ""
 "these conditions are not reached while previewing."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:230
+#: aakaar/app/aakaar_help_window.ui:230
 #, fuzzy
 msgid "Editor UI"
 msgstr "UI 编辑器"
 
-#: aakaar/app/cmb_help_window.ui:240
+#: aakaar/app/aakaar_help_window.ui:240
 msgid ""
 "The controller is a regular Gtk 4 application that allows the user to create "
 "multiple UI files and edit object properties and signals. It's design is "
@@ -205,16 +205,16 @@ msgid ""
 "wanted to spend the little cycles I had in a new UI."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:256
+#: aakaar/app/aakaar_help_window.ui:256
 msgid "The interface is ofcourse made with Aakaar."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:294 aakaar/app/cmb_help_window.ui:477
-#: aakaar/cmb_project_settings.ui:17
+#: aakaar/app/aakaar_help_window.ui:294 aakaar/app/aakaar_help_window.ui:477
+#: aakaar/aakaar_project_settings.ui:17
 msgid "Catalogs"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:304
+#: aakaar/app/aakaar_help_window.ui:304
 msgid ""
 "Widget catalogs are XML files containing all the metadata needed to use "
 "widgets from different libraries in Aakaar.\n"
@@ -223,21 +223,21 @@ msgid ""
 "signals.\n"
 "\n"
 "These are created using GObject introspection data, the actual runtime "
-"objects and extra metadata with a tool called <b>cmb-catalog-gen</b>"
+"objects and extra metadata with a tool called <b>aakaar-catalog-gen</b>"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:319
+#: aakaar/app/aakaar_help_window.ui:319
 msgid ""
 "<b>NOTE:</b> Keep in mind this tool and the file format is not stable and "
 "will change in the near future."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:332
+#: aakaar/app/aakaar_help_window.ui:332
 #, fuzzy
 msgid "Creating a new catalog"
 msgstr "新建项目"
 
-#: aakaar/app/cmb_help_window.ui:343
+#: aakaar/app/aakaar_help_window.ui:343
 msgid ""
 "To create a simple catalog for a library like Casilda all you need is "
 "specify with Gtk version the library targets, the catalog dependencies and "
@@ -246,38 +246,38 @@ msgid ""
 "instantiate each object type to get things like properties defaults and such."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:367
+#: aakaar/app/aakaar_help_window.ui:367
 msgid "In this case there is only one type with one property."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:400
+#: aakaar/app/aakaar_help_window.ui:400
 msgid "Built in catalogs"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:411
+#: aakaar/app/aakaar_help_window.ui:411
 msgid ""
 "Internally Aakaar use the same workflow to create all the catalogs needed for Gtk.\n"
 "\n"
 "If you are interested you can take a look at the <a href=\"https://github.com/nityam-vasu/aakaar/blob/main/catalogs/Makefile\" title=\"https://gitlab.gnome.org/jpu/\">Makefile</a> used to generate all the built in catalogs."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:423
+#: aakaar/app/aakaar_help_window.ui:423
 msgid "3rd party catalogs"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:434
+#: aakaar/app/aakaar_help_window.ui:434
 msgid ""
 "By default Aakaar also includes 3rd party catalogs for libraries like Adwaita and WebkitGtk but other 3rd party libraries could ship their own catalogs and install them in any of the system data dirs as returned by <span font-family=\"monospace\">GLib.get_system_data_dirs()</span>\n"
 "\n"
 "User catalogs can be installed in <span font-family=\"monospace\">~/.aakaar/catalogs</span>"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:446
+#: aakaar/app/aakaar_help_window.ui:446
 #, fuzzy
 msgid "Workspace plugins"
 msgstr "工作区"
 
-#: aakaar/app/cmb_help_window.ui:457
+#: aakaar/app/aakaar_help_window.ui:457
 msgid ""
 "Workspace integration requires extra code to do things like add placeholders "
 "to containers, make sure objects can be shown, selected, etc.\n"
@@ -290,12 +290,12 @@ msgid ""
 "at the matrix channel."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:496 aakaar/app/cmb_help_window.ui:637
+#: aakaar/app/aakaar_help_window.ui:496 aakaar/app/aakaar_help_window.ui:637
 #, fuzzy
 msgid "Projects"
 msgstr "项目"
 
-#: aakaar/app/cmb_help_window.ui:506
+#: aakaar/app/aakaar_help_window.ui:506
 msgid ""
 "Back in the day it was common practice to have one big XML file describing "
 "all windows and dialogs of an application.\n"
@@ -311,12 +311,12 @@ msgid ""
 "create or import all files needed to define your application GUI."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:520
+#: aakaar/app/aakaar_help_window.ui:520
 #, fuzzy
 msgid "Supported types"
 msgstr "贡献者"
 
-#: aakaar/app/cmb_help_window.ui:531
+#: aakaar/app/aakaar_help_window.ui:531
 msgid ""
 "    • <a href=\"https://docs.gtk.org/gtk4/class.Builder.html#gtkbuilder-ui-"
 "definitions\" title=\"https://docs.gtk.org/gtk4/"
@@ -333,7 +333,7 @@ msgid ""
 "stylesheets"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:545
+#: aakaar/app/aakaar_help_window.ui:545
 msgid ""
 "<b>NOTE:</b> Please keep in mind that when importing a UI file there will be "
 "differences on the output the first time its saved because Aakaar "
@@ -341,19 +341,19 @@ msgid ""
 "Once saved the output should be stable, if not, please file an issue."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:559
+#: aakaar/app/aakaar_help_window.ui:559
 #, fuzzy
 msgid "Creating a new project"
 msgstr "新建项目"
 
-#: aakaar/app/cmb_help_window.ui:572
+#: aakaar/app/aakaar_help_window.ui:572
 msgid ""
 "To create a new project you can use Ctrl+N shortcut or activate Menu -> New "
 "Project menu button to open the \"New Project\" screen where you can select "
 "a filename, location and an initial UI for your project."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:587
+#: aakaar/app/aakaar_help_window.ui:587
 msgid ""
 "All files will be relative to the project file so its better to choose a "
 "toplevel directory in your project.\n"
@@ -366,12 +366,12 @@ msgid ""
 "in the right order."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:600
+#: aakaar/app/aakaar_help_window.ui:600
 #, fuzzy
 msgid "Project Settings"
 msgstr "项目预览"
 
-#: aakaar/app/cmb_help_window.ui:613
+#: aakaar/app/aakaar_help_window.ui:613
 msgid ""
 "The project settings dialog allows you to select which extra widget "
 "libraries (Catalogs) will be available to use in the project. So if you are "
@@ -381,11 +381,11 @@ msgid ""
 "work in the preview."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:653 aakaar/app/cmb_help_window.ui:801
+#: aakaar/app/aakaar_help_window.ui:653 aakaar/app/aakaar_help_window.ui:801
 msgid "Creating Widgets"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:663
+#: aakaar/app/aakaar_help_window.ui:663
 msgid ""
 "Once the project is setup you can start creating widgets in any UI file.\n"
 "For convenience a UI file named as the project is created by default but you "
@@ -393,11 +393,11 @@ msgid ""
 "submenu in the main menu."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:673
+#: aakaar/app/aakaar_help_window.ui:673
 msgid "Type Chooser"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:684
+#: aakaar/app/aakaar_help_window.ui:684
 msgid ""
 "Object types are accessible in the chooser bar by category.\n"
 "\n"
@@ -414,7 +414,7 @@ msgid ""
 "in the dropdown menu."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:708
+#: aakaar/app/aakaar_help_window.ui:708
 msgid ""
 "Objects in other categories are created by first selecting a type and then "
 "clicking on a placeholder or using the context menu in the object "
@@ -425,12 +425,12 @@ msgid ""
 "children to types that do not have placeholder support yet."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:719
+#: aakaar/app/aakaar_help_window.ui:719
 #, fuzzy
 msgid "Placeholders"
 msgstr "隐藏占位符"
 
-#: aakaar/app/cmb_help_window.ui:730
+#: aakaar/app/aakaar_help_window.ui:730
 msgid ""
 "A placeholder is a workspace widget that looks like a grid added to "
 "container objects to hold a place for future widgets.\n"
@@ -443,32 +443,32 @@ msgid ""
 "possible types to create."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:749 aakaar/app/cmb_window.ui:354
+#: aakaar/app/aakaar_help_window.ui:749 aakaar/app/aakaar_window.ui:354
 msgid "Object Editor"
 msgstr "对象编辑器"
 
-#: aakaar/app/cmb_help_window.ui:760
+#: aakaar/app/aakaar_help_window.ui:760
 msgid ""
 "Once you created an object you can set its properties, signals and "
 "Accessibility properties in the object editor panel on the right."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:775
+#: aakaar/app/aakaar_help_window.ui:775
 #, fuzzy
 msgid "Undo / Redo"
 msgstr "撤销/重做栈"
 
-#: aakaar/app/cmb_help_window.ui:786
+#: aakaar/app/aakaar_help_window.ui:786
 msgid ""
 "Every action can be undone by using the undo/redo button in the header bar."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:817 aakaar/app/cmb_help_window.ui:943
+#: aakaar/app/aakaar_help_window.ui:817 aakaar/app/aakaar_help_window.ui:943
 #, fuzzy
 msgid "Gtk Templates"
 msgstr "模板"
 
-#: aakaar/app/cmb_help_window.ui:827
+#: aakaar/app/aakaar_help_window.ui:827
 msgid ""
 "Templates are a convenient way of creating new UI components made out of "
 "other components from a UI XML definition.\n"
@@ -483,28 +483,28 @@ msgid ""
 "documentation</a>"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:842
+#: aakaar/app/aakaar_help_window.ui:842
 #, fuzzy
 msgid "Creating a new template"
 msgstr "{name} (template)"
 
-#: aakaar/app/cmb_help_window.ui:853
+#: aakaar/app/aakaar_help_window.ui:853
 msgid ""
 "To create a new template all you need to do is create a new UI file, add a "
 "toplevel widget which will be the parent class of the template type and "
 "select the template flag in the property editor."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:871
+#: aakaar/app/aakaar_help_window.ui:871
 msgid "Object id will be used as the new type name"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:885
+#: aakaar/app/aakaar_help_window.ui:885
 #, fuzzy
 msgid "Using templates"
 msgstr "{name} (template)"
 
-#: aakaar/app/cmb_help_window.ui:897
+#: aakaar/app/aakaar_help_window.ui:897
 msgid ""
 "Once a template is defined it will be available immediately to use as a new "
 "type in the project. \n"
@@ -514,7 +514,7 @@ msgid ""
 "placeholder double click."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:919
+#: aakaar/app/aakaar_help_window.ui:919
 msgid ""
 "Keep in mind that Aakaar only knows the name and parent type, so new "
 "properties and signals wont be available. But do not worry I plan to add "
@@ -522,12 +522,12 @@ msgid ""
 "time it is possible to define them using XML fragments.\n"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:959 aakaar/app/cmb_help_window.ui:1064
+#: aakaar/app/aakaar_help_window.ui:959 aakaar/app/aakaar_help_window.ui:1064
 #, fuzzy
 msgid "GResources"
 msgstr "添加 GResource"
 
-#: aakaar/app/cmb_help_window.ui:969
+#: aakaar/app/aakaar_help_window.ui:969
 msgid ""
 "Aakaar supports editing GResources XML files, while these files are "
 "pretty simple to create manually the main purpose of importing them is to "
@@ -538,23 +538,23 @@ msgid ""
 "one with Menu -> Add file -> Add GResource"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:981
+#: aakaar/app/aakaar_help_window.ui:981
 #, fuzzy
 msgid "Prefixes"
 msgstr "前缀"
 
-#: aakaar/app/cmb_help_window.ui:992
+#: aakaar/app/aakaar_help_window.ui:992
 msgid ""
 "A GResources file can have one or multiple prefixes containing multiple "
 "files and are added from the resource property editor."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:1002
+#: aakaar/app/aakaar_help_window.ui:1002
 #, fuzzy
 msgid "Adding files"
 msgstr "添加文件"
 
-#: aakaar/app/cmb_help_window.ui:1013
+#: aakaar/app/aakaar_help_window.ui:1013
 msgid ""
 "Files can be added from a prefix property editor. Once a new file is added "
 "the filename and its properties can be set in the editor.\n"
@@ -564,23 +564,23 @@ msgid ""
 "struct.Resource.html\">here.</a>"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:1031
+#: aakaar/app/aakaar_help_window.ui:1031
 #, fuzzy
 msgid "Workspace preview"
 msgstr "工作区"
 
-#: aakaar/app/cmb_help_window.ui:1042
+#: aakaar/app/aakaar_help_window.ui:1042
 msgid ""
 "Once you define a file in a resource prefix it will be available to the "
 "workspace for use in GFile uri properties or plain resource properties."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:1080
+#: aakaar/app/aakaar_help_window.ui:1080
 #, fuzzy
 msgid "CSS Support"
 msgstr "贡献者"
 
-#: aakaar/app/cmb_help_window.ui:1090
+#: aakaar/app/aakaar_help_window.ui:1090
 msgid ""
 "CSS support allows visualizing stylesheets while creating an application "
 "UI.\n"
@@ -589,12 +589,12 @@ msgid ""
 "they are loaded at runtime using the property editor."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:1102
+#: aakaar/app/aakaar_help_window.ui:1102
 #, fuzzy
 msgid "Priority"
 msgstr "优先级："
 
-#: aakaar/app/cmb_help_window.ui:1113
+#: aakaar/app/aakaar_help_window.ui:1113
 msgid ""
 "Parameter passed to Gtk.StyleContext.add_provider_for_display() when adding "
 "the CSS provider with to the workspace.\n"
@@ -603,27 +603,27 @@ msgid ""
 "at runtime to get the same results."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:1125
+#: aakaar/app/aakaar_help_window.ui:1125
 #, fuzzy
 msgid "Global"
 msgstr "全局："
 
-#: aakaar/app/cmb_help_window.ui:1136
+#: aakaar/app/aakaar_help_window.ui:1136
 msgid "Convenience flag to load this CSS in every UI file in the project."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:1146
+#: aakaar/app/aakaar_help_window.ui:1146
 #, fuzzy
 msgid "Provider for"
 msgstr "应用到："
 
-#: aakaar/app/cmb_help_window.ui:1157
+#: aakaar/app/aakaar_help_window.ui:1157
 msgid ""
 "If this CSS is not meant to be used for all UI files in the project you can "
 "specify for which it should."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:1173
+#: aakaar/app/aakaar_help_window.ui:1173
 msgid ""
 "CSS can be edited in the property editor and changes will be reflected after "
 "a few seconds.\n"
@@ -633,246 +633,246 @@ msgid ""
 "title=\"https://docs.gtk.org/gtk4/css-overview.html\">here</a>."
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:1183
+#: aakaar/app/aakaar_help_window.ui:1183
 #, fuzzy
 msgid "Note: CSS files need to be loaded at runtime"
 msgstr "<small>注意：CSS 文件需要在运行时加载</small>"
 
-#: aakaar/app/cmb_help_window.ui:1203
+#: aakaar/app/aakaar_help_window.ui:1203
 #, fuzzy
 msgid "CSS"
 msgstr "添加 CSS"
 
-#: aakaar/app/cmb_help_window.ui:1217
+#: aakaar/app/aakaar_help_window.ui:1217
 msgid "Toggle Sidebar"
 msgstr ""
 
-#: aakaar/app/cmb_help_window.ui:1226
+#: aakaar/app/aakaar_help_window.ui:1226
 #, fuzzy
 msgid "Aakaar User Manual"
 msgstr "Aakaar 欢迎窗口"
 
-#: aakaar/app/cmb_np_dialog.py:74 aakaar/app/cmb_np_dialog.py:122
+#: aakaar/app/aakaar_np_dialog.py:74 aakaar/app/aakaar_np_dialog.py:122
 msgid "File name already exists, choose a different name."
 msgstr "文件名已存在，请使用其他名称。"
 
-#: aakaar/app/cmb_np_dialog.py:103
+#: aakaar/app/aakaar_np_dialog.py:103
 msgid "Select project location"
 msgstr "项目位置"
 
-#: aakaar/app/cmb_np_dialog.ui:18
+#: aakaar/app/aakaar_np_dialog.ui:18
 #, fuzzy
 msgid "Project Name"
 msgstr "项目预览"
 
-#: aakaar/app/cmb_np_dialog.ui:25
+#: aakaar/app/aakaar_np_dialog.ui:25
 msgid "UI Filename"
 msgstr "UI 文件名"
 
-#: aakaar/app/cmb_np_dialog.ui:31
+#: aakaar/app/aakaar_np_dialog.ui:31
 msgid "Location"
 msgstr "位置"
 
-#: aakaar/app/cmb_np_dialog.ui:47
+#: aakaar/app/aakaar_np_dialog.ui:47
 #, fuzzy
 msgid "Toolkit Target"
 msgstr "目标工具包"
 
-#: aakaar/app/cmb_np_dialog.ui:70
+#: aakaar/app/aakaar_np_dialog.ui:70
 msgid "Gtk 3"
 msgstr ""
 
-#: aakaar/app/cmb_np_dialog.ui:76
+#: aakaar/app/aakaar_np_dialog.ui:76
 msgid "Old stable version"
 msgstr "经典稳定版本"
 
-#: aakaar/app/cmb_np_dialog.ui:96
+#: aakaar/app/aakaar_np_dialog.ui:96
 msgid "Gtk 4"
 msgstr ""
 
-#: aakaar/app/cmb_np_dialog.ui:102
+#: aakaar/app/aakaar_np_dialog.ui:102
 msgid "Recommended for new projects"
 msgstr "推荐用于新项目"
 
-#: aakaar/app/cmb_np_dialog.ui:116
+#: aakaar/app/aakaar_np_dialog.ui:116
 msgid "Create"
 msgstr "创建"
 
-#: aakaar/app/cmb_np_dialog.ui:136 aakaar/app/cmb_tutorial.py:38
-#: aakaar/app/cmb_window.ui:12
+#: aakaar/app/aakaar_np_dialog.ui:136 aakaar/app/aakaar_tutorial.py:38
+#: aakaar/app/aakaar_window.ui:12
 msgid "New Project"
 msgstr "新建项目"
 
-#: aakaar/app/cmb_shortcuts.ui:14
+#: aakaar/app/aakaar_shortcuts.ui:14
 msgid "Project"
 msgstr "项目"
 
-#: aakaar/app/cmb_shortcuts.ui:19
+#: aakaar/app/aakaar_shortcuts.ui:19
 msgid "Create new project"
 msgstr "新建项目"
 
-#: aakaar/app/cmb_shortcuts.ui:25
+#: aakaar/app/aakaar_shortcuts.ui:25
 msgid "Open a project"
 msgstr "打开项目"
 
-#: aakaar/app/cmb_shortcuts.ui:31 aakaar/app/cmb_window.ui:32
+#: aakaar/app/aakaar_shortcuts.ui:31 aakaar/app/aakaar_window.ui:32
 msgid "Import file"
 msgstr "导入文件"
 
-#: aakaar/app/cmb_shortcuts.ui:37
+#: aakaar/app/aakaar_shortcuts.ui:37
 msgid "Save project"
 msgstr "保存项目"
 
-#: aakaar/app/cmb_shortcuts.ui:43
+#: aakaar/app/aakaar_shortcuts.ui:43
 msgid "Save project as"
 msgstr "另存为"
 
-#: aakaar/app/cmb_shortcuts.ui:49
+#: aakaar/app/aakaar_shortcuts.ui:49
 msgid "Close the project"
 msgstr "关闭项目"
 
-#: aakaar/app/cmb_shortcuts.ui:56
+#: aakaar/app/aakaar_shortcuts.ui:56
 msgid "General"
 msgstr "通用"
 
-#: aakaar/app/cmb_shortcuts.ui:61 aakaar/app/cmb_window.ui:74
+#: aakaar/app/aakaar_shortcuts.ui:61 aakaar/app/aakaar_window.ui:74
 msgid "Keyboard Shortcuts"
 msgstr "快捷键"
 
-#: aakaar/app/cmb_shortcuts.ui:67
+#: aakaar/app/aakaar_shortcuts.ui:67
 msgid "Quit application"
 msgstr "退出"
 
-#: aakaar/app/cmb_shortcuts.ui:79
+#: aakaar/app/aakaar_shortcuts.ui:79
 msgid "Delete object"
 msgstr "删除对象"
 
-#: aakaar/app/cmb_shortcuts.ui:85
+#: aakaar/app/aakaar_shortcuts.ui:85
 #, fuzzy
 msgid "Add  slot/column"
 msgstr "添加列"
 
-#: aakaar/app/cmb_shortcuts.ui:91
+#: aakaar/app/aakaar_shortcuts.ui:91
 #, fuzzy
 msgid "Remove slot/column"
 msgstr "删除列"
 
-#: aakaar/app/cmb_shortcuts.ui:97
+#: aakaar/app/aakaar_shortcuts.ui:97
 msgid "Add row"
 msgstr "添加行"
 
-#: aakaar/app/cmb_shortcuts.ui:103
+#: aakaar/app/aakaar_shortcuts.ui:103
 msgid "Remove row"
 msgstr "删除行"
 
-#: aakaar/app/cmb_tutorial.py:30
+#: aakaar/app/aakaar_tutorial.py:30
 msgid "Hi, I will show you around Aakaar"
 msgstr "Hi,我将带你了解 Aakaar"
 
-#: aakaar/app/cmb_tutorial.py:31
+#: aakaar/app/aakaar_tutorial.py:31
 msgid "You can open a project and find recently used"
 msgstr "打开一个项目或查看最近使用"
 
-#: aakaar/app/cmb_tutorial.py:32
+#: aakaar/app/aakaar_tutorial.py:32
 msgid "Common actions like Undo"
 msgstr "常见操作，比如“撤销”"
 
-#: aakaar/app/cmb_tutorial.py:33
+#: aakaar/app/aakaar_tutorial.py:33
 msgid "Redo"
 msgstr "重做"
 
-#: aakaar/app/cmb_tutorial.py:34
+#: aakaar/app/aakaar_tutorial.py:34
 msgid "and Add new UI are directly accessible in the headerbar"
 msgstr "“添加 UI”可直接在标题栏访问"
 
-#: aakaar/app/cmb_tutorial.py:35
+#: aakaar/app/aakaar_tutorial.py:35
 msgid "together with the main menu"
 msgstr "让我们来看看主菜单"
 
-#: aakaar/app/cmb_tutorial.py:37
+#: aakaar/app/aakaar_tutorial.py:37
 msgid "Where you can create a new project"
 msgstr "创建一个新项目"
 
-#: aakaar/app/cmb_tutorial.py:44
+#: aakaar/app/aakaar_tutorial.py:44
 msgid "Import UI files"
 msgstr "导入 UI 文件"
 
-#: aakaar/app/cmb_tutorial.py:45 aakaar/app/cmb_window.py:1165
+#: aakaar/app/aakaar_tutorial.py:45 aakaar/app/aakaar_window.py:1165
 msgid "Import"
 msgstr "导入"
 
-#: aakaar/app/cmb_tutorial.py:50
+#: aakaar/app/aakaar_tutorial.py:50
 msgid "Create a project to continue"
 msgstr "新建一个项目以继续教程"
 
-#: aakaar/app/cmb_tutorial.py:51
+#: aakaar/app/aakaar_tutorial.py:51
 msgid "Great!"
 msgstr "太棒了！"
 
-#: aakaar/app/cmb_tutorial.py:53
+#: aakaar/app/aakaar_tutorial.py:53
 msgid ""
 "This is the project workspace, where you can see and select the widgets to "
 "edit"
 msgstr "这是项目工作区，你可以在这里查看并选择要编辑的 控件(widget)"
 
-#: aakaar/app/cmb_tutorial.py:59
+#: aakaar/app/aakaar_tutorial.py:59
 msgid "Project tree, with multiple UI support"
 msgstr "项目树，支持多种  UI"
 
-#: aakaar/app/cmb_tutorial.py:61
+#: aakaar/app/aakaar_tutorial.py:61
 msgid "Class selector bar"
 msgstr "组件选择区"
 
-#: aakaar/app/cmb_tutorial.py:65
+#: aakaar/app/aakaar_tutorial.py:65
 msgid "And the object editor"
 msgstr "以及对象编辑器"
 
-#: aakaar/app/cmb_tutorial.py:66
+#: aakaar/app/aakaar_tutorial.py:66
 msgid "You can search all supported classes here"
 msgstr "你可以在这里搜索所有支持的组件"
 
-#: aakaar/app/cmb_tutorial.py:67
+#: aakaar/app/aakaar_tutorial.py:67
 msgid "or investigate what is in each group"
 msgstr "或按类别查看"
 
-#: aakaar/app/cmb_tutorial.py:68
+#: aakaar/app/aakaar_tutorial.py:68
 msgid "Now let's add a new UI file"
 msgstr "现在，添加一个 UI 文件"
 
-#: aakaar/app/cmb_tutorial.py:69
+#: aakaar/app/aakaar_tutorial.py:69
 msgid "Good, now try to create a window"
 msgstr "很好，现在新建新建一个窗口"
 
-#: aakaar/app/cmb_tutorial.py:70
+#: aakaar/app/aakaar_tutorial.py:70
 msgid "Excellent!"
 msgstr "太棒了！"
 
-#: aakaar/app/cmb_tutorial.py:71
+#: aakaar/app/aakaar_tutorial.py:71
 msgid ""
 "BTW, did you know you can double click on any placeholder to create widgets?"
 msgstr "另外，双击任何占位符就可以创建 控件(widget)"
 
-#: aakaar/app/cmb_tutorial.py:72
+#: aakaar/app/aakaar_tutorial.py:72
 msgid "Try adding a grid"
 msgstr "添加一个 网格 (grid)"
 
-#: aakaar/app/cmb_tutorial.py:73
+#: aakaar/app/aakaar_tutorial.py:73
 msgid "and a button"
 msgstr "一个 按钮(button)"
 
-#: aakaar/app/cmb_tutorial.py:74
+#: aakaar/app/aakaar_tutorial.py:74
 msgid "Quite easy! Isn't it?"
 msgstr "很简单！对吧？"
 
-#: aakaar/app/cmb_tutorial.py:76
+#: aakaar/app/aakaar_tutorial.py:76
 msgid "If you have any question, contact us on Matrix!"
 msgstr "有任何问题，请在 Matrix 上联系我们！"
 
-#: aakaar/app/cmb_tutorial.py:77 aakaar/app/cmb_window.ui:64
+#: aakaar/app/aakaar_tutorial.py:77 aakaar/app/aakaar_window.ui:64
 msgid "Contact"
 msgstr "联系我们"
 
-#: aakaar/app/cmb_tutorial.py:83
+#: aakaar/app/aakaar_tutorial.py:83
 msgid ""
 "That is all for now.\n"
 "If you find Aakaar useful please consider donating"
@@ -880,11 +880,11 @@ msgstr ""
 "恭喜你完成教程！\n"
 "如果您觉得 Aakaar 好用，欢迎考虑支持我们。"
 
-#: aakaar/app/cmb_tutorial.py:89
+#: aakaar/app/aakaar_tutorial.py:89
 msgid "Have a nice day!"
 msgstr "祝您愉快！"
 
-#: aakaar/app/cmb_window.py:128
+#: aakaar/app/aakaar_window.py:128
 msgid ""
 "Aakaar will not have access to the file for save because it is outside "
 "of your home directory. Consider using Flatseal or flatpak to give "
@@ -894,96 +894,96 @@ msgstr ""
 "flatpak 工具授权 Aakaar 访问。"
 
 #. Bind preview
-#: aakaar/app/cmb_window.py:306
+#: aakaar/app/aakaar_window.py:306
 msgid "Hide placeholders"
 msgstr "隐藏占位符"
 
-#: aakaar/app/cmb_window.py:386
+#: aakaar/app/aakaar_window.py:386
 msgid "Untitled"
 msgstr ""
 
-#: aakaar/app/cmb_window.py:421
+#: aakaar/app/aakaar_window.py:421
 msgid "Hold <alt> to create object in place"
 msgstr "按住 <alt> 在当前位置创建对象"
 
-#: aakaar/app/cmb_window.py:604 aakaar/app/cmb_window.ui:183
+#: aakaar/app/aakaar_window.py:604 aakaar/app/aakaar_window.ui:183
 msgid "Start interactive introduction"
 msgstr "开始交互式导览"
 
-#: aakaar/app/cmb_window.py:708
+#: aakaar/app/aakaar_window.py:708
 msgid "Copy to clipboard"
 msgstr ""
 
-#: aakaar/app/cmb_window.py:709
+#: aakaar/app/aakaar_window.py:709
 msgid "Close"
 msgstr ""
 
-#: aakaar/app/cmb_window.py:792 aakaar/app/cmb_window.py:986
-#: aakaar/app/cmb_window.py:1129
+#: aakaar/app/aakaar_window.py:792 aakaar/app/aakaar_window.py:986
+#: aakaar/app/aakaar_window.py:1129
 #, python-brace-format
 msgid "Error importing {filename}"
 msgstr "{filename} 导入失败"
 
 #. Translators: This is used to create a unordered list of unsupported features to show the user
-#: aakaar/app/cmb_window.py:796 aakaar/app/cmb_window.py:1113
+#: aakaar/app/aakaar_window.py:796 aakaar/app/aakaar_window.py:1113
 #, fuzzy, python-brace-format
 msgid "    • {message}"
 msgstr "    • {message}"
 
 #. Translators: This will be the heading of a list of unsupported features
-#: aakaar/app/cmb_window.py:799 aakaar/app/cmb_window.py:1116
+#: aakaar/app/aakaar_window.py:799 aakaar/app/aakaar_window.py:1116
 msgid "Aakaar encounter the following issues:"
 msgstr "Aakaar 遇到如下问题："
 
 #. Translators: this is the last message after the list of unsupported features
-#: aakaar/app/cmb_window.py:802 aakaar/app/cmb_window.py:1119
+#: aakaar/app/aakaar_window.py:802 aakaar/app/aakaar_window.py:1119
 #, python-brace-format
-msgid "Your file will be saved as '{name}.cmb.ui' to avoid data loss."
-msgstr "您的文件将被保存为 '{name}.cmb.ui' 以避免数据丢失。"
+msgid "Your file will be saved as '{name}.aakaar.ui' to avoid data loss."
+msgstr "您的文件将被保存为 '{name}.aakaar.ui' 以避免数据丢失。"
 
-#: aakaar/app/cmb_window.py:812 aakaar/app/cmb_window.py:1125
+#: aakaar/app/aakaar_window.py:812 aakaar/app/aakaar_window.py:1125
 #, python-brace-format
 msgid ""
 "Aakaar encounter {unsupported_feature}\n"
-"Your file will be saved as '{name}.cmb.ui' to avoid data loss."
+"Your file will be saved as '{name}.aakaar.ui' to avoid data loss."
 msgstr ""
 "不支持的特性：{unsupported_feature}\n"
-"为避免数据丢失，文件将被另存为 '{name}.cmb.ui'。"
+"为避免数据丢失，文件将被另存为 '{name}.aakaar.ui'。"
 
-#: aakaar/app/cmb_window.py:827
+#: aakaar/app/aakaar_window.py:827
 #, fuzzy, python-brace-format
 msgid "Exception importing {filename}"
 msgstr "{filename} 导入失败"
 
-#: aakaar/app/cmb_window.py:841
+#: aakaar/app/aakaar_window.py:841
 #, python-brace-format
 msgid "Which is the target Gtk version of {filename}?"
 msgstr "{filename} 适用于哪个 Gtk 版本？"
 
-#: aakaar/app/cmb_window.py:887
+#: aakaar/app/aakaar_window.py:887
 #, python-brace-format
 msgid "Unknown file type {content_type}"
 msgstr "未知文件类型：{content_type}"
 
-#: aakaar/app/cmb_window.py:900
+#: aakaar/app/aakaar_window.py:900
 #, python-brace-format
 msgid "Error loading {filename}"
 msgstr "{filename} 加载错误"
 
-#: aakaar/app/cmb_window.py:906
+#: aakaar/app/aakaar_window.py:906
 #, python-brace-format
 msgid "Error opening {filename}"
 msgstr "{filename} 打开失败"
 
-#: aakaar/app/cmb_window.py:921
+#: aakaar/app/aakaar_window.py:921
 msgid "Choose project to open"
 msgstr "打开文件"
 
-#: aakaar/app/cmb_window.py:951
+#: aakaar/app/aakaar_window.py:951
 msgid "Undo/Redo stack got corrupted"
 msgstr "撤消/重做栈已损坏"
 
-#: aakaar/app/cmb_window.py:952
+#: aakaar/app/aakaar_window.py:952
 #, python-brace-format
 msgid ""
 "Please try to reproduce and file an issue\n"
@@ -992,92 +992,92 @@ msgstr ""
 "请尝试复现此问题，并提交错误报告\n"
 " 错误信息：{msg}"
 
-#: aakaar/app/cmb_window.py:994 aakaar/app/cmb_window.py:1339
+#: aakaar/app/aakaar_window.py:994 aakaar/app/aakaar_window.py:1339
 msgid "Choose a new file to save the project"
 msgstr "另存为项目"
 
-#: aakaar/app/cmb_window.py:1017
+#: aakaar/app/aakaar_window.py:1017
 #, python-brace-format
 msgid "Do you really want to remove {name}?"
 msgstr "确定删除 {name} 吗？"
 
-#: aakaar/app/cmb_window.py:1068
+#: aakaar/app/aakaar_window.py:1068
 #, python-brace-format
 msgid "Error deleting {name}"
 msgstr "{name} 删除错误"
 
-#: aakaar/app/cmb_window.py:1163
+#: aakaar/app/aakaar_window.py:1163
 msgid "Choose file to import"
 msgstr "导入文件"
 
-#: aakaar/app/cmb_window.py:1182
+#: aakaar/app/aakaar_window.py:1182
 msgid "Loading directory contents"
 msgstr ""
 
-#: aakaar/app/cmb_window.py:1213
+#: aakaar/app/aakaar_window.py:1213
 #, python-brace-format
 msgid "Import {n} directory \"{dirpath}\""
 msgstr ""
 
-#: aakaar/app/cmb_window.py:1233
+#: aakaar/app/aakaar_window.py:1233
 #, python-brace-format
 msgid "{errors} files out of {n} had errors while loading"
 msgstr ""
 
-#: aakaar/app/cmb_window.py:1235
+#: aakaar/app/aakaar_window.py:1235
 #, fuzzy, python-brace-format
 msgid "Error importing directory {basename}"
 msgstr "{filename} 导入失败"
 
-#: aakaar/app/cmb_window.py:1240
+#: aakaar/app/aakaar_window.py:1240
 #, fuzzy, python-brace-format
 msgid "Imported {n} files"
 msgstr "导入 UI 文件"
 
-#: aakaar/app/cmb_window.py:1248
+#: aakaar/app/aakaar_window.py:1248
 #, fuzzy
 msgid "Choose directory to import"
 msgstr "导入文件"
 
-#: aakaar/app/cmb_window.py:1249 aakaar/app/cmb_window.ui:36
+#: aakaar/app/aakaar_window.py:1249 aakaar/app/aakaar_window.ui:36
 #, fuzzy
 msgid "Import directory"
 msgstr "导入文件"
 
-#: aakaar/app/cmb_window.py:1268
+#: aakaar/app/aakaar_window.py:1268
 #, fuzzy
 msgid "Error saving project"
 msgstr "保存项目"
 
-#: aakaar/app/cmb_window.py:1284
+#: aakaar/app/aakaar_window.py:1284
 msgid "Choose a file to save the project"
 msgstr "保存项目"
 
-#: aakaar/app/cmb_window.py:1294
+#: aakaar/app/aakaar_window.py:1294
 msgid "Save changes before closing?"
 msgstr "是否保存更改？"
 
-#: aakaar/app/cmb_window.py:1305
+#: aakaar/app/aakaar_window.py:1305
 msgid "Close without Saving"
 msgstr "直接退出"
 
-#: aakaar/app/cmb_window.py:1307
+#: aakaar/app/aakaar_window.py:1307
 msgid "Cancel"
 msgstr "取消"
 
-#: aakaar/app/cmb_window.py:1309 aakaar/app/cmb_window.ui:46
+#: aakaar/app/aakaar_window.py:1309 aakaar/app/aakaar_window.ui:46
 msgid "Save"
 msgstr "保存"
 
-#: aakaar/app/cmb_window.py:1377
+#: aakaar/app/aakaar_window.py:1377
 msgid "Supporters"
 msgstr "贡献者"
 
-#: aakaar/app/cmb_window.py:1620
+#: aakaar/app/aakaar_window.py:1620
 msgid "<Ctrl>+Ins/Del to add/remove placeholders"
 msgstr "<Ctrl>+Ins/Del 来添加/删除占位符"
 
-#: aakaar/app/cmb_window.py:1622
+#: aakaar/app/aakaar_window.py:1622
 msgid ""
 "<Ctrl>+Ins/Del to add/remove columns\n"
 "<Shift>+<Ctrl>+Ins/Del to add/remove rows"
@@ -1085,267 +1085,267 @@ msgstr ""
 "<Ctrl>+Ins/Del 来添加/删除列\n"
 "<Shift>+<Ctrl>+Ins/Del 来添加/删除行"
 
-#: aakaar/app/cmb_window.py:1624
+#: aakaar/app/aakaar_window.py:1624
 msgid "<Ctrl>+Ins/Del to add/remove pages"
 msgstr "<Ctrl>+Ins/Del 来添加/删除页面"
 
-#: aakaar/app/cmb_window.ui:16
+#: aakaar/app/aakaar_window.ui:16
 msgid "Add file"
 msgstr "添加文件"
 
-#: aakaar/app/cmb_window.ui:19
+#: aakaar/app/aakaar_window.ui:19
 msgid "Add UI"
 msgstr "添加 UI"
 
-#: aakaar/app/cmb_window.ui:23
+#: aakaar/app/aakaar_window.ui:23
 msgid "Add CSS"
 msgstr "添加 CSS"
 
-#: aakaar/app/cmb_window.ui:27
+#: aakaar/app/aakaar_window.ui:27
 msgid "Add GResource"
 msgstr "添加 GResource"
 
-#: aakaar/app/cmb_window.ui:40
+#: aakaar/app/aakaar_window.ui:40
 msgid "Settings"
 msgstr ""
 
-#: aakaar/app/cmb_window.ui:50
+#: aakaar/app/aakaar_window.ui:50
 msgid "Save As"
 msgstr "另存为"
 
-#: aakaar/app/cmb_window.ui:54
+#: aakaar/app/aakaar_window.ui:54
 msgid "Close Project"
 msgstr "关闭项目"
 
-#: aakaar/app/cmb_window.ui:60
+#: aakaar/app/aakaar_window.ui:60
 msgid "Interactive intro"
 msgstr "交互式导览"
 
-#: aakaar/app/cmb_window.ui:78
+#: aakaar/app/aakaar_window.ui:78
 msgid "Help"
 msgstr ""
 
-#: aakaar/app/cmb_window.ui:82
+#: aakaar/app/aakaar_window.ui:82
 msgid "About"
 msgstr "关于"
 
-#: aakaar/app/cmb_window.ui:109
+#: aakaar/app/aakaar_window.ui:109
 #, fuzzy
 msgid "Recent Projects"
 msgstr "新建项目"
 
-#: aakaar/app/cmb_window.ui:110
+#: aakaar/app/aakaar_window.ui:110
 msgid "_Open"
 msgstr "_打开"
 
-#: aakaar/app/cmb_window.ui:159
+#: aakaar/app/aakaar_window.ui:159
 msgid "Edit project settings"
 msgstr ""
 
-#: aakaar/app/cmb_window.ui:171
+#: aakaar/app/aakaar_window.ui:171
 msgid "Add new UI to project"
 msgstr "新建 UI"
 
-#: aakaar/app/cmb_window.ui:207 aakaar/app/cmb_window.ui:234
+#: aakaar/app/aakaar_window.ui:207 aakaar/app/aakaar_window.ui:234
 #, fuzzy
 msgid "Notifications"
 msgstr "位置"
 
-#: aakaar/app/cmb_window.ui:324 data/ar.xjuan.Aakaar.desktop.in:2
+#: aakaar/app/aakaar_window.ui:324 data/ar.xjuan.Aakaar.desktop.in:2
 #: data/ar.xjuan.Aakaar.metainfo.xml.in:6
 msgid "Aakaar"
 msgstr "Aakaar"
 
-#: aakaar/app/cmb_window.ui:366
+#: aakaar/app/aakaar_window.ui:366
 msgid "UI Editor"
 msgstr "UI 编辑器"
 
-#: aakaar/app/cmb_window.ui:378
+#: aakaar/app/aakaar_window.ui:378
 msgid "CSS Editor"
 msgstr "CSS 编辑器"
 
-#: aakaar/cmb_accessible_editor.py:102
-#: aakaar/cmb_accessible_editor.py:111 aakaar/cmb_object_editor.ui:35
-#: aakaar/cmb_ui_editor.ui:32
+#: aakaar/aakaar_accessible_editor.py:102
+#: aakaar/aakaar_accessible_editor.py:111 aakaar/aakaar_object_editor.ui:35
+#: aakaar/aakaar_ui_editor.ui:32
 msgid "Properties"
 msgstr "属性"
 
-#: aakaar/cmb_accessible_editor.py:103
+#: aakaar/aakaar_accessible_editor.py:103
 msgid "States"
 msgstr "状态"
 
-#: aakaar/cmb_accessible_editor.py:104
-#: aakaar/cmb_accessible_editor.py:112
+#: aakaar/aakaar_accessible_editor.py:104
+#: aakaar/aakaar_accessible_editor.py:112
 msgid "Relations"
 msgstr "关系"
 
-#: aakaar/cmb_accessible_editor.py:110
+#: aakaar/aakaar_accessible_editor.py:110
 #: aakaar/control/icon_naming_spec.py:32
 msgid "Actions"
 msgstr "操作"
 
-#: aakaar/cmb_binding_popover.ui:22
-#: aakaar/cmb_object_property_editor.py:79
-#: aakaar/cmb_object_property_editor.py:129
+#: aakaar/aakaar_binding_popover.ui:22
+#: aakaar/aakaar_object_property_editor.py:79
+#: aakaar/aakaar_object_property_editor.py:129
 #, fuzzy
 msgid "Type"
 msgstr "类型名称"
 
-#: aakaar/cmb_binding_popover.ui:35
+#: aakaar/aakaar_binding_popover.ui:35
 #, fuzzy
 msgid "Object"
 msgstr "对象 ID"
 
-#: aakaar/cmb_binding_popover.ui:47
+#: aakaar/aakaar_binding_popover.ui:47
 msgid "<expression object>"
 msgstr ""
 
-#: aakaar/cmb_binding_popover.ui:60 aakaar/cmb_css_editor.py:242
+#: aakaar/aakaar_binding_popover.ui:60 aakaar/aakaar_css_editor.py:242
 msgid "None"
 msgstr "无"
 
-#: aakaar/cmb_binding_popover.ui:79
+#: aakaar/aakaar_binding_popover.ui:79
 msgid "Source"
 msgstr ""
 
-#: aakaar/cmb_binding_popover.ui:90
+#: aakaar/aakaar_binding_popover.ui:90
 #, fuzzy
 msgid "Property"
 msgstr "属性"
 
-#: aakaar/cmb_binding_popover.ui:101
+#: aakaar/aakaar_binding_popover.ui:101
 msgid "Flags"
 msgstr ""
 
-#: aakaar/cmb_binding_popover.ui:143
+#: aakaar/aakaar_binding_popover.ui:143
 #, fuzzy
 msgid "<b>Gtk Expression</b>"
 msgstr "<b>翻译</b>"
 
-#: aakaar/cmb_binding_popover.ui:155
+#: aakaar/aakaar_binding_popover.ui:155
 msgid "<b>Property Binding</b>"
 msgstr ""
 
-#: aakaar/cmb_context_menu.py:103
+#: aakaar/aakaar_context_menu.py:103
 msgid "CSS theme"
 msgstr "CSS 主题"
 
-#: aakaar/cmb_context_menu.ui:12
+#: aakaar/aakaar_context_menu.ui:12
 msgid "Cut"
 msgstr ""
 
-#: aakaar/cmb_context_menu.ui:16
+#: aakaar/aakaar_context_menu.ui:16
 msgid "Copy"
 msgstr ""
 
-#: aakaar/cmb_context_menu.ui:20
+#: aakaar/aakaar_context_menu.ui:20
 msgid "Paste"
 msgstr ""
 
-#: aakaar/cmb_context_menu.ui:24
+#: aakaar/aakaar_context_menu.ui:24
 #, fuzzy
 msgid "Delete"
 msgstr "删除对象"
 
-#: aakaar/cmb_context_menu.ui:30
+#: aakaar/aakaar_context_menu.ui:30
 #, fuzzy
 msgid "Add object here"
 msgstr "添加对象 {name}"
 
-#: aakaar/cmb_context_menu.ui:34
+#: aakaar/aakaar_context_menu.ui:34
 #, fuzzy
 msgid "Add object as toplevel"
 msgstr "添加对象 {name}"
 
-#: aakaar/cmb_context_menu.ui:38
+#: aakaar/aakaar_context_menu.ui:38
 #, fuzzy
 msgid "Remove parent"
 msgstr "删除 {name} 的父级"
 
-#: aakaar/cmb_context_menu.ui:41
+#: aakaar/aakaar_context_menu.ui:41
 msgid "Add parent"
 msgstr ""
 
-#: aakaar/cmb_context_menu.ui:45
+#: aakaar/aakaar_context_menu.ui:45
 #, fuzzy
 msgid "Clear Properties"
 msgstr "重置属性"
 
-#: aakaar/cmb_context_menu.ui:49
+#: aakaar/aakaar_context_menu.ui:49
 msgid "Read Documentation"
 msgstr ""
 
-#: aakaar/cmb_css.py:69
+#: aakaar/aakaar_css.py:69
 #, python-brace-format
 msgid "Unnamed CSS {css_id}"
 msgstr "未命名CSS {css_id}"
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_FALLBACK
-#: aakaar/cmb_css_editor.py:94
+#: aakaar/aakaar_css_editor.py:94
 msgid "Fallback (1)"
 msgstr ""
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_THEME
-#: aakaar/cmb_css_editor.py:96
+#: aakaar/aakaar_css_editor.py:96
 msgid "Theme (200)"
 msgstr ""
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_SETTINGS
-#: aakaar/cmb_css_editor.py:98
+#: aakaar/aakaar_css_editor.py:98
 msgid "Settings (400)"
 msgstr ""
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
-#: aakaar/cmb_css_editor.py:100
+#: aakaar/aakaar_css_editor.py:100
 #, fuzzy
 msgid "Application (600)"
 msgstr "应用"
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_USER
-#: aakaar/cmb_css_editor.py:102
+#: aakaar/aakaar_css_editor.py:102
 msgid "User (800)"
 msgstr ""
 
 #. Translators: label for custom GtkStyleProvider priority
-#: aakaar/cmb_css_editor.py:104
+#: aakaar/aakaar_css_editor.py:104
 msgid "Custom"
 msgstr ""
 
-#: aakaar/cmb_css_editor.ui:24 aakaar/cmb_ui_property_editor.ui:17
+#: aakaar/aakaar_css_editor.ui:24 aakaar/aakaar_ui_property_editor.ui:17
 msgid "Filename:"
 msgstr "文件名："
 
-#: aakaar/cmb_css_editor.ui:34
+#: aakaar/aakaar_css_editor.ui:34
 msgid "Priority:"
 msgstr "优先级："
 
-#: aakaar/cmb_css_editor.ui:44
+#: aakaar/aakaar_css_editor.ui:44
 msgid "Global:"
 msgstr "全局："
 
-#: aakaar/cmb_css_editor.ui:45
+#: aakaar/aakaar_css_editor.ui:45
 msgid "This provider will be used in all UI."
 msgstr "此 provider 将应用于所有界面。"
 
-#: aakaar/cmb_css_editor.ui:100
+#: aakaar/aakaar_css_editor.ui:100
 msgid "Provider for:"
 msgstr "应用到："
 
-#: aakaar/cmb_css_editor.ui:101
+#: aakaar/aakaar_css_editor.ui:101
 msgid "List of UI where this provider will be used"
 msgstr "此 provider 的应用范围"
 
-#: aakaar/cmb_css_editor.ui:114
+#: aakaar/aakaar_css_editor.ui:114
 msgid "<small>Note: CSS files need to be loaded at runtime</small>"
 msgstr "<small>注意：CSS 文件需要在运行时加载</small>"
 
-#: aakaar/cmb_db.py:2096 aakaar/cmb_db.py:2212
+#: aakaar/aakaar_db.py:2096 aakaar/aakaar_db.py:2212
 #, python-brace-format
 msgid "Unknown root tag {tag}"
 msgstr "未知根标签：{tag}"
 
 #. Translators: This text will be used in the next two string as {convert}
-#: aakaar/cmb_db.py:2105
+#: aakaar/aakaar_db.py:2105
 msgid ""
 "\n"
 "Use gtk4-builder-tool first to convert file."
@@ -1353,7 +1353,7 @@ msgstr ""
 "\n"
 "请先使用 gtk4-builder-tool 转换文件"
 
-#: aakaar/cmb_db.py:2110
+#: aakaar/aakaar_db.py:2110
 #, python-brace-format
 msgid ""
 "Can not import what looks like a {lib}-{ver} file in a {target_tk} project."
@@ -1361,39 +1361,39 @@ msgid ""
 msgstr ""
 "无法导入文件，这似乎是 {lib}-{ver} 文件，与 {target_tk} 项目不兼容。{convert}"
 
-#: aakaar/cmb_db.py:2117
+#: aakaar/aakaar_db.py:2117
 #, python-brace-format
 msgid "Can not import a {lib}-{ver} file in a {target_tk} project.{convert}"
 msgstr "无法在导入文件， {lib}-{ver} 文件与 {target_tk} 项目不兼容。{convert}"
 
-#: aakaar/cmb_file_status_bar.py:98
+#: aakaar/aakaar_file_status_bar.py:98
 msgid ""
 "<b>File Has Changed on Disk</b>\n"
 "<small>The file has been modified by another application.</small>"
 msgstr ""
 
-#: aakaar/cmb_file_status_bar.py:100
+#: aakaar/aakaar_file_status_bar.py:100
 msgid "Discard Changes and Reload"
 msgstr ""
 
-#: aakaar/cmb_file_status_bar.py:102
+#: aakaar/aakaar_file_status_bar.py:102
 msgid ""
 "<b>File Not Found</b>\n"
 "<small>The file does not exists.</small>"
 msgstr ""
 
-#: aakaar/cmb_file_status_bar.py:103 aakaar/cmb_file_status_bar.py:106
+#: aakaar/aakaar_file_status_bar.py:103 aakaar/aakaar_file_status_bar.py:106
 #, fuzzy
 msgid "Remove"
 msgstr "删除行"
 
-#: aakaar/cmb_file_status_bar.py:105
+#: aakaar/aakaar_file_status_bar.py:105
 msgid ""
 "<b>File Deleted</b>\n"
 "<small>The file has been deleted by another application.</small>"
 msgstr ""
 
-#: aakaar/cmb_file_status_bar.py:109
+#: aakaar/aakaar_file_status_bar.py:109
 #, python-brace-format
 msgid ""
 "<b>File Renamed</b>\n"
@@ -1401,174 +1401,174 @@ msgid ""
 "small>"
 msgstr ""
 
-#: aakaar/cmb_file_status_bar.py:111
+#: aakaar/aakaar_file_status_bar.py:111
 msgid "Update"
 msgstr ""
 
-#: aakaar/cmb_fragment_editor.ui:13
+#: aakaar/aakaar_fragment_editor.ui:13
 msgid "Extra fragments:"
 msgstr "自定义代码："
 
-#: aakaar/cmb_fragment_editor.ui:31
+#: aakaar/aakaar_fragment_editor.ui:31
 #, fuzzy
 msgid "Child fragments:"
 msgstr "子片段"
 
-#: aakaar/cmb_gresource.py:97
+#: aakaar/aakaar_gresource.py:97
 #, python-brace-format
 msgid "Unnamed GResource {id}"
 msgstr "未命名GResource {id}"
 
-#: aakaar/cmb_gresource.py:100
+#: aakaar/aakaar_gresource.py:100
 #, python-brace-format
 msgid "Unprefixed resource {id}"
 msgstr "无前缀资源 {id}"
 
-#: aakaar/cmb_gresource.py:103
+#: aakaar/aakaar_gresource.py:103
 #, python-brace-format
 msgid "Unnamed file {id}"
 msgstr "未命名文件 {id}"
 
-#: aakaar/cmb_gresource_editor.ui:22 aakaar/cmb_gresource_editor.ui:159
+#: aakaar/aakaar_gresource_editor.ui:22 aakaar/aakaar_gresource_editor.ui:159
 msgid "Filename"
 msgstr "文件"
 
-#: aakaar/cmb_gresource_editor.ui:41 aakaar/cmb_gresource_editor.ui:123
-#: aakaar/cmb_object_property_editor.py:114
+#: aakaar/aakaar_gresource_editor.ui:41 aakaar/aakaar_gresource_editor.ui:123
+#: aakaar/aakaar_object_property_editor.py:114
 msgid "Add"
 msgstr "添加"
 
-#: aakaar/cmb_gresource_editor.ui:52
+#: aakaar/aakaar_gresource_editor.ui:52
 msgid "* This resource file need to be compiled and loaded at runtime"
 msgstr "* 资源文件需要编译后在运行时加载"
 
-#: aakaar/cmb_gresource_editor.ui:91
+#: aakaar/aakaar_gresource_editor.ui:91
 msgid "Prefix"
 msgstr "前缀"
 
-#: aakaar/cmb_gresource_editor.ui:109
+#: aakaar/aakaar_gresource_editor.ui:109
 msgid "* Files defined inside this will be available at gresource://prefix"
 msgstr "* 此处定义的文件可在 gresource://prefix 访问"
 
-#: aakaar/cmb_gresource_editor.ui:135
+#: aakaar/aakaar_gresource_editor.ui:135
 msgid "file"
 msgstr "文件"
 
-#: aakaar/cmb_gresource_editor.ui:169
+#: aakaar/aakaar_gresource_editor.ui:169
 msgid "Compressed"
 msgstr "压缩"
 
-#: aakaar/cmb_gresource_editor.ui:179
+#: aakaar/aakaar_gresource_editor.ui:179
 msgid "Preprocess"
 msgstr "预处理"
 
-#: aakaar/cmb_gresource_editor.ui:189
+#: aakaar/aakaar_gresource_editor.ui:189
 msgid "Alias"
 msgstr "别名"
 
-#: aakaar/cmb_library_row.ui:54
+#: aakaar/aakaar_library_row.ui:54
 msgid "Clear"
 msgstr ""
 
-#: aakaar/cmb_list_view.py:265
+#: aakaar/aakaar_list_view.py:265
 #, fuzzy
 msgid "File Has Changed on Disk"
 msgstr "磁盘上的文件已更改"
 
-#: aakaar/cmb_list_view.py:267
+#: aakaar/aakaar_list_view.py:267
 msgid "File Not Found"
 msgstr ""
 
-#: aakaar/cmb_list_view.py:269
+#: aakaar/aakaar_list_view.py:269
 #, fuzzy
 msgid "File Deleted"
 msgstr "删除对象"
 
-#: aakaar/cmb_list_view.py:271
+#: aakaar/aakaar_list_view.py:271
 #, python-brace-format
 msgid "File renamed to {new_filename}"
 msgstr ""
 
-#: aakaar/cmb_object.py:485 aakaar/cmb_object_data.py:199
+#: aakaar/aakaar_object.py:485 aakaar/aakaar_object_data.py:199
 #, fuzzy, python-brace-format
 msgid "Remove {key} from {name}"
 msgstr "删除 {name} 的父级"
 
-#: aakaar/cmb_object.py:517
+#: aakaar/aakaar_object.py:517
 #, python-brace-format
 msgid "Reorder object {name} from position {old} to {new}"
 msgstr "将对象 {name} 从位置 {old} 移动到 {new}"
 
-#: aakaar/cmb_object.py:586
+#: aakaar/aakaar_object.py:586
 #, python-brace-format
 msgid "Clear object {name} properties"
 msgstr "重置对象 {name} 的属性"
 
 #. Translators: This is used for Template classes in the object tree
-#: aakaar/cmb_object.py:629
+#: aakaar/aakaar_object.py:629
 #, fuzzy, python-brace-format
 msgid "{name} (template)"
 msgstr "{name} (template)"
 
-#: aakaar/cmb_object_data_editor.py:167
-#: aakaar/cmb_object_data_editor.py:181
-#: aakaar/cmb_object_data_editor.py:242
+#: aakaar/aakaar_object_data_editor.py:167
+#: aakaar/aakaar_object_data_editor.py:181
+#: aakaar/aakaar_object_data_editor.py:242
 #, python-brace-format
 msgid "Add {key}"
 msgstr "添加 {key}"
 
-#: aakaar/cmb_object_data_editor.py:190
+#: aakaar/aakaar_object_data_editor.py:190
 #, python-brace-format
 msgid "Set {key} to {value}"
 msgstr "将 {key} 设为 {value}"
 
-#: aakaar/cmb_object_data_editor.py:234
+#: aakaar/aakaar_object_data_editor.py:234
 #, python-brace-format
 msgid "Remove {key}"
 msgstr "删除 {key}"
 
 #. Widget group for container widgets like GtkBox grid
-#: aakaar/cmb_object_editor.ui:50 aakaar/cmb_type_chooser.ui:85
-#: aakaar/cmb_type_chooser_widget.py:107
+#: aakaar/aakaar_object_editor.ui:50 aakaar/aakaar_type_chooser.ui:85
+#: aakaar/aakaar_type_chooser_widget.py:107
 msgid "Layout"
 msgstr "布局"
 
-#: aakaar/cmb_object_editor.ui:59
+#: aakaar/aakaar_object_editor.ui:59
 msgid "Signals"
 msgstr "信号"
 
 #. Label
-#: aakaar/cmb_object_property_editor.py:62
-#: aakaar/cmb_object_property_editor.py:126
+#: aakaar/aakaar_object_property_editor.py:62
+#: aakaar/aakaar_object_property_editor.py:126
 msgid "Object Id"
 msgstr "对象 ID"
 
-#: aakaar/cmb_object_property_editor.py:88
+#: aakaar/aakaar_object_property_editor.py:88
 msgid "Switch between object and template"
 msgstr "在对象与模板之间切换"
 
-#: aakaar/cmb_object_property_editor.py:92
+#: aakaar/aakaar_object_property_editor.py:92
 #, python-brace-format
 msgid "{type} is not derivable."
 msgstr "{type} 不可派生"
 
-#: aakaar/cmb_object_property_editor.py:94
+#: aakaar/aakaar_object_property_editor.py:94
 msgid "Template"
 msgstr "模板"
 
-#: aakaar/cmb_object_property_editor.py:126
+#: aakaar/aakaar_object_property_editor.py:126
 msgid "Type Name"
 msgstr "类型名称"
 
-#: aakaar/cmb_object_property_editor.py:129
+#: aakaar/aakaar_object_property_editor.py:129
 msgid "Parent Class"
 msgstr ""
 
-#: aakaar/cmb_object_property_editor.py:148
+#: aakaar/aakaar_object_property_editor.py:148
 msgid "Child Type"
 msgstr "子类型"
 
-#: aakaar/cmb_object_property_editor.py:181
+#: aakaar/aakaar_object_property_editor.py:181
 msgid ""
 "This object will not be exported, it is only used to make a reference to it. "
 "It has to be exposed by your application with GtkBuilder expose_object "
@@ -1577,660 +1577,660 @@ msgstr ""
 "此对象不会被导出，它仅用于创建一个对象引用。您必须在应用程序中，通过 "
 "GtkBuilder 的 expose_object 方法来提供此对象。"
 
-#: aakaar/cmb_object_property_editor.py:250
+#: aakaar/aakaar_object_property_editor.py:250
 #, python-brace-format
 msgid "This property is disabled for {type_id}"
 msgstr "此属性对于 {type_id} 已被禁用。"
 
-#: aakaar/cmb_path.py:55
+#: aakaar/aakaar_path.py:55
 #, python-brace-format
 msgid "{n} unsaved files"
 msgstr "{n} 个未保存文件"
 
-#: aakaar/cmb_poll_notification_view.py:65
+#: aakaar/aakaar_poll_notification_view.py:65
 #, python-brace-format
 msgid "<small>• Closes on {date}</small>"
 msgstr ""
 
-#: aakaar/cmb_poll_notification_view.py:65
+#: aakaar/aakaar_poll_notification_view.py:65
 #, python-brace-format
 msgid "<small>• Closed on {date}</small>"
 msgstr ""
 
-#: aakaar/cmb_poll_notification_view.py:142
+#: aakaar/aakaar_poll_notification_view.py:142
 #, python-brace-format
 msgid "<small>• {total} vote</small>"
 msgstr ""
 
-#: aakaar/cmb_project.py:153
+#: aakaar/aakaar_project.py:153
 msgid "Either target_tk or filename are required"
 msgstr ""
 
-#: aakaar/cmb_project.py:357 aakaar/cmb_project.py:435
-#: aakaar/cmb_project.py:465
+#: aakaar/aakaar_project.py:357 aakaar/aakaar_project.py:435
+#: aakaar/aakaar_project.py:465
 msgid "content tag is missing"
 msgstr ""
 
-#: aakaar/cmb_project.py:482
+#: aakaar/aakaar_project.py:482
 #, python-brace-format
 msgid "Can not load a {target} target in {project_target} project."
 msgstr ""
 
-#: aakaar/cmb_project.py:493
+#: aakaar/aakaar_project.py:493
 #, python-brace-format
 msgid ""
 "File format {version} is not supported by this release,\n"
 "please update to a newer version to open this file."
 msgstr ""
 
-#: aakaar/cmb_project.py:499
+#: aakaar/aakaar_project.py:499
 #, python-brace-format
 msgid ""
 "Project format {version} is not supported, Open/save with Aakaar 0.96.0 "
 "to migrate to the new format."
 msgstr ""
 
-#: aakaar/cmb_project.py:514
+#: aakaar/aakaar_project.py:514
 #, fuzzy, python-brace-format
 msgid "Error parsing dependency {library}"
 msgstr "{filename} 导入失败"
 
-#: aakaar/cmb_project.py:526
+#: aakaar/aakaar_project.py:526
 #, python-brace-format
 msgid "Unknown dependencies found {depends}"
 msgstr ""
 
-#: aakaar/cmb_project.py:560
+#: aakaar/aakaar_project.py:560
 #, fuzzy, python-brace-format
 msgid "Unknown tag {tag} in project file."
 msgstr "未知根标签：{tag}"
 
-#: aakaar/cmb_project.py:578 aakaar/cmb_project.py:1037
+#: aakaar/aakaar_project.py:578 aakaar/aakaar_project.py:1037
 msgid "Could not load project because of dependency cycle"
 msgstr ""
 
-#: aakaar/cmb_project.py:877
+#: aakaar/aakaar_project.py:877
 #, python-brace-format
 msgid "one unknown class '{detail}'"
 msgstr "1 个未知类({detail})"
 
-#: aakaar/cmb_project.py:877
+#: aakaar/aakaar_project.py:877
 #, python-brace-format
 msgid "{n} unknown classes ({detail})"
 msgstr "{n} 个未知类（{detail}）"
 
-#: aakaar/cmb_project.py:878
+#: aakaar/aakaar_project.py:878
 #, python-brace-format
 msgid "one unknown property '{detail}'"
 msgstr "1 个未知属性（{detail}）"
 
-#: aakaar/cmb_project.py:878
+#: aakaar/aakaar_project.py:878
 #, python-brace-format
 msgid "{n} unknown properties ({detail})"
 msgstr "{n} 个未知属性（{detail}）"
 
-#: aakaar/cmb_project.py:879
+#: aakaar/aakaar_project.py:879
 #, python-brace-format
 msgid "one unknown signal '{detail}'"
 msgstr "1 个未知信号（{detail}）"
 
-#: aakaar/cmb_project.py:879
+#: aakaar/aakaar_project.py:879
 #, python-brace-format
 msgid "{n} unknown signals ({detail})"
 msgstr "{n} 个未知信号（{detail}）"
 
-#: aakaar/cmb_project.py:880
+#: aakaar/aakaar_project.py:880
 #, python-brace-format
 msgid "one unknown tag '{detail}'"
 msgstr "1 个未知标签（{detail}）"
 
-#: aakaar/cmb_project.py:880
+#: aakaar/aakaar_project.py:880
 #, python-brace-format
 msgid "{n} unknown tags ({detail})"
 msgstr "{n} 个未知标签（{detail}）"
 
-#: aakaar/cmb_project.py:881
+#: aakaar/aakaar_project.py:881
 #, python-brace-format
 msgid "one unknown attribute '{detail}'"
 msgstr "1 个未知特性（{detail}）"
 
-#: aakaar/cmb_project.py:881
+#: aakaar/aakaar_project.py:881
 #, python-brace-format
 msgid "{n} unknown attributes ({detail})"
 msgstr "{n} 个未知特性（{detail}）"
 
-#: aakaar/cmb_project.py:882
+#: aakaar/aakaar_project.py:882
 #, python-brace-format
 msgid "one missing attribute '{detail}'"
 msgstr "1 个缺失特性（{detail}）"
 
-#: aakaar/cmb_project.py:882
+#: aakaar/aakaar_project.py:882
 #, python-brace-format
 msgid "{n} missing attributes ({detail})"
 msgstr "{n} 个缺失特性（{detail}）"
 
-#: aakaar/cmb_project.py:883
+#: aakaar/aakaar_project.py:883
 #, python-brace-format
 msgid "one wrong inline object '{detail}'"
 msgstr "1 个错误内联对象（{detail}）"
 
-#: aakaar/cmb_project.py:883
+#: aakaar/aakaar_project.py:883
 #, python-brace-format
 msgid "{n} wrong inline object ({detail})"
 msgstr "{n} 个错误内联对象（{detail}）"
 
-#: aakaar/cmb_project.py:885
+#: aakaar/aakaar_project.py:885
 #, fuzzy, python-brace-format
 msgid "a missing parent attribute for template '{detail}'"
 msgstr "1 个缺失特性（{detail}）"
 
-#: aakaar/cmb_project.py:886
+#: aakaar/aakaar_project.py:886
 #, fuzzy, python-brace-format
 msgid "{n} missing parent attributes for the following templates ({detail})"
 msgstr "{n} 个缺失特性（{detail}）"
 
-#: aakaar/cmb_project.py:891
+#: aakaar/aakaar_project.py:891
 #, python-brace-format
 msgid "xml:{line} unknown class '{detail}'"
 msgstr "xml:{line} 未知类 '{detail}'"
 
-#: aakaar/cmb_project.py:892
+#: aakaar/aakaar_project.py:892
 #, python-brace-format
 msgid "xml:{line} unknown property '{detail}'"
 msgstr "xml:{line} 未知属性 '{detail}'"
 
-#: aakaar/cmb_project.py:893
+#: aakaar/aakaar_project.py:893
 #, python-brace-format
 msgid "xml:{line} unknown signal '{detail}'"
 msgstr "xml:{line} 未知信号 '{detail}'"
 
-#: aakaar/cmb_project.py:894
+#: aakaar/aakaar_project.py:894
 #, python-brace-format
 msgid "xml:{line} unknown tag '{detail}'"
 msgstr "xml:{line} 未知标签 '{detail}'"
 
-#: aakaar/cmb_project.py:895
+#: aakaar/aakaar_project.py:895
 #, python-brace-format
 msgid "xml:{line} unknown attribute '{detail}'"
 msgstr "xml:{line} 未知特性 '{detail}'"
 
-#: aakaar/cmb_project.py:896
+#: aakaar/aakaar_project.py:896
 #, python-brace-format
 msgid "xml:{line} missing attribute '{detail}'"
 msgstr "xml:{line} 缺失特性 '{detail}'"
 
-#: aakaar/cmb_project.py:897
+#: aakaar/aakaar_project.py:897
 #, python-brace-format
 msgid "xml:{line} not an inline object '{detail}'"
 msgstr "xml:{line} '{detail}' 不是一个内联对象"
 
-#: aakaar/cmb_project.py:898
+#: aakaar/aakaar_project.py:898
 #, fuzzy, python-brace-format
 msgid "xml:{line} missing template parent attribute '{detail}'"
 msgstr "xml:{line} 缺失特性 '{detail}'"
 
-#: aakaar/cmb_project.py:930
+#: aakaar/aakaar_project.py:930
 #, python-brace-format
 msgid "Import file \"{filename}\""
 msgstr "导入文件 “{filename}”"
 
-#: aakaar/cmb_project.py:1042
+#: aakaar/aakaar_project.py:1042
 #, python-brace-format
 msgid "Import GResource \"{filename}\""
 msgstr "导入 GResource “{filename}”"
 
-#: aakaar/cmb_project.py:1124
+#: aakaar/aakaar_project.py:1124
 #, python-brace-format
 msgid "Add UI {basename}"
 msgstr "添加 UI {basename}"
 
-#: aakaar/cmb_project.py:1140
+#: aakaar/aakaar_project.py:1140
 #, python-brace-format
 msgid "Remove UI \"{name}\""
 msgstr "删除 UI “{name}”"
 
-#: aakaar/cmb_project.py:1182
+#: aakaar/aakaar_project.py:1182
 #, python-brace-format
 msgid "Add CSS {basename}"
 msgstr "添加 CSS {basename}"
 
-#: aakaar/cmb_project.py:1205
+#: aakaar/aakaar_project.py:1205
 #, python-brace-format
 msgid "Remove CSS \"{name}\""
 msgstr "删除 CSS “{name}”"
 
-#: aakaar/cmb_project.py:1248
+#: aakaar/aakaar_project.py:1248
 #, python-brace-format
 msgid "Add GResource {basename}"
 msgstr "添加 GResource {basename}"
 
-#: aakaar/cmb_project.py:1250
+#: aakaar/aakaar_project.py:1250
 #, python-brace-format
 msgid "Add GResource prefix {prefix}"
 msgstr "添加 GResource prefix {prefix}"
 
-#: aakaar/cmb_project.py:1252
+#: aakaar/aakaar_project.py:1252
 #, python-brace-format
 msgid "Add GResource file {filename}"
 msgstr "添加 GResource 文件 {filename}"
 
-#: aakaar/cmb_project.py:1289
+#: aakaar/aakaar_project.py:1289
 #, python-brace-format
 msgid "Remove GResource \"{name}\""
 msgstr "删除 GResource “{name}”"
 
-#: aakaar/cmb_project.py:1378
+#: aakaar/aakaar_project.py:1378
 #, python-brace-format
 msgid "Add object {name}"
 msgstr "添加对象 {name}"
 
-#: aakaar/cmb_project.py:1427
+#: aakaar/aakaar_project.py:1427
 msgid "Internal objects can not be removed"
 msgstr ""
 
-#: aakaar/cmb_project.py:1455
+#: aakaar/aakaar_project.py:1455
 #, python-brace-format
 msgid "Remove object {name}"
 msgstr "删除对象 {name}"
 
-#: aakaar/cmb_project.py:1493
+#: aakaar/aakaar_project.py:1493
 #, fuzzy, python-brace-format
 msgid "Remove objects from {library}"
 msgstr "删除对象 {obj}"
 
 #. Translators: This refers to "properties" in object property undo/redo messages
-#: aakaar/cmb_project.py:2003 aakaar/cmb_property.py:199
+#: aakaar/aakaar_project.py:2003 aakaar/aakaar_property.py:199
 #, fuzzy
 msgid "property"
 msgstr "属性"
 
-#: aakaar/cmb_project.py:2006 aakaar/cmb_project.py:2050
+#: aakaar/aakaar_project.py:2006 aakaar/aakaar_project.py:2050
 msgid "True"
 msgstr "真(True)"
 
-#: aakaar/cmb_project.py:2006 aakaar/cmb_project.py:2050
+#: aakaar/aakaar_project.py:2006 aakaar/aakaar_project.py:2050
 msgid "False"
 msgstr "伪(False)"
 
 #. Translators: This refers to accessibility properties in object property undo/redo messages
-#: aakaar/cmb_project.py:2023
+#: aakaar/aakaar_project.py:2023
 msgid "a11y property"
 msgstr "a11y 属性"
 
 #. Translators: This refers to accessibility relations in object property undo/redo messages
-#: aakaar/cmb_project.py:2025
+#: aakaar/aakaar_project.py:2025
 msgid "a11y relation"
 msgstr "a11y 关系"
 
 #. Translators: This refers to accessibility states in object property undo/redo messages
-#: aakaar/cmb_project.py:2027
+#: aakaar/aakaar_project.py:2027
 msgid "a11y state"
 msgstr "a11y 状态"
 
 #. Translators: This refers to accessibility actions in object property undo/redo messages
-#: aakaar/cmb_project.py:2029
+#: aakaar/aakaar_project.py:2029
 msgid "a11y action"
 msgstr "a11y 操作"
 
-#: aakaar/cmb_project.py:2099
+#: aakaar/aakaar_project.py:2099
 #, python-brace-format
 msgid "Create UI {ui}"
 msgstr "创建 UI {ui}"
 
-#: aakaar/cmb_project.py:2100
+#: aakaar/aakaar_project.py:2100
 #, python-brace-format
 msgid "Remove UI {ui}"
 msgstr "删除 UI {ui}"
 
 # 这里的 {field} 在0.96.1中并不会显示翻译后的名称
-#: aakaar/cmb_project.py:2101
+#: aakaar/aakaar_project.py:2101
 #, fuzzy, python-brace-format
 msgid "Update {field} of UI {ui}"
 msgstr "更新 UI {ui} 的 {field}"
 
-#: aakaar/cmb_project.py:2104
+#: aakaar/aakaar_project.py:2104
 #, python-brace-format
 msgid "Set {ui} {lib} to {version}"
 msgstr "将 {ui} 的 {lib} 版本设置为 {version}"
 
-#: aakaar/cmb_project.py:2105
+#: aakaar/aakaar_project.py:2105
 #, python-brace-format
 msgid "Remove {ui} {lib}"
 msgstr "移除 {ui} 的 {lib}"
 
-#: aakaar/cmb_project.py:2106
+#: aakaar/aakaar_project.py:2106
 #, python-brace-format
 msgid "Update {lib} of UI {ui} to {version}"
 msgstr "更新 UI {ui} 的 {lib} 至  {version}"
 
-#: aakaar/cmb_project.py:2109
+#: aakaar/aakaar_project.py:2109
 #, python-brace-format
 msgid "Add CSS provider {css}"
 msgstr "添加 CSS provider {css}"
 
-#: aakaar/cmb_project.py:2110
+#: aakaar/aakaar_project.py:2110
 #, python-brace-format
 msgid "Remove CSS provider {css}"
 msgstr "删除  CSS provider {css}"
 
-#: aakaar/cmb_project.py:2111
+#: aakaar/aakaar_project.py:2111
 #, python-brace-format
 msgid "Update {field} of CSS provider {css}"
 msgstr "更新 CSS provider {css} 的 {field}"
 
-#: aakaar/cmb_project.py:2114
+#: aakaar/aakaar_project.py:2114
 #, python-brace-format
 msgid "Add {ui} to CSS provider {css}"
 msgstr "将 {ui} 添加到 CSS provider {css}"
 
-#: aakaar/cmb_project.py:2115
+#: aakaar/aakaar_project.py:2115
 #, python-brace-format
 msgid "Remove {ui} from CSS provider {css}"
 msgstr "从 CSS provider {css} 移除 {ui}"
 
-#: aakaar/cmb_project.py:2118
+#: aakaar/aakaar_project.py:2118
 #, python-brace-format
 msgid "Create object {obj}"
 msgstr "创建对象 {obj}"
 
-#: aakaar/cmb_project.py:2119
+#: aakaar/aakaar_project.py:2119
 #, python-brace-format
 msgid "Remove object {obj}"
 msgstr "删除对象 {obj}"
 
-#: aakaar/cmb_project.py:2120
+#: aakaar/aakaar_project.py:2120
 #, python-brace-format
 msgid "Update {field} of object {obj}"
 msgstr "更新对象 {obj} 的 {field}"
 
 #. Translators: This text is used for object properties undo/redo messages
 #. prop_type could be "property", "a11y property", "a11y relation", "a11y state" or "a11y action"
-#: aakaar/cmb_project.py:2125
+#: aakaar/aakaar_project.py:2125
 #, python-brace-format
 msgid "Set {obj} {prop} {prop_type} to {value}"
 msgstr "将 {obj} 的 {prop} {prop_type} 设为 {value}"
 
-#: aakaar/cmb_project.py:2126 aakaar/cmb_property.py:160
+#: aakaar/aakaar_project.py:2126 aakaar/aakaar_property.py:160
 #, python-brace-format
 msgid "Unset {obj} {prop} {prop_type}"
 msgstr "取消设置 {obj} 的 {prop} {prop_type}"
 
-#: aakaar/cmb_project.py:2127
+#: aakaar/aakaar_project.py:2127
 #, python-brace-format
 msgid "Update {obj} {prop} {prop_type} to {value}"
 msgstr "将 {obj} {prop} {prop_type} 更新为 {value}"
 
-#: aakaar/cmb_project.py:2130
+#: aakaar/aakaar_project.py:2130
 #, python-brace-format
 msgid "Set {obj} {prop} layout property to {value}"
 msgstr "将 {obj} {prop} 布局属性设为 {value}"
 
-#: aakaar/cmb_project.py:2131
+#: aakaar/aakaar_project.py:2131
 #, python-brace-format
 msgid "Unset {obj} {prop} layout property"
 msgstr "取消设置 {obj} {prop} 布局属性"
 
-#: aakaar/cmb_project.py:2132
+#: aakaar/aakaar_project.py:2132
 #, python-brace-format
 msgid "Update {obj} {prop} layout property to {value}"
 msgstr "将 {obj} {prop} 布局属性更新为 {value}"
 
-#: aakaar/cmb_project.py:2135
+#: aakaar/aakaar_project.py:2135
 #, python-brace-format
 msgid "Add {signal} signal to {obj}"
 msgstr "将信号 {signal} 添加到 {obj}"
 
-#: aakaar/cmb_project.py:2136
+#: aakaar/aakaar_project.py:2136
 #, python-brace-format
 msgid "Remove {signal} signal from {obj}"
 msgstr "从 {obj} 移除信号 {signal}"
 
-#: aakaar/cmb_project.py:2137
+#: aakaar/aakaar_project.py:2137
 #, python-brace-format
 msgid "Update {signal} signal of {obj}"
 msgstr "更新 {obj} 的信号 {signal}"
 
-#: aakaar/cmb_project.py:2140 aakaar/cmb_project.py:2145
+#: aakaar/aakaar_project.py:2140 aakaar/aakaar_project.py:2145
 #, python-brace-format
 msgid "Add {data}={value} to {obj}"
 msgstr "将 {data}={value} 添加到 {obj}"
 
-#: aakaar/cmb_project.py:2141 aakaar/cmb_project.py:2146
+#: aakaar/aakaar_project.py:2141 aakaar/aakaar_project.py:2146
 #, fuzzy, python-brace-format
 msgid "Remove {data}={value} from {obj}"
 msgstr "从 {obj} 删除 {data}={value}"
 
-#: aakaar/cmb_project.py:2142 aakaar/cmb_project.py:2147
+#: aakaar/aakaar_project.py:2142 aakaar/aakaar_project.py:2147
 #, python-brace-format
 msgid "Update {data} of {obj} to {value}"
 msgstr "将 {obj} 的 {data} 更新为 {value}"
 
-#: aakaar/cmb_project.py:2363
+#: aakaar/aakaar_project.py:2363
 #, python-brace-format
 msgid "Paste clipboard to {name}"
 msgstr "粘贴到 {name}"
 
-#: aakaar/cmb_project.py:2395
+#: aakaar/aakaar_project.py:2395
 #, python-brace-format
 msgid "Cut object {name}"
 msgstr "剪切对象 {name}"
 
-#: aakaar/cmb_project.py:2397
+#: aakaar/aakaar_project.py:2397
 #, python-brace-format
 msgid "Cut {n_objects} object"
 msgstr "剪切 {n_objects} 对象"
 
-#: aakaar/cmb_project.py:2414
+#: aakaar/aakaar_project.py:2414
 #, python-brace-format
 msgid "Add {type_id} parent to {name}"
 msgstr "为 {name} 添加 {type_id} 父级"
 
-#: aakaar/cmb_project.py:2488
+#: aakaar/aakaar_project.py:2488
 #, python-brace-format
 msgid "Remove parent of {name}"
 msgstr "删除 {name} 的父级"
 
-#: aakaar/cmb_project_settings.py:96
+#: aakaar/aakaar_project_settings.py:96
 msgid "Select icon path search directory"
 msgstr ""
 
-#: aakaar/cmb_project_settings.ui:15
+#: aakaar/aakaar_project_settings.ui:15
 msgid "Available widget catalogs"
 msgstr ""
 
-#: aakaar/cmb_project_settings.ui:22
+#: aakaar/aakaar_project_settings.ui:22
 msgid "List of directories to load icons"
 msgstr ""
 
-#: aakaar/cmb_project_settings.ui:33
+#: aakaar/aakaar_project_settings.ui:33
 msgid "Icon Themes"
 msgstr ""
 
-#: aakaar/cmb_property.py:231
+#: aakaar/aakaar_property.py:231
 #, python-brace-format
 msgid "Bind {object}::{property} to {bind_object}::{bind_property}"
 msgstr ""
 
-#: aakaar/cmb_property.py:243 aakaar/cmb_property.py:371
+#: aakaar/aakaar_property.py:243 aakaar/aakaar_property.py:371
 #, fuzzy, python-brace-format
 msgid "Clear {object}::{property} binding"
 msgstr "重置对象 {name} 的属性"
 
-#: aakaar/cmb_property.py:271 aakaar/cmb_property.py:304
+#: aakaar/aakaar_property.py:271 aakaar/aakaar_property.py:304
 #, python-brace-format
 msgid "Bind {object}::{property} to {expression_object}"
 msgstr ""
 
-#: aakaar/cmb_property.py:282
+#: aakaar/aakaar_property.py:282
 #, fuzzy, python-brace-format
 msgid "Clear {object}::{property} binding expression"
 msgstr "重置对象 {name} 的属性"
 
-#: aakaar/cmb_property.py:315
+#: aakaar/aakaar_property.py:315
 #, python-brace-format
 msgid "Clear {object}::{property} binding expression object"
 msgstr ""
 
-#: aakaar/cmb_property.py:350
+#: aakaar/aakaar_property.py:350
 msgid "Warning: GFile uri needs to be absolute for Gtk < 4.16"
 msgstr "警告：对于 Gtk 4.16 以下版本，GFile URI 必须为绝对路径。"
 
-#: aakaar/cmb_property.py:417
+#: aakaar/aakaar_property.py:417
 #, fuzzy, python-brace-format
 msgid "Bind {object}::{property} to {expression_type}"
 msgstr "取消设置 {obj} 的 {prop} {prop_type}"
 
-#: aakaar/cmb_property_label.ui:42
+#: aakaar/aakaar_property_label.ui:42
 #, fuzzy
 msgid "Reset property"
 msgstr "属性"
 
-#: aakaar/cmb_property_label.ui:53
+#: aakaar/aakaar_property_label.ui:53
 msgid "Serialize default"
 msgstr ""
 
-#: aakaar/cmb_signal_editor.ui:44
+#: aakaar/aakaar_signal_editor.ui:44
 msgid "Signal"
 msgstr "信号"
 
-#: aakaar/cmb_signal_editor.ui:61
+#: aakaar/aakaar_signal_editor.ui:61
 msgid "Handler"
 msgstr "处理函数"
 
-#: aakaar/cmb_signal_editor.ui:77
+#: aakaar/aakaar_signal_editor.ui:77
 msgid "Data"
 msgstr "用户数据"
 
-#: aakaar/cmb_signal_editor.ui:93
+#: aakaar/aakaar_signal_editor.ui:93
 msgid "Swap"
 msgstr "交换数据"
 
-#: aakaar/cmb_signal_editor.ui:107
+#: aakaar/aakaar_signal_editor.ui:107
 msgid "After"
 msgstr "之后执行"
 
-#: aakaar/cmb_tree_expander.py:199
+#: aakaar/aakaar_tree_expander.py:199
 #, python-brace-format
 msgid "Move {name} to {target}"
 msgstr "将 {name} 移至 {target}"
 
-#: aakaar/cmb_tree_expander.py:208
+#: aakaar/aakaar_tree_expander.py:208
 #, python-brace-format
 msgid "Move {name} before {target}"
 msgstr "将 {name} 移至 {target} 之前"
 
-#: aakaar/cmb_tree_expander.py:210
+#: aakaar/aakaar_tree_expander.py:210
 #, python-brace-format
 msgid "Move {name} after {target}"
 msgstr "将 {name} 移至 {target} 之后"
 
-#: aakaar/cmb_tree_expander.py:242
+#: aakaar/aakaar_tree_expander.py:242
 #, python-brace-format
 msgid "Move {name} as toplevel"
 msgstr "将 {name} 移至顶层"
 
 #. Widget group for toplevels/windows
-#: aakaar/cmb_type_chooser.ui:72 aakaar/cmb_type_chooser_widget.py:106
+#: aakaar/aakaar_type_chooser.ui:72 aakaar/aakaar_type_chooser_widget.py:106
 msgid "Toplevel"
 msgstr "顶层"
 
 #. Widget group for  control widget like buttons, entries
-#: aakaar/cmb_type_chooser.ui:98 aakaar/cmb_type_chooser_widget.py:108
+#: aakaar/aakaar_type_chooser.ui:98 aakaar/aakaar_type_chooser_widget.py:108
 msgid "Control"
 msgstr "控件"
 
 #. Widget group for display widgets (label, image)
-#: aakaar/cmb_type_chooser.ui:111 aakaar/cmb_type_chooser_widget.py:109
+#: aakaar/aakaar_type_chooser.ui:111 aakaar/aakaar_type_chooser_widget.py:109
 msgid "Display"
 msgstr "显示"
 
 #. Widget group for model objects (ListStore, TextBuffer)
-#: aakaar/cmb_type_chooser.ui:124 aakaar/cmb_type_chooser_widget.py:110
+#: aakaar/aakaar_type_chooser.ui:124 aakaar/aakaar_type_chooser_widget.py:110
 msgid "Model"
 msgstr "数据模型"
 
-#: aakaar/cmb_type_chooser_widget.py:142
+#: aakaar/aakaar_type_chooser_widget.py:142
 msgid "Others"
 msgstr "其它"
 
-#: aakaar/cmb_ui.py:145
+#: aakaar/aakaar_ui.py:145
 #, python-brace-format
 msgid "Unnamed {ui_id}"
 msgstr "未命名{ui_id}"
 
-#: aakaar/cmb_ui_editor.ui:43
+#: aakaar/aakaar_ui_editor.ui:43
 msgid "Requires"
 msgstr "依赖"
 
 #. Set some default name
-#: aakaar/cmb_ui_property_editor.py:84
+#: aakaar/aakaar_ui_property_editor.py:84
 #, fuzzy
 msgid "unnamed.ui"
 msgstr "未命名{ui_id}"
 
-#: aakaar/cmb_ui_property_editor.ui:27
+#: aakaar/aakaar_ui_property_editor.ui:27
 msgid "Description:"
 msgstr "描述："
 
-#: aakaar/cmb_ui_property_editor.ui:37
+#: aakaar/aakaar_ui_property_editor.ui:37
 msgid "Copyright:"
 msgstr "版权："
 
-#: aakaar/cmb_ui_property_editor.ui:47
+#: aakaar/aakaar_ui_property_editor.ui:47
 msgid "Authors:"
 msgstr "作者："
 
-#: aakaar/cmb_ui_property_editor.ui:57
+#: aakaar/aakaar_ui_property_editor.ui:57
 msgid "Domain:"
 msgstr "文本域："
 
-#: aakaar/cmb_ui_property_editor.ui:77
+#: aakaar/aakaar_ui_property_editor.ui:77
 msgid "<translation domain>"
 msgstr "<文本域>"
 
-#: aakaar/cmb_ui_property_editor.ui:136
+#: aakaar/aakaar_ui_property_editor.ui:136
 msgid "Template:"
 msgstr "模板："
 
-#: aakaar/cmb_ui_property_editor.ui:164
+#: aakaar/aakaar_ui_property_editor.ui:164
 msgid "Comment:"
 msgstr "备注："
 
-#: aakaar/cmb_ui_property_editor.ui:192
+#: aakaar/aakaar_ui_property_editor.ui:192
 msgid "Format:"
 msgstr ""
 
-#: aakaar/cmb_version_notification_view.py:50
+#: aakaar/aakaar_version_notification_view.py:50
 #, python-brace-format
 msgid "<b>Version {version} is available</b>"
 msgstr ""
 
-#: aakaar/cmb_version_notification_view.ui:31
+#: aakaar/aakaar_version_notification_view.ui:31
 msgid "Read more..."
 msgstr ""
 
-#: aakaar/cmb_version_notification_view.ui:40
+#: aakaar/aakaar_version_notification_view.ui:40
 msgid "Get it on Flathub"
 msgstr ""
 
-#: aakaar/cmb_view.py:239
+#: aakaar/aakaar_view.py:239
 #, fuzzy
 msgid "Error exporting project"
 msgstr "{filename} 导入失败"
 
-#: aakaar/cmb_view.py:590 aakaar/cmb_view.ui:58
+#: aakaar/aakaar_view.py:590 aakaar/aakaar_view.ui:58
 msgid "Restart workspace"
 msgstr "重新加载工作区"
 
-#: aakaar/cmb_view.py:591
+#: aakaar/aakaar_view.py:591
 msgid "Inspect UI definition"
 msgstr "查看 UI 定义"
 
-#: aakaar/cmb_view.py:592
+#: aakaar/aakaar_view.py:592
 msgid "Gtk Inspector"
 msgstr ""
 
-#: aakaar/cmb_view.py:604
+#: aakaar/aakaar_view.py:604
 msgid ""
 "Workspace process error\n"
 "Stopping auto restart"
@@ -2238,82 +2238,82 @@ msgstr ""
 "工作区进程发生错误\n"
 "停止自动重启"
 
-#: aakaar/cmb_view.ui:69
+#: aakaar/aakaar_view.ui:69
 msgid "Project View"
 msgstr "项目预览"
 
-#: aakaar/cmb_view.ui:102
+#: aakaar/aakaar_view.ui:102
 msgid "UI Definition"
 msgstr "UI 定义"
 
-#: aakaar/control/cmb_boolean_undefined.py:36
+#: aakaar/control/aakaar_boolean_undefined.py:36
 msgid "undefined"
 msgstr "未定义"
 
-#: aakaar/control/cmb_boolean_undefined.py:37
+#: aakaar/control/aakaar_boolean_undefined.py:37
 msgid "true"
 msgstr "真(true)"
 
-#: aakaar/control/cmb_boolean_undefined.py:38
+#: aakaar/control/aakaar_boolean_undefined.py:38
 msgid "false"
 msgstr "伪(false)"
 
-#: aakaar/control/cmb_file_button.py:37
+#: aakaar/control/aakaar_file_button.py:37
 msgid "Select filename"
 msgstr "选择文件"
 
-#: aakaar/control/cmb_file_button.py:38
+#: aakaar/control/aakaar_file_button.py:38
 #, fuzzy
 msgid "Select"
 msgstr "选择文件"
 
-#: aakaar/control/cmb_file_entry.py:40
+#: aakaar/control/aakaar_file_entry.py:40
 msgid "Select File"
 msgstr "选择文件"
 
 #. Add filters
-#: aakaar/control/cmb_icon_name_entry.py:211
+#: aakaar/control/aakaar_icon_name_entry.py:211
 msgid "Only standard"
 msgstr "仅标准图标"
 
-#: aakaar/control/cmb_icon_name_entry.py:211
+#: aakaar/control/aakaar_icon_name_entry.py:211
 msgid "Only symbolic"
 msgstr "仅符号图标"
 
-#: aakaar/control/cmb_object_chooser.py:109
+#: aakaar/control/aakaar_object_chooser.py:109
 #, python-brace-format
 msgid "Move {name} to {property}"
 msgstr "将 {name} 移动至 {property}"
 
-#: aakaar/control/cmb_object_chooser.py:163
+#: aakaar/control/aakaar_object_chooser.py:163
 msgid "Clear property"
 msgstr "重置属性"
 
-#: aakaar/control/cmb_object_chooser.py:169
+#: aakaar/control/aakaar_object_chooser.py:169
 msgid "Add inline object"
 msgstr "添加内联对象"
 
-#: aakaar/control/cmb_pixbuf_entry.py:39
+#: aakaar/control/aakaar_pixbuf_entry.py:39
 msgid "Select Image"
 msgstr "选择图片"
 
-#: aakaar/control/cmb_translatable_popover.py:40
+#: aakaar/control/aakaar_translatable_popover.py:40
 msgid "<b>Translation</b>"
 msgstr "<b>翻译</b>"
 
-#: aakaar/control/cmb_translatable_widget.ui:20
+#: aakaar/control/aakaar_translatable_widget.ui:20
 msgid "Text:"
 msgstr "文本："
 
-#: aakaar/control/cmb_translatable_widget.ui:43
+#: aakaar/control/aakaar_translatable_widget.ui:43
 msgid "translatable"
 msgstr "可翻译"
 
-#: aakaar/control/cmb_translatable_widget.ui:49
+#: aakaar/control/aakaar_translatable_widget.ui:49
 msgid "Translation context:"
 msgstr "翻译上下文："
 
-#: aakaar/control/cmb_translatable_widget.ui:70
+#: aakaar/control/aakaar_translatable_widget.ui:70
 msgid "Comments for translators:"
 msgstr "给翻译人员的注释："
 

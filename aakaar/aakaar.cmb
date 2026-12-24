@@ -9,318 +9,318 @@
   <gresources filename="app/help.gresource.xml"/>
   <css priority="400" is_global="1" filename="aakaar.css"/>
   <css priority="600" is_global="0" filename="app/aakaar.css"/>
-  <ui template-class="CmbChildTypeComboBox">
+  <ui template-class="AakaarChildTypeComboBox">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbChildTypeComboBox -->
+  <!-- interface-name AakaarChildTypeComboBox -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbChildTypeComboBox" parent="GtkComboBox"/>
+  <template class="AakaarChildTypeComboBox" parent="GtkComboBox"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbColorEntry">
+  <ui template-class="AakaarColorEntry">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbColorEntry -->
+  <!-- interface-name AakaarColorEntry -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbColorEntry" parent="GtkBox"/>
+  <template class="AakaarColorEntry" parent="GtkBox"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbEntry">
+  <ui template-class="AakaarEntry">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbEntry -->
+  <!-- interface-name AakaarEntry -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbEntry" parent="GtkEntry"/>
+  <template class="AakaarEntry" parent="GtkEntry"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbEnumComboBox">
+  <ui template-class="AakaarEnumComboBox">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbEnumComboBox -->
+  <!-- interface-name AakaarEnumComboBox -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbEnumComboBox" parent="GtkComboBox"/>
+  <template class="AakaarEnumComboBox" parent="GtkComboBox"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbFileEntry">
+  <ui template-class="AakaarFileEntry">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbFileEntry -->
+  <!-- interface-name AakaarFileEntry -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbFileEntry" parent="GtkEntry"/>
+  <template class="AakaarFileEntry" parent="GtkEntry"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbFlagsEntry">
+  <ui template-class="AakaarFlagsEntry">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbFlagsEntry -->
+  <!-- interface-name AakaarFlagsEntry -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbFlagsEntry" parent="GtkEntry"/>
+  <template class="AakaarFlagsEntry" parent="GtkEntry"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbIconNameEntry">
+  <ui template-class="AakaarIconNameEntry">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbIconNameEntry -->
+  <!-- interface-name AakaarIconNameEntry -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbIconNameEntry" parent="GtkEntry"/>
+  <template class="AakaarIconNameEntry" parent="GtkEntry"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbObjectChooser">
+  <ui template-class="AakaarObjectChooser">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbObjectChooser -->
+  <!-- interface-name AakaarObjectChooser -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbObjectChooser" parent="GtkEntry"/>
+  <template class="AakaarObjectChooser" parent="GtkEntry"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbSourceView">
+  <ui template-class="AakaarSourceView">
     <property id="lang" type-id="gchararray" disable-inline-object="0" required="0" disabled="0"/>
     <property id="text" type-id="gchararray" disable-inline-object="0" required="0" disabled="0"/>
     <content><![CDATA[<interface>
-  <!-- interface-name CmbSourceView -->
+  <!-- interface-name AakaarSourceView -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbSourceView" parent="GtkTextView"/>
+  <template class="AakaarSourceView" parent="GtkTextView"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbSpinButton">
+  <ui template-class="AakaarSpinButton">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbSpinButton -->
+  <!-- interface-name AakaarSpinButton -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbSpinButton" parent="GtkSpinButton"/>
+  <template class="AakaarSpinButton" parent="GtkSpinButton"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbSwitch">
+  <ui template-class="AakaarSwitch">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbSwitch -->
+  <!-- interface-name AakaarSwitch -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbSwitch" parent="GtkSwitch"/>
+  <template class="AakaarSwitch" parent="GtkSwitch"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbTextBuffer">
+  <ui template-class="AakaarTextBuffer">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbTextBuffer -->
+  <!-- interface-name AakaarTextBuffer -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbTextBuffer" parent="GtkTextBuffer"/>
+  <template class="AakaarTextBuffer" parent="GtkTextBuffer"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbToplevelChooser">
+  <ui template-class="AakaarToplevelChooser">
     <property id="derivable-only" type-id="gboolean" disable-inline-object="0" required="0" disabled="0"/>
     <content><![CDATA[<interface>
-  <!-- interface-name CmbToplevelChooser -->
+  <!-- interface-name AakaarToplevelChooser -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbToplevelChooser" parent="GtkComboBox"/>
+  <template class="AakaarToplevelChooser" parent="GtkComboBox"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbTranslatablePopover">
+  <ui template-class="AakaarTranslatablePopover">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbTranslatablePopover -->
+  <!-- interface-name AakaarTranslatablePopover -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbTranslatablePopover" parent="GtkPopover"/>
+  <template class="AakaarTranslatablePopover" parent="GtkPopover"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbTranslatableWidget" filename="control/cmb_translatable_widget.ui"/>
-  <ui template-class="CmbTypeChooserPopover">
+  <ui template-class="AakaarTranslatableWidget" filename="control/aakaar_translatable_widget.ui"/>
+  <ui template-class="AakaarTypeChooserPopover">
     <property id="category" type-id="gchararray" disable-inline-object="0" required="0" disabled="0"/>
     <property id="derived-type-id" type-id="gchararray" disable-inline-object="0" required="0" disabled="0"/>
     <property id="parent-type-id" type-id="gchararray" disable-inline-object="0" required="0" disabled="0"/>
     <property id="show-categories" type-id="gboolean" disable-inline-object="0" required="0" disabled="0"/>
     <property id="uncategorized-only" type-id="gboolean" disable-inline-object="0" required="0" disabled="0"/>
     <content><![CDATA[<interface>
-  <!-- interface-name CmbTypeChooserPopover -->
+  <!-- interface-name AakaarTypeChooserPopover -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbTypeChooserPopover" parent="GtkPopover"/>
+  <template class="AakaarTypeChooserPopover" parent="GtkPopover"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbAccessibleEditor">
+  <ui template-class="AakaarAccessibleEditor">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbAccessibleEditor -->
+  <!-- interface-name AakaarAccessibleEditor -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbAccessibleEditor" parent="GtkGrid"/>
+  <template class="AakaarAccessibleEditor" parent="GtkGrid"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbUIRequiresEditor">
+  <ui template-class="AakaarUIRequiresEditor">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbUIRequiresEditor -->
+  <!-- interface-name AakaarUIRequiresEditor -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbUIRequiresEditor" parent="GtkGrid"/>
+  <template class="AakaarUIRequiresEditor" parent="GtkGrid"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbScrolledWindow">
+  <ui template-class="AakaarScrolledWindow">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbScrolledWindow -->
+  <!-- interface-name AakaarScrolledWindow -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbScrolledWindow" parent="GtkScrolledWindow"/>
+  <template class="AakaarScrolledWindow" parent="GtkScrolledWindow"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbObjectPropertyEditor">
+  <ui template-class="AakaarObjectPropertyEditor">
     <property id="lang" type-id="gchararray" disable-inline-object="0" required="0" disabled="0"/>
     <property id="layout" type-id="gboolean" disable-inline-object="0" required="0" disabled="0"/>
     <content><![CDATA[<interface>
-  <!-- interface-name CmbObjectPropertyEditor -->
+  <!-- interface-name AakaarObjectPropertyEditor -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbObjectPropertyEditor" parent="GtkBox"/>
+  <template class="AakaarObjectPropertyEditor" parent="GtkBox"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbListView">
+  <ui template-class="AakaarListView">
     <content><![CDATA[<interface>
-  <!-- interface-name CmbListView -->
+  <!-- interface-name AakaarListView -->
   <!-- interface-copyright Juan Pablo Ugarte -->
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbListView" parent="GtkListView"/>
+  <template class="AakaarListView" parent="GtkListView"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbTypeChooserWidget" filename="cmb_type_chooser_widget.ui"/>
-  <ui template-class="CmbSignalEditor" filename="cmb_signal_editor.ui"/>
-  <ui template-class="CmbObjectDataEditor" filename="cmb_object_data_editor.ui"/>
-  <ui template-class="CmbContextMenu" filename="cmb_context_menu.ui"/>
-  <ui template-class="CmbDBInspector" filename="cmb_db_inspector.ui"/>
-  <ui filename="app/cmb_shortcuts.ui"/>
-  <ui template-class="CmbFileButton" filename="control/cmb_file_button.ui">
+  <ui template-class="AakaarTypeChooserWidget" filename="aakaar_type_chooser_widget.ui"/>
+  <ui template-class="AakaarSignalEditor" filename="aakaar_signal_editor.ui"/>
+  <ui template-class="AakaarObjectDataEditor" filename="aakaar_object_data_editor.ui"/>
+  <ui template-class="AakaarContextMenu" filename="aakaar_context_menu.ui"/>
+  <ui template-class="AakaarDBInspector" filename="aakaar_db_inspector.ui"/>
+  <ui filename="app/aakaar_shortcuts.ui"/>
+  <ui template-class="AakaarFileButton" filename="control/aakaar_file_button.ui">
     <property id="dialog-title" type-id="gchararray" disable-inline-object="0" required="0" disabled="0"/>
     <property id="use-open" type-id="gboolean" disable-inline-object="0" required="0" disabled="0"/>
   </ui>
-  <ui template-class="CmbNotificationListView" filename="cmb_notification_list_view.ui"/>
-  <ui template-class="CmbVersionNotificationView" filename="cmb_version_notification_view.ui"/>
-  <ui template-class="CmbMessageNotificationView" filename="cmb_message_notification_view.ui"/>
-  <ui template-class="CmbPollNotificationView" filename="cmb_poll_notification_view.ui"/>
-  <ui template-class="CmbPollOptionCheck" filename="cmb_poll_option_check.ui"/>
-  <ui template-class="CmbNotificationListRow" filename="cmb_notification_list_row.ui"/>
-  <ui template-class="CmbPropertyChooser">
+  <ui template-class="AakaarNotificationListView" filename="aakaar_notification_list_view.ui"/>
+  <ui template-class="AakaarVersionNotificationView" filename="aakaar_version_notification_view.ui"/>
+  <ui template-class="AakaarMessageNotificationView" filename="aakaar_message_notification_view.ui"/>
+  <ui template-class="AakaarPollNotificationView" filename="aakaar_poll_notification_view.ui"/>
+  <ui template-class="AakaarPollOptionCheck" filename="aakaar_poll_option_check.ui"/>
+  <ui template-class="AakaarNotificationListRow" filename="aakaar_notification_list_row.ui"/>
+  <ui template-class="AakaarPropertyChooser">
     <content><![CDATA[<interface>
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbPropertyChooser" parent="GtkComboBox"/>
+  <template class="AakaarPropertyChooser" parent="GtkComboBox"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbFileStatusBar" filename="cmb_file_status_bar.ui">
+  <ui template-class="AakaarFileStatusBar" filename="aakaar_file_status_bar.ui">
     <property id="object" type-id="GObject" disable-inline-object="1" required="0" disabled="0"/>
   </ui>
-  <ui template-class="CmbProjectSettings" filename="cmb_project_settings.ui"/>
-  <ui template-class="CmbLibraryRow" filename="cmb_library_row.ui"/>
-  <ui template-class="CmbNewProjectDialog" filename="app/cmb_np_dialog.ui"/>
-  <ui template-class="CmbPropertyLabel" filename="cmb_property_label.ui"/>
-  <ui template-class="CmbPicture">
+  <ui template-class="AakaarProjectSettings" filename="aakaar_project_settings.ui"/>
+  <ui template-class="AakaarLibraryRow" filename="aakaar_library_row.ui"/>
+  <ui template-class="AakaarNewProjectDialog" filename="app/aakaar_np_dialog.ui"/>
+  <ui template-class="AakaarPropertyLabel" filename="aakaar_property_label.ui"/>
+  <ui template-class="AakaarPicture">
     <content><![CDATA[<interface>
   <requires lib="gtk" version="4.0"/>
-  <template class="CmbPicture" parent="GtkPicture"/>
+  <template class="AakaarPicture" parent="GtkPicture"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbGraphicsOffload">
+  <ui template-class="AakaarGraphicsOffload">
     <content><![CDATA[<interface>
   <requires lib="gtk" version="4.14"/>
-  <template class="CmbGraphicsOffload" parent="GtkGraphicsOffload"/>
+  <template class="AakaarGraphicsOffload" parent="GtkGraphicsOffload"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbPixbufEntry">
-    <requires>CmbFileEntry</requires>
+  <ui template-class="AakaarPixbufEntry">
+    <requires>AakaarFileEntry</requires>
     <content><![CDATA[<interface>
-  <!-- interface-name CmbPixbufEntry -->
+  <!-- interface-name AakaarPixbufEntry -->
   <!-- interface-copyright Juan Pablo Ugarte -->
-  <template class="CmbPixbufEntry" parent="CmbFileEntry"/>
+  <template class="AakaarPixbufEntry" parent="AakaarFileEntry"/>
 </interface>
 ]]></content>
   </ui>
-  <ui template-class="CmbFragmentEditor" filename="cmb_fragment_editor.ui">
-    <requires>CmbSourceView</requires>
+  <ui template-class="AakaarFragmentEditor" filename="aakaar_fragment_editor.ui">
+    <requires>AakaarSourceView</requires>
   </ui>
-  <ui template-class="CmbTextView" filename="control/cmb_text_view.ui">
-    <requires>CmbTextBuffer</requires>
+  <ui template-class="AakaarTextView" filename="control/aakaar_text_view.ui">
+    <requires>AakaarTextBuffer</requires>
   </ui>
-  <ui template-class="CmbTypeChooser" filename="cmb_type_chooser.ui">
-    <requires>CmbTypeChooserPopover</requires>
+  <ui template-class="AakaarTypeChooser" filename="aakaar_type_chooser.ui">
+    <requires>AakaarTypeChooserPopover</requires>
     <signal id="chooser-popdown"/>
     <signal id="chooser-popup"/>
     <signal id="type-selected"/>
   </ui>
-  <ui template-class="CmbUIPropertyEditor" filename="cmb_ui_property_editor.ui">
-    <requires>CmbTextBuffer</requires>
-    <requires>CmbFileButton</requires>
-    <requires>CmbEntry</requires>
-    <requires>CmbToplevelChooser</requires>
+  <ui template-class="AakaarUIPropertyEditor" filename="aakaar_ui_property_editor.ui">
+    <requires>AakaarTextBuffer</requires>
+    <requires>AakaarFileButton</requires>
+    <requires>AakaarEntry</requires>
+    <requires>AakaarToplevelChooser</requires>
   </ui>
-  <ui template-class="CmbGResourceEditor" filename="cmb_gresource_editor.ui">
-    <requires>CmbFileButton</requires>
-    <requires>CmbEntry</requires>
+  <ui template-class="AakaarGResourceEditor" filename="aakaar_gresource_editor.ui">
+    <requires>AakaarFileButton</requires>
+    <requires>AakaarEntry</requires>
   </ui>
-  <ui template-class="CmbBindingPopover" filename="cmb_binding_popover.ui">
-    <requires>CmbObjectChooser</requires>
-    <requires>CmbPropertyChooser</requires>
-    <requires>CmbFlagsEntry</requires>
+  <ui template-class="AakaarBindingPopover" filename="aakaar_binding_popover.ui">
+    <requires>AakaarObjectChooser</requires>
+    <requires>AakaarPropertyChooser</requires>
+    <requires>AakaarFlagsEntry</requires>
   </ui>
-  <ui template-class="CmbCSSEditor" filename="cmb_css_editor.ui">
-    <requires>CmbFileStatusBar</requires>
-    <requires>CmbFileButton</requires>
-    <requires>CmbSourceView</requires>
+  <ui template-class="AakaarCSSEditor" filename="aakaar_css_editor.ui">
+    <requires>AakaarFileStatusBar</requires>
+    <requires>AakaarFileButton</requires>
+    <requires>AakaarSourceView</requires>
   </ui>
-  <ui template-class="CmbHelpWindow" filename="app/cmb_help_window.ui">
-    <requires>CmbPicture</requires>
-    <requires>CmbSourceView</requires>
+  <ui template-class="AakaarHelpWindow" filename="app/aakaar_help_window.ui">
+    <requires>AakaarPicture</requires>
+    <requires>AakaarSourceView</requires>
     <css-provider>app/aakaar.css</css-provider>
   </ui>
-  <ui template-class="CmbView" filename="cmb_view.ui">
-    <requires>CmbGraphicsOffload</requires>
-    <requires>CmbSourceView</requires>
-    <requires>CmbDBInspector</requires>
+  <ui template-class="AakaarView" filename="aakaar_view.ui">
+    <requires>AakaarGraphicsOffload</requires>
+    <requires>AakaarSourceView</requires>
+    <requires>AakaarDBInspector</requires>
     <signal id="placeholder-activated"/>
     <signal id="placeholder-selected"/>
   </ui>
-  <ui template-class="CmbObjectEditor" filename="cmb_object_editor.ui">
-    <requires>CmbScrolledWindow</requires>
-    <requires>CmbObjectPropertyEditor</requires>
-    <requires>CmbSignalEditor</requires>
-    <requires>CmbAccessibleEditor</requires>
-    <requires>CmbFragmentEditor</requires>
+  <ui template-class="AakaarObjectEditor" filename="aakaar_object_editor.ui">
+    <requires>AakaarScrolledWindow</requires>
+    <requires>AakaarObjectPropertyEditor</requires>
+    <requires>AakaarSignalEditor</requires>
+    <requires>AakaarAccessibleEditor</requires>
+    <requires>AakaarFragmentEditor</requires>
   </ui>
-  <ui template-class="CmbUIEditor" filename="cmb_ui_editor.ui">
-    <requires>CmbUIPropertyEditor</requires>
-    <requires>CmbUIRequiresEditor</requires>
-    <requires>CmbFragmentEditor</requires>
+  <ui template-class="AakaarUIEditor" filename="aakaar_ui_editor.ui">
+    <requires>AakaarUIPropertyEditor</requires>
+    <requires>AakaarUIRequiresEditor</requires>
+    <requires>AakaarFragmentEditor</requires>
   </ui>
-  <ui template-class="CmbWindow" filename="app/cmb_window.ui">
-    <requires>CmbNotificationListView</requires>
-    <requires>CmbObjectEditor</requires>
-    <requires>CmbUIEditor</requires>
-    <requires>CmbCSSEditor</requires>
-    <requires>CmbGResourceEditor</requires>
-    <requires>CmbTypeChooser</requires>
-    <requires>CmbFileStatusBar</requires>
-    <requires>CmbView</requires>
-    <requires>CmbSourceView</requires>
-    <requires>CmbScrolledWindow</requires>
-    <requires>CmbListView</requires>
+  <ui template-class="AakaarWindow" filename="app/aakaar_window.ui">
+    <requires>AakaarNotificationListView</requires>
+    <requires>AakaarObjectEditor</requires>
+    <requires>AakaarUIEditor</requires>
+    <requires>AakaarCSSEditor</requires>
+    <requires>AakaarGResourceEditor</requires>
+    <requires>AakaarTypeChooser</requires>
+    <requires>AakaarFileStatusBar</requires>
+    <requires>AakaarView</requires>
+    <requires>AakaarSourceView</requires>
+    <requires>AakaarScrolledWindow</requires>
+    <requires>AakaarListView</requires>
     <css-provider>app/aakaar.css</css-provider>
   </ui>
 </aakaar-project>
