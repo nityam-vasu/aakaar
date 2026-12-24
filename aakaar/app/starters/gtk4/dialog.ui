@@ -17,6 +17,7 @@
         <child>
           <object class="GtkLabel" id="question">
             <property name="label" translatable="yes">What is it called?</property>
+            <property name="mnemonic-widget">name</property>
             <property name="xalign">0.0</property>
           </object>
         </child>

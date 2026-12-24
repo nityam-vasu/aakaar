@@ -23,6 +23,7 @@
 from gi.repository import GLib, GObject, Gtk, Pango
 
 from .cmb_links import get_linked_signals
+from .cmb_form import name_controls
 from .cmb_object import CmbObject
 from .cmb_plain_events import get_event_title, get_events, get_handler_name, get_signal_name
 from . import utils
@@ -57,6 +58,7 @@ class CmbActionRow(Gtk.Box):
         self.append(top)
 
         self.entry = Gtk.Entry(hexpand=True, tooltip_text=_("Name of the function in your code"))
+        name_controls(self.entry, _("Name of the function in your code"))
         self.entry.connect("notify::text", self.__on_text_notify)
         # Leaving a name which can not be used brings back the last good one
         focus = Gtk.EventControllerFocus()

@@ -284,6 +284,11 @@ class CmbWindow(Adw.ApplicationWindow):
 
         self.version_label.props.label = f"version {config.VERSION}"
 
+        # Their tooltips say what will be undone, and nothing when there is nothing to undo
+        for button, name in [(self.undo_button, _("Undo")), (self.redo_button, _("Redo"))]:
+            button.update_property([Gtk.AccessibleProperty.LABEL], [name])
+        self.menu_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Main menu")])
+
         self.tutor = None
         self.tutor_waiting_for_user_action = False
 
@@ -320,8 +325,8 @@ class CmbWindow(Adw.ApplicationWindow):
             GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL,
         )
 
-        # New layout, until it can replace this one
-        if os.environ.get("CMB_UI_SHELL") == "workbench":
+        # The previous layout is still there for who needs it
+        if os.environ.get("CMB_UI_SHELL") != "classic":
             self.workbench = CmbWorkbench()
             self.workbench.adopt(self)
             builder.get_object("workbench_shortcuts").set_visible(True)
@@ -1268,38 +1273,6 @@ class CmbWindow(Adw.ApplicationWindow):
             for obj in selection:
                 if isinstance(obj, CmbObject):
                     obj.clear_properties()
-
-    def __present_import_error(self, filename, msg, detail):
-        details = "\n".join(detail)
-        logger.warning(f"Error parsing {filename}\n{details}")
-
-        filename = os.path.basename(filename)
-        name, ext = os.path.splitext(filename)
-        unsupported_features_list = None
-        text = None
-
-        if len(msg) > 1:
-            # Translators: This is used to create a unordered list of unsupported features to show the user
-            list = [_("    • {message}").format(message=message) for message in msg]
-
-            # Translators: This will be the heading of a list of unsupported features
-            first_msg = _("Some things in the file are not supported:")
-
-            # Translators: this is the last message after the list of unsupported features
-            last_msg = _("Your file will be saved as '{name}.cmb.ui' to avoid data loss.").format(name=name)
-
-            unsupported_features_list = [first_msg] + list + [last_msg]
-        else:
-            unsupported_feature = msg[0]
-            text = _(
-                "Aakaar found {unsupported_feature}\nYour file will be saved as '{name}.cmb.ui' to avoid data loss."
-            ).format(unsupported_feature=unsupported_feature, name=name)
-
-        self.present_message_to_user(
-            _("Error importing {filename}").format(filename=filename),
-            secondary_text=text,
-            details=unsupported_features_list,
-        )
 
     def import_file(self, path, autoselect=True, present_errors=True):
         content_type = utils.content_type_guess(path)

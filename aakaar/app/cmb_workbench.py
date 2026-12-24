@@ -30,13 +30,13 @@ from aakaar.cmb_advanced_editor import CmbCodeSnippet, CmbStyleTags, CmbTemplate
 from aakaar.cmb_base_file_monitor import FileStatus
 from aakaar.cmb_bundle_editor import CmbBundleEditor
 from aakaar.cmb_design_editor import CmbDesignEditor
-from aakaar.cmb_form import create_field, create_hint, create_section, create_switch_row
+from aakaar.cmb_form import create_field, create_hint, create_section, create_switch_row, name_controls
 from aakaar.cmb_linked_values import CmbLinkedValuesEditor
 from aakaar.cmb_links import get_triggers
 from aakaar.cmb_links_editor import CmbLinksEditor
 from aakaar.cmb_placement import add_element
 from aakaar.cmb_plain_names import (
-    get_elements, get_file_name, get_object_name, get_object_text, get_type_name, has_plain_name
+    get_element_names, get_elements, get_file_name, get_object_name, get_type_name, has_plain_name
 )
 from aakaar.control import CmbEntry
 from .cmb_code_editor import CmbCodeEditor  # noqa: F401 used in the template
@@ -71,7 +71,7 @@ def name_icon_buttons(widget):
 class CmbWorkbench(Gtk.Box):
     """
     Side panel, canvas and inspector around the widgets of CmbWindow, which keeps doing
-    all the work. Used when CMB_UI_SHELL is "workbench".
+    all the work. Not used when CMB_UI_SHELL is "classic".
     """
 
     __gtype_name__ = "CmbWorkbench"
@@ -291,6 +291,7 @@ class CmbWorkbench(Gtk.Box):
         box = self.__get_page_box(scrolled)
 
         self.name_entry = CmbEntry(hexpand=True)
+        name_controls(self.name_entry, _("Name in code"))
         self.__name_binding = None
         name = Gtk.Box(spacing=6, margin_start=6, margin_end=6, margin_bottom=6)
         name.append(Gtk.Label(label=_("Name in code")))
@@ -885,13 +886,12 @@ class CmbWorkbench(Gtk.Box):
         for item in self.__get_files():
             add(get_file_name(item), "", lambda item=item: self.__project.set_selection([item]), hidden=True)
 
-        rows = self.__project.db.execute("SELECT ui_id, object_id FROM object ORDER BY ui_id, object_id;").fetchall()
-        for ui_id, object_id in rows:
-            obj = self.__project.get_object_by_id(ui_id, object_id)
-            if obj is None or not has_plain_name(obj):
-                continue
-            title = f"{get_object_name(obj)} {get_object_text(obj)}".strip()
-            add(title, f"{obj.name or ''} {obj.type_id}", lambda obj=obj: self.__project.set_selection([obj]), hidden=True)
+        def select(ui_id, object_id):
+            if obj := self.__project.get_object_by_id(ui_id, object_id):
+                self.__project.set_selection([obj])
+
+        for ui_id, object_id, title, words in get_element_names(self.__project):
+            add(title, words, lambda ui_id=ui_id, object_id=object_id: select(ui_id, object_id), hidden=True)
 
         return commands
 
@@ -931,6 +931,18 @@ class CmbWorkbench(Gtk.Box):
             widget.set_visible(not preview)
 
         self.exit_preview_button.set_visible(preview)
+        self.__fade_in(self.canvas)
+
+    def __fade_in(self, widget):
+        """Soften a sudden change. It is skipped when animations are turned off in the system"""
+        self.__animation = Adw.TimedAnimation(
+            widget=widget,
+            value_from=0.3,
+            value_to=1,
+            duration=200,
+            target=Adw.PropertyAnimationTarget.new(widget, "opacity"),
+        )
+        self.__animation.play()
 
     @Gtk.Template.Callback("on_exit_preview_button_clicked")
     def __on_exit_preview_button_clicked(self, button):

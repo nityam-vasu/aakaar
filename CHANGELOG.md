@@ -11,8 +11,10 @@ First Aakaar version.
 - libAdapta support: design apps that follow the desktop theme outside GNOME
 - Importing a file turns on the libraries it needs, such as libadwaita
 - Saving a project with a new, empty stylesheet no longer fails
-- Preview of a simpler window layout, start with `CMB_UI_SHELL=workbench` to try it:
-  elements with plain names which are added with one click, and the most used properties first
+- A simpler window layout. The previous one is still there, start with `CMB_UI_SHELL=classic` to use it.
+  Elements with plain names which are added with one click, and the most used properties first
+- Search with Ctrl+K opens at once in projects with thousands of elements
+- Fields, menus and buttons have names for screen readers, also in the templates
 - Start page in the new layout with templates (app window, settings, list and detail, dialog) for GTK 4 and GTK 3,
   a Notes demo to look around in and the recent projects
 - The new project window warns before a screen file would be replaced

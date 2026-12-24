@@ -150,6 +150,7 @@
                 <property name="focusable">1</property>
                 <property name="has-frame">False</property>
                 <property name="menu-model">main_menu</property>
+                <property name="tooltip-text" translatable="yes">Main menu</property>
                 <property name="receives-default">1</property>
                 <child>
                   <object class="GtkImage">

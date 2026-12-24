@@ -4,6 +4,16 @@
 and a data model-first philosophy. This architectural approach translates to comprehensive
 feature coverage with minimal developer intervention for basic support.
 
+![Designing a notes application](data/screenshots/main.png)
+
+- **Start** from a template, a `.ui` file or the Notes demo. "New to GTK?" in the menu explains the basics.
+- **Add elements** by name with one click, and edit the most used properties first. Everything GTK has is one step further.
+- **Link** a button to a window or page it opens, and try it in the preview.
+- **Edit the code** next to the design, both always say the same.
+- **Agents** can build screens through the [MCP server](docs/mcp-server.md).
+
+Start it with `CMB_UI_SHELL=classic` to use the previous window layout.
+
 
 ## Data Model
 ![Data Model Diagram](aakaar/app/images/datamodel.svg)
@@ -47,9 +57,10 @@ git clone https://github.com/nityam-vasu/aakaar.git
 
 ---
 
-## Flathub
+## Install
 
-Aakaar is not published on Flathub yet, build the Flatpak as described below.
+Aakaar is distributed from its own Flatpak remote, not from Flathub. Until the first release is
+published there, build the Flatpak as described below.
 
 ---
 
@@ -167,7 +178,7 @@ Instructions to run in **MacOS** are [here](README.mac.md)
 
 ## Running from Sources
 
-To run it without installing, use the `run-dev.sh` script.
+To run it without installing, use the `run-dev.py` script.
 It will automatically compile Aakaar under the `.local` directory and set up all environment 
 variables needed to run the app from the source directory.
 (Follow manual installation to ensure you have everything needed)

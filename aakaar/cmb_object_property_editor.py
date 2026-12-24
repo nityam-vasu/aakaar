@@ -26,6 +26,7 @@
 
 from gi.repository import GObject, Gtk
 
+from .cmb_form import name_controls
 from .cmb_object import CmbObject
 from .cmb_object_data_editor import CmbObjectDataEditor
 from .control import CmbEntry, CmbChildTypeComboBox, CmbSourceView, cmb_create_editor
@@ -239,6 +240,7 @@ It has to be exposed by your application with GtkBuilder expose_object method."
                 if editor is None:
                     continue
 
+                name_controls(editor, property_id)
                 self.bind_property(prop, "value", editor, "cmb-value")
 
                 if self.layout:

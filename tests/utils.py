@@ -23,6 +23,7 @@
 #   Juan Pablo Ugarte <juanpablougarte@gmail.com>
 #
 
+import os
 import io
 import cairo
 import struct
@@ -164,7 +165,10 @@ def find_by_buildable_id(widget, name):
     return retval
 
 
-def cmb_create_app():
+def cmb_create_app(layout="classic"):
+    # Until cmb_destroy_app(), the application may open more windows
+    os.environ["CMB_UI_SHELL"] = layout
+
     from aakaar.app import CmbApplication
 
     settings = Gtk.Settings.get_default()
@@ -190,6 +194,7 @@ def cmb_create_app():
 
 
 def cmb_destroy_app(app, window):
+    os.environ.pop("CMB_UI_SHELL", None)
     window.activate_action("close", None)
     process_all_pending_gtk_events()
     window.destroy()

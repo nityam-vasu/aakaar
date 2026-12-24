@@ -26,6 +26,7 @@
 
 from gi.repository import GObject, Gtk
 
+from .cmb_form import name_controls
 from .cmb_object import CmbObject
 from .control import cmb_create_editor, CmbEnumComboBox
 from .cmb_property_label import CmbPropertyLabel
@@ -144,6 +145,7 @@ class CmbAccessibleEditor(Gtk.Box):
                 if editor is None:
                     return None, None
 
+                name_controls(editor, property_id)
                 self.bind_property(
                     prop,
                     "value",

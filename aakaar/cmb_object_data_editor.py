@@ -26,6 +26,7 @@
 
 from gi.repository import GObject, Gtk
 
+from .cmb_form import name_controls
 from .cmb_type_info import CmbTypeDataInfo
 from .cmb_object_data import CmbObjectData
 from .control import cmb_create_editor
@@ -252,6 +253,7 @@ class CmbObjectDataEditor(Gtk.Box):
         # Value
         if info.type_id:
             editor = cmb_create_editor(project, info.type_id, data=self.data, parent=self.object)
+            name_controls(editor, info.key)
             self.__value_editor = editor
 
             if self.data:
@@ -272,6 +274,7 @@ class CmbObjectDataEditor(Gtk.Box):
             arg_info = info.args[arg]
 
             editor = cmb_create_editor(project, arg_info.type_id, parent=self.object)
+            name_controls(editor, arg_info.key)
             self.__arg_editors[arg_info.key] = editor
 
             # Initialize value

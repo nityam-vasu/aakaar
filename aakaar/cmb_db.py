@@ -526,7 +526,8 @@ class CmbDB(GObject.GObject):
 
                 content_type = utils.content_type_guess(catalog_path)
 
-                if content_type != "application/xml":
+                # Which one it is depends on the mime database of the system
+                if content_type not in ["application/xml", "text/xml"]:
                     continue
 
                 tree = etree.parse(catalog_path)

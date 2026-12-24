@@ -1,3 +1,5 @@
+#!/usr/bin/pytest
+#
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 # Start page, templates, file settings and imports of the workbench
@@ -42,11 +44,7 @@ bench = None
 def setup_module(module):
     global app, window, bench
 
-    os.environ["CMB_UI_SHELL"] = "workbench"
-    try:
-        app, window = utils.cmb_create_app()
-    finally:
-        del os.environ["CMB_UI_SHELL"]
+    app, window = utils.cmb_create_app("workbench")
     bench = window.workbench
 
 

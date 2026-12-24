@@ -26,7 +26,7 @@ import pytest
 from aakaar import CmbProject
 from aakaar.cmb_placement import add_element
 from aakaar.cmb_plain_events import _get_all_events, get_event_title, get_events, get_handler_name
-from aakaar.cmb_plain_names import get_elements, get_object_name, get_object_text, get_type_name
+from aakaar.cmb_plain_names import get_element_names, get_elements, get_object_name, get_object_text, get_type_name
 
 
 @pytest.fixture(params=["gtk-4.0", "gtk+-3.0"])
@@ -77,6 +77,23 @@ def test_box_names(project):
     label = add(project, "GtkLabel")
     label.properties_dict["label"].value = "Hi"
     assert get_object_text(label) == "“Hi”"
+
+
+def test_names_of_everything(project):
+    """The quick way for the search says the same as asking each element"""
+    for element in get_elements():
+        if element.get_type_id(project):
+            add_element(project, project.type_info[element.get_type_id(project)], element.properties, element.name)
+    add(project, "GtkLabel").properties_dict["label"].value = "Two\nlines"
+    add(project, "GtkBox").properties_dict["orientation"].value = "vertical"
+    add(project, "GtkEntry").properties_dict["placeholder-text"].value = "Type"
+
+    names = get_element_names(project)
+    assert len(names) > 25
+    for ui_id, object_id, title, words in names:
+        obj = project.get_object_by_id(ui_id, object_id)
+        assert title == f"{get_object_name(obj)} {get_object_text(obj)}".strip()
+        assert obj.type_id in words
 
 
 def test_next_to_the_selection(project):

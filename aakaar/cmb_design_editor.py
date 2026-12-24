@@ -22,6 +22,7 @@
 
 from gi.repository import GObject, Gtk
 
+from .cmb_form import name_controls
 from .cmb_object import CmbObject
 from .cmb_placement import history_group
 from .cmb_property_label import CmbPropertyLabel
@@ -259,7 +260,9 @@ class CmbDesignEditor(Gtk.Box):
                 label = Gtk.Label(label=_("Look"), xalign=0, margin_start=20)
                 size_group.add_widget(label)
                 grid.attach(label, 0, i, 1, 1)
-                grid.attach(self.__create_look_editor(looks), 1, i, 1, 1)
+                look = self.__create_look_editor(looks)
+                name_controls(look, _("Look"))
+                grid.attach(look, 1, i, 1, 1)
                 i += 1
 
             for property_id, name in properties:
@@ -289,6 +292,7 @@ class CmbDesignEditor(Gtk.Box):
                         GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL,
                     )
                 )
+                name_controls(editor, name)
                 label = CmbPropertyLabel(prop=prop, title=name)
                 size_group.add_widget(label)
                 grid.attach(label, 0, i, 1, 1)

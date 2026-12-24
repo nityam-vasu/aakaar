@@ -28,6 +28,9 @@
         <child>
           <object class="GtkSearchEntry" id="search">
             <property name="placeholder-text" translatable="yes">Search notes</property>
+            <accessibility>
+              <property name="label" translatable="yes">Search</property>
+            </accessibility>
           </object>
         </child>
         <child>
@@ -177,6 +180,7 @@
             <child>
               <object class="GtkLabel" id="count_label">
                 <property name="label" translatable="yes">Show how many</property>
+                <property name="mnemonic-widget">show_count</property>
               </object>
             </child>
             <child>
@@ -215,6 +219,9 @@
         <child>
           <object class="GtkEntry" id="note_title">
             <property name="placeholder-text" translatable="yes">Title</property>
+            <accessibility>
+              <property name="label" translatable="yes">Title</property>
+            </accessibility>
           </object>
         </child>
         <child>
@@ -224,6 +231,9 @@
             <child>
               <object class="GtkTextView" id="note_text">
                 <property name="wrap-mode">word</property>
+                <accessibility>
+                  <property name="label" translatable="yes">Text of the note</property>
+                </accessibility>
               </object>
             </child>
           </object>

@@ -26,12 +26,16 @@
   </description>
   <screenshots>
     <screenshot type="default">
-      <caption>Editing a window with the live preview</caption>
+      <caption>Designing a window with the live preview</caption>
       <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/main.png</image>
     </screenshot>
     <screenshot>
-      <caption>Working with styles and resources</caption>
-      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/resources.png</image>
+      <caption>Starting from a template</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/start.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Links between elements, such as a button that opens a window</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/links.png</image>
     </screenshot>
   </screenshots>
   <releases>

@@ -36,11 +36,7 @@ bench = None
 def setup_module(module):
     global app, window, bench
 
-    os.environ["CMB_UI_SHELL"] = "workbench"
-    try:
-        app, window = utils.cmb_create_app()
-    finally:
-        del os.environ["CMB_UI_SHELL"]
+    app, window = utils.cmb_create_app("workbench")
     bench = window.workbench
 
 
@@ -97,9 +93,15 @@ def press(name):
     return False
 
 
-def test_classic_layout_is_the_default():
+def test_classic_layout(monkeypatch):
     from aakaar.app.cmb_window import CmbWindow
 
+    monkeypatch.delenv("CMB_UI_SHELL")
+    other = CmbWindow(application=app)
+    assert other.workbench
+    other.destroy()
+
+    monkeypatch.setenv("CMB_UI_SHELL", "classic")
     other = CmbWindow(application=app)
     assert other.workbench is None
     assert other.type_chooser.get_visible()
@@ -532,6 +534,22 @@ def search(text):
     palette.entry.props.text = text
     palette.entry.emit("search-changed")
     return palette, [row.command.title for row in palette.get_results()]
+
+
+def test_search_in_a_big_project(project):
+    """Not every element gets a row, but all of them can be found"""
+    code = "".join(f'<object class="GtkLabel" id="big{i}"/>' for i in range(300))
+    ui = project.add_ui("big.ui")
+    project.set_ui_code(ui, f"<interface>{code}</interface>")
+
+    palette, titles = search("big")
+    assert len(titles) == 60
+    palette.force_close()
+
+    palette, titles = search("big299")
+    assert len(titles) == 1
+    palette.entry.emit("activate")
+    assert project.get_selection()[0].name == "big299"
 
 
 def test_palette(project):

@@ -38,6 +38,7 @@
                       <object class="GtkLabel" id="notifications_label">
                         <property name="hexpand">True</property>
                         <property name="label" translatable="yes">Show notifications</property>
+                        <property name="mnemonic-widget">notifications</property>
                         <property name="xalign">0.0</property>
                       </object>
                     </child>
@@ -60,6 +61,7 @@
                       <object class="GtkLabel" id="start_automatically_label">
                         <property name="hexpand">True</property>
                         <property name="label" translatable="yes">Start automatically</property>
+                        <property name="mnemonic-widget">start_automatically</property>
                         <property name="xalign">0.0</property>
                       </object>
                     </child>
@@ -82,6 +84,7 @@
                       <object class="GtkLabel" id="user_name_label">
                         <property name="hexpand">True</property>
                         <property name="label" translatable="yes">Your name</property>
+                        <property name="mnemonic-widget">user_name</property>
                         <property name="xalign">0.0</property>
                       </object>
                     </child>

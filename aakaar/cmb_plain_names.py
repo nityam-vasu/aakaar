@@ -29,6 +29,10 @@ from .cmb_ui import CmbUI
 from .constants import CUSTOM_TYPE, EXTERNAL_TYPE
 from aakaar import _
 
+# What can be read in an element
+TEXT_PROPERTIES = ["label", "title", "placeholder-text"]
+TEXT_TYPES = ["gchararray", "CmbText"]
+
 
 class CmbElement:
     """Something which can be added to a screen"""
@@ -193,6 +197,45 @@ def get_type_name(type_id):
     return re.sub("(?<=[a-z])(?=[A-Z])", " ", name) or type_id
 
 
+def get_element_names(project):
+    """
+    What get_object_name() and get_object_text() return for every element, as (ui_id, object_id, title, words).
+    Asks for everything at once, the properties of each object take long to load in big projects
+    """
+    values = {}
+    for ui_id, object_id, owner_id, property_id, value in project.db.execute(
+        """
+        SELECT ui_id, object_id, owner_id, property_id, value FROM object_property
+        WHERE property_id IN ('label', 'title', 'placeholder-text', 'orientation') AND value IS NOT NULL;
+        """
+    ):
+        values.setdefault((ui_id, object_id), {})[property_id] = (owner_id, value)
+
+    retval = []
+    for ui_id, object_id, type_id, name in project.db.execute(
+        "SELECT ui_id, object_id, type_id, name FROM object ORDER BY ui_id, object_id;"
+    ):
+        info = project.type_info.get(type_id, None)
+        if info is None or not _has_plain_name(info, type_id):
+            continue
+
+        props = values.get((ui_id, object_id), {})
+        if type_id == "GtkBox":
+            title = _("Column") if props.get("orientation", (None, None))[1] == "vertical" else _("Row")
+        else:
+            title = get_type_name(type_id)
+
+        text = name or ""
+        for property_id in TEXT_PROPERTIES:
+            owner_id, value = props.get(property_id, (None, None))
+            if value and project.type_info[owner_id].properties[property_id].type_id in TEXT_TYPES:
+                text = f"“{value.splitlines()[0]}”"
+                break
+
+        retval.append((ui_id, object_id, f"{title} {text}".strip(), f"{name or ''} {type_id}"))
+    return retval
+
+
 def get_object_name(obj):
     if obj.type_id == "GtkBox":
         prop = obj.properties_dict.get("orientation", None)
@@ -203,9 +246,9 @@ def get_object_name(obj):
 
 def get_object_text(obj):
     """What can be read in the element, or its name in code"""
-    for property_id in ["label", "title", "placeholder-text"]:
+    for property_id in TEXT_PROPERTIES:
         prop = obj.properties_dict.get(property_id, None)
-        if prop and prop.info.type_id in ["gchararray", "CmbText"] and prop.value:
+        if prop and prop.info.type_id in TEXT_TYPES and prop.value:
             return f"“{prop.value.splitlines()[0]}”"
 
     return obj.name or ""
@@ -213,8 +256,12 @@ def get_object_text(obj):
 
 def has_plain_name(obj):
     """Menus, expressions and objects from somewhere else explain themselves better"""
-    special = obj.info.is_menu_builtin or obj.type_id in [CUSTOM_TYPE, EXTERNAL_TYPE]
-    return not special and not obj.info.is_a("GtkExpression")
+    return _has_plain_name(obj.info, obj.type_id)
+
+
+def _has_plain_name(info, type_id):
+    special = info.is_menu_builtin or type_id in [CUSTOM_TYPE, EXTERNAL_TYPE]
+    return not special and not info.is_a("GtkExpression")
 
 
 def get_file_name(item):

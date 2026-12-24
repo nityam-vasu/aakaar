@@ -22,6 +22,9 @@
             <child>
               <object class="GtkSearchEntry" id="search">
                 <property name="placeholder-text" translatable="yes">Search</property>
+                <accessibility>
+                  <property name="label" translatable="yes">Search</property>
+                </accessibility>
               </object>
             </child>
             <child>

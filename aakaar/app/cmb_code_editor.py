@@ -62,6 +62,7 @@ class CmbCodeEditor(Gtk.Box):
         self.bind_property("changed", self.bar, "visible", GObject.BindingFlags.SYNC_CREATE)
         self.__error_tag = self.view.buffer.create_tag("code-error", underline="error")
         self.view.connect("notify::text", self.__on_text_notify)
+        self.view.update_property([Gtk.AccessibleProperty.LABEL], [_("Code")])
 
         keys = Gtk.ShortcutController(scope=Gtk.ShortcutScope.LOCAL)
         keys.add_shortcut(

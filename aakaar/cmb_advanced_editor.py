@@ -25,6 +25,7 @@ import re
 from gi.repository import Adw, GObject, Gtk
 
 from .cmb_design_editor import add_style_class, get_style_classes, remove_style_class
+from .cmb_form import name_controls
 from .cmb_object import CmbObject
 from .cmb_placement import history_group
 from .control import CmbSourceView
@@ -85,6 +86,7 @@ class CmbStyleTags(CmbAdvancedBox):
             placeholder_text=_("Add a tag"),
             tooltip_text=_("Style class to use in a styles file, or one of GTK such as pill"),
         )
+        name_controls(self.entry, _("Add a tag"))
         self.entry.connect("activate", self.__on_entry_activate)
         self.entry.connect("changed", lambda entry: entry.remove_css_class("error"))
         self.append(self.entry)

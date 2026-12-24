@@ -23,6 +23,27 @@
 from gi.repository import Gtk
 
 
+def name_controls(widget, name):
+    """
+    Tell screen readers what widget is for. The label next to it is not enough, and
+    the keyboard goes to the controls inside of the ones made of more parts
+    """
+    controls = (Gtk.Entry, Gtk.SearchEntry, Gtk.SpinButton, Gtk.Switch, Gtk.DropDown, Gtk.ComboBox, Gtk.TextView)
+    if isinstance(widget, controls):
+        widget.update_property([Gtk.AccessibleProperty.LABEL], [name])
+        if not isinstance(widget, Gtk.ComboBox):
+            return
+    elif isinstance(widget, Gtk.ToggleButton) and widget.get_ancestor(Gtk.ComboBox):
+        # What has the focus in it
+        widget.update_property([Gtk.AccessibleProperty.LABEL], [name])
+        return
+
+    child = widget.get_first_child()
+    while child:
+        name_controls(child, name)
+        child = child.get_next_sibling()
+
+
 def create_hint(text):
     return Gtk.Label(label=text, xalign=0, wrap=True, css_classes=["caption", "dim-label"])
 
@@ -31,6 +52,7 @@ def create_field(title, widget, hint=None):
     """The name above the control, and what it is for below"""
     label = Gtk.Label(label=title, xalign=0, mnemonic_widget=widget)
     widget.update_property([Gtk.AccessibleProperty.LABEL], [title])
+    name_controls(widget, title)
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
     box.append(label)
