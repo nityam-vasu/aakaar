@@ -64,7 +64,8 @@ class AakaarCodeEditor(Gtk.Box):
         self.view.connect("notify::text", self.__on_text_notify)
         self.view.update_property([Gtk.AccessibleProperty.LABEL], [_("Code")])
 
-        keys = Gtk.ShortcutController(scope=Gtk.ShortcutScope.LOCAL)
+        # The text takes Enter first, also with Ctrl
+        keys = Gtk.ShortcutController(scope=Gtk.ShortcutScope.LOCAL, propagation_phase=Gtk.PropagationPhase.CAPTURE)
         keys.add_shortcut(
             Gtk.Shortcut(
                 trigger=Gtk.ShortcutTrigger.parse_string("<Primary>Return"),

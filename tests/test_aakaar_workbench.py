@@ -80,14 +80,14 @@ def get_button(project):
     return project.get_object_by_name(get_ui(project).ui_id, "button")
 
 
-def press(name):
+def press(name, phases=("capture", "bubble")):
     """Send a key to the handlers of the window"""
     from gi.repository import Gdk, Gtk
 
     controllers = window.observe_controllers()
     for i in range(controllers.get_n_items()):
         controller = controllers.get_item(i)
-        if isinstance(controller, Gtk.EventControllerKey):
+        if isinstance(controller, Gtk.EventControllerKey) and controller.get_propagation_phase().value_nick in phases:
             if controller.emit("key-pressed", Gdk.keyval_from_name(name), 0, Gdk.ModifierType(0)):
                 return True
     return False
@@ -182,6 +182,38 @@ def test_preview(project):
     assert press("Escape")
     assert not bench.preview and not window.view.preview
     assert window.headerbar.get_visible() and bench.inspector.get_visible()
+
+
+def test_keys_on_canvas(project):
+    """The canvas takes every key which gets to it, so the window has to be first"""
+    from gi.repository import Gtk
+
+    def get_shortcut_phases(widget):
+        controllers = widget.observe_controllers()
+        controllers = [controllers.get_item(i) for i in range(controllers.get_n_items())]
+        return {
+            shortcut.get_trigger().to_string(): controller.get_propagation_phase()
+            for controller in controllers if isinstance(controller, Gtk.ShortcutController)
+            for shortcut in controller if shortcut.get_trigger()
+        }
+
+    window.view.compositor.grab_focus()
+    assert window.get_focus() is window.view.compositor
+    assert press("l", ["capture"]) and bench.mode == "links"
+    assert press("l", ["bubble"]) and bench.mode == "design"
+    window.view.compositor.grab_focus()
+    assert press("p", ["capture"]) and bench.preview
+    # Here they are for what is tried
+    assert not press("l", ["capture"]) and bench.mode == "design"
+    assert press("Escape", ["capture"]) and not bench.preview
+
+    # Not before a text field, somebody may be writing a word with them
+    bench.elements.searchentry.grab_focus()
+    assert not press("l", ["capture"]) and bench.mode == "design"
+
+    assert get_shortcut_phases(window)["<Control>k"] == Gtk.PropagationPhase.CAPTURE
+    # Otherwise the text gets another line
+    assert get_shortcut_phases(bench.code_editor)["<Control>Return"] == Gtk.PropagationPhase.CAPTURE
 
 
 def test_keys(project):

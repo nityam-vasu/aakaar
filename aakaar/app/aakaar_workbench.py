@@ -187,7 +187,8 @@ class AakaarWorkbench(Gtk.Box):
         escape.connect("key-pressed", self.__on_capture_key_pressed)
         window.add_controller(escape)
 
-        search = Gtk.ShortcutController(scope=Gtk.ShortcutScope.MANAGED)
+        # The same goes for the canvas
+        search = Gtk.ShortcutController(scope=Gtk.ShortcutScope.MANAGED, propagation_phase=Gtk.PropagationPhase.CAPTURE)
         search.add_shortcut(
             Gtk.Shortcut(
                 trigger=Gtk.ShortcutTrigger.parse_string("<Primary>k"),
@@ -975,7 +976,9 @@ class AakaarWorkbench(Gtk.Box):
             return self.move_focus(not state & Gdk.ModifierType.SHIFT_MASK)
 
         if keyval != Gdk.KEY_Escape:
-            return False
+            # The canvas takes these too. Nothing typed there is part of the design, only the preview needs it
+            on_canvas = self.window.get_focus() is self.window.view.compositor
+            return on_canvas and self.__on_key_pressed(controller, keyval, keycode, state)
 
         if self.preview:
             self.preview = False
