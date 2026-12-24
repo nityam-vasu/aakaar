@@ -145,7 +145,7 @@ def test_libadwaita():
 def test_first_screen(tmp_path):
     """What somebody new does: add, change, save and open it again"""
     for target_tk in ["gtk-4.0", "gtk+-3.0"]:
-        path = str(tmp_path / f"{target_tk}.cmb")
+        path = str(tmp_path / f"{target_tk}.aakaar")
         project = CmbProject(target_tk=target_tk, filename=path)
         ui = project.add_ui(str(tmp_path / f"{target_tk}.ui"))
 

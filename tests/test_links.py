@@ -43,7 +43,7 @@ from aakaar.cmb_links import (
 
 @pytest.fixture(params=["gtk-4.0", "gtk+-3.0"])
 def project(request, tmp_path):
-    project = CmbProject(target_tk=request.param, filename=str(tmp_path / "test.cmb"))
+    project = CmbProject(target_tk=request.param, filename=str(tmp_path / "test.aakaar"))
     ui = project.add_ui(str(tmp_path / "main.ui"))
     win = project.add_object(ui.ui_id, "GtkWindow", "win")
     box = project.add_object(ui.ui_id, "GtkBox", "box", win.object_id)
@@ -127,7 +127,7 @@ def test_change_and_remove(project):
 
 
 def test_change_trigger(tmp_path):
-    project = CmbProject(target_tk="gtk-4.0", filename=str(tmp_path / "test.cmb"))
+    project = CmbProject(target_tk="gtk-4.0", filename=str(tmp_path / "test.aakaar"))
     ui = project.add_ui(str(tmp_path / "main.ui"))
     win = project.add_object(ui.ui_id, "GtkWindow", "win")
     box = project.add_object(ui.ui_id, "GtkBox", "box", win.object_id)
@@ -144,7 +144,7 @@ def test_change_trigger(tmp_path):
 def test_save_and_load(project, tmp_path):
     path = project.filename
     project.save()
-    assert "<link" not in (tmp_path / "test.cmb").read_text()
+    assert "<link" not in (tmp_path / "test.aakaar").read_text()
 
     add_link(get(project, "button"), get(project, "label"))
     add_link(get(project, "switch"), get(project, "other"))

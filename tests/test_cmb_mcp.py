@@ -424,6 +424,12 @@ def test_project_written_by_cambalache(session):
     other.call("project_open", {"path": "app/old.cmb"})
     assert names(other) == ["window", "box", "title", "save"]
 
-    # Saving converts it
+    # Cambalache has to be able to open it again
     other.call("project_save", {})
-    assert "<aakaar-project" in read(session, "old.cmb")
+    assert "<cambalache-project" in read(session, "old.cmb")
+    assert "aakaar-project" not in read(session, "old.cmb")
+
+    # The own format
+    session.call("project_create", {"path": "app/new.aakaar"})
+    assert "<aakaar-project" in read(session, "new.aakaar")
+    other.call("project_open", {"path": "app/new.aakaar"})

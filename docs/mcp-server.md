@@ -33,7 +33,7 @@ export. The MCP server is a thin façade over that API. One refactor is required
   `add_signal(owner_id, signal_id, handler, detail, user_data, swap, after)`
   (`cmb_object.py:394`), property edits via `CmbProperty.value` setters.
 - **Export path exists.** `CmbProject.save()` writes `.ui` (GtkBuilder XML), `.css` and
-  `app.gresource.xml`; the project itself persists as `.cmb` XML.
+  `app.gresource.xml`; the project itself persists as `.aakaar` XML (or `.cmb`, which Cambalache can open).
 - **Import path with structured errors.** `import_file` accepts `.ui` and `.blp`
   (Blueprint) and reports unknown types/properties/signals with line numbers — ideal
   agent error feedback. `cmb_blueprint.py` adds compile/decompile (optional
@@ -126,7 +126,7 @@ plus the project-folder scope (`--root`), not a credential.
   UIs; opening the result in Aakaar covers it. Optional later: `validate_ui` loading
   the XML with `Gtk.Builder` in a Broadway subprocess.
 - **Arbitrary code execution or general file write.** Trust boundary: the server only
-  manipulates the project model and the project's own `.ui`/`.css`/`.blp`/`.cmb` files.
+  manipulates the project model and the project's own `.ui`/`.css`/`.blp`/`.aakaar`/`.cmb` files.
 - **Remote multi-user server / network access.** stdio per connection, local only;
   no socket/HTTP transport and no authentication (D-17). Shipping target is Flatpak
   (D-16): the agent host spawns the stdio server itself (host- or app-side launcher —

@@ -296,12 +296,12 @@ class CmbAgentSession:
 
     # Project
 
-    @tool("Create a new project (.cmb) inside the allowed folder", required=["path"], path=STR,
+    @tool("Create a new project (.aakaar) inside the allowed folder", required=["path"], path=STR,
           target={"type": "string", "enum": ["gtk4", "gtk3"], "description": "Toolkit, default gtk4"})
     def project_create(self, path, target="gtk4"):
         full = self._path(path)
-        if not full.endswith(".cmb"):
-            raise ToolError("Project file name must end in .cmb")
+        if not full.endswith(constants.PROJECT_EXTENSIONS):
+            raise ToolError("Project file name must end in .aakaar, or .cmb to use it in Cambalache too")
         if os.path.exists(full):
             raise ToolError(f"{path} already exists, use project_open")
         if target not in TARGETS:
@@ -311,7 +311,7 @@ class CmbAgentSession:
         self.project.save()
         return {"project": full, "target": TARGETS[target]}
 
-    @tool("Open an existing .cmb project. Unsaved changes of the current project are lost",
+    @tool("Open an existing .aakaar or .cmb project. Unsaved changes of the current project are lost",
           required=["path"], path=STR)
     def project_open(self, path):
         full = self._path(path)

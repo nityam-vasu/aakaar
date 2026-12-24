@@ -24,7 +24,7 @@ import os
 
 from gi.repository import Adw, GLib, GObject, Gtk, Pango
 
-from aakaar import _, utils
+from aakaar import _, constants, utils
 from .cmb_starters import get_starters
 
 
@@ -96,7 +96,8 @@ class CmbStartPage(Adw.Bin):
                 css_classes=["caption", "dim-label"],
             )
             labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, spacing=3)
-            name = os.path.splitext(os.path.basename(path))[0]
+            # The old one can still be next to a project which was switched
+            name = os.path.basename(path).removesuffix(constants.PROJECT_EXTENSION)
             labels.append(Gtk.Label(label=name, xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE))
             labels.append(folder)
             box = Gtk.Box(spacing=12, margin_top=9, margin_bottom=9, margin_start=12, margin_end=12)

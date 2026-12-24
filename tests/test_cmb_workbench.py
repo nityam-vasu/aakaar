@@ -50,7 +50,7 @@ def teardown_module(module):
 def project(request, tmp_path):
     window.project = None
     window.set_focus(None)
-    path = str(tmp_path / "test.cmb")
+    path = str(tmp_path / "test.aakaar")
     project = CmbProject(target_tk=request.param, filename=path)
     ui = project.add_ui(str(tmp_path / "main.ui"))
     win = project.add_object(ui.ui_id, "GtkWindow", "win")
@@ -777,10 +777,10 @@ def test_error_dialog(project):
         dialog.force_close()
         return dialog
 
-    window.present_error_to_user("Error saving a.cmb", PermissionError(13, "Permission denied", "/a.cmb"))
+    window.present_error_to_user("Error saving a.cmb", PermissionError(13, "Permission denied", "/a.aakaar"))
     dialog = get_dialog()
     assert dialog.get_heading() == "Error saving a.cmb"
-    assert "/a.cmb" not in dialog.get_body()
+    assert "/a.aakaar" not in dialog.get_body()
     assert "PermissionError" in dialog.details
     assert not dialog.expander.get_expanded()
 
@@ -834,7 +834,7 @@ def test_dialog_waits_in_preview(tmp_path):
     from aakaar.cmb_links import add_link
 
     window.project = None
-    path = str(tmp_path / "test.cmb")
+    path = str(tmp_path / "test.aakaar")
     project = CmbProject(target_tk="gtk-4.0", filename=path)
     project.library_info["libadwaita"].enabled = True
     ui = project.add_ui(str(tmp_path / "main.ui"))

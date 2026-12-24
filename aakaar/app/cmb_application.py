@@ -42,16 +42,16 @@ def untitled_project_path(name, directory):
     """Full path to save a project which has no filename yet, never an existing one"""
     path = os.path.expanduser(name.strip() or "Untitled")
 
-    if not path.endswith(".cmb"):
-        path += ".cmb"
+    if not path.endswith(constants.PROJECT_EXTENSIONS):
+        path += constants.PROJECT_EXTENSION
 
     path = os.path.join(directory, path)
-    stem = path.removesuffix(".cmb")
+    stem, extension = os.path.splitext(path)
     number = 1
 
     while os.path.exists(path):
         number += 1
-        path = f"{stem} {number}.cmb"
+        path = f"{stem} {number}{extension}"
 
     return path
 
@@ -167,12 +167,12 @@ class CmbApplication(Adw.Application):
                     untitled += 1
 
                     # Find Unique name
-                    while os.path.exists(os.path.join(home, f"Untitled {untitled}.cmb")):
+                    while os.path.exists(os.path.join(home, f"Untitled {untitled}{constants.PROJECT_EXTENSION}")):
                         untitled += 1
 
                     check = Gtk.CheckButton(active=True, margin_start=8, can_focus=False)
                     entry = Gtk.Entry(
-                        text=f"Untitled {untitled}.cmb",
+                        text=f"Untitled {untitled}{constants.PROJECT_EXTENSION}",
                         tooltip_text=_("Saved in your home folder unless a full path is given"),
                     )
 
@@ -198,19 +198,29 @@ class CmbApplication(Adw.Application):
             dialog.destroy()
 
             if response == Gtk.ResponseType.ACCEPT:
-                for win, check, entry in windows2save:
-                    if check is not None and not check.props.active:
-                        continue
-                    if entry is not None:
-                        win.project.filename = untitled_project_path(entry.props.text, GLib.get_home_dir())
-                    # A file chooser is left open or the save failed, do not lose the changes
-                    if win.save_project() or win.actions["save"].get_enabled():
-                        win.present()
-                        return
-            elif response == Gtk.ResponseType.CANCEL:
+                save_next([(win, entry) for win, check, entry in windows2save if check is None or check.props.active])
+            elif response != Gtk.ResponseType.CANCEL:
+                do_quit()
+
+        def save_next(windows):
+            if not windows:
+                do_quit()
                 return
 
-            do_quit()
+            win, entry = windows[0]
+            if entry is not None and win.project.filename is None:
+                win.project.filename = untitled_project_path(entry.props.text, GLib.get_home_dir())
+
+            saved = []
+
+            def on_saved():
+                saved.append(win)
+                save_next(windows[1:])
+
+            win.save_project(on_saved)
+            # It is asking something or the save failed, do not lose the changes
+            if not saved:
+                win.present()
 
         dialog.connect("response", callback, parent)
         dialog.present()

@@ -30,6 +30,8 @@ import datetime
 from lxml import etree
 from gi.repository import GLib, Gdk, Gio
 
+from . import constants
+
 
 def parse_version(version):
     return tuple([int(x) for x in version.split(".")])
@@ -97,6 +99,10 @@ def get_pointing_to(widget):
 
 
 def content_type_guess(path):
+    # The system may not know the extension yet
+    if path.endswith(constants.PROJECT_EXTENSIONS):
+        return constants.PROJECT_MIME_TYPES[0]
+
     content_type, uncertain = Gio.content_type_guess(path, None)
     if uncertain:
         with open(path, "rb") as fd:

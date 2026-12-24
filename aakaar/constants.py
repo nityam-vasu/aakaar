@@ -37,6 +37,11 @@ GMENU_ITEM_TYPE = "(item)"
 
 # Files written by Cambalache, the project Aakaar is based on, are still read
 PROJECT_TAGS = ("aakaar-project", "cambalache-project")
+
+# The first one is for new projects. The other one is written so that Cambalache can open it
+PROJECT_EXTENSION = ".aakaar"
+CAMBALACHE_EXTENSION = ".cmb"
+PROJECT_EXTENSIONS = (PROJECT_EXTENSION, CAMBALACHE_EXTENSION)
 PROJECT_MIME_TYPES = ("application/x-aakaar-project", "application/x-cambalache-project")
 CATALOG_DOCTYPES = tuple(
     f'<!DOCTYPE {name}-catalog SYSTEM "{name}-catalog.dtd">' for name in ("aakaar", "cambalache")

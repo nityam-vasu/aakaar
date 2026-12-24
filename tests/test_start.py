@@ -29,6 +29,8 @@ import time
 
 import pytest
 
+from gi.repository import Adw
+
 from aakaar import CmbProject
 from aakaar.cmb_links import get_links
 from aakaar.cmb_plain_names import get_elements, get_file_name, get_new_file_name
@@ -79,7 +81,7 @@ def pump(seconds, condition=None):
 
 
 def create(tmp_path, target_tk="gtk-4.0", starter="blank"):
-    window.create_project(target_tk, str(tmp_path / "app.cmb"), str(tmp_path / "app.ui"), starter)
+    window.create_project(target_tk, str(tmp_path / "app.aakaar"), str(tmp_path / "app.ui"), starter)
     utils.process_all_pending_gtk_events()
     return window.project
 
@@ -118,7 +120,7 @@ def test_recent_projects():
     opened = []
     page = bench.start_page
     handler = page.connect("project-selected", lambda page, path: opened.append(path) or page.stop_emission_by_name("project-selected"))
-    page.set_recent([("/tmp/a & b/notes.cmb", now), ("/tmp/old.cmb", now.add_days(-1))])
+    page.set_recent([("/tmp/a & b/notes.cmb", now), ("/tmp/old.aakaar", now.add_days(-1))])
     assert page.recent_box.get_visible()
     row = page.recent.get_row_at_index(0)
     dates = [page.recent.get_row_at_index(i).get_child().get_last_child().get_label() for i in range(2)]
@@ -136,7 +138,7 @@ def test_new_project_dialog(tmp_path):
     dialog.location = str(tmp_path)
     assert not dialog.create_button.get_sensitive()
 
-    (tmp_path / "taken.cmb").write_text("")
+    (tmp_path / "taken.aakaar").write_text("")
     (tmp_path / "screen.ui").write_text("")
 
     def problem(name):
@@ -155,7 +157,7 @@ def test_new_project_dialog(tmp_path):
 
     # Another folder could have it
     (tmp_path / "other").mkdir()
-    (tmp_path / "other" / "mine.cmb").write_text("")
+    (tmp_path / "other" / "mine.aakaar").write_text("")
     dialog.location = str(tmp_path / "other")
     assert not dialog.create_button.get_sensitive()
     dialog.location = str(tmp_path)
@@ -163,7 +165,7 @@ def test_new_project_dialog(tmp_path):
     dialog.create_button.emit("clicked")
     utils.process_all_pending_gtk_events()
     project = window.project
-    assert project.filename == str(tmp_path / "mine.cmb")
+    assert project.filename == str(tmp_path / "mine.aakaar")
     ui = project.get_ui_list()[0]
     assert ui.filename == "mine.ui"
     assert project.get_object_by_name(ui.ui_id, "start_button")
@@ -227,7 +229,7 @@ def test_demo(tmp_path):
     assert not window.actions["undo"].get_enabled()
 
     # Or kept
-    project.filename = str(tmp_path / "demo.cmb")
+    project.filename = str(tmp_path / "demo.aakaar")
     project.save()
     assert "on_new_note_clicked" in (tmp_path / "notes.ui").read_text()
 
@@ -305,7 +307,7 @@ def test_file_status(tmp_path):
     # The missing ones are known since the beginning
     window.project = None
     os.remove(tmp_path / "style.css")
-    window.open_project(str(tmp_path / "app.cmb"), None)
+    window.open_project(str(tmp_path / "app.aakaar"), None)
     rows = [bench.files.get_row_at_index(i) for i in range(2)]
     assert [row.warning.get_visible() for row in rows] == [False, True]
 
@@ -522,7 +524,7 @@ def test_start_from_a_screen(tmp_path):
     (tmp_path / "old.ui").write_text(UI.format(name="old"))
     window.open_project(str(tmp_path / "old.ui"), None)
     utils.process_all_pending_gtk_events()
-    assert window.project.filename == str(tmp_path / "old.cmb")
+    assert window.project.filename == str(tmp_path / "old.aakaar")
     assert window.project.target_tk == "gtk-4.0"
     assert bench.get_mapped()
 
@@ -544,21 +546,139 @@ def test_saving_somewhere_else(tmp_path):
         (other / "app.ui").write_text("not mine")
         save = window._CmbWindow__save_dialog_callback
 
-        save(Dialog(), str(other / "app.cmb"))
+        save(Dialog(), str(other / "app.aakaar"))
         assert "app.ui" in asked[0][1]
         assert (other / "app.ui").read_text() == "not mine"
-        assert window.project.filename == str(tmp_path / "app.cmb")
+        assert window.project.filename == str(tmp_path / "app.aakaar")
         asked[0][3]()
         assert "start_button" in (other / "app.ui").read_text()
 
         # Nothing to ask in the same folder or in an empty one
-        save(Dialog(), str(other / "copy.cmb"))
+        save(Dialog(), str(other / "copy.aakaar"))
         (tmp_path / "empty").mkdir()
-        save(Dialog(), str(tmp_path / "empty" / "app.cmb"))
+        save(Dialog(), str(tmp_path / "empty" / "app.aakaar"))
         assert len(asked) == 1
         assert (tmp_path / "empty" / "app.ui").exists()
     finally:
         del window._CmbWindow__ask
+
+
+# Project files
+
+
+@pytest.fixture
+def old_project(tmp_path):
+    """Open one made by Cambalache, with a change to save"""
+    path = tmp_path / "old.cmb"
+    project = CmbProject(target_tk="gtk-4.0", filename=str(path))
+    ui = project.add_ui(str(tmp_path / "old.ui"))
+    project.add_object(ui.ui_id, "GtkWindow", "win")
+    project.save()
+    assert "<cambalache-project" in path.read_text()
+
+    window.project = None
+    window.open_project(str(path), None)
+    assert window.project.filename == str(path)
+    window.project.add_object(ui.ui_id, "GtkButton", "button", None, 1)
+    assert window.actions["save"].get_enabled()
+    yield tmp_path
+    if dialog := window.get_visible_dialog():
+        dialog.force_close()
+
+
+def answer(response):
+    dialog = window.get_visible_dialog()
+    assert isinstance(dialog, Adw.AlertDialog)
+    dialog.emit("response", response)
+    dialog.force_close()
+    utils.process_all_pending_gtk_events()
+
+
+def test_switch_format(old_project):
+    before = (old_project / "old.cmb").read_text()
+    assert window.save_project()
+    dialog = window.get_visible_dialog()
+    assert dialog.get_default_response() == "switch"
+    assert dialog.get_close_response() == "cancel"
+
+    answer("switch")
+    assert window.project.filename == str(old_project / "old.aakaar")
+    assert "<aakaar-project" in (old_project / "old.aakaar").read_text()
+    assert (old_project / "old.cmb").read_text() == before
+    assert "button" in (old_project / "old.ui").read_text()
+    assert not window.actions["save"].get_enabled()
+
+    # It is what the project is from now on
+    assert not window.save_project()
+    window.project = None
+    window.open_project(str(old_project / "old.aakaar"), None)
+    assert window.project.get_object_by_name(1, "button")
+
+
+def test_keep_format(old_project):
+    window.save_project()
+    answer("cancel")
+    assert window.actions["save"].get_enabled()
+    assert "button" not in (old_project / "old.ui").read_text()
+
+    window.save_project()
+    answer("keep")
+    assert window.project.filename == str(old_project / "old.cmb")
+    assert "<cambalache-project" in (old_project / "old.cmb").read_text()
+    assert not (old_project / "old.aakaar").exists()
+    assert not window.actions["save"].get_enabled()
+
+    # Asked only once
+    assert not window.save_project()
+
+
+def test_switch_format_does_not_replace(old_project):
+    (old_project / "old.aakaar").write_text("mine")
+    window.save_project()
+    answer("switch")
+    assert "old.aakaar" in window.get_visible_dialog().get_body()
+    answer("cancel")
+    assert (old_project / "old.aakaar").read_text() == "mine"
+    assert window.project.filename == str(old_project / "old.cmb")
+
+    window.save_project()
+    answer("switch")
+    answer("accept")
+    assert "<aakaar-project" in (old_project / "old.aakaar").read_text()
+
+
+def test_switch_format_when_closing(old_project):
+    done = []
+    window.save_project(lambda: done.append(window.project.filename))
+    assert not done
+    answer("switch")
+    assert done == [str(old_project / "old.aakaar")]
+
+
+def test_name_without_extension(tmp_path):
+    from gi.repository import Gio
+
+    class Dialog:
+        def save_finish(self, res):
+            return Gio.File.new_for_path(res)
+
+    create(tmp_path, starter="app-window")
+    window.save_project()
+    save = window._CmbWindow__save_dialog_callback
+    save(Dialog(), str(tmp_path / "copy"))
+    assert window.project.filename == str(tmp_path / "copy.aakaar")
+
+    # The file dialog did not know about this one
+    (tmp_path / "taken.aakaar").write_text("mine")
+    save(Dialog(), str(tmp_path / "taken"))
+    assert "taken.aakaar" in window.get_visible_dialog().get_body()
+    answer("cancel")
+    assert (tmp_path / "taken.aakaar").read_text() == "mine"
+
+    # Whoever writes it wants it
+    save(Dialog(), str(tmp_path / "other.cmb"))
+    assert "<cambalache-project" in (tmp_path / "other.cmb").read_text()
+    assert not window.save_project()
 
 
 # Help and words

@@ -26,7 +26,7 @@
 import os
 
 from gi.repository import Gtk, Adw, GObject, GLib
-from aakaar import getLogger, _, utils
+from aakaar import constants, getLogger, _, utils
 from .cmb_starters import get_starters
 
 logger = getLogger(__name__)
@@ -85,7 +85,7 @@ class CmbNewProjectDialog(Adw.Dialog):
         """Project and screen files"""
         name = os.path.splitext(self.name_entry.props.text.strip())[0]
         uiname = self.ui_filename_entry.props.text.strip() or name + ".ui"
-        return os.path.join(self.location, name + ".cmb"), os.path.join(self.location, uiname)
+        return os.path.join(self.location, name + constants.PROJECT_EXTENSION), os.path.join(self.location, uiname)
 
     def __get_problem(self):
         """The entry with something wrong and what to do about it"""

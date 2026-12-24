@@ -11,6 +11,8 @@ First Aakaar version.
 - libAdapta support: design apps that follow the desktop theme outside GNOME
 - Importing a file turns on the libraries it needs, such as libadwaita
 - Saving a project with a new, empty stylesheet no longer fails
+- Projects are saved as `.aakaar`. `.cmb` projects still open, and saving one offers to switch or to keep `.cmb`,
+  which Cambalache can open again
 - A simpler window layout. The previous one is still there, start with `CMB_UI_SHELL=classic` to use it.
   Elements with plain names which are added with one click, and the most used properties first
 - Search with Ctrl+K opens at once in projects with thousands of elements

@@ -620,8 +620,8 @@ class CmbProject(GObject.Object, Gio.ListModel):
     @filename.setter
     def filename(self, value):
         # Ensure extension
-        if value and not value.endswith(".cmb"):
-            value = value + ".cmb"
+        if value and not value.endswith(constants.PROJECT_EXTENSIONS):
+            value = value + constants.PROJECT_EXTENSION
 
         self.__filename = value
 
@@ -848,7 +848,9 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
         c = self.db.cursor()
 
-        project = E("aakaar-project", version=config.FILE_FORMAT_VERSION, target_tk=self.target_tk)
+        # Cambalache looks for its own name. It ignores what it does not know, such as links
+        name = "cambalache-project" if self.filename.endswith(constants.CAMBALACHE_EXTENSION) else "aakaar-project"
+        project = E(name, version=config.FILE_FORMAT_VERSION, target_tk=self.target_tk)
 
         project.addprevious(etree.Comment(f" Created with Aakaar {config.VERSION} "))
 
@@ -889,7 +891,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
                 xml_declaration=True,
                 encoding="UTF-8",
                 standalone=False,
-                doctype='<!DOCTYPE aakaar-project SYSTEM "aakaar-project.dtd">',
+                doctype=f'<!DOCTYPE {name} SYSTEM "{name}.dtd">',
             )
             fd.close()
 

@@ -10,6 +10,7 @@ feature coverage with minimal developer intervention for basic support.
 - **Add elements** by name with one click, and edit the most used properties first. Everything GTK has is one step further.
 - **Link** a button to a window or page it opens, and try it in the preview.
 - **Edit the code** next to the design, both always say the same.
+- **Projects** are `.aakaar` files. `.cmb` projects of Cambalache open too, and can stay `.cmb` to be used in both.
 - **Agents** can build screens through the [MCP server](docs/mcp-server.md).
 
 Start it with `CMB_UI_SHELL=classic` to use the previous window layout.

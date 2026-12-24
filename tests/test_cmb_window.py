@@ -372,7 +372,7 @@ def test_gtk4_cmb_window_ui_stack_fragment():
 
 @pytest.fixture
 def project(tmp_path):
-    path = str(tmp_path / "app.cmb")
+    path = str(tmp_path / "app.aakaar")
     window.project = CmbProject(filename=path, target_tk="gtk-4.0")
     window.project.add_ui("app.ui")
     window.project.save()

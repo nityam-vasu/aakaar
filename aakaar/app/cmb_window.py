@@ -281,6 +281,8 @@ class CmbWindow(Adw.ApplicationWindow):
 
         # New project dialog
         self.new_project_dialog = None
+        # The .cmb file which stays like that
+        self.__cambalache_filename = None
 
         self.version_label.props.label = f"version {config.VERSION}"
 
@@ -857,7 +859,7 @@ class CmbWindow(Adw.ApplicationWindow):
                 self.ask_gtk_version(filename)
                 return (None, None)
 
-            self.project = CmbProject(filename=os.path.join(dirname, f"{name}.cmb"), target_tk=target_tk)
+            self.project = CmbProject(filename=os.path.join(dirname, name + constants.PROJECT_EXTENSION), target_tk=target_tk)
             self.__set_page("workspace")
             self.__update_actions()
 
@@ -1110,7 +1112,7 @@ class CmbWindow(Adw.ApplicationWindow):
         names += [row[0] for row in project.db.execute("SELECT gresources_filename FROM gresource;")]
         return [name for name in names if name and not os.path.isabs(name) and os.path.exists(os.path.join(dirname, name))]
 
-    def __save_dialog_callback(self, dialog, res):
+    def __save_dialog_callback(self, dialog, res, on_saved=None):
         filename = None
         try:
             file = dialog.save_finish(res)
@@ -1125,11 +1127,19 @@ class CmbWindow(Adw.ApplicationWindow):
             if self.__check_if_filename_is_in_portal(filename):
                 raise Exception(self.__portal_access_msg)
 
-            def save():
-                self.project.filename = filename
-                self.__save()
+            chosen = filename
+            if not filename.endswith(constants.PROJECT_EXTENSIONS):
+                filename += constants.PROJECT_EXTENSION
 
-            if existing := self.__get_files_to_replace(filename):
+            def save():
+                self.__save_with_name(filename, on_saved)
+
+            existing = self.__get_files_to_replace(filename)
+            # The file dialog asked about the name without extension
+            if filename != chosen and filename != self.project.filename and os.path.exists(filename):
+                existing.insert(0, os.path.basename(filename))
+
+            if existing:
                 self.__ask(
                     _("Replace files in the folder?"),
                     _("It already has {names}. Saving here replaces what is in them.").format(names=", ".join(existing)),
@@ -1147,8 +1157,13 @@ class CmbWindow(Adw.ApplicationWindow):
         if self.project is None:
             return
 
-        dialog = self.__file_open_dialog_new(_("Choose a new file to save the project"))
-        dialog.save(self, None, self.__save_dialog_callback)
+        self.__choose_file_to_save()
+
+    def __choose_file_to_save(self, on_saved=None):
+        name = os.path.basename(self.project.filename) if self.project.filename else _("Untitled")
+        dialog = self.__file_open_dialog_new(_("Choose a file to save the project"))
+        dialog.set_initial_name(os.path.splitext(name)[0] + constants.PROJECT_EXTENSION)
+        dialog.save(self, None, lambda dialog, res: self.__save_dialog_callback(dialog, res, on_saved))
 
     def __add_file(self, title, add, field, name, extension):
         """Without a name it would be kept in the project file only, where no application finds it"""
@@ -1437,12 +1452,23 @@ class CmbWindow(Adw.ApplicationWindow):
         self.__update_action_undo_redo()
         self.__update_action_save()
 
-    def __save(self):
+    def __save_with_name(self, filename, on_saved=None):
+        """Save the project in another file, which was already asked about"""
+        previous = self.project.filename
+        self.project.filename = filename
+        # Whoever writes .cmb wants it
+        self.__cambalache_filename = filename
+
+        if not self.__save(on_saved) and previous:
+            self.project.filename = previous
+
+    def __save(self, on_saved=None):
+        """on_saved is called when it worked"""
         retval = False
 
         # It shows what is wrong with the code
         if self.workbench and not self.workbench.code_editor.apply():
-            return
+            return False
 
         try :
             retval = self.project.save()
@@ -1464,29 +1490,83 @@ class CmbWindow(Adw.ApplicationWindow):
                 if self.workbench:
                     self.workbench.show_toast(_("Saved"))
 
-    def save_project(self):
+        if retval and on_saved:
+            on_saved()
+
+        return bool(retval)
+
+    def save_project(self, on_saved=None):
+        """Returns True if there is something to answer first. on_saved is called once it is saved"""
         if self.project is None:
             return False
 
-        if self.project.filename is None:
-            dialog = self.__file_open_dialog_new(_("Choose a file to save the project"))
-            dialog.save(self, None, self.__save_dialog_callback)
+        filename = self.project.filename
+
+        if filename is None:
+            self.__choose_file_to_save(on_saved)
             return True
 
+        # Once for each project is enough
+        if filename.endswith(constants.CAMBALACHE_EXTENSION) and filename != self.__cambalache_filename:
+            self.__ask_format(on_saved)
+            return True
+
+        return self.__save_over(lambda: self.__save(on_saved))
+
+    def __save_over(self, save):
         # Do not silently replace what another application saved
         if self.__watch.is_changed():
             self.__ask(
                 _("Overwrite changes on disk?"),
                 _("Another application changed the project since you opened it."),
                 _("Overwrite"),
-                self.__save,
+                save,
             )
             return True
 
-        # Save project and update last saved index
-        self.__save()
-
+        save()
         return False
+
+    def __ask_format(self, on_saved):
+        """The project comes from Cambalache or from an old version"""
+        filename = self.project.filename
+        new_filename = filename.removesuffix(constants.CAMBALACHE_EXTENSION) + constants.PROJECT_EXTENSION
+
+        def on_response(dialog, response):
+            if response == "keep":
+                self.__cambalache_filename = filename
+                self.save_project(on_saved)
+            elif response == "switch":
+                def switch():
+                    self.__save_over(lambda: self.__save_with_name(new_filename, on_saved))
+
+                if os.path.exists(new_filename):
+                    self.__ask(
+                        _("Replace the file?"),
+                        _("There is already a {name} in the folder.").format(name=os.path.basename(new_filename)),
+                        _("Replace"),
+                        switch,
+                    )
+                else:
+                    switch()
+
+        dialog = Adw.AlertDialog(
+            heading=_("Switch to the .aakaar format?"),
+            body=_(
+                "This project is a .cmb file, the format of Cambalache. The modern .aakaar format is made for what "
+                "Aakaar adds, such as links between elements and AI agents that build with you (MCP).\n\n"
+                "Keep .cmb if you also open the project in Cambalache, which removes the links when it saves. "
+                "Your .cmb file is not deleted if you switch."
+            ),
+            default_response="switch",
+            close_response="cancel",
+        )
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("keep", _("Keep .cmb"))
+        dialog.add_response("switch", _("Save as .aakaar"))
+        dialog.set_response_appearance("switch", Adw.ResponseAppearance.SUGGESTED)
+        dialog.connect("response", on_response)
+        dialog.present(self)
 
     def _close_project_dialog_new(self):
         text = _("Save changes before closing?")
@@ -1524,23 +1604,7 @@ class CmbWindow(Adw.ApplicationWindow):
                 dialog.destroy()
 
                 if response == Gtk.ResponseType.ACCEPT:
-                    if self.project.filename is None:
-                        def save_callback(dialog, res):
-                            try:
-                                file = dialog.save_finish(res)
-                                self.project.filename = file.get_path()
-                                self.save_project()
-                                if not self.actions["save"].get_enabled():
-                                    close_project()
-                            except Exception as e:
-                                logger.warning(f"Error {e}")
-
-                        file_dialog = self.__file_open_dialog_new(_("Choose a new file to save the project"))
-                        file_dialog.save(self, None, save_callback)
-                    else:
-                        self.save_project()
-                        if not self.actions["save"].get_enabled():
-                            close_project()
+                    self.save_project(close_project)
                 elif response == Gtk.ResponseType.CLOSE:
                     close_project()
 
@@ -1742,7 +1806,7 @@ class CmbWindow(Adw.ApplicationWindow):
         projects = []
 
         for recent in self.__recent_manager.get_items():
-            if recent.get_mime_type() not in mime_types:
+            if recent.get_mime_type() not in mime_types and not recent.get_uri().endswith(constants.PROJECT_EXTENSIONS):
                 continue
 
             if not recent.exists() or recent.get_age() > 7:

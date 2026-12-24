@@ -11,14 +11,15 @@ from aakaar.app.cmb_application import CmbApplication, untitled_project_path
 
 def test_untitled_project_path(tmp_path):
     home = str(tmp_path)
-    assert untitled_project_path("Untitled 1.cmb", home) == f"{home}/Untitled 1.cmb"
-    assert untitled_project_path("notes", home) == f"{home}/notes.cmb"
-    assert untitled_project_path("  ", home) == f"{home}/Untitled.cmb"
+    assert untitled_project_path("Untitled 1.aakaar", home) == f"{home}/Untitled 1.aakaar"
+    assert untitled_project_path("notes", home) == f"{home}/notes.aakaar"
+    assert untitled_project_path("  ", home) == f"{home}/Untitled.aakaar"
+    assert untitled_project_path("/elsewhere/app.aakaar", home) == "/elsewhere/app.aakaar"
     assert untitled_project_path("/elsewhere/app.cmb", home) == "/elsewhere/app.cmb"
 
     # Existing files are not overwritten
-    (tmp_path / "notes.cmb").write_text("")
-    assert untitled_project_path("notes", home) == f"{home}/notes 2.cmb"
+    (tmp_path / "notes.aakaar").write_text("")
+    assert untitled_project_path("notes", home) == f"{home}/notes 2.aakaar"
 
 
 def fake_window(filename, saves=True):
@@ -26,8 +27,10 @@ def fake_window(filename, saves=True):
     window.project.filename = filename
     window.actions["save"].get_enabled.return_value = True
 
-    def save_project():
+    def save_project(on_saved):
         window.actions["save"].get_enabled.return_value = not saves
+        if saves:
+            on_saved()
         return False
 
     window.save_project.side_effect = save_project
@@ -56,7 +59,23 @@ def test_quit_keeps_every_filename(tmp_path, monkeypatch):
     windows = [fake_window("/a/first.cmb"), fake_window(None), fake_window("/a/last.cmb")]
     app = save_all_and_quit(windows)
 
-    assert [w.project.filename for w in windows] == ["/a/first.cmb", f"{tmp_path}/Untitled 1.cmb", "/a/last.cmb"]
+    assert [w.project.filename for w in windows] == ["/a/first.cmb", f"{tmp_path}/Untitled 1.aakaar", "/a/last.cmb"]
+    app.quit.assert_called_once()
+
+
+def test_quit_waits_for_answers():
+    """Such as which format to use, the application quits when all of them are saved"""
+    windows = [fake_window("/a/first.cmb"), fake_window("/a/last.aakaar")]
+    answers = []
+    windows[0].save_project.side_effect = lambda on_saved: answers.append(on_saved) or True
+    app = save_all_and_quit(windows)
+
+    app.quit.assert_not_called()
+    windows[0].present.assert_called_once()
+    windows[1].save_project.assert_not_called()
+
+    answers[0]()
+    windows[1].save_project.assert_called_once()
     app.quit.assert_called_once()
 
 
