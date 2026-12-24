@@ -457,6 +457,30 @@ def test_late_restart_is_not_for_the_next_project(tmp_path):
     assert process.pid == 0
 
 
+def test_modifiers_reach_the_canvas_before_the_next_key(tmp_path):
+    """Capital letters were one letter late on X11"""
+    from gi.repository import Gtk
+
+    create(tmp_path)
+    compositor = window.view.compositor
+    assert pump(5, compositor.get_realized)
+    display = compositor.get_display()
+    if display.get_default_seat() is None:
+        pytest.skip("no keyboard here")
+    keyboard = display.get_default_seat().get_keyboard()
+    controllers = compositor.observe_controllers()
+    controllers = [controllers.get_item(i) for i in range(controllers.get_n_items())]
+    controller, = [controller for controller in controllers if isinstance(controller, Gtk.EventControllerKey)]
+
+    sent = []
+    handler = controller.connect("key-released", lambda c, keyval, keycode, state: sent.append((keyval, keycode)))
+    keyboard.notify("modifier-state")
+    controller.disconnect(handler)
+
+    # Wayland has the right order by itself
+    assert sent == ([(0, 8)] if display.__gtype__.name == "GdkX11Display" else [])
+
+
 # Import and export
 
 UI = """<interface><requires lib="gtk" version="4.0"/>

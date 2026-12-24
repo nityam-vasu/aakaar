@@ -51,6 +51,9 @@ logger = getLogger(__name__)
 
 basedir = os.path.dirname(__file__) or "."
 
+# The first code of X11, which no key has
+NO_KEYCODE = 8
+
 GObject.type_ensure(Casilda.Compositor.__gtype__)
 
 
@@ -204,6 +207,10 @@ class AakaarView(Gtk.Box):
         self.__click_gesture.connect("released", self.__on_click_gesture_released)
         self.compositor_box.add_controller(self.__click_gesture)
 
+        self.__modifiers_handler = None
+        self.compositor.connect("realize", self.__on_compositor_realize)
+        self.compositor.connect("unrealize", self.__on_compositor_unrealize)
+
         self.__merengue = AakaarMerengueProcess(compositor=self.compositor)
         self.__merengue.connect("exit", self.__on_process_exit)
         self.__merengue_last_exit = None
@@ -220,6 +227,29 @@ class AakaarView(Gtk.Box):
     @Gtk.Template.Callback("on_restart_button_clicked")
     def __on_restart_button_clicked(self, button):
         self.restart_workspace()
+
+    def __on_compositor_realize(self, compositor):
+        # On Wayland the modifiers are known before the key
+        if compositor.get_display().__gtype__.name == "GdkX11Display":
+            keyboard = compositor.get_display().get_default_seat().get_keyboard()
+            self.__modifiers_handler = (keyboard, keyboard.connect("notify::modifier-state", self.__on_modifiers_notify))
+
+    def __on_compositor_unrealize(self, compositor):
+        if self.__modifiers_handler:
+            keyboard, handler = self.__modifiers_handler
+            keyboard.disconnect(handler)
+            self.__modifiers_handler = None
+
+    def __on_modifiers_notify(self, keyboard, pspec):
+        """
+        Casilda 1.6 only looks at Shift, Ctrl and so on after sending a key. X11 changes them after the event
+        of their own key, so "Buy" was "bUy". Releasing a key which does not exist makes it look now.
+        """
+        controllers = self.compositor.observe_controllers()
+        for i in range(controllers.get_n_items()):
+            controller = controllers.get_item(i)
+            if isinstance(controller, Gtk.EventControllerKey):
+                controller.emit("key-released", 0, NO_KEYCODE, keyboard.get_modifier_state())
 
     def __atexit(self):
         self.__merengue_command("quit")
