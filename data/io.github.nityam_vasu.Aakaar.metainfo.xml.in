@@ -2,17 +2,38 @@
 <component type="desktop-application">
   <id>io.github.nityam_vasu.Aakaar</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>LGPL-2.1</project_license>
+  <project_license>LGPL-2.1-only AND GPL-2.0-only</project_license>
   <name>Aakaar</name>
-  <summary>Create GTK 4 user interfaces</summary>
+  <summary>Design user interfaces for GTK apps</summary>
   <description>
 
     <!-- To translators: AppData description first paragraph -->
     <p>
-      Aakaar is a RAD tool that enables the creation of user interfaces
-      for Gtk 4/3 applications. It is based on Cambalache by Juan Pablo Ugarte.
+      Aakaar is a visual designer for GTK 4 and GTK 3 user interfaces. Add widgets, change
+      their properties and see the result in a live preview drawn by GTK itself.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>Reads and writes GtkBuilder .ui files, with Blueprint import and export</li>
+      <li>Supports libadwaita and libhandy widgets</li>
+      <li>Edits CSS and GResource files in the same project</li>
+      <li>Undo and redo for every change</li>
+      <li>Lets AI agents on your computer build interfaces over MCP, only if you allow it</li>
+    </ul>
+    <p>
+      Based on Cambalache by Juan Pablo Ugarte.
     </p>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Editing a window with the live preview</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/main.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Working with styles and resources</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/resources.png</image>
+    </screenshot>
+  </screenshots>
   <releases>
     <release date="2026-12-23" version="0.1" type="development">
       <description translate="no">
