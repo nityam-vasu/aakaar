@@ -93,6 +93,9 @@
                 "-Dtests=false",
                 "-Dvapi=false"
             ],
+            "post-install" : [
+                "for lib in libappstream.so.5 libxmlb.so.2 libfyaml.so.0; do install -Dm755 $(pkg-config --variable=libdir appstream)/$lib /app/lib/$lib; done"
+            ],
             "cleanup" : [
                 "/bin/sassc",
                 "/lib/libsass*"

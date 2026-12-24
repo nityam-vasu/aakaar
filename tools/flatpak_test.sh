@@ -18,6 +18,15 @@ work=${XDG_CACHE_HOME:-$HOME/.cache}/aakaar-flatpak-tests
 deps=$work/deps
 tree=$work/tree
 
+# The tests run with the SDK, which has libraries that the runtime of the users does not
+missing=$(flatpak run --command=sh $app -c 'find /app/lib -name "*.so*" -type f -exec ldd {} + 2>/dev/null' |
+    grep "not found" | sort -u || true)
+if [ -n "$missing" ]; then
+    echo "Libraries missing in the runtime:" >&2
+    echo "$missing" >&2
+    exit 1
+fi
+
 if [ ! -d "$deps/pytest" ]; then
     flatpak run --devel --share=network --filesystem="$work":create --command=pip3 $app \
         install --quiet --target "$deps" pytest pytest-mock
