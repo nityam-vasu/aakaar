@@ -401,3 +401,55 @@ def test_design_changes_while_editing(project):
     edit_code('id="other"', 'id="another"')
     project.remove_ui(get_ui(project))
     assert not bench.code_editor.changed
+
+
+def test_actions(project):
+    button = get_button(project)
+    editor = bench.actions_editor
+    project.set_selection([button])
+    window.object_editor.stack.set_visible_child_name("signals")
+    assert editor.object is button
+    assert editor.hint.get_visible() and not editor.get_rows()
+    assert not bench.all_signals.get_expanded()
+
+    first = editor.events.get_row_at_index(0)
+    assert first.event.title == "When clicked"
+    editor.events.emit("row-activated", first)
+    row = editor.get_rows()[0]
+    assert row.title.get_label() == "When clicked"
+    assert row.entry.props.text == "on_button_clicked"
+    assert not editor.hint.get_visible()
+    assert '<signal name="clicked" handler="on_button_clicked"/>' in project.db.tostring(button.ui_id)
+
+    # Only usable names get in the design
+    row.entry.props.text = ""
+    assert row.entry.has_css_class("error")
+    row.entry.props.text = "two words"
+    assert button.signals[0].handler == "on_button_clicked"
+    row.update()
+    assert row.entry.props.text == "on_button_clicked"
+    row.entry.props.text = "save"
+    assert button.signals[0].handler == "save"
+    # Adding it and choosing the name is one step
+    window.actions["undo"].activate(None)
+    assert not editor.get_rows() and editor.hint.get_visible()
+    window.actions["redo"].activate(None)
+    row = editor.get_rows()[0]
+    assert row.entry.props.text == "save"
+
+    row.remove_button.emit("clicked")
+    assert not button.signals and not editor.get_rows()
+    assert editor.hint.get_visible()
+    window.actions["undo"].activate(None)
+    assert editor.get_rows()[0].entry.props.text == "save"
+
+    # The table shows the same
+    button.signals[0].handler = "changed_there"
+    assert editor.get_rows()[0].entry.props.text == "changed_there"
+    window.actions["undo"].activate(None)
+    assert editor.get_rows()[0].entry.props.text == "save"
+
+    project.set_selection([button.parent])
+    assert not editor.get_rows()
+    assert editor.events.get_row_at_index(0).event.title == "When the user closes it"
+    window.object_editor.stack.set_visible_child_name("properties")

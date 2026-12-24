@@ -61,6 +61,7 @@ from ..cmb_list_view import CmbListView
 from ..cmb_notification import notification_center, CmbNotification, CmbNotificationCenter
 from ..cmb_notification_list_view import CmbNotificationListView
 from ..cmb_object_property_editor import CmbObjectPropertyEditor
+from ..cmb_actions_editor import CmbActionsEditor
 from ..cmb_design_editor import CmbDesignEditor
 from ..cmb_object_editor import CmbObjectEditor
 from ..cmb_signal_editor import CmbSignalEditor

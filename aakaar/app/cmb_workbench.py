@@ -23,6 +23,7 @@
 from gi.repository import Adw, Gdk, GObject, Gtk
 
 from aakaar import CmbCSS, CmbGResource, CmbObject, CmbUI, _
+from aakaar.cmb_actions_editor import CmbActionsEditor
 from aakaar.cmb_design_editor import CmbDesignEditor
 from aakaar.cmb_placement import add_element
 from aakaar.cmb_plain_names import get_object_name, get_type_name, has_plain_name
@@ -182,6 +183,7 @@ class CmbWorkbench(Gtk.Box):
         self.__add_design_editor(editor, design_page.props.child)
         move(editor.fragment_page, editor.accessible_page, editor.fragment_editor, _("Extra code"))
 
+        self.__add_actions_editor(editor)
         self.__add_advanced_rows(editor, editor.accessible_page.props.child)
 
         design_page.props.title = _("Design")
@@ -207,6 +209,21 @@ class CmbWorkbench(Gtk.Box):
         box.append(self.design_editor)
         box.append(self.more_properties)
         scrolled.set_child(box)
+
+    def __add_actions_editor(self, editor):
+        """The usual actions first, the table with every signal and its options on request"""
+        table = editor.signal_editor.get_first_child()
+        editor.signal_editor.remove(table)
+        table.set_size_request(-1, 320)
+
+        self.actions_editor = CmbActionsEditor(margin_start=6, margin_end=6)
+        editor.bind_property("object", self.actions_editor, "object", GObject.BindingFlags.SYNC_CREATE)
+        self.all_signals = Gtk.Expander(label=_("All events and options"), child=table, margin_top=12, margin_start=6)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.append(self.actions_editor)
+        box.append(self.all_signals)
+        editor.signal_editor.append(Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
 
     def __on_editor_object_notify(self, editor, pspec):
         if editor.object and not self.design_editor.get_first_child():

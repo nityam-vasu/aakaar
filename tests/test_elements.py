@@ -25,6 +25,7 @@ import pytest
 
 from aakaar import CmbProject
 from aakaar.cmb_placement import add_element
+from aakaar.cmb_plain_events import _get_all_events, get_event_title, get_events, get_handler_name
 from aakaar.cmb_plain_names import get_elements, get_object_name, get_object_text, get_type_name
 
 
@@ -207,3 +208,44 @@ def test_undo_tells_what_changed(project):
     check()
     box = lists[window][0]
     assert [box.get_item(i).type_id for i in range(2)] == ["GtkLabel", "GtkButton"]
+
+
+def test_events_exist():
+    """Every event has to be offered for its type in one of the toolkits"""
+    missing = {(type_id, signal) for type_id, signal, title in _get_all_events()}
+    for target, library in [("gtk-4.0", "libadwaita"), ("gtk+-3.0", "libhandy")]:
+        project = CmbProject(target_tk=target)
+        project.library_info[library].enabled = True
+        ui = project.add_ui()
+        for type_id, signal in list(missing):
+            # Abstract types and interfaces are used through the ones which have them
+            types = [i for i in project.type_info.values() if i.instantiable and i.is_a(type_id)]
+            for info in sorted(types, key=lambda i: i.type_id != type_id)[:3]:
+                obj = project.add_object(ui.ui_id, info.type_id)
+                if obj and signal in [f"{e.signal_id}::{e.detail}" if e.detail else e.signal_id for e in get_events(obj)]:
+                    missing.discard((type_id, signal))
+                    break
+    assert not missing
+
+
+def test_events(project):
+    button = add(project, "GtkButton")
+    events = get_events(button)
+    assert events[0].title == "When clicked"
+    assert get_handler_name(button, events[0]) == "on_button_clicked"
+    signal = button.add_signal(events[0].owner_id, "clicked", "on_button_clicked")
+    assert get_event_title(button, signal) == "When clicked"
+    # Two buttons without a name do not share the function by accident
+    other = add(project, "GtkButton", button.parent)
+    assert get_handler_name(other, events[0]) == "on_button_clicked_2"
+
+    switch = add(project, "GtkSwitch", button.parent)
+    switch.name = "darkMode"
+    event = get_events(switch)[0]
+    assert (event.signal_id, event.detail) == ("notify", "active")
+    assert get_handler_name(switch, event) == "on_dark_mode_active_changed"
+    signal = switch.add_signal(event.owner_id, event.signal_id, "toggle_dark", detail=event.detail)
+    assert get_event_title(switch, signal) == "When turned on or off"
+    signal = switch.add_signal(event.owner_id, "notify", "other", detail="css-name")
+    assert get_event_title(switch, signal) == "When “css-name” changes"
+    assert '<signal name="notify::active" handler="toggle_dark"/>' in project.db.tostring(switch.ui_id)

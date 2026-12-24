@@ -16,8 +16,10 @@ aakaar/app/cmb_workbench.ui
 aakaar/cmb_accessible_editor.py
 aakaar/cmb_binding_popover.ui
 aakaar/cmb_context_menu.py
+aakaar/cmb_actions_editor.py
 aakaar/cmb_design_editor.py
 aakaar/cmb_placement.py
+aakaar/cmb_plain_events.py
 aakaar/cmb_plain_names.py
 aakaar/cmb_context_menu.ui
 aakaar/cmb_css.py
