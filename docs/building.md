@@ -1,6 +1,15 @@
 # Building Aakaar
 
-Most people only need the Flatpak, see the [README](../README.md#try-it). This page has the rest.
+Most people only need the Flatpak, see the [README](../README.md#install). This page has the rest.
+
+The shortest way from the sources to an installed Flatpak needs `make`, `flatpak` and `flatpak-builder`:
+
+```bash
+git clone https://github.com/nityam-vasu/aakaar.git
+cd aakaar
+make install
+flatpak run io.github.nityam_vasu.Aakaar
+```
 
 ## Running from Sources
 

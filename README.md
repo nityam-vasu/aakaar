@@ -62,18 +62,20 @@ agents** to stop it at any time. Aakaar's part runs on your computer and opens n
 files the assistant reads, go to the service behind it. More in the
 [agent guide](docs/mcp-server.md#11-connecting-an-agent) and in [privacy](docs/privacy.md).
 
-## Try it
+## Install
 
-There is no published release yet. Until then, build the Flatpak:
+Aakaar is a Flatpak for x86_64 and ARM (aarch64) computers. If you do not have Flatpak yet,
+[set it up](https://flathub.org/setup) first.
 
 ```bash
-git clone https://github.com/nityam-vasu/aakaar.git
-cd aakaar
-make install
-flatpak run io.github.nityam_vasu.Aakaar
+flatpak install --user https://nityam-vasu.github.io/aakaar/aakaar-stable.flatpakref
 ```
 
-You need `make`, `flatpak` and `flatpak-builder`. Other ways are in [Building Aakaar](docs/building.md).
+Then start Aakaar from your applications, or with `flatpak run io.github.nityam_vasu.Aakaar`. New versions come with
+`flatpak update` or your software center.
+
+[Releases](https://github.com/nityam-vasu/aakaar/releases) has the same version as a file. That one does not update by
+itself. To build it from the sources, see [Building Aakaar](docs/building.md).
 
 ## Coming from Cambalache?
 
