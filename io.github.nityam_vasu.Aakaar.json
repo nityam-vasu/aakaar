@@ -84,6 +84,41 @@
             ]
         },
         {
+            "name" : "libadapta",
+            "builddir" : true,
+            "buildsystem" : "meson",
+            "config-opts" : [
+                "--libdir=lib",
+                "-Dexamples=false",
+                "-Dtests=false",
+                "-Dvapi=false"
+            ],
+            "cleanup" : [
+                "/bin/sassc",
+                "/lib/libsass*"
+            ],
+            "sources" : [
+                {
+                    "type" : "git",
+                    "url" : "https://github.com/xapp-project/libadapta.git",
+                    "tag" : "1.5.0",
+                    "commit" : "d9fe60c727dd006b7a4eb07a195f4c99a3f004d5"
+                },
+                {
+                    "type" : "git",
+                    "url" : "https://github.com/lazka/sassc.git",
+                    "commit" : "a1950c2d95ea4c051feb90bb1f43559fbb54bf36",
+                    "dest" : "subprojects/sassc"
+                },
+                {
+                    "type" : "git",
+                    "url" : "https://github.com/lazka/libsass.git",
+                    "commit" : "aac79dccd3c8f7e8f22125f87a119f3b1ee9d487",
+                    "dest" : "subprojects/libsass"
+                }
+            ]
+        },
+        {
             "name" : "handy",
             "builddir" : true,
             "buildsystem" : "meson",

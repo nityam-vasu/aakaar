@@ -1885,7 +1885,7 @@ class CmbDB(GObject.GObject):
             if (
                 element.tag in ["layout", "binding", "lookup"]
                 or element.tag == "object"
-                and element.get("class", "").startswith("Adw")
+                and element.get("class", "").startswith(("Adw", "Adap"))
             ):
                 return ("gtk", "4.0", True)
 

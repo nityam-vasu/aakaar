@@ -102,6 +102,12 @@ install_data([
 )
 
 install_data([
+  'mrg_adap/__init__.py',
+  ],
+  install_dir: join_paths(moduledir, 'mrg_adap')
+)
+
+install_data([
   'mrg_webkit/__init__.py',
   'mrg_webkit/mrg_webkit_web_view.py',
   ],

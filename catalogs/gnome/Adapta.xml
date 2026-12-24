@@ -1,0 +1,308 @@
+<?xml version="1.0"?>
+<!--
+ Adapta Extra meta data, from Adwaita.xml without what libAdapta 1.5 does not have
+
+ Copyright (C) 2022-2023  Juan Pablo Ugarte
+ Copyright (C) 2026  Aakaar developers
+
+ Part of Aakaar, see COPYING and NOTICE.
+
+ SPDX-License-Identifier: LGPL-2.1-only
+-->
+<meta>
+  <types>
+
+    <AdapBanner>
+      <properties>
+        <property id="title" translatable="True"/>
+        <property id="button-label" translatable="True"/>
+      </properties>
+    </AdapBanner>
+
+    <AdapDialog>
+      <properties>
+        <property id="title" translatable="True"/>
+      </properties>
+    </AdapDialog>
+
+    <AdapNavigationPage>
+      <properties>
+        <property id="title" translatable="True"/>
+      </properties>
+    </AdapNavigationPage>
+
+    <AdapMessageDialog>
+      <properties>
+        <property id="heading" translatable="True"/>
+        <property id="body" translatable="True"/>
+      </properties>
+    </AdapMessageDialog>
+
+    <AdapHeaderBar>
+      <children-types>
+        <type max-children="1" linked-property-id="title-widget">title</type>
+        <type>start</type>
+        <type>end</type>
+      </children-types>
+    </AdapHeaderBar>
+
+    <AdapFlap>
+      <children-types>
+        <type max-children="1" linked-property-id="flap">flap</type>
+        <type max-children="1" linked-property-id="content">content</type>
+        <type max-children="1" linked-property-id="separator">separator</type>
+      </children-types>
+    </AdapFlap>
+
+    <AdapActionRow>
+      <properties>
+        <property id="icon-name" type="CmbIconName"/>
+        <property id="subtitle" translatable="True"/>
+      </properties>
+      <children-types>
+        <type>prefix</type>
+        <type>suffix</type>
+      </children-types>
+    </AdapActionRow>
+
+    <AdapAvatar>
+      <properties>
+        <property id="icon-name" type="CmbIconName"/>
+      </properties>
+    </AdapAvatar>
+
+    <AdapButtonContent>
+      <properties>
+        <property id="icon-name" type="CmbIconName"/>
+        <property id="label" translatable="True"/>
+      </properties>
+    </AdapButtonContent>
+
+    <AdapExpanderRow>
+      <properties>
+        <property id="icon-name" type="CmbIconName"/>
+        <property id="subtitle" translatable="True"/>
+      </properties>
+      <children-types>
+        <type>prefix</type>
+        <type>suffix</type>
+      </children-types>
+    </AdapExpanderRow>
+
+    <AdapEntryRow>
+      <children-types>
+        <type>prefix</type>
+        <type>suffix</type>
+      </children-types>
+    </AdapEntryRow>
+
+    <AdapPreferencesPage>
+      <properties>
+        <property id="icon-name" type="CmbIconName"/>
+        <property id="title" translatable="True"/>
+      </properties>
+    </AdapPreferencesPage>
+
+    <AdapPreferencesRow>
+      <properties>
+        <property id="title" translatable="True"/>
+      </properties>
+    </AdapPreferencesRow>
+
+    <AdapSplitButton>
+      <properties>
+        <property id="icon-name" type="CmbIconName"/>
+        <property id="label" translatable="True"/>
+        <property id="dropdown-tooltip" translatable="yes"/>
+      </properties>
+    </AdapSplitButton>
+
+    <AdapStatusPage>
+      <properties>
+        <property id="icon-name" type="CmbIconName"/>
+        <property id="description" translatable="True"/>
+        <property id="title" translatable="True"/>
+      </properties>
+    </AdapStatusPage>
+
+    <AdapViewStack>
+      <children-constraints>
+        <constraint shortcut="True">AdapViewStackPage</constraint>
+      </children-constraints>
+    </AdapViewStack>
+
+    <AdapViewStackPage>
+      <properties>
+        <property id="child" required="True" workspace-default="&lt;object class=&quot;GtkLabel&quot;&gt;&lt;property name=&quot;label&quot;&gt;Empty Page&lt;/property&gt;&lt;/object&gt;"/>
+        <property id="icon-name" type="CmbIconName"/>
+        <property id="title" translatable="True"/>
+        </properties>
+    </AdapViewStackPage>
+
+    <AdapPreferencesGroup>
+      <properties>
+        <property id="description" translatable="True"/>
+        <property id="title" translatable="True"/>
+      </properties>
+    </AdapPreferencesGroup>
+
+    <AdapTabPage>
+      <properties>
+        <property id="title" translatable="True"/>
+        <property id="tooltip" translatable="True"/>
+      </properties>
+    </AdapTabPage>
+
+    <AdapToast>
+      <properties>
+        <property id="button-label" translatable="True"/>
+        <property id="title" translatable="True"/>
+      </properties>
+    </AdapToast>
+
+    <AdapToolbarView>
+      <children-types>
+        <type max-children="1">top</type>
+        <type max-children="1">bottom</type>
+      </children-types>
+    </AdapToolbarView>
+
+    <AdapViewSwitcherTitle>
+      <properties>
+        <property id="subtitle" translatable="True"/>
+        <property id="title" translatable="True"/>
+      </properties>
+    </AdapViewSwitcherTitle>
+
+    <AdapViewSwitcherTitle>
+      <properties>
+        <property id="subtitle" translatable="True"/>
+        <property id="title" translatable="True"/>
+      </properties>
+    </AdapViewSwitcherTitle>
+
+    <AdapWindowTitle>
+      <properties>
+        <property id="subtitle" translatable="True"/>
+        <property id="title" translatable="True"/>
+      </properties>
+    </AdapWindowTitle>
+
+    <AdapAboutDialog>
+      <properties>
+        <property id="application-name" translatable="True"/>
+        <property id="artists" translatable="True"/>
+        <property id="comments" translatable="True" type="CmbText"/>
+        <property id="copyright" translatable="True" type="CmbText"/>
+        <property id="debug-info" translatable="True" type="CmbText"/>
+        <property id="designers" translatable="True"/>
+        <property id="developer-name" translatable="True"/>
+        <property id="developers" translatable="True"/>
+        <property id="documenters" translatable="True"/>
+        <property id="license" translatable="True" type="CmbText"/>
+        <property id="release-notes" translatable="True" type="CmbText"/>
+        <property id="translator-credits" translatable="True" type="CmbText"/>
+        </properties>
+    </AdapAboutDialog>
+
+    <AdapPreferencesDialog>
+      <properties>
+        </properties>
+    </AdapPreferencesDialog>
+
+    <AdapWindow>
+      <properties>
+        <property original-owner-id="GtkWindow" id="titlebar" disabled="True"/>
+        <property original-owner-id="GtkWindow" id="child" disabled="True"/>
+      </properties>
+    </AdapWindow>
+
+    <AdapApplicationWindow>
+      <properties>
+        <property original-owner-id="GtkWindow" id="titlebar" disabled="True"/>
+        <property original-owner-id="GtkWindow" id="child" disabled="True"/>
+      </properties>
+    </AdapApplicationWindow>
+
+  </types>
+
+  <categories>
+    <category name="control">
+      <AdapComboRow/>
+      <AdapEntryRow/>
+      <AdapPasswordEntryRow/>
+      <AdapSpinRow/>
+      <AdapSplitButton/>
+      <AdapSwitchRow/>
+      <AdapTabButton/>
+      <AdapTabOverview/>
+      <AdapViewSwitcher/>
+    </category>
+
+    <category name="display">
+      <AdapAvatar/>
+      <AdapBanner/>
+      <AdapButtonContent/>
+      <AdapCallbackAnimationTarget/>
+      <AdapCarouselIndicatorDots/>
+      <AdapCarouselIndicatorLines/>
+      <AdapSpringAnimation/>
+      <AdapTimedAnimation/>
+      <AdapViewSwitcherTitle/>
+      <AdapWindowTitle/>
+    </category>
+
+    <category name="layout">
+      <AdapActionRow/>
+      <AdapBin/>
+      <AdapBreakpointBin/>
+      <AdapCarousel/>
+      <AdapClamp/>
+      <AdapClampLayout/>
+      <AdapClampScrollable/>
+      <AdapExpanderRow/>
+      <AdapFlap/>
+      <AdapHeaderBar/>
+      <AdapLeaflet/>
+      <AdapLeafletPage/>
+      <AdapNavigationPage/>
+      <AdapNavigationSplitView/>
+      <AdapNavigationView/>
+      <AdapOverlaySplitView/>
+      <AdapPreferencesGroup/>
+      <AdapPreferencesPage/>
+      <AdapPreferencesRow/>
+      <AdapSqueezer/>
+      <AdapSqueezerPage/>
+      <AdapStatusPage/>
+      <AdapTabBar/>
+      <AdapTabPage/>
+      <AdapTabView/>
+      <AdapToast/>
+      <AdapToastOverlay/>
+      <AdapToolbarView/>
+      <AdapViewStack/>
+      <AdapViewStackPage/>
+      <AdapViewSwitcherBar/>
+    </category>
+
+    <category name="model">
+      <AdapEnumListItem/>
+      <AdapEnumListModel/>
+      <AdapViewStackPages/>
+    </category>
+
+    <category name="toplevel">
+      <AdapAboutDialog/>
+      <AdapAboutWindow/>
+      <AdapAlertDialog/>
+      <AdapApplicationWindow/>
+      <AdapDialog/>
+      <AdapMessageDialog/>
+      <AdapPreferencesDialog/>
+      <AdapPreferencesWindow/>
+      <AdapWindow/>
+    </category>
+  </categories>
+
+</meta>

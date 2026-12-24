@@ -13,6 +13,7 @@ install_data([
 
 foreach data: [
     [gtk3_dep, ['atk/atk-1.0.xml', 'gtk/gdk-3.0.xml', 'gtk/gtk+-3.0.xml']],
+    [adapta_dep, ['gnome/libadapta-1.xml']],
     [handy_dep, ['gnome/libhandy-1.xml']],
     [webkit_dep, ['gnome/webkitgtk-6.0.xml']],
     [webkit2_dep, ['gnome/webkit2gtk-4.1.xml']],

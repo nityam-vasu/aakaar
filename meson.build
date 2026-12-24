@@ -37,6 +37,7 @@ adw_dep = dependency('libadwaita-1', version: '>= 1.10.0')
 gtksource_dep = dependency('gtksourceview-5', version: '>= 5.21.0')
 
 gtk3_dep = dependency('gtk+-3.0', version: '>= 3.24.0', required: get_option('with-gtk-3'))
+adapta_dep = dependency('libadapta-1', version: '>= 1.5.0', required: get_option('with-adapta'))
 handy_dep = dependency('libhandy-1', version: '>= 1.8.0', required: get_option('with-handy'))
 webkit_dep = dependency('webkitgtk-6.0', version: '>= 2.53.0', required: get_option('with-webkitgtk-6'))
 webkit2_dep = dependency('webkit2gtk-4.1', version: '>= 2.53.0', required: get_option('with-webkit2gtk-4_1'))
@@ -51,6 +52,7 @@ modules = [
     ['gi.repository.Adw', '1'],
 
     ['gi.repository.Gtk', '3.0', gtk3_dep.found()],
+    ['gi.repository.Adap', '1', adapta_dep.found()],
     ['gi.repository.Handy', '1', handy_dep.found()],
     ['gi.repository.WebKit', '6.0', webkit_dep.found()],
     ['gi.repository.WebKit2', '4.1', webkit2_dep.found()],

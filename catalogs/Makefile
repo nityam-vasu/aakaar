@@ -31,6 +31,7 @@ CATALOG_FILES = \
 	gnome/webkit2gtk-4.1.xml \
 	gnome/libhandy-1.xml \
 	gnome/libadwaita-1.xml \
+	gnome/libadapta-1.xml \
 	gnome/casilda-1.0.xml \
 	$(NULL)
 
@@ -158,6 +159,16 @@ gnome/libadwaita-1.xml: gtk/gtk-4.0.xml
 		--external-catalogs ${GTK4_DEPS} gtk/gtk-4.0.xml \
 		--extra-data gnome/Adwaita.xml \
 		--skip-types AdwAnimation AdwCssClassBinding \
+		--output $@
+
+gnome/libadapta-1.xml: gtk/gtk-4.0.xml
+	${CMB_CATALOG_GEN} \
+		--gtk-version=4 \
+		--dependencies gtk-4.0 \
+		--gir /app/share/gir-1.0/Adap-1.gir \
+		--external-catalogs ${GTK4_DEPS} gtk/gtk-4.0.xml \
+		--extra-data gnome/Adapta.xml \
+		--skip-types AdapAnimation AdapCssClassBinding \
 		--output $@
 
 gnome/webkitgtk-6.0.xml: gtk/gtk-4.0.xml

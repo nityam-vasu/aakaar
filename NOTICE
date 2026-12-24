@@ -25,6 +25,7 @@ Software Aakaar uses
 --------------------
 Built into the Flatpak:
   Casilda            LGPL 2.1   https://gitlab.gnome.org/jpu/casilda
+  libAdapta          LGPL 2.1   https://github.com/xapp-project/libadapta
   libhandy           LGPL 2.1   https://gitlab.gnome.org/GNOME/libhandy
   wlroots            MIT        https://gitlab.freedesktop.org/wlroots/wlroots
   seatd (libseat)    MIT        https://git.sr.ht/~kennylevinsen/seatd

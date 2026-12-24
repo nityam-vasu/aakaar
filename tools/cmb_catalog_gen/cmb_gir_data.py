@@ -204,12 +204,11 @@ class CmbGirData:
             required_params = {
                 "id": "an slot id"
             }
-        elif name == "AdwSwipeTracker":
-            from gi.repository import Adw
+        elif name in ["AdwSwipeTracker", "AdapSwipeTracker"]:
             required_params = {
-                "swipeable": Adw.Flap(),
+                "swipeable": self.mod.Flap(),
             }
-        elif name == "AdwPropertyAnimationTarget":
+        elif name in ["AdwPropertyAnimationTarget", "AdapPropertyAnimationTarget"]:
             class FooBar(GObject.GObject):
                 foobar = GObject.Property(type=int, flags=GObject.ParamFlags.READWRITE)
 

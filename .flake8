@@ -7,6 +7,7 @@ per-file-ignores =
     aakaar/control/__init__.py:F401,E402
     aakaar/merengue/__init__.py:F401,E402
     aakaar/merengue/mrg_adw/__init__.py:F401,E402
+    aakaar/merengue/mrg_adap/__init__.py:F401,E402
     aakaar/merengue/mrg_handy/__init__.py:F401,E402
     aakaar/merengue/mrg_webkit/__init__.py:F401,E402
     aakaar/merengue/mrg_webkit2/__init__.py:F401,E402

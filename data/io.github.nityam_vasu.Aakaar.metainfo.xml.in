@@ -15,7 +15,7 @@
     <p>Features:</p>
     <ul>
       <li>Reads and writes GtkBuilder .ui files, with Blueprint import and export</li>
-      <li>Supports libadwaita and libhandy widgets</li>
+      <li>Supports libadwaita, libAdapta and libhandy widgets</li>
       <li>Edits CSS and GResource files in the same project</li>
       <li>Undo and redo for every change</li>
       <li>Lets AI agents on your computer build interfaces over MCP, only if you allow it</li>
@@ -57,6 +57,7 @@
   <keywords>
     <keyword translate="no">GTK</keyword>
     <keyword translate="no">libadwaita</keyword>
+    <keyword translate="no">libadapta</keyword>
     <keyword translate="no">libhandy</keyword>
     <keyword>GUI Designer</keyword>
     <keyword>UI Maker</keyword>
