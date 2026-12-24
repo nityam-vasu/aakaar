@@ -48,8 +48,10 @@ or `aakaar-devel.flatpakref` for the latest state of `main`.
 
 ## Flathub
 
-Submitting to Flathub is done by hand on purpose. Its
-[policy](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy) does not
-accept manifests written with AI help, does not allow AI tools to open or automate submissions, and
-asks to disclose AI-generated code in the application. After an app is accepted, Flathub builds it on
-its own servers from its own repository and offers updates when a new tag appears there.
+Aakaar is distributed from its own remote, not from Flathub. The runtime still comes from
+Flathub, and `flatpak install` adds it when needed.
+
+Before submitting there one day, read the
+[policy](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy): the
+manifest must be written without AI help, the submission must be made by a person, and AI-generated
+code in the application must be disclosed.
