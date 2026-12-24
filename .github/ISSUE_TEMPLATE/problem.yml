@@ -1,0 +1,42 @@
+name: Something does not work
+description: A crash, an error or something which does not do what it says
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, and what did you expect? A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details of the error
+      description: Copy them from the error window, or from the terminal. Look for private file names first.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Main menu → About
+      placeholder: "0.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is it installed?
+      options: [Flatpak, Built from source, Something else]
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and desktop
+      placeholder: Fedora 43, GNOME, Wayland
+  - type: textarea
+    id: project
+    attributes:
+      label: Project
+      description: If only one project has the problem, attach a small one which has it too.

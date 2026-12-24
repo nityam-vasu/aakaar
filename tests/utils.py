@@ -23,6 +23,7 @@
 #   Juan Pablo Ugarte <juanpablougarte@gmail.com>
 #
 
+import itertools
 import os
 import io
 import cairo
@@ -30,6 +31,9 @@ import struct
 import time
 
 from gi.repository import GLib, Gtk
+
+
+app_number = itertools.count(os.getpid() * 100)
 
 
 # Based on Gtk sources gtktestutils.c gtk_test_widget_wait_for_draw()
@@ -175,6 +179,8 @@ def cmb_create_app(layout="classic"):
     settings.props.gtk_enable_animations = False
 
     app = CmbApplication()
+    # The name stays taken, another test file in the same process needs its own
+    app.set_application_id(f"{app.get_application_id()}.test{next(app_number)}")
     app.register()
     app.activate()
 

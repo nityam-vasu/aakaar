@@ -1,0 +1,22 @@
+name: Hard to use
+description: You got stuck, a word made no sense or something was hard to find
+labels: [feedback]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What did you want to make?
+    validations:
+      required: true
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get stuck?
+      description: What did you look for, and where? Which words were not clear?
+    validations:
+      required: true
+  - type: dropdown
+    id: experience
+    attributes:
+      label: Do you know GTK?
+      options: ["No", A little, "Yes, I make GTK applications"]

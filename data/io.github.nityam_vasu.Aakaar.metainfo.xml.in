@@ -9,16 +9,19 @@
 
     <!-- To translators: AppData description first paragraph -->
     <p>
-      Aakaar is a visual designer for GTK 4 and GTK 3 user interfaces. Add widgets, change
-      their properties and see the result in a live preview drawn by GTK itself.
+      Aakaar is a visual designer for GTK 4 and GTK 3 user interfaces. Add elements
+      by name, change how they look and see the result in a live preview drawn by GTK itself.
+      Start from a template, no GTK knowledge is needed for the first screen.
     </p>
     <p>Features:</p>
     <ul>
       <li>Reads and writes GtkBuilder .ui files, with Blueprint import and export</li>
       <li>Supports libadwaita, libAdapta and libhandy widgets</li>
       <li>Edits CSS and GResource files in the same project</li>
+      <li>Links a button to the window or page it opens, and runs it in the preview</li>
+      <li>Shows the code next to the design, and both can be edited</li>
       <li>Undo and redo for every change</li>
-      <li>Lets AI agents on your computer build interfaces over MCP, only if you allow it</li>
+      <li>Lets AI assistants you connect build interfaces over MCP, in a folder you choose</li>
     </ul>
     <p>
       Based on Cambalache by Juan Pablo Ugarte.
@@ -41,7 +44,15 @@
   <releases>
     <release date="2026-12-24" version="0.1">
       <description translate="no">
-        <p>First Aakaar version, with libAdapta support and an MCP server for AI agents</p>
+        <p>First Aakaar version, based on Cambalache 1.3</p>
+        <ul>
+          <li>A simpler window: templates, elements with plain names, and the most used properties first</li>
+          <li>Links between elements, which the preview runs</li>
+          <li>The code of screens, styles and resource bundles can be edited next to the design</li>
+          <li>Projects are saved as .aakaar, and .cmb projects of Cambalache still open</li>
+          <li>AI agents you connect can build screens over MCP</li>
+          <li>libAdapta support</li>
+        </ul>
       </description>
     </release>
   </releases>

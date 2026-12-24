@@ -8,6 +8,7 @@ pytests = [
     ['test_elements.py', 120],
     ['test_links.py', 120],
     ['test_start.py', 300],
+    ['test_acceptance.py', 120],
     ['test_cmb_quit.py', 30],
     ['test_import_export.py', 120],
     ['test_merengue_xml.py', 30],
@@ -20,7 +21,7 @@ pytests = [
 test('Ensuring dev env', files(meson.global_source_root() / 'tools' / 'cmb_init_dev.py'), is_parallel: false)
 
 # These start the application, which runs only once for each session bus
-application = ['test_start.py', 'test_cmb_window.py', 'test_cmb_workbench.py']
+application = ['test_acceptance.py', 'test_start.py', 'test_cmb_window.py', 'test_cmb_workbench.py']
 
 foreach data: pytests
     test('Pytest @0@'.format(data[0]), files(data[0]), timeout: data[1], is_parallel: data[0] not in application)

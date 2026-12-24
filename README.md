@@ -1,217 +1,93 @@
 ![Aakaar](aakaar/app/images/banner.svg)
 
-**Aakaar** is a sophisticated RAD tool for GTK 4 and GTK 3, featuring a clean MVC design
-and a data model-first philosophy. This architectural approach translates to comprehensive
-feature coverage with minimal developer intervention for basic support.
+**Draw the windows of your Linux app instead of typing them, alone or together with an AI assistant.**
+
+Aakaar is a free visual designer for GTK, the toolkit behind GNOME and many other Linux apps. Pick an element, change
+how it looks, and see the real result right away.
 
 ![Designing a notes application](data/screenshots/main.png)
 
-- **Start** from a template, a `.ui` file or the Notes demo. "New to GTK?" in the menu explains the basics.
-- **Add elements** by name with one click, and edit the most used properties first. Everything GTK has is one step further.
-- **Link** a button to a window or page it opens, and try it in the preview.
-- **Edit the code** next to the design, both always say the same.
-- **Projects** are `.aakaar` files. `.cmb` projects of Cambalache open too, and can stay `.cmb` to be used in both.
-- **Agents** can build screens through the [MCP server](docs/mcp-server.md).
+## Why Aakaar?
 
-Start it with `CMB_UI_SHELL=classic` to use the previous window layout.
+[Cambalache](https://gitlab.gnome.org/jpu/cambalache) can design almost anything GTK can do. But it speaks the language
+of GTK, so you have to know GTK before you can make your first window.
 
+Aakaar is built on Cambalache and has two aims:
 
-## Data Model
-![Data Model Diagram](aakaar/app/images/datamodel.svg)
+1. **Make it simple.** You add a *Button* or a *Text field*, not a `GtkButton` or a `GtkEntry`. What you need most
+   comes first, and everything Cambalache can do is still there when you want it.
+2. **Keep pace with AI-assisted coding.** Many people now write code together with an assistant. With Aakaar the
+   assistant can build the window too. You see it, change it by hand, and let the assistant go on from there.
 
-To support multiple GTK versions, it renders the workspace out-of-process using a 
-custom Wayland compositor widget based on **wlroots**.
+## What you can do
 
-## Merengue
-![Merengue Diagram](aakaar/app/images/merengue.svg)
+| | |
+|---|---|
+| **Start quickly** | Choose a template, open the Notes demo, or bring a `.ui` file you already have |
+| **Add with one click** | Aakaar finds the right place for each element |
+| **Link things** | "When clicked → Open this window". Try it in the preview |
+| **See the code** | Design and code are two views of the same screen, and you can edit both |
+| **Undo any change** | Try things, nothing you do in a project is final |
+| **Use it anywhere** | You get standard `.ui` files, for Python, C, Rust, Vala and every other language with GTK |
 
----
+It works for GTK 4 and GTK 3, and with libadwaita, libAdapta and libhandy.
 
-## License
+## Your first window
 
-**Aakaar** is distributed under the [GNU Lesser General Public License](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html),
-version 2.1 (LGPL) as described in the `COPYING` file.
+1. Press **New project**, choose **App window** and give it a name.
+2. Click **Text** or **Button** on the left to add it.
+3. Select it and change its text and look on the right.
+4. Press **▶** to try it, and **Esc** to come back.
+5. Press **Ctrl+S**. Your app can load the `.ui` file now.
 
-**Tools** are distributed under the [GNU General Public License](https://www.gnu.org/licenses/gpl-2.0.en.html),
-version 2 (GPL) as described in the `COPYING.GPL` file.
+Never used GTK? **Main menu → New to GTK?** explains it in a few lines, with an example in Python.
 
----
+## Work with an AI assistant
 
-## Source Code
+Aakaar has an [MCP](https://modelcontextprotocol.io) server. MCP is the common way for assistants such as Claude Code to
+use other tools.
 
-Source code lives on **GitHub** [here](https://github.com/nityam-vasu/aakaar)
+1. In Aakaar, open **Main menu → Agent connection** and choose the folder it may work in.
+2. Copy the command or settings shown there into your assistant.
+3. Ask for what you want:
+
+   > Make a settings window with a switch for notifications and a field for my name.
+
+When the assistant saves, Aakaar offers to reload the project and shows you the result.
+
+No assistant is connected until you add it yourself, and it can only work in the folder you choose. Turn off **Allow
+agents** to stop it at any time. Aakaar's part runs on your computer and opens no network port, but what you ask, and the
+files the assistant reads, go to the service behind it. More in the
+[agent guide](docs/mcp-server.md#11-connecting-an-agent) and in [privacy](docs/privacy.md).
+
+## Try it
+
+There is no published release yet. Until then, build the Flatpak:
 
 ```bash
 git clone https://github.com/nityam-vasu/aakaar.git
-```
-
----
-
-## Dependencies
-
-- **Python 3** - Aakaar is written in Python
-- **[Meson](http://mesonbuild.com)** build system
-- **[GTK](http://www.gtk.org)** 3 and 4
-- **python-gi** - Python GTK bindings
-- **python3-lxml** - Python libxml2 bindings
-- **[Casilda](https://gitlab.gnome.org/jpu/casilda)** - Workspace custom compositor
-
----
-
-## Install
-
-Aakaar is distributed from its own Flatpak remote, not from Flathub. Until the first release is
-published there, build the Flatpak as described below.
-
----
-
-## Flatpak
-
-How bundles are built, tested and published is described in [docs/releasing.md](./docs/releasing.md).
-
-### Build Dependencies
-
-Use the following commands to install build dependencies:
-
-```bash
-flatpak remote-add --user --if-not-exists gnome-nightly https://nightly.gnome.org/gnome-nightly.flatpakrepo
-flatpak install --user org.gnome.Sdk//master
-flatpak install --user org.gnome.Platform//master
-```
-
-### Building Your Bundle
-
-Build your bundle with the following commands:
-
-```bash
-flatpak-builder --force-clean --repo=repo build io.github.nityam_vasu.Aakaar.json
-flatpak build-bundle repo aakaar.flatpak io.github.nityam_vasu.Aakaar
-flatpak install --user aakaar.flatpak
-```
-
-Or if you have `make` installed in your host:
-
-```bash
+cd aakaar
 make install
+flatpak run io.github.nityam_vasu.Aakaar
 ```
 
-This will create the Flatpak repository, then the bundle and install it.
+You need `make`, `flatpak` and `flatpak-builder`. Other ways are in [Building Aakaar](docs/building.md).
 
-### Running
+## Coming from Cambalache?
 
-```bash
-flatpak run --user io.github.nityam_vasu.Aakaar//master
-```
+- Your `.cmb` projects open. When you save, Aakaar asks whether to switch to its own `.aakaar` format or to keep `.cmb`,
+  which Cambalache can open again.
+- Links between elements are only in Aakaar, Cambalache removes them when it saves the project.
+- The window you know is still there: start Aakaar with `CMB_UI_SHELL=classic`.
 
----
+## Help and ideas
 
-## Manual Installation
+Something broke, or was hard to understand? Both are worth an [issue](https://github.com/nityam-vasu/aakaar/issues).
+[Pull requests](https://github.com/nityam-vasu/aakaar/pulls) are welcome too.
 
-This is a regular **Meson** package and can be installed the usual way.
+## Thanks and license
 
-```bash
-# Configure project in _build directory
-meson setup --wipe --prefix=~/.local _build . && ninja -C _build install
+Aakaar exists because of [Cambalache](https://gitlab.gnome.org/jpu/cambalache) by Juan Pablo Ugarte.
 
-# Build and install in ~/.local
-ninja -C _build install
-```
-
-To run it from `.local/` you might need to setup a few environment variables
-depending on your distribution:
-
-```bash
-export PYTHONPATH=~/.local/lib/python3/dist-packages/
-export LD_LIBRARY_PATH=~/.local/lib/x86_64-linux-gnu/
-export GI_TYPELIB_PATH=~/.local/lib/x86_64-linux-gnu/girepository-1.0/
-aakaar
-```
-
----
-
-## Docker
-
-While Docker is not meant for UI applications, it is possible to build an image with **Aakaar** and run it.
-
-### Build the Image
-
-```bash
-docker build -t aakaar .
-```
-
-### Running on Linux
-
-**On Wayland:**
-```bash
-docker run \
-    -e XDG_RUNTIME_DIR=/tmp \
-    -e WAYLAND_DISPLAY=$WAYLAND_DISPLAY \
-    -v $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY:/tmp/$WAYLAND_DISPLAY  \
-    --user=$(id -u):$(id -g) \
-    aakaar
-```
-
-**On X Server:**
-```bash
-xhost +local:
-docker run -v /tmp/.X11-unix:/tmp/.X11-unix aakaar
-```
-
-> **Note:** There is no official support for Docker, please use Flatpak if possible.
-
----
-
-## MS Windows
-
-Instructions to run in **MS Windows** are [here](README.win.md)
-
-> **Note:** There is no official support for Windows yet, these instructions should be taken with a grain of salt as they might not work on all Windows versions or be obsolete.
-
----
-
-## MacOS
-
-Instructions to run in **MacOS** are [here](README.mac.md)
-
-> **Note:** There is no official support for MacOS yet, these instructions should be taken with a grain of salt as they might not work on all MacOS versions or be obsolete.
-
----
-
-## Running from Sources
-
-To run it without installing, use the `run-dev.py` script.
-It will automatically compile Aakaar under the `.local` directory and set up all environment 
-variables needed to run the app from the source directory.
-(Follow manual installation to ensure you have everything needed)
-
-```bash
-./run-dev.py
-```
-
-> This is meant for **Aakaar development only**.
-
----
-
-## Contributing
-
-If you are interested in contributing, you can open an
-[issue](https://github.com/nityam-vasu/aakaar/issues) or a
-[pull request](https://github.com/nityam-vasu/aakaar/pulls)
-
----
-
-## Credits
-
-Built on [Cambalache](https://gitlab.gnome.org/jpu/cambalache) by Juan Pablo Ugarte (LGPL 2.1).
-
-See [NOTICE](./NOTICE) for licenses and [docs/privacy.md](./docs/privacy.md) for what the app stores and sends.
-
----
-
-## cmb-catalog-gen
-
-This tool is used to generate **Aakaar catalogs** from GIR files.
-
-A catalog is a XML file with all the necessary data for Aakaar to produce UI files with widgets from a particular library,
-this includes the different GTypes, with their properties, signals and everything else except the actual
-object implementations.
+The application is under the [LGPL 2.1](COPYING), the tools in `tools/` are under the [GPL 2](COPYING.GPL).
+[NOTICE](NOTICE) lists everything Aakaar uses.
