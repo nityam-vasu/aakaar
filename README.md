@@ -1,4 +1,4 @@
-![Aakaar](aakaar/app/images/logo-horizontal.svg)
+![Aakaar](aakaar/app/images/banner.svg)
 
 **Aakaar** is a sophisticated RAD tool for GTK 4 and GTK 3, featuring a clean MVC design
 and a data model-first philosophy. This architectural approach translates to comprehensive
