@@ -66,4 +66,6 @@ jobs:
       - name: Test the built application
         run: |
           flatpak install --user --noninteractive ./aakaar-${{ matrix.arch }}.flatpak
-          tools/flatpak_test.sh
+          # Images are loaded in a sandbox of their own, which the portal of Flatpak starts. There is no desktop
+          # here with a session bus for it, and this container does not start it by itself
+          dbus-run-session -- sh -c '/app/libexec/flatpak-portal & exec tools/flatpak_test.sh'
