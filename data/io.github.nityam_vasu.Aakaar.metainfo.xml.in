@@ -35,9 +35,9 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release date="2026-12-23" version="0.1" type="development">
+    <release date="2026-12-24" version="0.1">
       <description translate="no">
-        <p>First Aakaar version</p>
+        <p>First Aakaar version, with libAdapta support and an MCP server for AI agents</p>
       </description>
     </release>
   </releases>

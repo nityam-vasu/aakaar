@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1 Dev
+## 0.1
 
 First Aakaar version.
 
