@@ -8,4 +8,6 @@ First Aakaar version.
 - MCP server and agent connection screen
 - Wayland support
 - Offers to reload when an agent saves the open project
+- libAdapta support: design apps that follow the desktop theme outside GNOME
+- Importing a file turns on the libraries it needs, such as libadwaita
 - Empty image and video widgets show a "no image" icon in the preview

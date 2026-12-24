@@ -942,6 +942,20 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
         return (msgs, detail_msg)
 
+    def __enable_used_libraries(self, root):
+        """
+        Types from a disabled library are imported as a single custom fragment that can
+        not be edited, so enable every library the file needs.
+        """
+        required = {node.get("lib") for node in root.iterfind("requires")}
+        types = {node.get("class") for node in root.iter("object")}
+        types |= {node.get("parent") for node in root.iter("template")}
+
+        for library_id, info in self.library_info.items():
+            if info.third_party and not info.enabled and (library_id in required or types & info.type_info.keys()):
+                logger.info(f"Enabling {library_id}, used by the imported file")
+                info.enabled = True
+
     def import_file(self, filename, overwrite=False):
         start = time.monotonic()
 
@@ -964,6 +978,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
         else:
             root, relpath, hexdigest = self.__parse_xml_file(filename)
 
+        self.__enable_used_libraries(root)
         ui_id = self.db.import_from_node(root, relpath)
         self.foreign_keys = True
 

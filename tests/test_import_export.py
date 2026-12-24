@@ -77,3 +77,41 @@ def test_(target_tk, filename):
 
     assert str_exported == str_original
 
+
+@pytest.mark.parametrize("library_id,prefix", [("libadwaita", "Adw"), ("libadapta", "Adap")])
+@pytest.mark.parametrize("requires", [True, False])
+def test_import_enables_library(tmp_path, library_id, prefix, requires):
+    """
+    Types of a disabled library would be imported as one block that can not be edited
+    """
+    project = CmbProject(target_tk="gtk-4.0")
+    if library_id not in project.library_info:
+        pytest.skip(f"built without {library_id}")
+
+    path = tmp_path / "window.ui"
+    lib = f'<requires lib="{library_id}" version="1.4"/>' if requires else ""
+    path.write_text(f"""<interface>{lib}
+  <template class="MyWindow" parent="{prefix}ApplicationWindow">
+    <property name="content">
+      <object class="{prefix}ToolbarView">
+        <child type="top"><object class="{prefix}HeaderBar"/></child>
+        <property name="content"><object class="GtkButton" id="button"/></property>
+      </object>
+    </property>
+  </template>
+</interface>""")
+
+    assert not project.library_info[library_id].enabled
+    ui, msgs, detail_msg = project.import_file(str(path))
+
+    assert msgs is None
+    assert project.library_info[library_id].enabled
+    assert project.get_object_by_name(ui.ui_id, "button").type_id == "GtkButton"
+    types = [row[0] for row in project.db.execute("SELECT type_id FROM object ORDER BY object_id;")]
+    assert types == [f"{prefix}ApplicationWindow", f"{prefix}ToolbarView", f"{prefix}HeaderBar", "GtkButton"]
+
+
+def test_import_leaves_unused_libraries_disabled():
+    project = CmbProject(target_tk="gtk-4.0")
+    project.import_file(os.path.join(os.path.dirname(__file__), "gtk-4.0", "window.ui"))
+    assert not any(info.enabled for info in project.library_info.values() if info.third_party)
