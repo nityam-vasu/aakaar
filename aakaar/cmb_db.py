@@ -314,6 +314,26 @@ class CmbDB(GObject.GObject):
                 """
             )
 
+            # The trigger above leaves these to be merged with the last command
+            for name, command in [
+                ("update", f"('UPDATE', '{table}', json_array({string_columns}))"),
+                ("insert", f"('INSERT', '{table}', NULL)"),
+            ]:
+                c.execute(
+                    f"""
+                    CREATE TRIGGER on_{table}_update_{underscore_columns}_compress_{name}
+                    AFTER UPDATE OF {colon_columns} ON {table}
+                    WHEN
+                      ({new_columns}) IS NOT ({old_columns}) AND {history_is_enabled} AND
+                      (SELECT table_pk FROM history WHERE history_id = {history_seq}) IS json_array({old_pk_values})
+                      AND
+                      (SELECT command, table_name, columns FROM history WHERE history_id = {history_seq}) IS {command}
+                    BEGIN
+                      UPDATE history SET version=version+1, new_values=json_array({new_values}) WHERE history_id = {history_seq};
+                    END;
+                    """
+                )
+
         # UPDATE Trigger for each non PK column
         for column in non_pk_columns:
             if column in unique_constraints_flat:

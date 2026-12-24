@@ -1637,19 +1637,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
         if p and p.owner_id == owner_id and p.property_id == property_id:
             p.notify(prop)
 
-    def __undo_redo_do(self, undo, update_objects=None):
-        def get_object_position(table, row):
-            if table == "object":
-                ui_id, parent_id, position = row[0], row[4], row[8]
-                parent = self.get_object_by_id(ui_id, parent_id)
-                return parent, position
-            elif table == "gresource":
-                parent_id, position = row[2], row[3]
-                parent = self.get_gresource_by_id(parent_id)
-                return parent, position
-
-            return None, None
-
+    def __undo_redo_do(self, undo):
         c = self.db.cursor()
 
         # Get last command
@@ -1665,14 +1653,6 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
         # Undo or Redo command
         if command == "INSERT":
-            if table in ["object", "gresource"]:
-                parent, position = get_object_position(table, new_values)
-
-                if undo:
-                    update_objects.append((parent, position, 1, 0))
-                else:
-                    update_objects.append((parent, position, 0, 1))
-
             if undo:
                 self.db.history_delete(table, table_pk)
             else:
@@ -1680,14 +1660,6 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
             self.__undo_redo_update_insert_delete(c, undo, command, table, columns, table_pk, old_values, new_values)
         elif command == "DELETE":
-            if table in ["object", "gresource"]:
-                parent, position = get_object_position(table, old_values)
-
-                if undo:
-                    update_objects.append((parent, position, 0, 1))
-                else:
-                    update_objects.append((parent, position, 1, 0))
-
             if undo:
                 self.db.history_insert(table, old_values)
             else:
@@ -1695,25 +1667,6 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
             self.__undo_redo_update_insert_delete(c, undo, command, table, columns, table_pk, old_values, new_values)
         elif command == "UPDATE":
-            # parent_id and position have to change together because their are part of a unique index
-            if update_objects is not None and table == "object" and "position" in columns and "parent_id" in columns:
-                old_parent, old_position = get_object_position(table, old_values)
-                new_parent, new_position = get_object_position(table, new_values)
-
-                if undo:
-                    if old_position >= 0:
-                        update_objects.append((old_parent, old_position, 0, 1))
-                    if new_position >= 0:
-                        update_objects.append((new_parent, new_position, 1, 0))
-                else:
-                    if new_position >= 0:
-                        update_objects.append((new_parent, new_position, 0, 1))
-                    if old_position >= 0:
-                        update_objects.append((old_parent, old_position, 1, 0))
-            elif table == "gresource":
-                # TODO
-                pass
-
             if undo:
                 self.db.history_update(table, columns, table_pk, old_values)
             else:
@@ -1892,6 +1845,45 @@ class CmbProject(GObject.Object, Gio.ListModel):
         self.db.clear_history()
         self.emit("changed")
 
+    def __undo_redo_get_children(self, parent):
+        return [parent.get_item(i) for i in range(parent.get_n_items())]
+
+    def __undo_redo_is_listed(self, parent):
+        if isinstance(parent, CmbUI):
+            return self.get_object_by_id(parent.ui_id) is parent
+        elif isinstance(parent, CmbObject):
+            return self.get_object_by_id(parent.ui_id, parent.object_id) is parent
+
+        return self.get_gresource_by_id(parent.gresource_id) is parent
+
+    def __undo_redo_get_parents(self, command, range_id):
+        """Every parent which can get different children, with the ones it has now"""
+        if command in ["PUSH", "POP"]:
+            first, last = sorted([range_id, self.history_index])
+        else:
+            first = last = self.history_index
+
+        parents = {}
+        for table, *values in self.db.execute(
+            """
+            SELECT table_name, old_values, new_values FROM history
+            WHERE history_id BETWEEN ? AND ? AND table_name IN ('object', 'gresource');
+            """,
+            (first, last),
+        ).fetchall():
+            for row in [json.loads(value) for value in values if value]:
+                if table == "object":
+                    key = (table, row[0], row[4])
+                    parent = self.get_object_by_id(row[0], row[4]) if key not in parents else None
+                else:
+                    key = (table, row[2])
+                    parent = self.get_gresource_by_id(row[2]) if key not in parents and row[2] else None
+
+                if parent:
+                    parents[key] = (parent, self.__undo_redo_get_children(parent))
+
+        return list(parents.values())
+
     def __undo_redo(self, undo):
         selection = self.get_selection()
 
@@ -1899,7 +1891,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
             "SELECT command, range_id, table_name FROM history WHERE history_id=?", (self.history_index,)
         ).fetchone()
 
-        update_parents = []
+        parents = self.__undo_redo_get_parents(command, range_id)
 
         try:
             self.__db_freeze()
@@ -1908,7 +1900,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
                 if undo:
                     self.history_index -= 1
                     while range_id < self.history_index:
-                        self.__undo_redo_do(True, update_parents)
+                        self.__undo_redo_do(True)
                         self.history_index -= 1
                 else:
                     logger.warning("Error on undo/redo stack: we should not try to redo a POP command")
@@ -1916,12 +1908,12 @@ class CmbProject(GObject.Object, Gio.ListModel):
                 if not undo:
                     while range_id > self.history_index:
                         self.history_index += 1
-                        self.__undo_redo_do(undo, update_parents)
+                        self.__undo_redo_do(undo)
                 else:
                     logger.warning("Error on undo/redo stack: we should not try to undo a PUSH command")
             else:
                 # Undo / Redo in DB
-                self.__undo_redo_do(undo, update_parents)
+                self.__undo_redo_do(undo)
 
             self.__db_thaw()
         except sqlite3.Error as e:
@@ -1929,34 +1921,28 @@ class CmbProject(GObject.Object, Gio.ListModel):
             self.clear_history()
             raise e
 
-        # Compress update commands
-        compressed_list = []
-        prev_parent, prev_position, prev_removed, prev_added = (None, None, 0, 0)
-
-        for i, tuples in enumerate(update_parents):
-            parent, position, removed, added = tuples
-
-            # Compress removed and added if possible
-            if prev_parent == parent and prev_position == position and prev_removed + removed == 1 and prev_added + added == 1:
-                # Compress
-                compressed_list.pop()
-                compressed_list.append((parent, position, 1, 1))
-                prev_parent, prev_position, prev_removed, prev_added = (None, None, 0, 0)
-            else:
-                prev_parent, prev_position, prev_removed, prev_added = (parent, position, removed, added)
-                compressed_list.append((parent, position, removed, added))
-
-        if not undo:
-            compressed_list.reverse()
-
-        # Update GListModel
-        for parent, position, removed, added in compressed_list:
-            # Ignore negative positions, they are used to avoid unique constrain errors on reparenting
-            if position < 0:
+        # Update GListModel, only once per parent because the DB is already in its final state
+        for parent, old in parents:
+            # Its own parent takes care of it if it is gone
+            if not self.__undo_redo_is_listed(parent):
                 continue
 
-            parent.items_changed(position, removed, added)
-            if removed != added:
+            new = self.__undo_redo_get_children(parent)
+            n_old, n_new = len(old), len(new)
+
+            start = 0
+            while start < min(n_old, n_new) and old[start] is new[start]:
+                start += 1
+
+            end = 0
+            while end < min(n_old, n_new) - start and old[n_old - 1 - end] is new[n_new - 1 - end]:
+                end += 1
+
+            if start == n_old == n_new:
+                continue
+
+            parent.items_changed(start, n_old - start - end, n_new - start - end)
+            if n_old != n_new:
                 parent.notify("n-items")
 
         self.set_selection(selection)
