@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
 /*
  * Copyright (C) 2021-2024 Juan Pablo Ugarte.
  * Copyright (C) 2026  Aakaar developers

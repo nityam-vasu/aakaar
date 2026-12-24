@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: Juan Pablo Ugarte, Aakaar developers
+# SPDX-License-Identifier: LGPL-2.1-only
 
 if ! command -v compare >/dev/null 2>&1
 then

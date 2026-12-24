@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: Juan Pablo Ugarte, Aakaar developers
+# SPDX-License-Identifier: LGPL-2.1-only
 
 SCRIPT=$(readlink -f $0)
 DIRNAME=$(dirname $SCRIPT)

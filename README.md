@@ -190,6 +190,8 @@ If you are interested in contributing, you can open an
 
 Built on [Cambalache](https://gitlab.gnome.org/jpu/cambalache) by Juan Pablo Ugarte (LGPL 2.1).
 
+See [NOTICE](./NOTICE) for licenses and [docs/privacy.md](./docs/privacy.md) for what the app stores and sends.
+
 ---
 
 ## cmb-catalog-gen

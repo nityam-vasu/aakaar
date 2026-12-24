@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Juan Pablo Ugarte, Aakaar developers
+# SPDX-License-Identifier: GPL-2.0-only
 import sys
 import gi
 

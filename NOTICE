@@ -1,0 +1,42 @@
+Aakaar
+Copyright (C) 2026  Aakaar developers
+
+Aakaar is a modified version of Cambalache, Copyright (C) 2020-2026 Juan Pablo
+Ugarte (https://gitlab.gnome.org/jpu/cambalache). It was forked from the 1.3
+development version in 2026 and has been changed since, among other things
+renamed, packaged as a Flatpak and given an MCP server. The git history records
+every change and its date.
+
+Licenses
+--------
+Application: GNU LGPL version 2.1 only, see COPYING.
+Tools (tools/): GNU GPL version 2 only, see COPYING.GPL.
+
+Widget catalogs (catalogs/) describe the types, properties and signals of other
+libraries and are generated from their introspection data. The descriptive data
+stays under the license of the library it was generated from.
+
+Other authors
+-------------
+The authors of each file are named in its header. Translators are listed in the
+files under po/ and in the About dialog.
+
+Software Aakaar uses
+--------------------
+Built into the Flatpak:
+  Casilda            LGPL 2.1   https://gitlab.gnome.org/jpu/casilda
+  libhandy           LGPL 2.1   https://gitlab.gnome.org/GNOME/libhandy
+  wlroots            MIT        https://gitlab.freedesktop.org/wlroots/wlroots
+  seatd (libseat)    MIT        https://git.sr.ht/~kennylevinsen/seatd
+  lxml               BSD-3      https://lxml.de
+
+Provided by the GNOME runtime or the system:
+  GTK 3 and 4        LGPL       https://gtk.org
+  libadwaita         LGPL 2.1   https://gitlab.gnome.org/GNOME/libadwaita
+  GtkSourceView      LGPL 2.1   https://gitlab.gnome.org/GNOME/gtksourceview
+  GLib               LGPL 2.1   https://gitlab.gnome.org/GNOME/glib
+  PyGObject          LGPL 2.1   https://pygobject.gnome.org
+  WebKitGTK          LGPL, BSD  https://webkitgtk.org
+  Blueprint          LGPL 3     https://gitlab.gnome.org/GNOME/blueprint-compiler
+  libxml2            MIT        https://gitlab.gnome.org/GNOME/libxml2
+  Python             PSF        https://python.org

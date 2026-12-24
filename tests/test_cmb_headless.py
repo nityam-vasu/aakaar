@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Aakaar developers
+# SPDX-License-Identifier: LGPL-2.1-only
 # Headless model smoke test (A8-01/A8-02): the model layer must create, edit and save
 # a project with no display attached. Run standalone (Docker or dev env):
 #   python3 tests/test_cmb_headless.py

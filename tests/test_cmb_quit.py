@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Aakaar developers
+# SPDX-License-Identifier: LGPL-2.1-only
 from unittest import mock
 
 from gi.repository import Gtk

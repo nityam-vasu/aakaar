@@ -1,4 +1,6 @@
 #!/usr/bin/pytest
+# SPDX-FileCopyrightText: Fernando Ripoll, Aakaar developers
+# SPDX-License-Identifier: LGPL-2.1-only
 
 """
 import .ui files into aakaar and export to compare results

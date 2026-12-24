@@ -985,7 +985,7 @@ msgstr "Haluatko varmasti poistaa {name}?"
 #: aakaar/app/cmb_window.py:1068
 #, python-brace-format
 msgid "Error deleting {name}"
-msgstr "Virhe poistaessa {filename}"
+msgstr "Virhe poistaessa {name}"
 
 #: aakaar/app/cmb_window.py:1163
 msgid "Choose file to import"

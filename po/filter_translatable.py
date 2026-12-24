@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Juan Pablo Ugarte, Aakaar developers
+# SPDX-License-Identifier: LGPL-2.1-only
 import ast
 import sys
 from lxml import etree

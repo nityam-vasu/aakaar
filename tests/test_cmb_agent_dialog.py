@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Aakaar developers
+# SPDX-License-Identifier: LGPL-2.1-only
 import pytest
 
 from aakaar import cmb_mcp_state as state
