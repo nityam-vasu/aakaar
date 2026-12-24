@@ -58,6 +58,7 @@ from aakaar.app import (
 )
 
 from aakaar.cmb_blueprint import CmbBlueprintError
+from aakaar.cmb_plain_names import get_type_name
 
 logger = getLogger(__name__)
 
@@ -320,7 +321,6 @@ class CmbWindow(Adw.ApplicationWindow):
         if os.environ.get("CMB_UI_SHELL") == "workbench":
             self.workbench = CmbWorkbench()
             self.workbench.adopt(self)
-            self.workbench.elements.connect("type-selected", self.__on_type_chooser_type_selected)
             self.type_chooser.connect("notify::selected-type", self.__on_selected_type_notify)
             self.actions["intro"].set_enabled(False)
             self.__update_action_intro()
@@ -475,9 +475,13 @@ class CmbWindow(Adw.ApplicationWindow):
             # Create toplevel object/window
             self._add_object(obj.ui_id, info.type_id)
 
+    def choose_place(self, info):
+        self.type_chooser.props.selected_type = info
+        self.__update_action_add_object()
+
     def __on_selected_type_notify(self, chooser, pspec):
         info = chooser.selected_type
-        message = _("Click an empty place in the preview to add {type}").format(type=info.type_id) if info else None
+        message = _("Click an empty place in the preview to add {type}").format(type=get_type_name(info.type_id)) if info else None
         self._show_message(message)
 
     @Gtk.Template.Callback("on_type_chooser_chooser_popup")

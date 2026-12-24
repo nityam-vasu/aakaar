@@ -109,8 +109,8 @@ def test_selection(project):
     assert bench.get_mapped()
     project.set_selection([get_button(project)])
     assert window.editor_stack.get_visible_child_name() == "object"
-    assert bench.inspector_title.get_title() == "button"
-    assert bench.inspector_title.get_subtitle() == "GtkButton"
+    assert bench.inspector_title.get_title() == "Button"
+    assert bench.inspector_title.get_subtitle() == "button"
     assert bench.files.get_selected_row().item is get_ui(project)
 
     project.set_selection([])
@@ -126,7 +126,12 @@ def test_inspector_pages(project):
     )]
     assert pages == ["Design", "Actions", "Advanced"]
     assert stack.get_pages().get_n_items() == 3
+    assert bench.design_editor.is_ancestor(stack.get_child_by_name("properties"))
+    # Closed until asked for
+    assert not bench.more_properties.get_expanded()
+    bench.more_properties.set_expanded(True)
     assert window.object_editor.layout_editor.is_ancestor(stack.get_child_by_name("properties"))
+    bench.more_properties.set_expanded(False)
     assert window.object_editor.fragment_editor.is_ancestor(stack.get_child_by_name("accessible"))
 
 
@@ -192,19 +197,97 @@ def test_keys(project):
     assert bench.panel == "elements"
 
 
-def test_add_element(project):
-    project.set_selection([get_ui(project)])
-    info = project.type_info["GtkLabel"]
-    bench.elements.emit("type-selected", info)
-    assert window.type_chooser.selected_type is info
-    assert "GtkLabel" in window.message_label.get_label()
+def get_row(name):
+    i = 0
+    while row := bench.elements.listbox.get_row_at_index(i):
+        if row.element.name == name:
+            return row
+        i += 1
 
+
+def add(name):
+    bench.elements.listbox.emit("row-activated", get_row(name))
+    return window.project.get_selection()[0]
+
+
+def test_add_element(project):
+    project.set_selection([get_button(project)])
+    before = project.db.tostring(get_ui(project).ui_id)
+    index = project.history_index
+
+    # The window is full, both end up in a new column
+    label = add("Text")
+    assert label.type_id == "GtkLabel"
+    assert label.parent.type_id == "GtkBox"
+    assert label.parent is get_button(project).parent
+    assert label.parent.parent.type_id == "GtkWindow"
+    assert label.properties_dict["label"].value == "Text"
+
+    entry = add("Text field")
+    assert entry.parent is label.parent
+
+    while project.history_index > index:
+        project.undo()
+    assert project.db.tostring(get_ui(project).ui_id) == before
+
+
+def test_choose_place(project):
+    """The complete list has things which do not say how much fits in them"""
+    window.choose_place(project.type_info["GtkLabel"])
+    assert "Text" in window.message_label.get_label()
     assert press("Escape")
     assert window.type_chooser.selected_type is None
 
-    bench.elements.emit("type-selected", project.type_info["GtkWindow"])
-    types = [row[0] for row in project.db.execute("SELECT type_id FROM object WHERE parent_id IS NULL;")]
-    assert types == ["GtkWindow", "GtkWindow"]
+
+def test_search_elements(project):
+    panel = bench.elements
+
+    def search(text):
+        panel.searchentry.props.text = text
+        panel.searchentry.emit("search-changed")
+        rows = [get_row(name) for name in ["Row", "Button", "Text field"]]
+        return [row.element.name for row in rows if row.get_child_visible()], panel.stack.get_visible_child_name()
+
+    assert search("box")[0] == ["Row"]
+    assert search("INPUT")[0] == ["Text field"]
+    assert search("GtkButton")[0] == ["Button"]
+    # Not in the short list
+    assert search("levelbar") == ([], "all")
+    assert search("") == (["Row", "Button", "Text field"], "common")
+
+
+def test_change_look(project):
+    from aakaar.cmb_design_editor import get_look, set_look
+
+    button = get_button(project)
+    project.set_selection([button])
+    # Not a look, it has to stay
+    style = button.data_dict[button.add_data("style").get_id_string()]
+    style.add_data("class").set_arg("name", "pill")
+    set_look(button, "suggested-action")
+    assert '<class name="suggested-action"/>' in project.db.tostring(button.ui_id)
+    set_look(button, "destructive-action")
+    assert get_look(button) == "destructive-action"
+    assert "suggested-action" not in project.db.tostring(button.ui_id)
+    project.undo()
+    assert get_look(button) == "suggested-action"
+    set_look(button, None)
+    assert get_look(button) is None
+    assert '<class name="pill"/>' in project.db.tostring(button.ui_id)
+
+
+def test_rename_and_remove(project):
+    button = get_button(project)
+    project.set_selection([button])
+    bench.name_entry.props.text = "save"
+    assert button.name == "save"
+    assert bench.inspector_title.get_title() == "Button"
+
+    window.set_focus(None)
+    window.actions["delete"].activate(None)
+    assert project.get_object_by_name(button.ui_id, "save") is None
+    project.undo()
+    assert project.get_object_by_name(button.ui_id, "save")
 
 
 def test_close_project(project):

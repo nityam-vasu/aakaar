@@ -39,6 +39,8 @@ class CmbPropertyLabel(Gtk.Button):
     layout_prop = GObject.Property(
         type=CmbLayoutProperty, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY
     )
+    # Plain name to show instead of the property one
+    title = GObject.Property(type=str, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY)
     bindable = GObject.Property(type=bool, default=True, flags=GObject.ParamFlags.READWRITE | GObject.ParamFlags.CONSTRUCT_ONLY)
 
     label = Gtk.Template.Child()
@@ -60,6 +62,9 @@ class CmbPropertyLabel(Gtk.Button):
         if self.prop:
             # A11y properties are prefixed to avoid clashes, do not show prefix here
             self.label.props.label = self.prop.info.a11y_property_id if self.prop.info.is_a11y else self.prop.property_id
+
+            if self.title:
+                self.label.props.label = self.title
 
             self.__update_property_label()
             self.prop.connect("notify", self.__on_notify)
@@ -107,7 +112,7 @@ class CmbPropertyLabel(Gtk.Button):
             self.remove_css_class("modified")
 
         msg = prop.version_warning
-        self.set_tooltip_markup(msg)
+        self.set_tooltip_markup(msg or (prop.property_id if self.title else None))
 
         if msg:
             self.add_css_class("warning")

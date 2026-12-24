@@ -24,12 +24,13 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import GObject, Gdk, Gtk, Graphene
+from gi.repository import GLib, GObject, Gdk, Graphene, Gtk
 
 from .cmb_ui import CmbUI
 from .cmb_object import CmbObject
 from .cmb_css import CmbCSS
 from .cmb_path import CmbPath
+from .cmb_plain_names import get_object_name, get_object_text, has_plain_name
 from aakaar import _
 
 
@@ -40,6 +41,8 @@ class CmbTreeExpander(Gtk.TreeExpander):
         super().__init__(**kwargs)
         self.__project = None
         self.__drop_before = None
+        # Button instead of GtkButton
+        self.plain_names = False
 
         self.label = Gtk.Inscription(hexpand=True)
         self.set_child(self.label)
@@ -69,6 +72,9 @@ class CmbTreeExpander(Gtk.TreeExpander):
         # Handle label
         self.__update_label(item)
         item.connect("notify::display-name", self.__on_item_display_name_notify)
+        self.__property_handler = None
+        if self.plain_names and isinstance(item, CmbObject):
+            self.__property_handler = item.connect("property-changed", lambda *args: self.__update_label(item))
 
         self.__project = item.project
 
@@ -97,6 +103,9 @@ class CmbTreeExpander(Gtk.TreeExpander):
         self.remove_css_class("cmb-unsaved-path")
 
         item.disconnect_by_func(self.__on_item_display_name_notify)
+        if self.__property_handler:
+            item.disconnect(self.__property_handler)
+            self.__property_handler = None
 
         if isinstance(item, CmbCSS) or isinstance(item, CmbPath):
             return
@@ -110,6 +119,11 @@ class CmbTreeExpander(Gtk.TreeExpander):
         self.__update_label(item)
 
     def __update_label(self, item):
+        if self.plain_names and isinstance(item, CmbObject) and has_plain_name(item):
+            text = GLib.markup_escape_text(get_object_text(item))
+            self.label.set_markup(f"{GLib.markup_escape_text(get_object_name(item))} <i>{text}</i>")
+            return
+
         self.label.set_markup(item.props.display_name or "")
 
     # Drop target callbacks

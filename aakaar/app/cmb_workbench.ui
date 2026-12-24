@@ -67,13 +67,7 @@
               <object class="GtkStackPage">
                 <property name="name">elements</property>
                 <property name="child">
-                  <object class="CmbTypeChooserWidget" id="elements">
-                    <property name="margin-bottom">6</property>
-                    <property name="margin-end">6</property>
-                    <property name="margin-start">6</property>
-                    <property name="margin-top">6</property>
-                    <property name="show-categories">True</property>
-                  </object>
+                  <object class="CmbElementsPanel" id="elements"/>
                 </property>
               </object>
             </child>

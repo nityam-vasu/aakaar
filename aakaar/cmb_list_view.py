@@ -41,6 +41,9 @@ from aakaar import _
 class CmbListView(Gtk.ListView):
     __gtype_name__ = "CmbListView"
 
+    # Button instead of GtkButton, set it before the project
+    plain_names = GObject.Property(type=bool, default=False)
+
     def __init__(self, **kwargs):
         self.__project = None
         self.__tree_model = None
@@ -217,6 +220,7 @@ class CmbListView(Gtk.ListView):
     def _on_factory_bind(self, factory, list_item):
         row = list_item.get_item()
         expander = list_item.get_child()
+        expander.plain_names = self.plain_names
         expander.set_list_row(row)
         expander.update_bind()
 
@@ -258,7 +262,7 @@ class CmbListView(Gtk.ListView):
 
         msg = None
         if isinstance(obj, CmbObject):
-            msg = obj.version_warning
+            msg = obj.version_warning or (obj.type_id if self.plain_names else None)
         elif isinstance(obj, CmbBaseFileMonitor):
             status = obj.file_status
 

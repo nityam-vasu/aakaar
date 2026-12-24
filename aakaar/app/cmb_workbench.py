@@ -23,6 +23,11 @@
 from gi.repository import Adw, Gdk, GObject, Gtk
 
 from aakaar import CmbCSS, CmbGResource, CmbObject, CmbUI, _
+from aakaar.cmb_design_editor import CmbDesignEditor
+from aakaar.cmb_placement import add_element
+from aakaar.cmb_plain_names import get_object_name, get_type_name, has_plain_name
+from aakaar.control import CmbEntry
+from .cmb_elements_panel import CmbElementsPanel  # noqa: F401 used in the template
 
 SHORTCUTS = {
     Gdk.KEY_1: ("panel", "elements"),
@@ -88,6 +93,8 @@ class CmbWorkbench(Gtk.Box):
     def adopt(self, window):
         """Take the widgets of the classic layout"""
         self.window = window
+        self.elements.connect("element-selected", self.__on_element_selected)
+        window.list_view.plain_names = True
 
         tree = window.list_view.get_ancestor(Gtk.ScrolledWindow)
         tree.get_parent().remove(tree)
@@ -169,12 +176,56 @@ class CmbWorkbench(Gtk.Box):
                 page.bind_property("visible", item, "visible", GObject.BindingFlags.SYNC_CREATE)
 
         editor.fragment_editor.set_size_request(-1, 240)
-        move(editor.layout_page, stack.get_page(stack.get_child_by_name("properties")), editor.layout_editor, _("Layout"))
+        design_page = stack.get_page(stack.get_child_by_name("properties"))
+        move(editor.layout_page, design_page, editor.layout_editor, _("In its container"))
+        self.__add_design_editor(editor, design_page.props.child)
         move(editor.fragment_page, editor.accessible_page, editor.fragment_editor, _("Extra code"))
 
-        stack.get_page(stack.get_child_by_name("properties")).props.title = _("Design")
+        self.__add_advanced_rows(editor, editor.accessible_page.props.child)
+
+        design_page.props.title = _("Design")
         editor.signals_page.props.title = _("Actions")
         editor.accessible_page.props.title = _("Advanced")
+
+    def __get_page_box(self, scrolled):
+        child = scrolled.get_child()
+        return child.get_child() if isinstance(child, Gtk.Viewport) else child
+
+    def __add_design_editor(self, editor, scrolled):
+        """The common properties first, the complete list on request"""
+        everything = self.__get_page_box(scrolled)
+        scrolled.set_child(None)
+
+        self.design_editor = CmbDesignEditor(margin_start=6, margin_end=6)
+        editor.bind_property("object", self.design_editor, "object", GObject.BindingFlags.SYNC_CREATE)
+        self.more_properties = Gtk.Expander(label=_("More properties"), child=everything, margin_top=12, margin_start=6)
+        # There is nothing above it for menus, models and the like
+        editor.connect("notify::object", self.__on_editor_object_notify)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.append(self.design_editor)
+        box.append(self.more_properties)
+        scrolled.set_child(box)
+
+    def __on_editor_object_notify(self, editor, pspec):
+        if editor.object and not self.design_editor.get_first_child():
+            self.more_properties.set_expanded(True)
+
+    def __add_advanced_rows(self, editor, scrolled):
+        box = self.__get_page_box(scrolled)
+
+        self.name_entry = CmbEntry(hexpand=True)
+        self.__name_binding = None
+        name = Gtk.Box(spacing=6, margin_start=6, margin_end=6, margin_bottom=6)
+        name.append(Gtk.Label(label=_("Name in code")))
+        name.append(self.name_entry)
+        box.prepend(name)
+
+        remove = Gtk.Button(
+            label=_("Remove element"), action_name="win.delete", halign=Gtk.Align.START, margin_top=12, margin_start=6
+        )
+        remove.add_css_class("destructive-action")
+        box.append(remove)
 
     def __add_header_widgets(self, window):
         modes = Adw.ToggleGroup()
@@ -288,6 +339,17 @@ class CmbWorkbench(Gtk.Box):
 
         self.files.select_row(row)
 
+    # Elements
+
+    def __on_element_selected(self, panel, info, element):
+        name = element.name if element else get_type_name(info.type_id)
+
+        if add_element(self.__project, info, element.properties if element else None, name):
+            self.window._show_message(None)
+        else:
+            # Let them choose the place, if there is one
+            self.window.choose_place(info)
+
     # Selection
 
     def __on_selection_changed(self, project):
@@ -299,8 +361,18 @@ class CmbWorkbench(Gtk.Box):
 
         self.inspector_title.set_visible(isinstance(item, CmbObject))
         if isinstance(item, CmbObject):
-            self.inspector_title.set_title(item.name or item.type_id)
-            self.inspector_title.set_subtitle(item.type_id if item.name else "")
+            self.inspector_title.set_title(get_object_name(item) if has_plain_name(item) else item.type_id)
+            self.inspector_title.set_subtitle(item.name or "")
+            self.inspector_title.set_tooltip_text(item.type_id)
+
+        if self.__name_binding:
+            self.__name_binding.unbind()
+            self.__name_binding = None
+
+        if isinstance(item, CmbObject):
+            self.__name_binding = item.bind_property(
+                "name", self.name_entry, "cmb-value", GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL
+            )
 
         self.__select_file()
         self.__update_code()
