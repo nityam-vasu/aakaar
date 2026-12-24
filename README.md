@@ -55,6 +55,8 @@ Aakaar is not published on Flathub yet, build the Flatpak as described below.
 
 ## Flatpak
 
+How bundles are built, tested and published is described in [docs/releasing.md](./docs/releasing.md).
+
 ### Build Dependencies
 
 Use the following commands to install build dependencies:

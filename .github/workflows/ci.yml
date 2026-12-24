@@ -1,0 +1,70 @@
+# Every pull request and push: check, test and build. Pushes to main also update the
+# "devel" branch of the Flatpak remote.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  flatpak:
+    uses: ./.github/workflows/flatpak.yml
+    with:
+      branch: devel
+      stage: Nightly
+
+  # Off until the repository variable is set, see docs/releasing.md
+  publish:
+    needs: [checks, flatpak]
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_FLATPAK == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak ostree
+      - uses: actions/download-artifact@v8
+        with:
+          path: bundles/devel
+          merge-multiple: true
+      - name: Get the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p bundles/stable
+          tag=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
+          if [ -n "$tag" ]; then
+            gh release download "$tag" --pattern '*.flatpak' --dir bundles/stable
+          fi
+      - name: Build the remote
+        env:
+          FLATPAK_GPG_KEY: ${{ secrets.FLATPAK_GPG_KEY }}
+        run: tools/flatpak_remote.sh site "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" bundles/*/*.flatpak
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

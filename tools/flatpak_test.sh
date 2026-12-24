@@ -25,7 +25,7 @@ fi
 
 rm -rf "$tree"
 mkdir -p "$tree/tools"
-cp -r "$source/tests" "$tree/"
+cp -R "$source/tests" "$tree/"
 rm -rf "$tree/tests/__pycache__"
 touch "$tree/tools/__init__.py"
 

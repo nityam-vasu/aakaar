@@ -1,0 +1,71 @@
+# Lint and tests, used by ci.yml and release.yml
+name: Checks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends appstream desktop-file-utils gettext python3-flake8 shellcheck
+      # Only real errors: syntax, undefined names, broken comparisons and formats
+      - run: python3 -m flake8 --select=E9,F63,F7,F82 aakaar tests tools po run-dev.py postinstall.py
+      - run: shellcheck --severity=warning tools/*.sh
+      - run: python3 -m json.tool io.github.nityam_vasu.Aakaar.json > /dev/null
+      - name: Validate desktop and metainfo files
+        run: |
+          cp data/io.github.nityam_vasu.Aakaar.desktop.in /tmp/aakaar.desktop
+          desktop-file-validate /tmp/aakaar.desktop
+          appstreamcli validate --no-net --explain data/io.github.nityam_vasu.Aakaar.metainfo.xml.in
+      - name: Check translations
+        run: for po in po/*.po; do msgfmt --check-format -o /dev/null "$po"; done
+
+  tests:
+    name: Tests (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: window
+            args: tests/test_cmb_window.py
+          - part: agents
+            args: >-
+              tests/test_cmb_agent_dialog.py tests/test_cmb_headless.py tests/test_cmb_mcp.py
+              tests/test_cmb_mcp_state.py tests/test_cmb_quit.py
+          # Everything else, so that a new test file is never left out
+          - part: other
+            args: >-
+              tests --ignore=tests/test_cmb_window.py --ignore=tests/test_cmb_agent_dialog.py
+              --ignore=tests/test_cmb_headless.py --ignore=tests/test_cmb_mcp.py
+              --ignore=tests/test_cmb_mcp_state.py --ignore=tests/test_cmb_quit.py
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the test image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.test
+          tags: aakaar-test
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Run tests
+        env:
+          ARGS: ${{ matrix.args }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v /etc/passwd:/etc/passwd:ro \
+            -v "$PWD:/src" -w /src -e ARGS aakaar-test sh -c '
+              export HOME=/tmp GSK_RENDERER=cairo
+              dbus-run-session -- xvfb-run -a python3 -m pytest $ARGS -q -p no:cacheprovider'
