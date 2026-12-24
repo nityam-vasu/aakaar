@@ -31,6 +31,7 @@ import tempfile
 from gi.repository import GLib, GObject, Gio, Gdk, Gtk, Pango, Adw, GtkSource
 from .cmb_tutor import CmbTutor, CmbTutorState
 from .cmb_agent_dialog import CmbAgentDialog
+from .cmb_error_dialog import CmbErrorDialog, get_error_text
 from .cmb_np_dialog import CmbNewProjectDialog
 from .cmb_workbench import CmbWorkbench
 from . import cmb_tutorial
@@ -321,6 +322,7 @@ class CmbWindow(Adw.ApplicationWindow):
         if os.environ.get("CMB_UI_SHELL") == "workbench":
             self.workbench = CmbWorkbench()
             self.workbench.adopt(self)
+            builder.get_object("workbench_shortcuts").set_visible(True)
             self.workbench.code_editor.connect("notify::changed", self.__on_code_changed_notify)
             for prop in ["can-undo", "can-redo"]:
                 self.workbench.code_editor.view.buffer.connect(f"notify::{prop}", self.__on_code_changed_notify)
@@ -422,9 +424,7 @@ class CmbWindow(Adw.ApplicationWindow):
             project = CmbProject(filename=filename, target_tk=self.project.target_tk)
         except Exception as e:
             logger.warning(f"Error reloading {filename}", exc_info=True)
-            self.present_message_to_user(
-                _("Error loading {filename}").format(filename=os.path.basename(filename)), secondary_text=str(e)
-            )
+            self.present_error_to_user(_("Error loading {filename}").format(filename=os.path.basename(filename)), e)
             return
 
         self.current_file_object = None
@@ -764,7 +764,20 @@ class CmbWindow(Adw.ApplicationWindow):
 
         return dialog
 
+    def present_error_to_user(self, message, error):
+        """Explain an exception"""
+        if self.workbench:
+            text, details = get_error_text(error)
+            self.present_message_to_user(message, secondary_text=text, details=[details] if details else None)
+        else:
+            self.present_message_to_user(message, secondary_text=str(error))
+
     def present_message_to_user(self, message, secondary_text=None, details=None):
+        if self.workbench:
+            self.error_dialog = CmbErrorDialog(message, secondary_text, "\n".join(details) if details else None)
+            self.error_dialog.present(self)
+            return
+
         # TODO: replace with custom widget
 
         dialog = Gtk.MessageDialog(
@@ -895,11 +908,11 @@ class CmbWindow(Adw.ApplicationWindow):
             filename = os.path.basename(filename)
             logger.warning(f"Error loading {filename}", exc_info=True)
 
-            title = _("Exception importing {filename}").format(filename=filename)
+            title = _("Error importing {filename}").format(filename=filename)
             msg = str(e)
 
             if present_errors:
-                self.present_message_to_user(title, secondary_text=msg)
+                self.present_error_to_user(title, e)
 
             return (title, msg)
 
@@ -967,9 +980,7 @@ class CmbWindow(Adw.ApplicationWindow):
         except Exception as e:
             filename = os.path.basename(filename)
             logger.warning(f"Error loading {filename}", exc_info=True)
-            self.present_message_to_user(
-                _("Error loading {filename}").format(filename=filename), secondary_text=str(e)
-            )
+            self.present_error_to_user(_("Error loading {filename}").format(filename=filename), e)
 
     def __app_activate_open(self, filename, target_tk=None):
         if self.__check_if_filename_is_in_portal(filename):
@@ -1020,6 +1031,10 @@ class CmbWindow(Adw.ApplicationWindow):
                 self.project.redo()
         except Exception as e:
             logger.warning("Undo/Redo error", exc_info=True)
+            if self.workbench:
+                self.present_error_to_user(_("Undo did not work") if undo else _("Redo did not work"), e)
+                self.__update_action_undo_redo()
+                return
             self.present_message_to_user(
                 _("Undo/Redo stack got corrupted"),
                 secondary_text=_("Please try to reproduce and file an issue\n Error: {msg}").format(msg=str(e))
@@ -1055,10 +1070,7 @@ class CmbWindow(Adw.ApplicationWindow):
         except Exception as e:
             filename = os.path.basename(filename) if filename else filename
             logger.warning(f"Error saving {filename}", exc_info=True)
-            self.present_message_to_user(
-                _("Error saving {filename}").format(filename=filename),
-                secondary_text=str(e)
-            )
+            self.present_error_to_user(_("Error saving {filename}").format(filename=filename), e)
 
     def _on_save_as_activate(self, action, data):
         if self.project is None:
@@ -1144,10 +1156,7 @@ class CmbWindow(Adw.ApplicationWindow):
                 else:
                     self.__remove_object_with_confirmation(obj)
             except Exception as e:
-                self.present_message_to_user(
-                    _("Error deleting {name}").format(name=obj.display_name),
-                    secondary_text=str(e)
-                )
+                self.present_error_to_user(_("Error deleting {name}").format(name=obj.display_name), e)
 
         if self.workbench and elements and self.project.history_index > index:
             self.workbench.show_toast(_("{name} removed").format(name=name) if name else _("Elements removed"), index)
@@ -1362,7 +1371,7 @@ class CmbWindow(Adw.ApplicationWindow):
             )
         except Exception as e:
             logger.warning("Error saving project", exc_info=True)
-            self.present_message_to_user(_("Error saving project"), secondary_text=str(e))
+            self.present_error_to_user(_("Error saving project"), e)
         finally:
             if retval:
                 self.__last_saved_index = self.project.history_index

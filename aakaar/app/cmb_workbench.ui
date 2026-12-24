@@ -27,6 +27,9 @@
           <object class="GtkToggleButton" id="elements_button">
             <property name="active">True</property>
             <property name="icon-name">list-add-symbolic</property>
+            <accessibility>
+              <property name="label" translatable="yes">Elements</property>
+            </accessibility>
             <property name="tooltip-text" translatable="yes">Elements (1)</property>
           </object>
         </child>
@@ -34,6 +37,9 @@
           <object class="GtkToggleButton" id="layers_button">
             <property name="group">elements_button</property>
             <property name="icon-name">view-list-symbolic</property>
+            <accessibility>
+              <property name="label" translatable="yes">Layers</property>
+            </accessibility>
             <property name="tooltip-text" translatable="yes">Layers (2)</property>
           </object>
         </child>
@@ -41,6 +47,9 @@
           <object class="GtkToggleButton" id="files_button">
             <property name="group">elements_button</property>
             <property name="icon-name">folder-symbolic</property>
+            <accessibility>
+              <property name="label" translatable="yes">Files</property>
+            </accessibility>
             <property name="tooltip-text" translatable="yes">Files (3)</property>
           </object>
         </child>
@@ -134,7 +143,16 @@
                           <object class="GtkStackPage">
                             <property name="name">design</property>
                             <property name="child">
-                              <object class="AdwBin" id="canvas"/>
+                              <object class="GtkOverlay">
+                                <property name="child">
+                                  <object class="AdwBin" id="canvas"/>
+                                </property>
+                                <child type="overlay">
+                                  <object class="CmbLinksView" id="links_view">
+                                    <property name="visible">False</property>
+                                  </object>
+                                </child>
+                              </object>
                             </property>
                           </object>
                         </child>

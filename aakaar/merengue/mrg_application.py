@@ -33,6 +33,7 @@ from gi.repository import GLib, GObject, Gio, Gdk, Gtk, AakaarPrivate
 
 from .mrg_controller_registry import MrgControllerRegistry
 from .mrg_css_provider import MrgCssProvider
+from .mrg_links import MrgLinks
 from .mrg_placeholder import MrgPlaceholder
 from . import utils
 
@@ -66,6 +67,9 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
         # Current UI ID
         self.ui_id = None
+
+        # What clicking on something does in the preview
+        self.links = MrgLinks(self)
 
         self.settings = Gtk.Settings.get_default()
 
@@ -103,6 +107,7 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
     def clear_all(self):
         self.ui_id = None
+        self.links.stop()
 
         # Unset controllers objects
         for key in self.controllers:
@@ -339,6 +344,10 @@ class MrgApplication(Gtk.Application, MrgCommand):
             self.set_icontheme_search_paths(**args)
         elif command == "set_interactive_debugging":
             self.set_interactive_debugging(**args)
+        elif command == "run_links":
+            self.links.run(**args)
+        elif command == "get_picture":
+            self.links.get_picture(**args)
         elif command == "quit":
             self.quit()
         else:

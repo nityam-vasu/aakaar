@@ -77,6 +77,7 @@ class CmbDB(GObject.GObject):
             "object_property",
             "object_layout_property",
             "object_signal",
+            "object_link",
             "object_data",
             "object_data_arg",
         ]
@@ -2265,7 +2266,9 @@ class CmbDB(GObject.GObject):
         Delete everything in a UI but the UI itself, without the help of foreign keys.
         Children go before their parent so that undo creates them in the right order.
         """
-        for table in ["object_data_arg", "object_data", "object_signal", "object_layout_property", "object_property"]:
+        for table in [
+            "object_data_arg", "object_data", "object_link", "object_signal", "object_layout_property", "object_property"
+        ]:
             self.execute(f"DELETE FROM {table} WHERE ui_id=?;", (ui_id, ))
 
         rows = self.execute(
@@ -2280,6 +2283,77 @@ class CmbDB(GObject.GObject):
             (ui_id, ui_id),
         ).fetchall()
         self.executemany("DELETE FROM object WHERE ui_id=? AND object_id=?;", [(ui_id, row[0]) for row in rows])
+
+    def export_links(self, ui_id):
+        """List of <link> nodes for the project file, by name because ids change"""
+        retval = []
+
+        for source, target, signal_id, detail, action, handler in self.execute(
+            """
+            SELECT source.name, target.name, s.signal_id, s.detail, l.action, s.handler
+            FROM object_link AS l, object_signal AS s, object AS source, object AS target
+            WHERE l.ui_id=? AND l.signal_pk = s.signal_pk AND
+                  source.ui_id = l.ui_id AND source.object_id = s.object_id AND
+                  target.ui_id = l.ui_id AND target.object_id = l.target_id AND
+                  source.name IS NOT NULL AND target.name IS NOT NULL
+            ORDER BY l.link_id;
+            """,
+            (ui_id,),
+        ):
+            trigger = f"{signal_id}::{detail}" if detail else signal_id
+            retval.append(E.link(source=source, target=target, trigger=trigger, action=action, handler=handler))
+
+        return retval
+
+    def import_links(self, ui_id, nodes):
+        """
+        Restore links from <link> nodes. The UI file has the last word:
+        a link goes away with its signal or any of its objects.
+        """
+        for node in nodes:
+            source, target, trigger, action, handler = [
+                node.get(key, "") for key in ["source", "target", "trigger", "action", "handler"]
+            ]
+            signal_id, _sep, detail = trigger.partition("::")
+
+            row = self.execute(
+                """
+                SELECT s.signal_pk, target.object_id
+                FROM object_signal AS s, object AS source, object AS target
+                WHERE s.ui_id=? AND s.signal_id=? AND s.detail IS ? AND s.handler=? AND
+                      source.ui_id = s.ui_id AND source.object_id = s.object_id AND source.name=? AND
+                      target.ui_id = s.ui_id AND target.name=? AND
+                      s.signal_pk NOT IN (SELECT signal_pk FROM object_link)
+                ORDER BY s.signal_pk;
+                """,
+                (ui_id, signal_id, detail or None, handler, source, target),
+            ).fetchone()
+
+            if row is None or not action:
+                logger.warning(f"Ignoring link from {source} {trigger} to {target}, it is not in the UI anymore")
+                continue
+
+            self.execute(
+                "INSERT INTO object_link (ui_id, signal_pk, target_id, action) VALUES (?, ?, ?, ?);",
+                (ui_id, row[0], row[1], action),
+            )
+
+    def get_signals_linked_to(self, ui_id, object_id):
+        """Signals of other objects linked to this one or anything inside, as (object_id, signal_pk)"""
+        return self.execute(
+            """
+            WITH RECURSIVE tree(object_id) AS (
+              SELECT ?
+              UNION
+              SELECT o.object_id FROM object AS o JOIN tree ON o.parent_id = tree.object_id WHERE o.ui_id=?
+            )
+            SELECT s.object_id, s.signal_pk
+            FROM object_link AS l, object_signal AS s
+            WHERE l.ui_id=? AND l.signal_pk = s.signal_pk AND
+                  l.target_id IN (SELECT object_id FROM tree) AND s.object_id NOT IN (SELECT object_id FROM tree);
+            """,
+            (object_id, ui_id, ui_id),
+        ).fetchall()
 
     def import_gresource_from_node(self, root, relpath, gresource_id=None):
         # Clear parsing errors

@@ -22,6 +22,7 @@
 #
 
 import os
+import time
 import pytest
 
 from aakaar import CmbProject, CmbCSS, CmbUI
@@ -609,3 +610,238 @@ def test_undo_toast(project):
         assert toasts[-1].get_title() == "Saved"
     finally:
         del bench.toasts.add_toast
+
+
+def wait_for(condition, seconds=10):
+    from gi.repository import GLib
+
+    end = time.monotonic() + seconds
+    while not condition() and time.monotonic() < end:
+        GLib.MainContext.default().iteration(False)
+    assert condition()
+
+
+def add_label(project):
+    # GTK 3 does not show a window with two children
+    win = get_button(project).parent
+    project.remove_object(get_button(project))
+    box = project.add_object(win.ui_id, "GtkBox", "box", win.object_id)
+    button = project.add_object(win.ui_id, "GtkButton", "start", box.object_id)
+    return button, project.add_object(button.ui_id, "GtkLabel", "text", box.object_id)
+
+
+def get_ui_links(project):
+    from aakaar.cmb_links import get_links
+
+    return get_links(project, get_ui(project).ui_id)
+
+
+def test_links_mode(project):
+    button, label = add_label(project)
+    view = bench.links_view
+
+    assert press("l")
+    assert bench.mode == "links"
+    assert view.get_visible()
+    assert not window.view.show_selection
+
+    # What is on screen comes from the preview
+    project.set_selection([button])
+    wait_for(lambda: button.object_id in view.canvas.bounds)
+    assert view.link_button.get_visible()
+
+    # Changing one's mind
+    view.link_button.emit("clicked")
+    assert view.linking is button
+    assert press("Escape")
+    assert view.linking is None
+    assert bench.mode == "links"
+
+    # Itself is not possible, but the next one is
+    view.link_button.emit("clicked")
+    view.canvas.emit("object-clicked", button.object_id)
+    assert view.linking is button
+    view.canvas.emit("object-clicked", label.object_id)
+    assert view.linking is None
+    assert [(link.source, link.target) for link in get_ui_links(project)] == [(button, label)]
+    assert project.get_selection() == [button]
+
+    wait_for(lambda: len(view.labels) == 1)
+    assert len(view.canvas.arrows) == 1
+    view.labels[0].remove_button.emit("clicked")
+    assert get_ui_links(project) == []
+    assert button.signals == []
+    wait_for(lambda: len(view.labels) == 0)
+
+    assert press("l")
+    assert bench.mode == "design"
+    assert not view.get_visible()
+    assert window.view.show_selection
+
+
+def test_link_to_layer(project):
+    button, label = add_label(project)
+    project.set_selection([button])
+    bench.links_editor.add_button.emit("clicked")
+    assert bench.mode == "links"
+
+    # The tree changes the selection
+    project.set_selection([label])
+    wait_for(lambda: bench.links_view.linking is None)
+    assert get_ui_links(project)[0].target is label
+    assert project.get_selection() == [button]
+
+
+def test_links_editor(project):
+    from aakaar.cmb_links import add_link
+
+    button, label = add_label(project)
+    project.set_selection([label])
+    assert not bench.links_editor.get_visible()
+    project.set_selection([button])
+    assert bench.links_editor.get_visible()
+    assert bench.links_editor.get_rows() == []
+
+    add_link(button, label)
+    row, = bench.links_editor.get_rows()
+    assert "Show or hide" in row.title.get_label()
+    # It is not shown as two different things
+    assert [r.get_visible() for r in bench.actions_editor.get_rows()] == [False]
+
+    row.action.props.selected = [action for action, title in row.actions].index("show")
+    wait_for(lambda: get_ui_links(project)[0].action == "show")
+    row, = bench.links_editor.get_rows()
+
+    # Nothing would happen in GTK 4, everything starts visible there
+    if project.target_tk == "gtk-4.0":
+        row.hide_button.emit("clicked")
+        assert not label.properties_dict["visible"].value == "True"
+        row, = bench.links_editor.get_rows()
+    assert row.hide_button is None
+
+    row.remove_button.emit("clicked")
+    assert bench.links_editor.get_rows() == []
+    assert bench.actions_editor.get_rows() == []
+
+
+def test_links_in_preview(project):
+    from aakaar.cmb_links import add_link
+
+    button, label = add_label(project)
+    label.properties_dict["visible"].value = "False"
+    add_link(button, label, "show")
+    project.set_selection([button])
+
+    pictures = []
+    handler = window.view.connect("picture", lambda view, ui_id, windows: pictures.append(windows))
+
+    def get_visible_ids():
+        pictures.clear()
+        window.view.request_picture()
+        wait_for(lambda: pictures)
+        return {object_id for w in pictures[0] for object_id in w["objects"]}
+
+    try:
+        wait_for(lambda: str(label.object_id) in get_visible_ids())
+        bench.preview = True
+        assert window.view.run_links
+        assert str(label.object_id) not in get_visible_ids()
+        assert str(button.object_id) in get_visible_ids()
+        bench.preview = False
+        assert str(label.object_id) in get_visible_ids()
+    finally:
+        window.view.disconnect(handler)
+
+
+def test_error_dialog(project):
+    def get_dialog():
+        dialog = window.error_dialog
+        dialog.force_close()
+        return dialog
+
+    window.present_error_to_user("Error saving a.cmb", PermissionError(13, "Permission denied", "/a.cmb"))
+    dialog = get_dialog()
+    assert dialog.get_heading() == "Error saving a.cmb"
+    assert "/a.cmb" not in dialog.get_body()
+    assert "PermissionError" in dialog.details
+    assert not dialog.expander.get_expanded()
+
+    # Written for the user, there is nothing else to say
+    window.present_error_to_user("Error", Exception("File <b> is not supported"))
+    dialog = get_dialog()
+    assert dialog.get_body() == "File <b> is not supported"
+    assert dialog.expander is None
+
+    window.present_message_to_user("Error", details=["<b>One</b>", "Two"])
+    assert get_dialog().details == "One\nTwo"
+
+
+def test_icon_buttons_have_names(project):
+    from gi.repository import Gtk
+
+    def find(widget):
+        if isinstance(widget, (Gtk.Button, Gtk.MenuButton)) and widget.props.icon_name and widget.get_child_visible():
+            yield widget
+        # GTK takes care of the ones in a number field
+        child = None if isinstance(widget, Gtk.SpinButton) else widget.get_first_child()
+        while child:
+            yield from find(child)
+            child = child.get_next_sibling()
+
+    button, label = add_label(project)
+    project.set_selection([button])
+    nameless = [
+        (type(b).__name__, b.props.icon_name, b.props.tooltip_text, type(b.get_parent()).__name__)
+        for area in (window.headerbar, bench)
+        for b in find(area)
+        if b.get_mapped() and not Gtk.test_accessible_has_property(b, Gtk.AccessibleProperty.LABEL)
+    ]
+    assert not nameless, "\n".join(map(str, nameless))
+
+
+def test_f6_goes_around(project):
+    project.set_selection([get_button(project)])
+    areas = [window.headerbar, bench.rail, bench.side_stack, bench.mode_stack, bench.inspector]
+    window.set_focus(None)
+
+    visited = []
+    for i in range(len(areas)):
+        assert press("F6")
+        visited.append(next(i for i, area in enumerate(areas) if window.get_focus().is_ancestor(area)))
+    assert visited == [0, 1, 2, 3, 4]
+
+
+def test_dialog_waits_in_preview(tmp_path):
+    from aakaar.cmb_links import add_link
+
+    window.project = None
+    path = str(tmp_path / "test.cmb")
+    project = CmbProject(target_tk="gtk-4.0", filename=path)
+    project.library_info["libadwaita"].enabled = True
+    ui = project.add_ui(str(tmp_path / "main.ui"))
+    win = project.add_object(ui.ui_id, "GtkWindow", "win")
+    button = project.add_object(ui.ui_id, "GtkButton", "button", win.object_id)
+    dialog = project.add_object(ui.ui_id, "AdwDialog", "dialog")
+    assert add_link(button, dialog).action == "open"
+    project.save()
+
+    window.open_project(path, None)
+    window.project.set_selection([get_button(window.project)])
+    pictures = []
+    handler = window.view.connect("picture", lambda view, ui_id, windows: pictures.append(windows))
+
+    def get_windows():
+        pictures.clear()
+        window.view.request_picture()
+        wait_for(lambda: pictures)
+        return [w["object_id"] for w in pictures[0]]
+
+    try:
+        wait_for(lambda: get_windows() == [win.object_id, dialog.object_id])
+        bench.preview = True
+        assert get_windows() == [win.object_id]
+        bench.preview = False
+        wait_for(lambda: get_windows() == [win.object_id, dialog.object_id])
+    finally:
+        window.view.disconnect(handler)
+        window.project = None

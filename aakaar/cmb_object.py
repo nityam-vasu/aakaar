@@ -24,6 +24,8 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
+import re
+
 from gi.repository import GObject, Gio
 
 from .cmb_list_error import CmbListError
@@ -378,6 +380,18 @@ class CmbObject(CmbBaseObject, Gio.ListModel):
     def parent(self):
         return self.project.get_object_by_id(self.ui_id, self.parent_id)
 
+    def ensure_name(self):
+        """Only objects with a name can be found from another one"""
+        if self.name:
+            return
+
+        base = re.sub("^(Gtk|Adw|Adap|Hdy)", "", self.type_id)
+        base = re.sub("(?<=[a-z0-9])(?=[A-Z])", "_", base).lower()
+        name, n = base, 2
+        while self.project.get_object_by_name(self.ui_id, name):
+            name, n = f"{base}_{n}", n + 1
+        self.name = name
+
     def _add_signal(self, signal_pk, owner_id, signal_id, handler, detail=None, user_data=0, swap=False, after=False):
         # Everything else comes from the DB, user_data can still be a name there while redoing an import
         signal = CmbSignal(project=self.project, signal_pk=signal_pk)
@@ -423,9 +437,19 @@ class CmbObject(CmbBaseObject, Gio.ListModel):
         self.project._object_signal_removed(self, signal)
 
     def remove_signal(self, signal):
+        project = self.project
+
         try:
-            self.project.db.execute("DELETE FROM object_signal WHERE signal_pk=?;", (signal.signal_pk,))
-            self.project.db.commit()
+            linked = project.db.execute("SELECT 1 FROM object_link WHERE signal_pk=?;", (signal.signal_pk,)).fetchone()
+            if linked:
+                project.history_push(_("Remove link of {name}").format(name=self.name or self.type_id))
+
+            project.db.execute("DELETE FROM object_link WHERE signal_pk=?;", (signal.signal_pk,))
+            project.db.execute("DELETE FROM object_signal WHERE signal_pk=?;", (signal.signal_pk,))
+
+            if linked:
+                project.history_pop()
+            project.db.commit()
         except Exception as e:
             handler = f"{signal.owner_id}:{signal.signal_id} {signal.handler}"
             logger.warning(f"Error removing signal handler {handler} from object {self.ui_id}.{{self.object_id}} {e}")

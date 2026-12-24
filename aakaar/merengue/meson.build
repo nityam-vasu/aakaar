@@ -35,6 +35,7 @@ install_data([
   'mrg_controller.py',
   'mrg_controller_registry.py',
   'mrg_css_provider.py',
+  'mrg_links.py',
   'mrg_placeholder.py',
   'utils.py',
   '__init__.py',

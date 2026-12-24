@@ -64,6 +64,7 @@ from ..cmb_object_property_editor import CmbObjectPropertyEditor
 from ..cmb_actions_editor import CmbActionsEditor
 from ..cmb_advanced_editor import CmbCodeSnippet, CmbStyleTags, CmbTemplateRow
 from ..cmb_linked_values import CmbLinkedValuesEditor
+from ..cmb_links_editor import CmbLinksEditor
 from ..cmb_design_editor import CmbDesignEditor
 from ..cmb_object_editor import CmbObjectEditor
 from ..cmb_signal_editor import CmbSignalEditor

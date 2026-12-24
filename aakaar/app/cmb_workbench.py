@@ -20,6 +20,8 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
+import re
+
 from gi.repository import Adw, Gdk, GObject, Gtk, Pango
 
 from aakaar import CmbCSS, CmbGResource, CmbObject, CmbUI, _
@@ -27,20 +29,37 @@ from aakaar.cmb_actions_editor import CmbActionsEditor
 from aakaar.cmb_advanced_editor import CmbCodeSnippet, CmbStyleTags, CmbTemplateRow
 from aakaar.cmb_design_editor import CmbDesignEditor
 from aakaar.cmb_linked_values import CmbLinkedValuesEditor
+from aakaar.cmb_links import get_triggers
+from aakaar.cmb_links_editor import CmbLinksEditor
 from aakaar.cmb_placement import add_element
 from aakaar.cmb_plain_names import get_elements, get_object_name, get_object_text, get_type_name, has_plain_name
 from aakaar.control import CmbEntry
 from .cmb_code_editor import CmbCodeEditor  # noqa: F401 used in the template
 from .cmb_elements_panel import CmbElementsPanel  # noqa: F401 used in the template
+from .cmb_links_view import CmbLinksView  # noqa: F401 used in the template
 from .cmb_palette import CmbCommand, CmbPalette
 
 SHORTCUTS = {
     Gdk.KEY_1: ("panel", "elements"),
     Gdk.KEY_2: ("panel", "layers"),
     Gdk.KEY_3: ("panel", "files"),
+    Gdk.KEY_l: ("mode", "links"),
     Gdk.KEY_c: ("mode", "code"),
     Gdk.KEY_p: ("preview", True),
 }
+
+
+
+def name_icon_buttons(widget):
+    """Screen readers read the tooltip of the buttons without text, except for the key in it"""
+    if isinstance(widget, (Gtk.Button, Gtk.MenuButton)) and widget.props.icon_name and widget.props.tooltip_text:
+        name = re.sub(r" \([^)]*\)$", "", widget.props.tooltip_text)
+        widget.update_property([Gtk.AccessibleProperty.LABEL], [name])
+
+    child = widget.get_first_child()
+    while child:
+        name_icon_buttons(child)
+        child = child.get_next_sibling()
 
 
 @Gtk.Template(resource_path="/io/github/nityam_vasu/Aakaar/app/cmb_workbench.ui")
@@ -54,7 +73,7 @@ class CmbWorkbench(Gtk.Box):
 
     # "elements", "layers" or "files"
     panel = GObject.Property(type=str, default="elements")
-    # "design" or "code"
+    # "design", "links" or "code"
     mode = GObject.Property(type=str, default="design")
     # Only the user interface being designed, nothing around it
     preview = GObject.Property(type=bool, default=False)
@@ -70,6 +89,7 @@ class CmbWorkbench(Gtk.Box):
     files = Gtk.Template.Child()
     mode_stack = Gtk.Template.Child()
     canvas = Gtk.Template.Child()
+    links_view = Gtk.Template.Child()
     code_editor = Gtk.Template.Child()
     exit_preview_button = Gtk.Template.Child()
     toasts = Gtk.Template.Child()
@@ -86,7 +106,6 @@ class CmbWorkbench(Gtk.Box):
 
         flags = GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE
         self.bind_property("panel", self.side_stack, "visible-child-name", flags)
-        self.bind_property("mode", self.mode_stack, "visible-child-name", flags)
 
         self.__buttons = {"elements": self.elements_button, "layers": self.layers_button, "files": self.files_button}
         for name, button in self.__buttons.items():
@@ -135,6 +154,11 @@ class CmbWorkbench(Gtk.Box):
         self.__group_editors(window.object_editor)
         self.__add_header_widgets(window)
         self.bind_property("preview", window.view, "preview", GObject.BindingFlags.DEFAULT)
+        self.bind_property("preview", window.view, "run-links", GObject.BindingFlags.DEFAULT)
+        self.links_view.view = window.view
+        self.links_view.connect("message", lambda view, text: self.show_toast(text))
+        self.links_view.connect("link-added", self.__on_link_added)
+        self.links_view.connect("link-removed", lambda view, text, index: self.show_toast(text, index))
 
         keys = Gtk.EventControllerKey()
         keys.connect("key-pressed", self.__on_key_pressed)
@@ -153,6 +177,9 @@ class CmbWorkbench(Gtk.Box):
             )
         )
         window.add_controller(search)
+
+        for widget in (window.headerbar, self):
+            name_icon_buttons(widget)
 
     def __group_editors(self, editor):
         """Five pages into three: Design, Actions and Advanced"""
@@ -228,6 +255,10 @@ class CmbWorkbench(Gtk.Box):
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(self.actions_editor)
+        self.links_editor = CmbLinksEditor(margin_start=6, margin_end=6)
+        self.links_editor.connect("link-requested", lambda links_editor: self.start_linking())
+        editor.bind_property("object", self.links_editor, "object", GObject.BindingFlags.SYNC_CREATE)
+        box.append(self.links_editor)
         self.linked_values = CmbLinkedValuesEditor(margin_start=6, margin_end=6)
         editor.bind_property("object", self.linked_values, "object", GObject.BindingFlags.SYNC_CREATE)
         box.append(self.linked_values)
@@ -285,6 +316,7 @@ class CmbWorkbench(Gtk.Box):
     def __add_header_widgets(self, window):
         modes = Adw.ToggleGroup()
         modes.add(Adw.Toggle(name="design", label=_("Design")))
+        modes.add(Adw.Toggle(name="links", label=_("Links"), tooltip=_("Show what opens or shows what (L)")))
         modes.add(Adw.Toggle(name="code", label=_("Code"), tooltip=_("Show the code (C)")))
         self.bind_property(
             "mode", modes, "active-name", GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE
@@ -328,6 +360,7 @@ class CmbWorkbench(Gtk.Box):
         self.__project = project
         self.__handlers = []
         self.elements.project = project
+        self.links_view.project = project
         self.preview = False
         self.mode = "design"
 
@@ -490,7 +523,31 @@ class CmbWorkbench(Gtk.Box):
             self.mode = "code"
             return
 
+        self.mode_stack.set_visible_child_name("code" if self.mode == "code" else "design")
+        # The windows have to be on screen to get their picture, so it goes over them
+        links = self.mode == "links"
+        if links:
+            self.window.view.stack.set_visible_child_name("ui_view")
+        else:
+            self.links_view.stop_linking()
+        self.links_view.set_visible(links)
+        self.canvas.set_can_focus(not links)
+        self.window.view.show_selection = not links
+
         self.__update_code()
+
+    # Links
+
+    def start_linking(self):
+        """Let the user choose what the selection links to"""
+        self.mode = "links"
+        if self.mode == "links":
+            self.links_view.start_linking()
+
+    def __on_link_added(self, view, link):
+        # The last step is the only one to undo
+        self.show_toast(_("Linked: {title}").format(title=link.title))
+        self.window.object_editor.stack.set_visible_child_name("signals")
 
     def __can_undo_code(self, undo):
         if self.mode != "code":
@@ -559,9 +616,11 @@ class CmbWorkbench(Gtk.Box):
             return lambda: self.set_property(prop, value)
 
         add(_("Try preview"), _("run test play"), show("preview", True), "P")
-        if self.mode == "code":
-            add(_("Show the design"), _("canvas"), show("mode", "design"), "C")
-        else:
+        if self.mode != "links":
+            add(_("Show the links"), _("arrows connect prototype"), show("mode", "links"), "L")
+        if self.mode != "design":
+            add(_("Show the design"), _("canvas"), show("mode", "design"), "C" if self.mode == "code" else "L")
+        if self.mode != "code":
             add(_("Show the code"), _("xml source css"), show("mode", "code"), "C")
         add_action(_("Undo"), _("back revert"), "undo", "Ctrl+Z")
         add_action(_("Redo"), _("again"), "redo", "Ctrl+Shift+Z")
@@ -569,6 +628,8 @@ class CmbWorkbench(Gtk.Box):
         if selection := self.__project.get_selection():
             title = _("Remove element") if isinstance(selection[0], CmbObject) else _("Remove file")
             add(title, _("delete"), window.remove_selection, _("Delete"))
+            if isinstance(selection[0], CmbObject) and get_triggers(selection[0]):
+                add(_("Link to another element"), _("connect show hide open page"), self.start_linking)
         add_action(_("Add a screen"), _("new file ui window"), "add_ui")
         add_action(_("Add styles"), _("new file css colors"), "add_css")
 
@@ -669,12 +730,33 @@ class CmbWorkbench(Gtk.Box):
         self.open_palette()
         return True
 
+    def move_focus(self, forward=True):
+        """Go to the next part of the window, nothing else gets the keyboard out of the canvas"""
+        areas = [self.window.headerbar, self.rail, self.side_stack, self.mode_stack, self.inspector]
+        focus = self.window.get_focus()
+        current = next((i for i, area in enumerate(areas) if focus and focus.is_ancestor(area)), -1 if forward else 0)
+        step = 1 if forward else -1
+
+        for n in range(1, len(areas) + 1):
+            area = areas[(current + n * step) % len(areas)]
+            if area.get_mapped() and area.child_focus(Gtk.DirectionType.TAB_FORWARD):
+                return True
+        return False
+
     def __on_capture_key_pressed(self, controller, keyval, keycode, state):
+        if keyval == Gdk.KEY_F6 and self.__project and not self.preview:
+            return self.move_focus(not state & Gdk.ModifierType.SHIFT_MASK)
+
         if keyval != Gdk.KEY_Escape:
             return False
 
         if self.preview:
             self.preview = False
+            return True
+
+        # Changed their mind about linking
+        if self.links_view.linking:
+            self.links_view.stop_linking()
             return True
 
         # Changed their mind about adding an element
@@ -697,7 +779,7 @@ class CmbWorkbench(Gtk.Box):
         if prop is None:
             return False
 
-        # The same key goes back from code to design
+        # The same key goes back to design
         self.set_property(prop, "design" if prop == "mode" and self.mode == value else value)
         return True
 

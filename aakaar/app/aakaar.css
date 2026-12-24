@@ -159,3 +159,15 @@ window.cmb-help .code {
   border: 1px solid @theme_selected_bg_color;
   font-family: monospace;
 }
+
+/* Labels of the arrows in Links mode */
+CmbLinkLabel {
+  border-radius: 6px;
+  padding: 0;
+}
+
+CmbLinkLabel > button {
+  min-height: 0;
+  min-width: 0;
+  padding: 3px 6px;
+}

@@ -13,6 +13,12 @@ First Aakaar version.
 - Saving a project with a new, empty stylesheet no longer fails
 - Preview of a simpler window layout, start with `CMB_UI_SHELL=workbench` to try it:
   elements with plain names which are added with one click, and the most used properties first
+- Links: a button, switch or field can show, hide or open another element, or go to a page.
+  The Links mode of the new layout draws them as arrows and the preview runs them.
+  The `.ui` file has the name of the function your application runs for each one
+- Opening another project no longer leaves a preview process behind
+- Errors in the new layout say what to do, with the technical details on request
+- F6 goes to the next part of the window in the new layout, and its icon buttons have names for screen readers
 - A value can follow the one of another element, such as a label showing what is typed in a field
 - The Advanced page of the new layout has style tags, reusable parts and the code of the element
 - Ctrl+K searches for anything to do, add or go to in the new layout

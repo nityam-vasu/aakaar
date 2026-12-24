@@ -20,8 +20,6 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-import re
-
 from gi.repository import GObject, Gtk, Pango
 
 from .cmb_design_editor import get_property_names
@@ -87,19 +85,6 @@ def get_sources(prop):
     return retval
 
 
-def _ensure_name(obj):
-    """Only elements with a name can be found from another one"""
-    if obj.name:
-        return
-
-    base = re.sub("^(Gtk|Adw|Adap|Hdy)", "", obj.type_id)
-    base = re.sub("(?<=[a-z0-9])(?=[A-Z])", "_", base).lower()
-    name, n = base, 2
-    while obj.project.get_object_by_name(obj.ui_id, name):
-        name, n = f"{base}_{n}", n + 1
-    obj.name = name
-
-
 def link_value(prop, source_prop, both_ways=False):
     """Make prop have always the value of source_prop"""
     names = {"name": get_property_name(prop.property_id), "source": get_property_name(source_prop.property_id)}
@@ -107,7 +92,7 @@ def link_value(prop, source_prop, both_ways=False):
     with history_group(prop.project, _("Link {name} to {source}").format(**names)):
         # It can not follow two things
         prop.clear_binding()
-        _ensure_name(source_prop.object)
+        source_prop.object.ensure_name()
         prop.bind_property = source_prop
         prop.bind_flags = "bidirectional | sync-create" if both_ways else "sync-create"
 
@@ -146,6 +131,7 @@ class CmbLinkedValueRow(Gtk.Box):
         self.remove_button = Gtk.Button(
             icon_name="edit-delete-symbolic", tooltip_text=_("Remove link"), valign=Gtk.Align.CENTER, css_classes=["flat"]
         )
+        self.remove_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Remove link")])
         self.remove_button.connect("clicked", lambda button: self.prop.clear_binding())
         self.append(self.remove_button)
 

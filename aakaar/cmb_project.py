@@ -425,6 +425,8 @@ class CmbProject(GObject.Object, Gio.ListModel):
                 (css_id,) = row
                 self.db.execute("INSERT INTO css_ui VALUES (?, ?)", (css_id, ui_id))
 
+        self.db.import_links(ui_id, node.findall("link"))
+
         self.__populate_ui(ui_id)
 
     def __load_css_from_node(self, node):
@@ -763,6 +765,10 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
                 utils.xml_node_set(ui, "template-class", owner_id)
 
+        # The UI file only has their signals
+        for node in self.db.export_links(ui_id):
+            ui.append(node)
+
         # Save UI file
         if filename:
             root = self.db.export_ui(ui_id)
@@ -817,10 +823,24 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
         return gresources
 
+    def __name_linked_objects(self):
+        """Links are saved by name, somebody could have cleared it"""
+        rows = self.db.execute(
+            """
+            SELECT o.ui_id, o.object_id
+            FROM object AS o, object_link AS l, object_signal AS s
+            WHERE l.signal_pk = s.signal_pk AND o.ui_id = l.ui_id AND o.object_id IN (l.target_id, s.object_id) AND
+                  o.name IS NULL;
+            """
+        ).fetchall()
+        for ui_id, object_id in rows:
+            self.get_object_by_id(ui_id, object_id).ensure_name()
+
     def save(self):
         if self.filename is None:
             return False
 
+        self.__name_linked_objects()
         self.db.commit()
 
         c = self.db.cursor()
@@ -973,7 +993,10 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
         # Remove old UI
         old_ui = None
+        links = []
         if overwrite:
+            row = self.db.execute("SELECT ui_id FROM ui WHERE filename=?;", (filename,)).fetchone()
+            links = self.db.export_links(row[0]) if row else []
             row = self.db.execute("DELETE FROM ui WHERE filename=? RETURNING ui_id;", (filename,)).fetchone()
             ui_id, = row if row else (None, )
             old_ui = self.get_object_by_id(ui_id)
@@ -988,6 +1011,7 @@ class CmbProject(GObject.Object, Gio.ListModel):
 
         self.__enable_used_libraries(root)
         ui_id = self.db.import_from_node(root, relpath)
+        self.db.import_links(ui_id, links)
         self.foreign_keys = True
 
         import_end = time.monotonic()
@@ -1080,11 +1104,17 @@ class CmbProject(GObject.Object, Gio.ListModel):
         ui_id = ui.ui_id
         selection = self.__get_selection_keys()
         n_items = ui.n_items
+        # Taken before the names they had are gone
+        links = self.db.export_links(ui_id)
+
+        def load():
+            self.db.import_from_node(root, None, ui_id=ui_id)
+            self.db.import_links(ui_id, links)
 
         self.__replace_from_code(
             _("Edit the code of {name}").format(name=ui.display_name),
             lambda: self.db.remove_ui_objects(ui_id),
-            lambda: self.db.import_from_node(root, None, ui_id=ui_id),
+            load,
         )
 
         # The objects are new even if they have the same id
@@ -1656,10 +1686,15 @@ class CmbProject(GObject.Object, Gio.ListModel):
                         template_instances.append(tmpl_obj)
 
             name = obj.name if obj.name is not None else obj.type_id
+            inline_properties = []
             self.history_push(_("Remove object {name}").format(name=name))
 
+            # What was linked to it has nothing to do anymore
+            for source_id, signal_pk in self.db.get_signals_linked_to(ui_id, object_id):
+                source = self.get_object_by_id(ui_id, source_id)
+                source.remove_signal(source.signals_dict[signal_pk])
+
             # Clear inline references to this object if any
-            inline_properties = []
             for row in self.db.execute(
                 "SELECT object_id, property_id FROM object_property WHERE ui_id=? AND inline_object_id=?;",
                 (ui_id, object_id)

@@ -38,6 +38,7 @@ from . import config
 from .cmb_ui import CmbUI
 from .cmb_object import CmbObject
 from .cmb_context_menu import CmbContextMenu
+from .cmb_links import get_preview_data
 
 from gi.repository import GObject, GLib, Gtk, Casilda
 
@@ -159,6 +160,10 @@ class CmbMerengueProcess(GObject.Object, MrgCommand):
                 self.__pid = 0
 
     def __on_exit(self, pid, status, data):
+        # Another one took its place since it was stopped, this is not about it
+        if self.__pid and self.__pid != pid:
+            return
+
         logger.warning("Merengue process exited")
         self.close_connection()
         self.__pid = 0
@@ -172,10 +177,15 @@ class CmbView(Gtk.Box):
     __gsignals__ = {
         "placeholder-selected": (GObject.SignalFlags.RUN_LAST, None, (int, int, object, int, str)),
         "placeholder-activated": (GObject.SignalFlags.RUN_LAST, None, (int, int, object, int, str)),
+        # UI id and a list of windows with a picture and the place of every object
+        "picture": (GObject.SignalFlags.RUN_LAST, None, (int, object)),
     }
 
     show_merengue = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
     preview = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
+    # Make links work, instead of selecting what is clicked
+    run_links = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
+    show_selection = GObject.Property(type=bool, default=True, flags=GObject.ParamFlags.READWRITE)
 
     stack = Gtk.Template.Child()
     compositor = Gtk.Template.Child()
@@ -191,6 +201,7 @@ class CmbView(Gtk.Box):
         self.__ui = None
         self.__theme = None
         self.__css_update_timeout = {}
+        self.__picture_requested = False
 
         self.menu = self.__create_context_menu()
 
@@ -207,6 +218,8 @@ class CmbView(Gtk.Box):
         self.__restart_merenge_timeout_source = None
 
         self.connect("notify::preview", self.__on_preview_notify)
+        self.connect("notify::run-links", self.__on_run_links_notify)
+        self.connect("notify::show-selection", lambda o, p: self.__send_selection())
 
         # Ensure we delete all socket files when exiting
         atexit.register(self.__atexit)
@@ -294,6 +307,34 @@ class CmbView(Gtk.Box):
             },
         )
 
+        if self.run_links and ui_id:
+            self.__send_links(ui_id)
+
+    def __send_links(self, ui_id):
+        self.__merengue_command("run_links", args={"ui_id": ui_id, **get_preview_data(self.__project, ui_id)})
+
+    def __on_run_links_notify(self, obj, pspec):
+        if self.__ui is None:
+            return
+
+        if self.run_links:
+            self.__send_links(self.__ui.ui_id)
+        else:
+            # Everything goes back to how it was designed
+            self.__merengue_update_ui(self.__ui.ui_id)
+
+    def request_picture(self):
+        """Ask for a picture of the current UI, it comes in the picture signal"""
+        # The process could be starting
+        self.__picture_requested = not self.__merengue_started
+        if self.__ui:
+            self.__merengue_command("get_picture", args={"ui_id": self.__ui.ui_id})
+
+    def __send_selection(self):
+        if self.__ui:
+            objects = self.__get_selection_objects(self.__project.get_selection(), self.__ui.ui_id)
+            self.__merengue_command("selection_changed", args={"ui_id": self.__ui.ui_id, "selection": objects})
+
     def __restart_merenge_timeout(self, data):
         self.restart_workspace()
         self.__restart_merenge_timeout_source = 0
@@ -367,6 +408,9 @@ class CmbView(Gtk.Box):
 
     def __get_selection_objects(self, selection, ui_id):
         objects = []
+
+        if not self.show_selection:
+            return objects
 
         for obj in selection:
             if type(obj) is CmbObject and obj.ui_id == ui_id:
@@ -511,6 +555,8 @@ class CmbView(Gtk.Box):
             self.__project.disconnect_by_func(self.__on_library_info_changed)
             self.__merengue.disconnect_by_func(self.__on_merengue_handle_command)
             self.__merengue.stop()
+            self.__merengue_started = None
+            self.__ui = None
 
         self.__project = project
         self.db_inspector.project = project
@@ -687,6 +733,9 @@ class CmbView(Gtk.Box):
 
             self.__ui = None
             self.__on_project_selection_changed(self.__project)
+
+            if self.__picture_requested:
+                self.request_picture()
         elif command == "placeholder_selected":
             self.emit(
                 "placeholder-selected",
@@ -711,6 +760,8 @@ class CmbView(Gtk.Box):
                 self.notify("gtk_theme")
         elif command == "update_ui_error":
             self.__set_error_message(args["error"])
+        elif command == "picture":
+            self.emit("picture", args["ui_id"], args["windows"])
         elif command == "css_parsing_status":
             css = self.project.get_css_by_id(args["css_id"])
             if css:

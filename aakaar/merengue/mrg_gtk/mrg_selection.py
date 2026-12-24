@@ -65,6 +65,10 @@ class MrgSelection(GObject.GObject):
             self.gesture = None
 
     def __on_gesture_button_pressed(self, gesture, n_press, x, y):
+        # Everything works like in the real application
+        if self.app.links.running:
+            return
+
         child = self.get_child_at_position(self._container, x, y)
 
         if isinstance(child, MrgPlaceholder):

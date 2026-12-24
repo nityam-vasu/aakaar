@@ -331,6 +331,24 @@ CREATE INDEX object_signal_object_fk ON object (ui_id, object_id);
 CREATE INDEX object_signal_signal_fk ON object_signal (owner_id, signal_id);
 
 
+/* Object Link
+ *
+ * What a signal does to another object of the same UI, for example show it.
+ * The .ui file only has the signal, everything else is in the project file.
+ */
+CREATE TABLE object_link (
+  link_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ui_id INTEGER REFERENCES ui ON DELETE CASCADE,
+  signal_pk INTEGER NOT NULL REFERENCES object_signal ON DELETE CASCADE,
+  target_id INTEGER NOT NULL,
+  action TEXT NOT NULL,
+  FOREIGN KEY(ui_id, target_id) REFERENCES object(ui_id, object_id) ON DELETE CASCADE
+);
+
+CREATE INDEX object_link_signal_fk ON object_link (signal_pk);
+CREATE INDEX object_link_target_fk ON object_link (ui_id, target_id);
+
+
 /* Object Data
  *
  * This store any extra data defined in type_data table.

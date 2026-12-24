@@ -22,6 +22,7 @@
 
 from gi.repository import GLib, GObject, Gtk, Pango
 
+from .cmb_links import get_linked_signals
 from .cmb_object import CmbObject
 from .cmb_plain_events import get_event_title, get_events, get_handler_name, get_signal_name
 from . import utils
@@ -47,6 +48,7 @@ class CmbActionRow(Gtk.Box):
         self.remove_button = Gtk.Button(
             icon_name="edit-delete-symbolic", tooltip_text=_("Remove action"), valign=Gtk.Align.CENTER, css_classes=["flat"]
         )
+        self.remove_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Remove action")])
         self.remove_button.connect("clicked", lambda button: self.object.remove_signal(self.signal))
 
         top = Gtk.Box(spacing=6)
@@ -144,6 +146,7 @@ class CmbActionsEditor(Gtk.Box):
             return
 
         if self.__object:
+            self.__object.project.disconnect_by_func(self.__on_project_changed)
             self.__object.disconnect_by_func(self.__on_signal_added)
             self.__object.disconnect_by_func(self.__on_signal_removed)
             self.__object.disconnect_by_func(self.__on_signal_changed)
@@ -163,6 +166,7 @@ class CmbActionsEditor(Gtk.Box):
             self.__populate_events()
 
         if obj:
+            obj.project.connect("changed", self.__on_project_changed)
             obj.connect("signal-added", self.__on_signal_added)
             obj.connect("signal-removed", self.__on_signal_removed)
             obj.connect("signal-changed", self.__on_signal_changed)
@@ -182,7 +186,16 @@ class CmbActionsEditor(Gtk.Box):
             row.event = event
             self.events.append(row)
 
+    def __on_project_changed(self, project):
+        if self.__object in project.get_selection():
+            self.__update_view()
+
     def __update_view(self):
+        # The ones of a link are shown with it
+        linked = get_linked_signals(self.__object) if self.__object else set()
+        for row in self.get_rows():
+            row.set_visible(row.signal.signal_pk not in linked)
+
         self.hint.set_visible(not self.get_rows())
         self.add_button.set_visible(self.events.get_row_at_index(0) is not None)
 

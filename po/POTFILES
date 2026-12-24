@@ -1,5 +1,7 @@
 aakaar/app/cmb_application.py
 aakaar/app/cmb_code_editor.py
+aakaar/app/cmb_error_dialog.py
+aakaar/app/cmb_links_view.py
 aakaar/app/cmb_palette.py
 aakaar/app/cmb_code_editor.ui
 aakaar/app/cmb_elements_panel.py
@@ -20,6 +22,8 @@ aakaar/cmb_context_menu.py
 aakaar/cmb_actions_editor.py
 aakaar/cmb_advanced_editor.py
 aakaar/cmb_linked_values.py
+aakaar/cmb_links.py
+aakaar/cmb_links_editor.py
 aakaar/cmb_design_editor.py
 aakaar/cmb_placement.py
 aakaar/cmb_plain_events.py
