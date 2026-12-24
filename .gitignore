@@ -26,3 +26,4 @@ tools/libcmbutils3.so
 tools/libcmbutils4.so
 data/gschemas.compiled
 data/mime
+subprojects/.wraplock
