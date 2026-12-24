@@ -35,6 +35,7 @@ if Gtk.MAJOR_VERSION == 3:
 elif Gtk.MAJOR_VERSION == 4:
     from .mrg_gtk_center_box import MrgGtkCenterBox
     from .mrg_gtk_stack_page import MrgGtkStackPage
+    from .mrg_gtk_media import MrgGtkPicture, MrgGtkVideo
 
 from .mrg_gtk_box import MrgGtkBox
 from .mrg_gtk_dialog import MrgGtkDialog
@@ -44,6 +45,7 @@ from .mrg_gtk_grid import MrgGtkGrid
 from .mrg_gtk_label import MrgGtkLabel
 from .mrg_gtk_list_box import MrgGtkListBox
 from .mrg_gtk_list_box_row import MrgGtkListBoxRow
+from .mrg_gtk_media import MrgGtkImage
 from .mrg_gtk_notebook import MrgGtkNotebook
 from .mrg_gtk_overlay import MrgGtkOverlay
 from .mrg_gtk_paned import MrgGtkPaned

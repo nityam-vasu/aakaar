@@ -46,3 +46,18 @@ MrgPlaceholder {
   border-right: solid 1px gray;
 }
 
+
+/* Image, picture and video widgets with nothing to show */
+.merengue_empty_media {
+  min-width: 48px;
+  min-height: 48px;
+  background-image: -gtk-icontheme("image-missing-symbolic");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 32px 32px;
+}
+
+/* The player of an empty video would cover the icon */
+video.merengue_empty_media > * {
+  opacity: 0;
+}
