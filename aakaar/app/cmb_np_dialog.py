@@ -27,7 +27,7 @@ import os
 
 from gi.repository import Gtk, Adw, GObject, GLib
 from aakaar import constants, getLogger, _, utils
-from .cmb_starters import get_starters
+from aakaar.cmb_starters import get_starters
 
 logger = getLogger(__name__)
 

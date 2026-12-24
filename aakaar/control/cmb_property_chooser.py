@@ -28,72 +28,7 @@ from gi.repository import GObject, Gtk
 
 from ..cmb_object import CmbObject
 from ..cmb_property_info import CmbPropertyInfo
-
-
-# Types only the editors know about
-VALUE_TYPES = {"CmbText": "gchararray", "CmbIconName": "gchararray"}
-
-
-def get_compatible_properties(obj, target_info):
-    """
-    Properties of obj which can be the source of a binding for a property with target_info, as (property, sure).
-    It is not sure when the types are not available here to check.
-    """
-    type_info = obj.project.type_info
-    target_type = VALUE_TYPES.get(target_info.type_id, target_info.type_id)
-    target_type_info = type_info.get(target_type, None)
-    target_is_object = target_info.is_object
-    target_is_iface = target_type_info.parent_id == "interface" if target_type_info else False
-
-    for prop in sorted(obj.properties, key=lambda p: p.property_id):
-        info = prop.info
-
-        if info.is_a11y:
-            continue
-
-        # Ignore construct only properties
-        if info.construct_only:
-            continue
-
-        source_type = VALUE_TYPES.get(info.type_id, info.type_id)
-        source_type_info = type_info.get(source_type, None)
-        source_is_object = info.is_object
-        source_is_iface = source_type_info.parent_id == "interface" if source_type_info else False
-
-        if target_is_object or target_is_iface:
-            # Ignore non object properties
-            if not source_is_object and not source_is_iface:
-                continue
-
-            # Ignore object properties of a different type
-            if source_type_info and not source_type_info.is_a(target_info.type_id):
-                continue
-        elif source_is_object or source_is_iface:
-            continue
-
-        # Enums and Flags has to be the same type
-        if target_type_info and target_type_info.parent_id in ["flags", "enum"] and source_type != target_type:
-            continue
-
-        if source_type_info and source_type_info.parent_id in ["flags", "enum"] and source_type != target_type:
-            continue
-
-        compatible = source_type == target_type
-
-        if not compatible:
-            try:
-                gtype_id = GObject.type_from_name(source_type)
-                gtarget_id = GObject.type_from_name(target_type)
-                if gtype_id and gtarget_id:
-                    compatible = GObject.Value.type_compatible(gtype_id, gtarget_id)
-                    if not compatible:
-                        compatible = GObject.Value.type_transformable(gtype_id, gtarget_id)
-            except Exception as e:  # noqa F841
-                yield prop, False
-                continue
-
-        if compatible:
-            yield prop, True
+from ..cmb_value_links import get_compatible_properties
 
 
 class CmbPropertyChooser(Gtk.ComboBoxText):

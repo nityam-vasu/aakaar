@@ -289,3 +289,62 @@ def get_new_file_name(project, name, extension):
         if filename not in used and not os.path.exists(os.path.join(project.dirname, filename)):
             return filename
         n += 1
+
+
+def get_property_groups():
+    return [
+        (
+            _("Text"),
+            [
+                ("label", _("Text on screen")),
+                ("title", _("Title")),
+                ("subtitle", _("Subtitle")),
+                ("description", _("Description")),
+                ("text", _("Text")),
+                ("placeholder-text", _("Hint text")),
+                ("tooltip-text", _("Tooltip")),
+                ("icon-name", _("Icon")),
+            ],
+        ),
+        (
+            _("Style"),
+            [
+                ("opacity", _("Opacity")),
+                ("visible", _("Visible")),
+                ("sensitive", _("Can be used")),
+            ],
+        ),
+        (
+            _("Layout"),
+            [
+                ("orientation", _("Direction")),
+                ("spacing", _("Space between")),
+                ("row-spacing", _("Space between rows")),
+                ("column-spacing", _("Space between columns")),
+                ("halign", _("Align left / right")),
+                ("valign", _("Align top / bottom")),
+                ("hexpand", _("Fill width")),
+                ("vexpand", _("Fill height")),
+                ("default-width", _("Window width")),
+                ("default-height", _("Window height")),
+                ("width-request", _("Minimum width")),
+                ("height-request", _("Minimum height")),
+                ("margin-top", _("Margin top")),
+                ("margin-bottom", _("Margin bottom")),
+                ("margin-start", _("Margin start")),
+                ("margin-end", _("Margin end")),
+            ],
+        ),
+    ]
+
+
+def get_property_names():
+    """Plain names by property id, in the order people look for them"""
+    names = {"active": _("On"), "value": _("Value"), "selected": _("Chosen option")}
+    for group, properties in get_property_groups():
+        names.update(properties)
+    return names
+
+
+def get_property_name(property_id):
+    return get_property_names().get(property_id, None) or property_id.replace("-", " ").capitalize()

@@ -22,79 +22,11 @@
 
 from gi.repository import GObject, Gtk, Pango
 
-from .cmb_design_editor import get_property_names
 from .cmb_object import CmbObject
-from .cmb_placement import history_group
-from .cmb_plain_names import get_object_name, get_object_text, has_plain_name
-from .control.cmb_property_chooser import get_compatible_properties
+from .cmb_plain_names import get_object_name, get_object_text, get_property_name
+from .cmb_value_links import get_linked_properties, get_sources, get_target_properties, link_value
 from . import utils
 from aakaar import _
-
-# What the user changes in an element, most likely what somebody wants to follow
-MAIN_VALUES = ["text", "active", "value", "selected", "label", "title"]
-
-
-def get_property_name(property_id):
-    return get_property_names().get(property_id, None) or property_id.replace("-", " ").capitalize()
-
-
-def get_linked_properties(obj):
-    """Properties which follow something else"""
-    rows = obj.project.db.execute(
-        """
-        SELECT property_id FROM object_property
-        WHERE ui_id=? AND object_id=? AND (bind_property_id IS NOT NULL OR binding_expression_id IS NOT NULL)
-        ORDER BY property_id;
-        """,
-        (obj.ui_id, obj.object_id),
-    ).fetchall()
-    return [prop for prop in (obj.properties_dict.get(row[0], None) for row in rows) if prop]
-
-
-def get_target_properties(obj):
-    """Properties which can follow something else, the common ones first"""
-    names = list(get_property_names())
-    props = [
-        p for p in obj.properties if p.info and not (p.info.disabled or p.info.construct_only or p.info.is_a11y)
-    ]
-    return sorted(props, key=lambda p: (names.index(p.property_id) if p.property_id in names else len(names), p.property_id))
-
-
-def get_sources(prop):
-    """Elements with something prop can follow, as (object, properties)"""
-    obj = prop.object
-    # Elements of the same type have the same properties
-    usable = {}
-    retval = []
-
-    rows = obj.project.db.execute("SELECT object_id FROM object WHERE ui_id=? ORDER BY object_id;", (obj.ui_id,)).fetchall()
-    for row in rows:
-        source = obj.project.get_object_by_id(obj.ui_id, row[0])
-        if source is None or source is obj or source.info.is_builtin or not has_plain_name(source):
-            continue
-
-        if source.type_id not in usable:
-            ids = [p.property_id for p, sure in get_compatible_properties(source, prop.info) if sure]
-            usable[source.type_id] = sorted(
-                ids, key=lambda i: (MAIN_VALUES.index(i) if i in MAIN_VALUES else len(MAIN_VALUES), i)
-            )
-
-        if usable[source.type_id]:
-            retval.append((source, [source.properties_dict[i] for i in usable[source.type_id]]))
-
-    return retval
-
-
-def link_value(prop, source_prop, both_ways=False):
-    """Make prop have always the value of source_prop"""
-    names = {"name": get_property_name(prop.property_id), "source": get_property_name(source_prop.property_id)}
-
-    with history_group(prop.project, _("Link {name} to {source}").format(**names)):
-        # It can not follow two things
-        prop.clear_binding()
-        source_prop.object.ensure_name()
-        prop.bind_property = source_prop
-        prop.bind_flags = "bidirectional | sync-create" if both_ways else "sync-create"
 
 
 def _get_title(obj):

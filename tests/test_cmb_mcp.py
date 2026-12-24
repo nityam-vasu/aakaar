@@ -433,3 +433,88 @@ def test_project_written_by_cambalache(session):
     session.call("project_create", {"path": "app/new.aakaar"})
     assert "<aakaar-project" in read(session, "new.aakaar")
     other.call("project_open", {"path": "app/new.aakaar"})
+
+
+# Templates, links and values which follow others
+
+@pytest.mark.parametrize("target", ["gtk4", "gtk3"])
+def test_templates(session, target):
+    session.call("project_create", {"path": f"{target}.aakaar", "target": target})
+    for template in ["app-window", "settings", "list-detail", "dialog"]:
+        result = session.call("ui_add", {"filename": f"{template}.ui", "start_from": template})
+        assert result["objects"][0]["type"] == "GtkWindow"
+    session.call("undo", {})
+    assert len(session.call("project_tree", {})["uis"]) == 3
+
+    with pytest.raises(ToolError, match="must be one of blank, app-window"):
+        session.call("ui_add", {"filename": "x.ui", "start_from": "notes"})
+    assert session.call("ui_add", {"filename": "empty.ui"})["objects"] == []
+
+
+def test_links(session):
+    build_window(session)
+    session.call("object_add", {"type": "GtkWindow", "name": "about"})
+
+    link = session.call("link_add", {"source": "save", "target": "about"})
+    assert (link["action"], link["event"], link["handler"]) == ("open", "clicked", "on_save_clicked")
+    assert session.call("project_tree", {})["uis"][0]["links"] == [link]
+    assert session.call("object_info", {"object": "save"})["links"] == [link]
+    toggle = session.call("link_add", {"source": "save", "target": "title", "action": "hide"})
+    assert toggle["action"] == "hide" and toggle["link_id"] != link["link_id"]
+
+    for arguments, message in [
+        ({"source": "title", "target": "about"}, "can not start a link"),
+        ({"source": "save", "target": "save"}, "it can to: .*about"),
+        ({"source": "save", "target": "title", "action": "open"}, "must be one of toggle, show, hide"),
+        ({"source": "save", "target": "title", "event": "destroy"}, "must be one of clicked"),
+        ({"source": "save", "target": "nobody"}, "not found"),
+    ]:
+        with pytest.raises(ToolError, match=message):
+            session.call("link_add", arguments)
+
+    session.call("project_save", {})
+    assert "on_save_clicked" in read(session, "main.ui")
+    other = CmbAgentSession(session.root)
+    other.call("project_open", {"path": "app/app.cmb"})
+    assert len(other.call("project_tree", {})["uis"][0]["links"]) == 2
+
+    session.call("link_remove", {"link_id": toggle["link_id"]})
+    session.call("link_remove", {"link_id": link["link_id"]})
+    assert "links" not in session.call("project_tree", {})["uis"][0]
+    assert "handler" not in session.call("export_ui", {})["xml"]
+    session.call("undo", {})
+    assert session.call("project_tree", {})["uis"][0]["links"] == [link]
+    with pytest.raises(ToolError, match="No link 99"):
+        session.call("link_remove", {"link_id": 99})
+
+
+def test_value_follow(session):
+    build_window(session)
+    session.call("object_add", {"type": "GtkEntry", "name": "field", "parent": "box"})
+    arguments = {"object": "title", "property": "label", "source": "field", "source_property": "text"}
+    expected = {"source": "field", "source_property": "text", "both_ways": False}
+    assert session.call("value_follow", arguments) == expected
+    assert session.call("object_info", {"object": "title"})["follows"] == {"label": expected}
+    prop = exported(session).find(".//object[@id='title']/property[@name='label']")
+    assert prop.get("bind-source") == "field" and prop.get("bind-property") == "text"
+
+    with pytest.raises(ToolError, match="usable: .*text"):
+        session.call("value_follow", {**arguments, "source_property": "layout-manager"})
+
+    session.call("property_unset", {"object": "title", "property": "label"})
+    assert "follows" not in session.call("object_info", {"object": "title"})
+    session.call("undo", {})
+    assert session.call("object_info", {"object": "title"})["follows"]
+
+
+def test_agents_do_not_need_the_editors(tmp_path):
+    """They would be slow to load and may need a display"""
+    code = """
+import sys
+from tools.cmb_init_dev import cmb_init_dev
+cmb_init_dev()
+import aakaar.cmb_mcp_tools
+assert not [name for name in sys.modules if name.startswith("aakaar.control") or name.startswith("aakaar.app")]
+"""
+    env = {key: value for key, value in os.environ.items() if key not in ["DISPLAY", "WAYLAND_DISPLAY"]}
+    subprocess.run([sys.executable, "-c", code], check=True, env=env, cwd=os.path.join(basedir, ".."))

@@ -25,65 +25,11 @@ from gi.repository import GObject, Gtk
 from .cmb_form import name_controls
 from .cmb_object import CmbObject
 from .cmb_placement import history_group
+from .cmb_plain_names import get_property_groups
 from .cmb_property_label import CmbPropertyLabel
 from .control import cmb_create_editor
 from . import utils
 from aakaar import _
-
-
-def _get_groups():
-    return [
-        (
-            _("Text"),
-            [
-                ("label", _("Text on screen")),
-                ("title", _("Title")),
-                ("subtitle", _("Subtitle")),
-                ("description", _("Description")),
-                ("text", _("Text")),
-                ("placeholder-text", _("Hint text")),
-                ("tooltip-text", _("Tooltip")),
-                ("icon-name", _("Icon")),
-            ],
-        ),
-        (
-            _("Style"),
-            [
-                ("opacity", _("Opacity")),
-                ("visible", _("Visible")),
-                ("sensitive", _("Can be used")),
-            ],
-        ),
-        (
-            _("Layout"),
-            [
-                ("orientation", _("Direction")),
-                ("spacing", _("Space between")),
-                ("row-spacing", _("Space between rows")),
-                ("column-spacing", _("Space between columns")),
-                ("halign", _("Align left / right")),
-                ("valign", _("Align top / bottom")),
-                ("hexpand", _("Fill width")),
-                ("vexpand", _("Fill height")),
-                ("default-width", _("Window width")),
-                ("default-height", _("Window height")),
-                ("width-request", _("Minimum width")),
-                ("height-request", _("Minimum height")),
-                ("margin-top", _("Margin top")),
-                ("margin-bottom", _("Margin bottom")),
-                ("margin-start", _("Margin start")),
-                ("margin-end", _("Margin end")),
-            ],
-        ),
-    ]
-
-
-def get_property_names():
-    """Plain names by property id, in the order people look for them"""
-    names = {"active": _("On"), "value": _("Value"), "selected": _("Chosen option")}
-    for group, properties in _get_groups():
-        names.update(properties)
-    return names
 
 
 def _get_looks(obj):
@@ -251,7 +197,7 @@ class CmbDesignEditor(Gtk.Box):
         toplevel = obj.info.is_a("GtkWindow")
         size_group = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
 
-        for title, properties in _get_groups():
+        for title, properties in get_property_groups():
             grid = Gtk.Grid(hexpand=True, row_spacing=4, column_spacing=4)
             i = 0
 

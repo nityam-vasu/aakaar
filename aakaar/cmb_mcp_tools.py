@@ -34,7 +34,12 @@ from gi.repository import Gdk
 from . import constants
 from .cmb_blueprint import cmb_blueprint_compile, cmb_blueprint_decompile
 from .cmb_db import CmbDB
+from .cmb_links import add_link, get_actions, get_links, get_link_problem, get_targets, get_triggers, remove_link
+from .cmb_links import resolve_target
+from .cmb_plain_events import get_signal_name
 from .cmb_project import CmbProject
+from .cmb_starters import fill_screen, get_starters
+from .cmb_value_links import get_linked_properties, get_sources, link_value
 
 TARGETS = {"gtk4": "gtk-4.0", "gtk-4.0": "gtk-4.0", "gtk3": "gtk+-3.0", "gtk+-3.0": "gtk+-3.0"}
 
@@ -343,14 +348,23 @@ class CmbAgentSession:
 
     def _describe_ui(self, ui):
         retval = {"ui": self._ui_name(ui), "objects": self._tree(ui, None)}
+        if links := get_links(self.project, ui.ui_id):
+            retval["links"] = [self._describe_link(link) for link in links]
         if ui.template_id:
             retval["template"] = self.project.get_object_by_id(ui.ui_id, ui.template_id).name
         return retval
 
     # UI files
 
-    @tool("Add a new empty UI file (.ui or .blp) to the project", required=["filename"], filename=STR)
-    def ui_add(self, filename):
+    @tool("Add a new UI file (.ui or .blp) to the project, empty or from a ready-made screen: "
+          "app-window (title bar and a button), settings (switches and fields), list-detail (list with what is chosen "
+          "next to it) or dialog (a question). Look at project_tree afterwards for the names in it",
+          required=["filename"], filename=STR,
+          start_from={"type": "string", "enum": [s.id for s in get_starters()], "description": "Default blank"})
+    def ui_add(self, filename, start_from="blank"):
+        starters = [starter.id for starter in get_starters()]
+        if start_from not in starters:
+            raise ToolError(f"start_from must be one of {', '.join(starters)}")
         full = self._project_path(filename)
         if not filename.endswith((".ui", ".blp")):
             raise ToolError("UI file name must end in .ui or .blp")
@@ -364,7 +378,8 @@ class CmbAgentSession:
             ui = self.project.add_ui(full)
             if ui is None:
                 raise ToolError(f"Could not add {filename}")
-        return {"ui": self._ui_name(ui)}
+            fill_screen(ui, start_from)
+        return self._describe_ui(ui)
 
     @tool("Remove a UI from the project, the file on disk is kept", required=["ui"], ui=UI)
     def ui_remove(self, ui):
@@ -516,6 +531,10 @@ class CmbAgentSession:
             for s in obj.signals
         ]
         retval["data"] = [self._describe_data(d) for d in obj.data]
+        if links := get_links(self.project, ui_obj.ui_id, obj):
+            retval["links"] = [self._describe_link(link) for link in links]
+        if follows := [prop for prop in get_linked_properties(obj) if prop.bind_property]:
+            retval["follows"] = {prop.property_id: self._describe_follow(prop) for prop in follows}
         return retval
 
     @tool("Set the code name of an element", required=["object", "name"], ui=UI, object=OBJ, name=STR)
@@ -550,6 +569,7 @@ class CmbAgentSession:
     def property_unset(self, object, property, ui=None):
         prop = self._property(self._object(self._ui(ui), object), property)
         with self._step(f"Unset {property}"):
+            prop.clear_binding()
             prop.reset()
         return {"property": property, "value": prop.value}
 
@@ -597,6 +617,84 @@ class CmbAgentSession:
         with self._step("Remove signal"):
             obj.remove_signal(match[0])
         return {"removed": signal_pk}
+
+    # Links and values which follow others
+
+    def _describe_link(self, link):
+        return {
+            "link_id": link.link_id,
+            "source": link.source.name,
+            "event": link.trigger,
+            "action": link.action,
+            "target": link.target.name,
+            "handler": link.signal.handler,
+        }
+
+    @tool("Make an element do something to another one of the same UI file, such as a button which opens a window or "
+          "goes to a page. The user can try it in the preview and sees an arrow. The .ui file only has the name of the "
+          "handler function, the application has to do the action in it",
+          required=["source", "target"], ui=UI, source=OBJ, target=OBJ,
+          action={"type": "string", "enum": ["open", "close", "show", "hide", "toggle", "page"],
+                  "description": "open and close are for windows, page for what is in a stack or notebook. "
+                                 "Default is the most likely one"},
+          event={"type": "string", "description": "What the user does, e.g. clicked or notify::active"})
+    def link_add(self, source, target, ui=None, action=None, event=None):
+        ui_obj = self._ui(ui)
+        source_obj, target_obj = self._object(ui_obj, source), self._object(ui_obj, target)
+        target_obj = resolve_target(target_obj)
+
+        if get_link_problem(source_obj, target_obj):
+            if not get_triggers(source_obj):
+                raise ToolError(f"{source_obj.type_id} can not start a link, use something to click, switch or type in")
+            names = ", ".join(str(obj.name or obj.object_id) for obj in get_targets(source_obj)[:20])
+            raise ToolError(f"{source!r} can not be linked to {target!r}, it can to: {names or 'nothing in this file'}")
+
+        actions = get_actions(source_obj, target_obj)
+        if action is not None and action not in actions:
+            raise ToolError(f"The action for {target!r} must be one of {', '.join(actions)}, got {action!r}")
+        events = [get_signal_name(e.signal_id, e.detail) for e in get_triggers(source_obj)]
+        if event is not None and event not in events:
+            raise ToolError(f"The event of {source!r} must be one of {', '.join(events)}, got {event!r}")
+
+        with self._step(f"Link {source} to {target}"):
+            link = add_link(source_obj, target_obj, action, event)
+        return self._describe_link(link)
+
+    @tool("Remove a link and its handler, see project_tree for the links", required=["link_id"], ui=UI, link_id=INT)
+    def link_remove(self, link_id, ui=None):
+        links = get_links(self._project(), self._ui(ui).ui_id)
+        link = next((link for link in links if link.link_id == link_id), None)
+        if link is None:
+            raise ToolError(f"No link {link_id}, available: {', '.join(str(link.link_id) for link in links) or 'none'}")
+        with self._step("Remove link"):
+            remove_link(link)
+        return {"removed": link_id}
+
+    def _describe_follow(self, prop):
+        source = prop.bind_property
+        both_ways = "bidirectional" in (prop.bind_flags or "").lower()
+        return {"source": source.object.name, "source_property": source.property_id, "both_ways": both_ways}
+
+    @tool("Make a property always have the value of another one of the same UI file, such as a label which shows what is "
+          "typed in a field. GTK does it, the application needs no code. property_unset stops it",
+          required=["object", "property", "source", "source_property"], ui=UI, object=OBJ, property=STR, source=OBJ,
+          source_property=STR, both_ways={"type": "boolean", "description": "Also change the source, default false"})
+    def value_follow(self, object, property, source, source_property, ui=None, both_ways=False):
+        ui_obj = self._ui(ui)
+        prop = self._property(self._object(ui_obj, object), property)
+        if prop.info.disabled or prop.info.construct_only:
+            raise ToolError(f"{property} can not follow another property")
+        source_obj = self._object(ui_obj, source)
+        source_prop = self._property(source_obj, source_property)
+
+        usable = next(([p.property_id for p in props] for obj, props in get_sources(prop) if obj is source_obj), [])
+        if source_property not in usable:
+            names = ", ".join(usable) or "none"
+            raise ToolError(f"{property} can not follow {source_property} of {source!r}, usable: {names}")
+
+        with self._step(f"{property} follows {source}"):
+            link_value(prop, source_prop, both_ways)
+        return self._describe_follow(prop)
 
     # Custom data (style classes, list items, file filters...)
 

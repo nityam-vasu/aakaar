@@ -39,6 +39,7 @@ First Aakaar version. It is based on Cambalache 1.3.
 
 - MCP server, and a screen to connect an agent, choose its folder and turn it off
 - Offers to reload when an agent saves the open project
+- Agents can start from the templates, link elements and make a value follow another one
 
 ### Packaging
 

@@ -33,7 +33,7 @@ from .cmb_tutor import CmbTutor, CmbTutorState
 from .cmb_agent_dialog import CmbAgentDialog
 from .cmb_error_dialog import CmbErrorDialog, get_error_text
 from .cmb_np_dialog import CmbNewProjectDialog
-from .cmb_starters import DEMO, fill_screen
+from aakaar.cmb_starters import DEMO, fill_screen
 from .cmb_workbench import CmbWorkbench
 from . import cmb_tutorial
 

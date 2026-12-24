@@ -12,7 +12,7 @@ aakaar/app/cmb_np_dialog.ui
 aakaar/app/cmb_shortcuts.ui
 aakaar/app/cmb_start_page.py
 aakaar/app/cmb_start_page.ui
-aakaar/app/cmb_starters.py
+aakaar/cmb_starters.py
 aakaar/app/cmb_tutorial.py
 aakaar/app/cmb_agent_dialog.py
 aakaar/app/cmb_window.py
@@ -66,6 +66,7 @@ aakaar/cmb_ui_property_editor.py
 aakaar/cmb_ui_property_editor.ui
 aakaar/cmb_version_notification_view.py
 aakaar/cmb_version_notification_view.ui
+aakaar/cmb_value_links.py
 aakaar/cmb_view.py
 aakaar/cmb_view.ui
 aakaar/control/cmb_boolean_undefined.py

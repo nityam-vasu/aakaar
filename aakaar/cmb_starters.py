@@ -20,9 +20,11 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import Gio
+import os
 
-from aakaar import _
+from gi.repository import Gio, GLib
+
+from aakaar import _, config
 from aakaar.cmb_links import add_link
 
 PREFIX = "/io/github/nityam_vasu/Aakaar/app/starters"
@@ -63,7 +65,13 @@ def get_starters():
 
 def get_starter_code(starter_id, target_tk):
     path = f"{PREFIX}/{DIRS[target_tk]}/{starter_id}.ui"
-    return Gio.resources_lookup_data(path, Gio.ResourceLookupFlags.NONE).get_data().decode()
+    try:
+        data = Gio.resources_lookup_data(path, Gio.ResourceLookupFlags.NONE)
+    except GLib.Error:
+        # Agents work without the application, which has them
+        resource = Gio.Resource.load(os.path.join(config.pkgdatadir, "app.gresource"))
+        data = resource.lookup_data(path, Gio.ResourceLookupFlags.NONE)
+    return data.get_data().decode()
 
 
 def fill_screen(ui, starter_id):

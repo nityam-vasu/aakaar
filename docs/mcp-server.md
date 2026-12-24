@@ -201,13 +201,14 @@ Claude Code: `claude mcp add aakaar -- flatpak run --command=aakaar-mcp io.githu
 | Group | Tools |
 |---|---|
 | Project | `project_create`, `project_open`, `project_save`, `project_tree` |
-| UI files | `ui_add`, `ui_remove`, `import_ui` (`.ui`/`.blp`), `export_ui` (XML or Blueprint) |
+| UI files | `ui_add` (empty or from a template), `ui_remove`, `import_ui` (`.ui`/`.blp`), `export_ui` (XML or Blueprint) |
 | Elements | `object_add`, `object_remove`, `object_reparent`, `object_reorder`, `object_rename`, `object_info` |
 | Settings | `property_set`, `property_unset`, `layout_property_set`, `signal_add`, `signal_remove` |
 | Custom data | `data_add`, `data_remove` (style classes, list items, filters) |
 | Templates | `template_set` |
 | CSS | `css_add`, `css_set`, `css_info`, `css_remove` |
 | GResource | `resource_add`, `resource_remove` |
+| Links | `link_add`, `link_remove` (a button opens a window, goes to a page…), `value_follow` (a label shows what is typed) |
 | Discovery | `type_list`, `type_info` |
 | History | `undo`, `redo` |
 

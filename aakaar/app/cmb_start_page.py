@@ -25,7 +25,7 @@ import os
 from gi.repository import Adw, GLib, GObject, Gtk, Pango
 
 from aakaar import _, constants, utils
-from .cmb_starters import get_starters
+from aakaar.cmb_starters import get_starters
 
 
 def get_date_text(date):
