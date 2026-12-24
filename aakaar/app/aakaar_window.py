@@ -308,8 +308,8 @@ class AakaarWindow(Adw.ApplicationWindow):
         for prop in settings:
             self.settings.bind(prop, self, prop.replace("-", "_"), Gio.SettingsBindFlags.DEFAULT)
 
-        # Force minimum fize
-        self.set_default_size(320, 240)
+        # The first time there is nothing to load. GTK makes it smaller if it does not fit in the screen
+        self.set_default_size(1280, 800)
         self.__load_window_state()
         self.__update_actions()
 
@@ -1831,16 +1831,17 @@ class AakaarWindow(Adw.ApplicationWindow):
     def __load_window_state(self):
         state = self.window_settings.get_uint("state")
 
+        # Also when it is maximized, this is the size it goes back to
+        w, h = self.window_settings.get_value("size").unpack()
+        if w and h:
+            self.set_default_size(w, h)
+
         if state & self.MAXIMIZED:
             self.maximize()
         elif state & self.FULLSCREEN:
             self.fullscreen()
-        else:
-            w, h = self.window_settings.get_value("size").unpack()
-            if w and h:
-                self.set_default_size(w, h)
 
-    def __save_window_state(self):
+    def save_window_state(self):
         fullscreen = self.props.fullscreened
         maximized = self.props.maximized
         state = 0
@@ -1854,12 +1855,13 @@ class AakaarWindow(Adw.ApplicationWindow):
         # Maintain compatibility with Gtk 3 state
         self.window_settings.set_uint("state", state)
 
-        size = (0, 0) if fullscreen or maximized else (self.props.default_width, self.props.default_height)
+        # GTK does not change these while the window is maximized or fullscreen
+        size = (self.props.default_width, self.props.default_height)
 
         self.window_settings.set_value("size", GLib.Variant("(ii)", size))
 
     def __on_close_request(self, window):
-        self.__save_window_state()
+        self.save_window_state()
         return False
 
     def __user_message_by_type(self, info):

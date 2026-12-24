@@ -24,6 +24,7 @@
 import os
 import time
 import pytest
+from unittest import mock
 
 from aakaar import AakaarProject, AakaarCSS, AakaarUI
 from . import utils
@@ -106,6 +107,40 @@ def test_classic_layout(monkeypatch):
     assert other.workbench is None
     assert other.type_chooser.get_visible()
     other.destroy()
+
+
+def test_window_size():
+    from gi.repository import GLib
+    from aakaar.app.aakaar_window import AakaarWindow
+
+    settings = window.window_settings
+
+    def get_default_size(state, size):
+        settings.set_uint("state", state)
+        settings.set_value("size", GLib.Variant("(ii)", size))
+        other = AakaarWindow(application=app)
+        size = other.get_default_size()
+        other.destroy()
+        return size.width, size.height
+
+    try:
+        # The start page fits the first time
+        width, height = get_default_size(0, (0, 0))
+        assert width >= 1000 and height >= 700
+        assert get_default_size(0, (1100, 700)) == (1100, 700)
+        # What it goes back to
+        assert get_default_size(AakaarWindow.MAXIMIZED, (1100, 700)) == (1100, 700)
+
+        # There is no window manager here to maximize it
+        fake = mock.MagicMock(MAXIMIZED=AakaarWindow.MAXIMIZED, FULLSCREEN=AakaarWindow.FULLSCREEN)
+        fake.window_settings = settings
+        fake.props = mock.Mock(maximized=True, fullscreened=False, default_width=1200, default_height=750)
+        AakaarWindow.save_window_state(fake)
+        assert settings.get_uint("state") == AakaarWindow.MAXIMIZED
+        assert settings.get_value("size").unpack() == (1200, 750)
+    finally:
+        settings.reset("state")
+        settings.reset("size")
 
 
 def test_selection(project):

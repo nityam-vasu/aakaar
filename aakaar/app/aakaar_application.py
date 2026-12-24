@@ -132,6 +132,9 @@ class AakaarApplication(Adw.Application):
 
         def do_quit():
             if window is None:
+                # Nobody asks the windows to close, the first one is the last which was used
+                if windows:
+                    windows[0].save_window_state()
                 self.quit()
             else:
                 self.remove_window(window)

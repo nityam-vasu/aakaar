@@ -63,6 +63,24 @@ def test_quit_keeps_every_filename(tmp_path, monkeypatch):
     app.quit.assert_called_once()
 
 
+def test_quit_remembers_window_size():
+    windows = [fake_window("/a/first.aakaar"), fake_window("/a/last.aakaar")]
+    save_all_and_quit(windows)
+    windows[0].save_window_state.assert_called_once()
+    windows[1].save_window_state.assert_not_called()
+
+    # Nothing to save
+    app = mock.MagicMock()
+    app._AakaarApplication__get_windows.return_value = [windows[0]]
+    AakaarApplication.check_can_quit(app)
+    assert windows[0].save_window_state.call_count == 2
+    app.quit.assert_called_once()
+
+    app._AakaarApplication__get_windows.return_value = []
+    AakaarApplication.check_can_quit(app)
+    assert app.quit.call_count == 2
+
+
 def test_quit_waits_for_answers():
     """Such as which format to use, the application quits when all of them are saved"""
     windows = [fake_window("/a/first.cmb"), fake_window("/a/last.aakaar")]
