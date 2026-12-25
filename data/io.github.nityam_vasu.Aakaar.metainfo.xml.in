@@ -42,6 +42,18 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-25" version="0.2">
+      <description translate="no">
+        <ul>
+          <li>Connecting an agent is three steps, and an Agent panel beside the canvas takes requests</li>
+          <li>Your own AI service, through an OpenAI compatible address</li>
+          <li>The elements panel says where an element goes and greys out what can not be added</li>
+          <li>A new page for beginners in the manual</li>
+          <li>Cambalache projects can be converted from the start page</li>
+          <li>Templates are files anybody can add</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-24" version="0.1">
       <description translate="no">
         <p>First Aakaar version, based on Cambalache 1.3</p>

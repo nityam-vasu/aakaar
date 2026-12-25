@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2 (not released)
+## 0.2
 
 - Connecting an agent is three steps, or one message to copy. Once connected the screen shows what the agent changed
 - A new Agent panel beside the canvas: type what should change
@@ -11,7 +11,11 @@
 - New GTK 4 projects use libadwaita. GTK 3 windows on the canvas are not drawn faded
 - Help opens the manual, "New to GTK?" the page for beginners. Links and Code show only what they need
 - A link which closes its own window is a mark on the button and a line below the window, not an arrow
+- The elements panel says where a new element goes and greys out what can not be added there
+- A header bar goes to the top of its window, whatever is selected in it
+- “Convert a .cmb project…” on the start page makes a .aakaar project next to a Cambalache one
 - Choosing libadapta switches libadwaita off and the other way around, unless it is in use
+- Opening a project while the manual is in front does not fail
 
 ## 0.1
 
