@@ -22,8 +22,9 @@
 
 from gi.repository import GObject, Gtk
 
-from aakaar import AakaarProject
-from aakaar.aakaar_plain_names import get_elements
+from aakaar import AakaarProject, _
+from aakaar.aakaar_placement import get_add_problem, get_add_target
+from aakaar.aakaar_plain_names import get_elements, get_object_name
 from aakaar.aakaar_type_info import AakaarTypeInfo
 
 
@@ -49,6 +50,12 @@ class AakaarElementsPanel(Gtk.Box):
 
         super().__init__(**kwargs)
 
+        # Where a click would put it, so that nobody has to guess how things go into each other
+        self.target_label = Gtk.Label(
+            xalign=0, wrap=True, margin_start=12, margin_end=6, css_classes=["dim-label", "caption"]
+        )
+        self.insert_child_after(self.target_label, self.searchentry)
+
         # One search field is enough
         self.all_types.searchentry.set_visible(False)
         self.all_types.connect("type-selected", lambda o, info: self.emit("element-selected", info, None))
@@ -73,6 +80,8 @@ class AakaarElementsPanel(Gtk.Box):
             # A library was enabled or disabled
             for signal in ["type-info-added", "type-info-removed"]:
                 self.__handlers.append(project.connect(signal, lambda p, info: self.__update_elements(info)))
+            for signal in ["selection-changed", "changed"]:
+                self.__handlers.append(project.connect(signal, lambda p: self.__update_state()))
 
         self.__update_elements()
 
@@ -98,9 +107,40 @@ class AakaarElementsPanel(Gtk.Box):
             row = Gtk.ListBoxRow(child=label, tooltip_text=f"{element.purpose}\n{type_id}")
             row.element = element
             row.type_id = type_id
+            row.tip = row.get_tooltip_text()
             self.listbox.append(row)
 
+        self.__update_state()
         self.__update_page()
+
+    def __update_state(self):
+        """Grey out what can not be added where the selection is"""
+        project = self.__project
+        self.target_label.set_visible(project is not None)
+        if project is None:
+            return
+
+        i = 0
+        while row := self.listbox.get_row_at_index(i):
+            i += 1
+            if row.element is None:
+                continue
+            problem = get_add_problem(project, project.type_info[row.type_id])
+            row.set_sensitive(problem is None)
+            row.set_tooltip_text(problem or row.tip)
+
+        button = project.type_info["GtkButton"]
+        if get_add_problem(project, button):
+            text = _("Select another element to add more")
+        else:
+            target = get_add_target(project, button)
+            if target:
+                text = _("Goes into: {name}").format(name=get_object_name(target))
+            elif any(True for ui in project.get_ui_list() if ui.get_n_items()):
+                text = _("Goes into a new column")
+            else:
+                text = _("Goes into a new window")
+        self.target_label.set_label(text)
 
     def __new_group_row(self, category):
         box = Gtk.Box(spacing=6)
@@ -150,7 +190,7 @@ class AakaarElementsPanel(Gtk.Box):
 
         i = 0
         while row := self.listbox.get_row_at_index(i):
-            if row.element and self.__filter_func(row):
+            if row.element and row.get_sensitive() and self.__filter_func(row):
                 self.__on_listbox_row_activated(self.listbox, row)
                 return
             i += 1

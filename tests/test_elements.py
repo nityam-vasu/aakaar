@@ -24,7 +24,7 @@
 import pytest
 
 from aakaar import AakaarProject
-from aakaar.aakaar_placement import add_element
+from aakaar.aakaar_placement import add_element, get_add_problem
 from aakaar.aakaar_plain_events import _get_all_events, get_event_title, get_events, get_handler_name
 from aakaar.aakaar_plain_names import get_element_names, get_elements, get_object_name, get_object_text, get_type_name
 
@@ -55,6 +55,8 @@ def test_all_elements_can_be_added(project):
             continue
         project.add_ui()
         project.set_selection([project.get_ui_list()[-1]])
+        if element.name == "List row":
+            add(project, "GtkListBox")
         obj = add_element(project, project.type_info[type_id], element.properties, element.name)
         assert obj, element.name
         for property_id, value in element.properties.items():
@@ -307,3 +309,40 @@ def test_object_code(project):
     button.parent.name = "MyWindow"
     button.ui.template_id = button.parent.object_id
     assert '<template class="MyWindow" parent="GtkWindow">' in project.db.object_tostring(button.ui_id, 1)
+
+
+@pytest.mark.parametrize("target_tk", ["gtk-4.0", "gtk+-3.0"])
+def test_what_can_not_be_placed(tmp_path, target_tk):
+    project = AakaarProject(target_tk=target_tk, filename=str(tmp_path / "a.aakaar"))
+    info = project.type_info.__getitem__
+
+    # A window and columns are made when needed, rows need their list
+    assert get_add_problem(project, info("GtkButton")) is None
+    assert get_add_problem(project, info("GtkListBoxRow"))
+
+    button = add_element(project, info("GtkButton"))
+    assert get_add_problem(project, info("GtkListBoxRow"))
+    assert add_element(project, info("GtkListBoxRow")) is None
+
+    listbox = add_element(project, info("GtkListBox"))
+    project.set_selection([button])
+    assert get_add_problem(project, info("GtkListBoxRow")) is None
+    # Into the list, even if something else is selected
+    assert add_element(project, info("GtkListBoxRow")).parent == listbox
+
+    project.set_selection([button])
+    assert add_element(project, info("GtkHeaderBar"))
+    assert get_add_problem(project, info("GtkHeaderBar"))
+
+
+def test_the_form_of_the_guide(project):
+    """docs/how-elements-fit.md says what these clicks give"""
+    grid = add(project, "GtkGrid")
+    assert grid.parent.type_id == "GtkWindow"
+    entry = "GtkEntry"
+    added = [add(project, type_id) for type_id in ["GtkLabel", entry, "GtkLabel", entry, "GtkButton"]]
+    assert all(obj.parent == grid for obj in added)
+    gtk3 = project.target_tk == "gtk+-3.0"
+    names = ["left-attach", "top-attach"] if gtk3 else ["column", "row"]
+    cells = [tuple(int(obj.layout_dict[name].value or 0) for name in names) for obj in added]
+    assert cells == [(0, 0), (1, 0), (0, 1), (1, 1), (0, 2)]

@@ -196,6 +196,102 @@ def find_place(obj, info):
     return place
 
 
+# Rows look and work right only inside these
+ROW_TYPES = ["GtkListBoxRow", "AdwPreferencesRow", "HdyPreferencesRow"]
+ROW_PARENTS = ["GtkListBox", "AdwPreferencesGroup", "HdyPreferencesGroup"]
+
+
+def find_row_place(obj, info, others=()):
+    """The list or group for a row: around obj, inside it, or else anywhere in the others"""
+
+    def take(parent):
+        if _get_kind(parent.info, ROW_PARENTS):
+            room = get_room(parent, info)
+            if room is not None:
+                return parent, room
+        return None
+
+    def look_inside(parent):
+        if place := take(parent):
+            return place
+        for child in reversed(_get_children(parent)):
+            if place := look_inside(child):
+                return place
+        return None
+
+    parent = obj
+    while parent:
+        if place := take(parent):
+            return place
+        parent = parent.parent
+
+    return next((place for root in [obj, *others] if (place := look_inside(root))), None)
+
+
+def _get_top(obj):
+    while obj.parent:
+        obj = obj.parent
+    return obj
+
+
+def _has_title_bar(obj):
+    obj = _get_top(obj)
+    return any(getattr(obj.get_item(i), "type", None) == "titlebar" for i in range(obj.get_n_items()))
+
+
+def _get_start(project):
+    """What elements are added next to: the selection, or the first thing of its screen"""
+    selection = project.get_selection()
+    selected = selection[0] if selection else None
+    uis = project.get_ui_list()
+    ui = getattr(selected, "ui", selected)
+
+    if ui not in uis:
+        ui = uis[0] if uis else None
+
+    roots = [ui.get_item(i) for i in range(ui.get_n_items())] if ui else []
+    roots = [root for root in roots if root.info.is_a("GtkWidget")]
+
+    if not isinstance(selected, AakaarObject):
+        selected = roots[0] if roots else None
+
+    return ui, selected, roots
+
+
+def get_add_problem(project, info):
+    """Why info can not be added now, None if it can"""
+    if is_toplevel(info):
+        return None
+
+    ui, selected, roots = _get_start(project)
+
+    if _get_kind(info, ROW_TYPES):
+        if selected and find_row_place(selected, info, roots):
+            return None
+        return _("Add a List or a Settings group first, rows go in one")
+
+    if selected is None:
+        return None
+
+    if _get_kind(info, HEADER_BARS) and _has_title_bar(selected):
+        return _("This window already has a header bar")
+
+    if find_place(selected, info) is None and find_wrappable(selected, info) is None:
+        return _("There is no room for it here, select another element")
+
+    return None
+
+
+def get_add_target(project, info):
+    """
+    The element info would be added into, None if a window or a column is made for it first.
+    Only meaningful if get_add_problem() finds nothing
+    """
+    ui, selected, roots = _get_start(project)
+    place = find_place(selected, info) if selected else None
+    return place[0] if place else None
+
+
 def find_wrappable(obj, info):
     """The only child of a full container, a column around it makes room for more"""
     while obj:
@@ -235,13 +331,10 @@ def add_element(project, info, properties=None, name=None):
     Add an element next to what is selected, making room for it if needed.
     Returns None if there is no obvious place.
     """
-    selection = project.get_selection()
-    selected = selection[0] if selection else None
-    uis = project.get_ui_list()
-    ui = getattr(selected, "ui", selected)
+    if get_add_problem(project, info):
+        return None
 
-    if ui not in uis:
-        ui = uis[0] if uis else None
+    ui, selected, roots = _get_start(project)
 
     with history_group(project, _("Add {name}").format(name=name or info.type_id)):
         if ui is None:
@@ -250,17 +343,20 @@ def add_element(project, info, properties=None, name=None):
         if is_toplevel(info):
             obj = project.add_object(ui.ui_id, info.type_id)
         else:
-            if not isinstance(selected, AakaarObject):
-                roots = [ui.get_item(i) for i in range(ui.get_n_items())]
-                roots = [root for root in roots if root.info.is_a("GtkWidget")]
-                selected = roots[0] if roots else None
-
             if selected is None:
                 # A window to put it in
                 selected = project.add_object(ui.ui_id, "GtkWindow")
                 _set_properties(selected, {"default-width": "480", "default-height": "360"})
 
-            place = find_place(selected, info)
+            row = _get_kind(info, ROW_TYPES)
+            place = find_row_place(selected, info, roots) if row else find_place(selected, info)
+
+            # A title bar belongs at the top of its window, whatever is selected in it
+            if _get_kind(info, HEADER_BARS):
+                top = _get_top(selected)
+                room = get_room(top, info)
+                if room and "child_type" in room:
+                    place = top, room
 
             if place is None:
                 child = find_wrappable(selected, info)
