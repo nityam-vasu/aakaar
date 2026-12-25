@@ -15,5 +15,34 @@
     <file>aakaar.css</file>
     <file compressed="true" preprocess="xml-stripblanks">images/logo.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">images/logo-dark.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/actionrow.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/button.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/checkbutton.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/clamp.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/column.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/dialog.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/dropdown.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/entry.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/grid.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/headerbar.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/image.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/label.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/listbox.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/notebook.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/paned.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/passwordentry.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/preferencesgroup.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/progressbar.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/row.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/scale.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/scrolledwindow.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/searchentry.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/separator.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/spinbutton.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/stack.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/statuspage.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/switch.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/textview.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/window.svg</file>
   </gresource>
 </gresources>

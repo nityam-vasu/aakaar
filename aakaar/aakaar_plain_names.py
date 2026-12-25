@@ -49,6 +49,13 @@ class AakaarElement:
         # Values to start with, so it is not empty
         self.properties = properties or {}
 
+    @property
+    def key(self):
+        """What it is called in files and between processes, it does not depend on the language"""
+        if self.types[0] == "GtkBox":
+            return "column" if "orientation" in self.properties else "row"
+        return re.sub("^(Gtk|Adw)", "", self.types[0]).lower()
+
     def get_type_id(self, project):
         return next((t for t in self.types if t in project.type_info), None)
 

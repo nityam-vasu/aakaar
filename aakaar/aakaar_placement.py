@@ -378,3 +378,35 @@ def add_element(project, info, properties=None, name=None):
         project.set_selection([obj])
 
     return obj
+
+
+# Children of these are drawn in the order they have
+ORDERED = ["GtkBox", "GtkListBox", "AdwPreferencesGroup", "AdwPreferencesPage", "HdyPreferencesGroup"]
+
+
+def drop_element(project, info, properties, name, target, place=None):
+    """
+    Add an element where it was dropped: in an empty place, or else in target or right after it.
+    Place has the arguments for add_object(). Returns None if it can not go there.
+    """
+    particular = is_toplevel(info) or _get_kind(info, ROW_TYPES) or _get_kind(info, HEADER_BARS)
+
+    # These have a place of their own, wherever they are dropped
+    if place and not particular and project._check_can_add(info.type_id, target.type_id):
+        with history_group(project, _("Add {name}").format(name=name or info.type_id)):
+            obj = project.add_object(target.ui_id, info.type_id, None, target.object_id, **place)
+            if obj:
+                _set_properties(obj, properties or {})
+        if obj:
+            project.set_selection([obj])
+        return obj
+
+    project.set_selection([target])
+    if get_add_problem(project, info):
+        return None
+
+    with history_group(project, _("Add {name}").format(name=name or info.type_id)):
+        obj = add_element(project, info, properties, name)
+        if obj and obj.parent and obj.parent is target.parent and _get_kind(obj.parent.info, ORDERED):
+            obj.parent.reorder_child(obj, target.position + 1)
+    return obj
