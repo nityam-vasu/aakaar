@@ -41,6 +41,8 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: dist
+          # Only the bundles, whatever else the run made stays out of the release
+          pattern: aakaar-*
           merge-multiple: true
       - name: Add the source archive and checksums
         run: |

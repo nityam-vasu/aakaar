@@ -57,6 +57,9 @@ jobs:
       - uses: docker/setup-buildx-action@v4
       - name: Build the test image
         uses: docker/build-push-action@v7
+        env:
+          # No record of the build as a file of the run, nothing reads it
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: .
           file: Dockerfile.test
