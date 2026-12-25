@@ -53,7 +53,7 @@ GPGKey=$public
 EOF
 
 links=""
-for branch in stable devel; do
+for branch in stable nightly experiments; do
     if ostree --repo="$site/repo" refs --list | grep -q "^app/$app/[^/]*/$branch\$"; then
         cat > "$site/aakaar-$branch.flatpakref" <<EOF
 [Flatpak Ref]

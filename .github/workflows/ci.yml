@@ -1,10 +1,10 @@
-# Every pull request and push: check, test and build. Pushes to main also update the
-# "devel" branch of the Flatpak remote.
+# Every pull request and push to a channel: check, test and build. Runs on main update the website and
+# the Flatpak remote, with the latest release and the last good builds of nightly and experiments.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, nightly, experiments]
   pull_request:
   workflow_dispatch:
 
@@ -22,8 +22,9 @@ jobs:
   flatpak:
     uses: ./.github/workflows/flatpak.yml
     with:
-      branch: devel
-      stage: Nightly
+      # Builds of main and pull requests are only checked, they are not published
+      branch: ${{ github.ref_name == 'experiments' && 'experiments' || 'nightly' }}
+      stage: ${{ github.ref_name == 'experiments' && 'InDev' || 'Nightly' }}
 
   # Off until the repository variable is set, see docs/releasing.md
   publish:
@@ -32,6 +33,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -46,10 +48,19 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends flatpak ostree
-      - uses: actions/download-artifact@v8
-        with:
-          path: bundles/devel
-          merge-multiple: true
+      - name: Get the builds of nightly and experiments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only what was pushed to the branch and passed, never the build of a pull request
+          for channel in nightly experiments; do
+            id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch "$channel" --event push \
+              --status success --limit 1 --json databaseId --jq '.[0].databaseId // ""')
+            if [ -n "$id" ]; then
+              gh run download "$id" --repo "$GITHUB_REPOSITORY" --dir "bundles/$channel" ||
+                echo "::warning::The builds of $channel are gone, push to it again"
+            fi
+          done
       - name: Get the latest release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -62,7 +73,9 @@ jobs:
       - name: Build the remote
         env:
           FLATPAK_GPG_KEY: ${{ secrets.FLATPAK_GPG_KEY }}
-        run: tools/flatpak_remote.sh site "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" bundles/*/*.flatpak
+        run: |
+          mapfile -t bundles < <(find bundles -name '*.flatpak')
+          tools/flatpak_remote.sh site "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" "${bundles[@]}"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

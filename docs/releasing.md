@@ -5,7 +5,8 @@ GitHub Actions does the work, the workflows are in `.github/workflows`.
 | When | What happens |
 |---|---|
 | Pull request | Lint, tests, Flatpak build for x86_64 and aarch64, tests inside the Flatpak |
-| Push to `main` | The same, then the `devel` branch of the Flatpak remote is updated |
+| Push to `experiments` or `nightly` | The same, then that branch of the Flatpak remote is updated |
+| Push to `main` | The same, then the website and the remote are published again |
 | Tag `v0.1` | The same, then a GitHub release with bundles, source archive and checksums, and the `stable` branch of the remote |
 
 The bundles of every run can be downloaded from its page under Actions.
@@ -36,7 +37,31 @@ Users then install with:
 flatpak install --user https://nityam-vasu.github.io/aakaar/aakaar-stable.flatpakref
 ```
 
-or `aakaar-devel.flatpakref` for the latest state of `main`.
+or `aakaar-nightly.flatpakref` or `aakaar-experiments.flatpakref`, see the channels below.
+
+## Channels
+
+Work moves from left to right:
+
+```
+experiments  →  nightly  →  main (stable)
+new ideas       next release    tagged releases
+```
+
+```bash
+# Something new is tried on experiments
+git switch experiments
+git push origin experiments
+
+# When it works, it goes on to nightly
+git switch nightly && git merge experiments && git push origin nightly
+
+# When nightly is good, it goes to main and is released from there
+git switch main && git merge nightly && git push origin main
+```
+
+A channel is published when its tests pass. GitHub keeps the builds for 90 days, after that a channel which had no
+push is left out of the remote until the next one.
 
 ## Make a release
 

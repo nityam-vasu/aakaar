@@ -5,7 +5,7 @@ on:
   workflow_call:
     inputs:
       branch:
-        description: Flatpak branch, "stable" or "devel"
+        description: Flatpak branch, "stable", "nightly" or "experiments"
         type: string
         required: true
       stage:

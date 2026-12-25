@@ -1,0 +1,22 @@
+# A new build of nightly or experiments has to be published from main, Pages only takes it from there
+name: Channels
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [nightly, experiments]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
