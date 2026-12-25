@@ -33,6 +33,7 @@ aakaar/aakaar_links.py
 aakaar/aakaar_links_editor.py
 aakaar/aakaar_design_editor.py
 aakaar/aakaar_placement.py
+aakaar/aakaar_boards.py
 aakaar/aakaar_plain_events.py
 aakaar/aakaar_plain_names.py
 aakaar/aakaar_context_menu.ui

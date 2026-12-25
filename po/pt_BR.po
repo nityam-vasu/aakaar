@@ -113,7 +113,7 @@ msgid ""
 "them, modify their properties and define event connections to your "
 "application source code."
 msgstr ""
-"Bagunça é uma ferramenta WYSIWYG (O que você vê é o que você obtém) que "
+"Aakaar é uma ferramenta WYSIWYG (O que você vê é o que você obtém) que "
 "permite criar e editar interfaces de usuário para aplicativos GTK 4 e 3.\n"
 "\n"
 "O GTK fornece todos os blocos de construção necessários para criar "
@@ -150,7 +150,7 @@ msgid ""
 "learn the fundamentals of GtkBuilder before starting to use this application "
 "for your day to day work."
 msgstr ""
-"O Bagunça tem um objetivo simples: evitar que você precise escrever arquivos "
+"O Aakaar tem um objetivo simples: evitar que você precise escrever arquivos "
 "XML de interface do usuário manualmente.\n"
 "\n"
 "Isso significa que o público-alvo são desenvolvedores familiarizados com Gtk "
@@ -177,7 +177,7 @@ msgstr "Arquitetura"
 #: aakaar/app/aakaar_help_window.ui:147
 msgid "Aakaar relies heavily on the model view controller design pattern."
 msgstr ""
-"Bagunça depende muito do padrão de projeto Model-View-Controller (MVC)."
+"Aakaar depende muito do padrão de projeto Model-View-Controller (MVC)."
 
 #: aakaar/app/aakaar_help_window.ui:158 aakaar/aakaar_view.ui:126
 msgid "Data Model"
@@ -259,7 +259,7 @@ msgstr ""
 
 #: aakaar/app/aakaar_help_window.ui:256
 msgid "The interface is ofcourse made with Aakaar."
-msgstr "A interface foi feita, obviamente, com Bagunça."
+msgstr "A interface foi feita, obviamente, com Aakaar."
 
 #: aakaar/app/aakaar_help_window.ui:294 aakaar/app/aakaar_help_window.ui:477
 #: aakaar/aakaar_project_settings.ui:17
@@ -278,7 +278,7 @@ msgid ""
 "objects and extra metadata with a tool called <b>aakaar-catalog-gen</b>"
 msgstr ""
 "Catálogos de widgets são arquivos XML que contêm todos os metadados "
-"necessários para usar widgets de diferentes bibliotecas no Bagunça.\n"
+"necessários para usar widgets de diferentes bibliotecas no Aakaar.\n"
 "\n"
 "Isso inclui tipos de objetos, interfaces, enumerações, flags, propriedades e "
 "sinais.\n"
@@ -449,7 +449,7 @@ msgid ""
 msgstr ""
 "<b>NOTA:</b> Lembre-se de que, ao importar um arquivo de interface do "
 "usuário, haverá diferenças na saída na primeira vez que ele for salvo, pois "
-"o Bagunça gera propriedades, sinais e outros elementos em uma ordem "
+"o Aakaar gera propriedades, sinais e outros elementos em uma ordem "
 "específica.\n"
 "Após salvar, a saída deverá estar estável; caso contrário, registre um "
 "problema."
@@ -714,7 +714,7 @@ msgid ""
 "support for defining properties and signals in Aakaar soon, in the mean "
 "time it is possible to define them using XML fragments.\n"
 msgstr ""
-"Lembre-se de que o Bagunça só conhece o nome e o tipo pai, portanto, novas "
+"Lembre-se de que o Aakaar só conhece o nome e o tipo pai, portanto, novas "
 "propriedades e sinais não estarão disponíveis. Mas não se preocupe, pretendo "
 "adicionar suporte para a definição de propriedades e sinais no Aakaar em "
 "breve. Enquanto isso, é possível defini-los usando fragmentos XML.\n"
@@ -733,7 +733,7 @@ msgid ""
 "You can import a gresource file accessing Menu -> Import file or add a new "
 "one with Menu -> Add file -> Add GResource"
 msgstr ""
-"O Bagunça permite a edição de arquivos XML GResources. Embora esses arquivos "
+"O Aakaar permite a edição de arquivos XML GResources. Embora esses arquivos "
 "sejam relativamente simples de criar manualmente, o principal objetivo de "
 "importá-los é informar ao espaço de trabalho os diferentes recursos "
 "necessários para o funcionamento da pré-visualização.\n"
@@ -879,7 +879,7 @@ msgstr "Alternar barra lateral"
 
 #: aakaar/app/aakaar_help_window.ui:1226
 msgid "Aakaar User Manual"
-msgstr "Manual do Usuário do Bagunça"
+msgstr "Manual do Usuário do Aakaar"
 
 #: aakaar/app/aakaar_np_dialog.py:74 aakaar/app/aakaar_np_dialog.py:122
 msgid "File name already exists, choose a different name."
@@ -1163,7 +1163,7 @@ msgstr "    • {message}"
 #. Translators: This will be the heading of a list of unsupported features
 #: aakaar/app/aakaar_window.py:799 aakaar/app/aakaar_window.py:1116
 msgid "Aakaar encounter the following issues:"
-msgstr "Bagunça enfrenta os seguintes problemas:"
+msgstr "Aakaar enfrenta os seguintes problemas:"
 
 #. Translators: this is the last message after the list of unsupported features
 #: aakaar/app/aakaar_window.py:802 aakaar/app/aakaar_window.py:1119
@@ -1178,7 +1178,7 @@ msgid ""
 "Aakaar encounter {unsupported_feature}\n"
 "Your file will be saved as '{name}.aakaar.ui' to avoid data loss."
 msgstr ""
-"Encontro com Bagunça {unsupported_feature}\n"
+"Encontro com Aakaar {unsupported_feature}\n"
 "Seu arquivo será salvo como \"{name}.aakaar.ui\" para evitar perda de dados."
 
 #: aakaar/app/aakaar_window.py:827
@@ -1386,7 +1386,7 @@ msgstr "Notificações"
 #: aakaar/app/aakaar_window.ui:324 data/ar.xjuan.Aakaar.desktop.in:2
 #: data/ar.xjuan.Aakaar.metainfo.xml.in:6
 msgid "Aakaar"
-msgstr "Bagunça"
+msgstr "Aakaar"
 
 #: aakaar/app/aakaar_window.ui:366
 msgid "UI Editor"
