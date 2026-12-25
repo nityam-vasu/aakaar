@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3
+
+- A website at <https://nityam-vasu.github.io/aakaar/>, with a page for every guide
+- Next to the stable download there are now the nightly and experiments channels, to try what is coming
+- Windows in the Links view have round corners and a shadow, without stray arcs around them
+- Selecting tabs in the Links view says that they switch their pages by themselves
+- A release has only the source archive, the Flatpak files and their checksums
+
 ## 0.2
 
 - Connecting an agent is three steps, or one message to copy. Once connected the screen shows what the agent changed

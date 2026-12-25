@@ -42,6 +42,15 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-25" version="0.3">
+      <description translate="no">
+        <ul>
+          <li>Nightly and experiments channels to try what is coming</li>
+          <li>Cleaner windows in the Links view</li>
+          <li>A website with all the guides</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-25" version="0.2">
       <description translate="no">
         <ul>
