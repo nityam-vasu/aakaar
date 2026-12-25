@@ -187,3 +187,36 @@ AakaarElementsPanel list > row.group {
   border-left: 1px solid var(--border-color);
   padding: 12px;
 }
+
+/* The guide for beginners */
+.guide-card {
+  padding: 16px;
+}
+
+.guide-layout {
+  padding: 12px;
+  border-radius: 10px;
+  background-color: alpha(@accent_bg_color, 0.1);
+}
+
+.guide-chip {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background-color: @card_bg_color;
+  box-shadow: 0 0 0 1px alpha(currentColor, 0.15);
+}
+
+.guide-picture {
+  color: @accent_color;
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+
+.guide-number {
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 13px;
+  font-weight: bold;
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}

@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!-- Created with Aakaar 0.99.19 --><interface>
+<!-- Created with Aakaar 0.99.19 -->
+<interface>
   <!-- interface-name aakaar_help_window.ui -->
   <requires lib="gtk" version="4.20"/>
   <requires lib="libadwaita" version="1.7"/>
@@ -26,120 +27,533 @@
                       <object class="GtkScrolledWindow">
                         <child>
                           <object class="AdwClamp">
-                            <property name="maximum-size">800</property>
+                            <property name="maximum-size">680</property>
                             <child>
                               <object class="GtkBox">
                                 <property name="orientation">vertical</property>
+                                <property name="spacing">28</property>
                                 <property name="valign">start</property>
+                                <property name="margin-top">24</property>
+                                <property name="margin-bottom">24</property>
+                                <property name="margin-start">24</property>
+                                <property name="margin-end">24</property>
                                 <child>
-                                  <object class="GtkLabel">
-                                    <property name="can-focus">False</property>
-                                    <property name="halign">start</property>
-                                    <property name="label" translatable="yes">New to GTK?</property>
-                                    <property name="selectable">True</property>
-                                    <style>
-                                      <class name="title-1"/>
-                                    </style>
+                                  <object class="GtkBox">
+                                    <property name="spacing">6</property>
+                                    <property name="orientation">vertical</property>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">New to GTK?</property>
+                                        <property name="wrap">True</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                          <class name="title-1"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">GTK is a set of ready-made parts for the windows of an application, used by many Linux apps. Aakaar makes the screens, your code says what they do.</property>
+                                        <property name="wrap">True</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                          <class name="dim-label"/>
+                                        </style>
+                                      </object>
+                                    </child>
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="GtkLabel">
-                                    <property name="can-focus">False</property>
-                                    <property name="halign">start</property>
-                                    <property name="label" translatable="yes">What is GTK?</property>
-                                    <property name="selectable">True</property>
-                                    <style>
-                                      <class name="title-3"/>
-                                    </style>
+                                  <object class="GtkBox">
+                                    <property name="spacing">10</property>
+                                    <property name="orientation">vertical</property>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">What goes inside what</property>
+                                        <property name="wrap">True</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                          <class name="title-4"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="spacing">6</property>
+                                        <property name="orientation">vertical</property>
+                                        <child>
+                                          <object class="GtkLabel">
+                                            <property name="label" translatable="yes">Window</property>
+                                            <property name="wrap">True</property>
+                                            <property name="xalign">0.0</property>
+                                            <style>
+                                              <class name="heading"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkLabel">
+                                            <property name="label" translatable="yes">holds one thing</property>
+                                            <property name="wrap">True</property>
+                                            <property name="xalign">0.0</property>
+                                            <style>
+                                              <class name="dim-label"/>
+                                              <class name="caption"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkBox">
+                                            <property name="spacing">6</property>
+                                            <property name="orientation">vertical</property>
+                                            <property name="margin-top">6</property>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="label" translatable="yes">Column, Row or Grid</property>
+                                                <property name="wrap">True</property>
+                                                <property name="xalign">0.0</property>
+                                                <style>
+                                                  <class name="heading"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="label" translatable="yes">holds many things</property>
+                                                <property name="wrap">True</property>
+                                                <property name="xalign">0.0</property>
+                                                <style>
+                                                  <class name="dim-label"/>
+                                                  <class name="caption"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkBox">
+                                                <property name="spacing">8</property>
+                                                <property name="margin-top">6</property>
+                                                <child>
+                                                  <object class="GtkLabel">
+                                                    <property name="label" translatable="yes">Text</property>
+                                                    <property name="wrap">False</property>
+                                                    <property name="xalign">0.5</property>
+                                                    <style>
+                                                      <class name="guide-chip"/>
+                                                    </style>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkLabel">
+                                                    <property name="label" translatable="yes">Text field</property>
+                                                    <property name="wrap">False</property>
+                                                    <property name="xalign">0.5</property>
+                                                    <style>
+                                                      <class name="guide-chip"/>
+                                                    </style>
+                                                  </object>
+                                                </child>
+                                                <child>
+                                                  <object class="GtkLabel">
+                                                    <property name="label" translatable="yes">Button</property>
+                                                    <property name="wrap">False</property>
+                                                    <property name="xalign">0.5</property>
+                                                    <style>
+                                                      <class name="guide-chip"/>
+                                                    </style>
+                                                  </object>
+                                                </child>
+                                              </object>
+                                            </child>
+                                            <style>
+                                              <class name="guide-layout"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <style>
+                                          <class name="card"/>
+                                          <class name="guide-card"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="spacing">12</property>
+                                        <property name="homogeneous">True</property>
+                                        <child>
+                                          <object class="GtkBox">
+                                            <property name="spacing">6</property>
+                                            <property name="orientation">vertical</property>
+                                            <property name="hexpand">True</property>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="height-request">100</property>
+                                                <property name="yalign">0.5</property>
+                                                <property name="label">▬
+▬
+▬</property>
+                                                <property name="wrap">False</property>
+                                                <property name="xalign">0.5</property>
+                                                <style>
+                                                  <class name="guide-picture"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="label" translatable="yes">Column</property>
+                                                <property name="wrap">True</property>
+                                                <property name="xalign">0.5</property>
+                                                <style>
+                                                  <class name="heading"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="label" translatable="yes">Below each other</property>
+                                                <property name="wrap">True</property>
+                                                <property name="xalign">0.5</property>
+                                                <property name="justify">center</property>
+                                                <property name="max-width-chars">18</property>
+                                                <style>
+                                                  <class name="dim-label"/>
+                                                  <class name="caption"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <style>
+                                              <class name="card"/>
+                                              <class name="guide-card"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkBox">
+                                            <property name="spacing">6</property>
+                                            <property name="orientation">vertical</property>
+                                            <property name="hexpand">True</property>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="height-request">100</property>
+                                                <property name="yalign">0.5</property>
+                                                <property name="label">▮ ▮ ▮</property>
+                                                <property name="wrap">False</property>
+                                                <property name="xalign">0.5</property>
+                                                <style>
+                                                  <class name="guide-picture"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="label" translatable="yes">Row</property>
+                                                <property name="wrap">True</property>
+                                                <property name="xalign">0.5</property>
+                                                <style>
+                                                  <class name="heading"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="label" translatable="yes">Next to each other</property>
+                                                <property name="wrap">True</property>
+                                                <property name="xalign">0.5</property>
+                                                <property name="justify">center</property>
+                                                <property name="max-width-chars">18</property>
+                                                <style>
+                                                  <class name="dim-label"/>
+                                                  <class name="caption"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <style>
+                                              <class name="card"/>
+                                              <class name="guide-card"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkBox">
+                                            <property name="spacing">6</property>
+                                            <property name="orientation">vertical</property>
+                                            <property name="hexpand">True</property>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="height-request">100</property>
+                                                <property name="yalign">0.5</property>
+                                                <property name="label">▪ ▬
+▪ ▬
+▪ ▬</property>
+                                                <property name="wrap">False</property>
+                                                <property name="xalign">0.5</property>
+                                                <style>
+                                                  <class name="guide-picture"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="label" translatable="yes">Grid</property>
+                                                <property name="wrap">True</property>
+                                                <property name="xalign">0.5</property>
+                                                <style>
+                                                  <class name="heading"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkLabel">
+                                                <property name="label" translatable="yes">Names and fields lined up</property>
+                                                <property name="wrap">True</property>
+                                                <property name="xalign">0.5</property>
+                                                <property name="justify">center</property>
+                                                <property name="max-width-chars">18</property>
+                                                <style>
+                                                  <class name="dim-label"/>
+                                                  <class name="caption"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <style>
+                                              <class name="card"/>
+                                              <class name="guide-card"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">For a form, click Grid, then Text, Text field and so on. The grid fills two columns, line by line. A grey element can not be added where you are, point at it to read why.</property>
+                                        <property name="wrap">True</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                          <class name="dim-label"/>
+                                        </style>
+                                      </object>
+                                    </child>
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="GtkLabel">
-                                    <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">• A set of ready-made parts for the windows of an application: buttons, lists, text fields.
-• Many Linux applications are made with it. They follow the light or dark style of the desktop.
-• GTK 4 is the current version. GTK 3 is for applications which already use it.
-• Your code can be in Python, C, Rust, JavaScript or Vala, among others.
-• Aakaar makes the screens. Your code says what they do.</property>
-                                    <property name="selectable">True</property>
-                                    <property name="wrap">True</property>
-                                    <property name="xalign">0.0</property>
+                                  <object class="GtkBox">
+                                    <property name="spacing">10</property>
+                                    <property name="orientation">vertical</property>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">Your first screen</property>
+                                        <property name="wrap">True</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                          <class name="title-4"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="AdwPreferencesGroup">
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Start a project</property>
+                                            <property name="subtitle" translatable="yes">Choose the App window template.</property>
+                                            <property name="use-markup">False</property>
+                                            <child type="prefix">
+                                              <object class="GtkLabel">
+                                                <property name="label">1</property>
+                                                <property name="wrap">False</property>
+                                                <property name="xalign">0.5</property>
+                                                <property name="valign">center</property>
+                                                <style>
+                                                  <class name="guide-number"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Add an element</property>
+                                            <property name="subtitle" translatable="yes">Click it on the left. The line under the search field says where it goes.</property>
+                                            <property name="use-markup">False</property>
+                                            <child type="prefix">
+                                              <object class="GtkLabel">
+                                                <property name="label">2</property>
+                                                <property name="wrap">False</property>
+                                                <property name="xalign">0.5</property>
+                                                <property name="valign">center</property>
+                                                <style>
+                                                  <class name="guide-number"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Change it</property>
+                                            <property name="subtitle" translatable="yes">Select it in the window, then change its text and look on the right.</property>
+                                            <property name="use-markup">False</property>
+                                            <child type="prefix">
+                                              <object class="GtkLabel">
+                                                <property name="label">3</property>
+                                                <property name="wrap">False</property>
+                                                <property name="xalign">0.5</property>
+                                                <property name="valign">center</property>
+                                                <style>
+                                                  <class name="guide-number"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Try it</property>
+                                            <property name="subtitle" translatable="yes">Press the play button at the top. Escape brings you back.</property>
+                                            <property name="use-markup">False</property>
+                                            <child type="prefix">
+                                              <object class="GtkLabel">
+                                                <property name="label">4</property>
+                                                <property name="wrap">False</property>
+                                                <property name="xalign">0.5</property>
+                                                <property name="valign">center</property>
+                                                <style>
+                                                  <class name="guide-number"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Save</property>
+                                            <property name="subtitle" translatable="yes">The .ui file next to your project is what your application loads.</property>
+                                            <property name="use-markup">False</property>
+                                            <child type="prefix">
+                                              <object class="GtkLabel">
+                                                <property name="label">5</property>
+                                                <property name="wrap">False</property>
+                                                <property name="xalign">0.5</property>
+                                                <property name="valign">center</property>
+                                                <style>
+                                                  <class name="guide-number"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="GtkLabel">
-                                    <property name="can-focus">False</property>
-                                    <property name="halign">start</property>
-                                    <property name="label" translatable="yes">The words used here</property>
-                                    <property name="selectable">True</property>
-                                    <style>
-                                      <class name="title-3"/>
-                                    </style>
+                                  <object class="GtkBox">
+                                    <property name="spacing">10</property>
+                                    <property name="orientation">vertical</property>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">The words used here</property>
+                                        <property name="wrap">True</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                          <class name="title-4"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="AdwPreferencesGroup">
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Screen</property>
+                                            <property name="subtitle" translatable="yes">A file with one or more windows, saved as a .ui file.</property>
+                                            <property name="use-markup">False</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Element</property>
+                                            <property name="subtitle" translatable="yes">Anything you put in a window, such as a button. GTK calls it a widget.</property>
+                                            <property name="use-markup">False</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Container</property>
+                                            <property name="subtitle" translatable="yes">An element with others inside, such as a column or a grid.</property>
+                                            <property name="use-markup">False</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Layers</property>
+                                            <property name="subtitle" translatable="yes">The list of what is inside what.</property>
+                                            <property name="use-markup">False</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Action</property>
+                                            <property name="subtitle" translatable="yes">The function of your code that runs on a click. GTK calls it a signal.</property>
+                                            <property name="use-markup">False</property>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="AdwActionRow">
+                                            <property name="title" translatable="yes">Link</property>
+                                            <property name="subtitle" translatable="yes">A button which opens a window or shows something. Try it in the preview.</property>
+                                            <property name="use-markup">False</property>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="GtkLabel">
-                                    <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Screen: a file with one or more windows, saved as a .ui file.
-Window: what opens on the desktop, with a title and a close button. Everything else goes in one.
-Element: anything you put in a window, such as a button or some text. GTK calls it a widget.
-Container: an element with others inside. A column puts them below each other, a row next to each other.
-Layers: the list of what is inside what.
-Action: the function of your code that runs when somebody clicks or types. GTK calls it a signal.
-Link: a button which opens a window or shows something. You can try it in the preview.</property>
-                                    <property name="selectable">True</property>
-                                    <property name="wrap">True</property>
-                                    <property name="xalign">0.0</property>
+                                  <object class="GtkBox">
+                                    <property name="spacing">10</property>
+                                    <property name="orientation">vertical</property>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">Coming from Cambalache?</property>
+                                        <property name="wrap">True</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                          <class name="title-4"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">Press “Convert a .cmb project…” on the start page and choose your file. Aakaar saves a .aakaar project next to it and opens it. Your .cmb file is not changed, and both use the same .ui files, so from then on work in one of the two. Links made in Aakaar are not in Cambalache.</property>
+                                        <property name="wrap">True</property>
+                                        <property name="xalign">0.0</property>
+                                      </object>
+                                    </child>
                                   </object>
                                 </child>
                                 <child>
-                                  <object class="GtkLabel">
-                                    <property name="can-focus">False</property>
-                                    <property name="halign">start</property>
-                                    <property name="label" translatable="yes">Your first screen</property>
-                                    <property name="selectable">True</property>
-                                    <style>
-                                      <class name="title-3"/>
-                                    </style>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">1. Start a project and choose the App window template.
-2. Click an element on the left, such as Button. It goes next to what is selected.
-3. Click it in the window, then change its text on the right.
-4. Press the play button at the top to try it. Escape brings you back.
-5. Save. The .ui file next to your project is what your application loads.</property>
-                                    <property name="selectable">True</property>
-                                    <property name="wrap">True</property>
-                                    <property name="xalign">0.0</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="can-focus">False</property>
-                                    <property name="halign">start</property>
-                                    <property name="label" translatable="yes">Use it in your application</property>
-                                    <property name="selectable">True</property>
-                                    <style>
-                                      <class name="title-3"/>
-                                    </style>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel">
-                                    <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Open the Actions page of a button and add an action. The name you see there is the function to write in your code. This is all it takes in Python for a window with the name in code “window”:</property>
-                                    <property name="selectable">True</property>
-                                    <property name="wrap">True</property>
-                                    <property name="xalign">0.0</property>
-                                  </object>
-                                </child>
-                                <child>
-                                  <object class="GtkLabel" id="guide_code">
-                                    <property name="can-focus">False</property>
-                                    <property name="label">import gi
+                                  <object class="GtkBox">
+                                    <property name="spacing">10</property>
+                                    <property name="orientation">vertical</property>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">Use it in your application</property>
+                                        <property name="wrap">True</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                          <class name="title-4"/>
+                                        </style>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel">
+                                        <property name="label" translatable="yes">Add an action on the Actions page of a button. Its name is the function to write. In Python, for a window with the name in code “window”:</property>
+                                        <property name="wrap">True</property>
+                                        <property name="xalign">0.0</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel" id="guide_code">
+                                        <property name="label">import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk
 
@@ -157,16 +571,17 @@ def on_activate(app):
 app = Gtk.Application(application_id="org.example.app")
 app.connect("activate", on_activate)
 app.run()</property>
-                                    <property name="selectable">True</property>
-                                    <property name="xalign">0.0</property>
-                                    <style>
-                                      <class name="code"/>
-                                    </style>
+                                        <property name="selectable">True</property>
+                                        <property name="xalign">0.0</property>
+                                        <style>
+                                          <class name="card"/>
+                                          <class name="guide-card"/>
+                                          <class name="monospace"/>
+                                        </style>
+                                      </object>
+                                    </child>
                                   </object>
                                 </child>
-                                <style>
-                                  <class name="docs"/>
-                                </style>
                               </object>
                             </child>
                           </object>
