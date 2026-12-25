@@ -42,6 +42,37 @@ SPACING = 200
 UPDATE_DELAY = 150
 
 
+def _get_radii(texture):
+    """
+    How round the corners of a window are: top left, top right, bottom right and bottom left.
+    Its picture has what the theme draws around it there, such as arcs of its shadow
+    """
+    downloader = Gdk.TextureDownloader.new(texture)
+    downloader.set_format(Gdk.MemoryFormat.R8G8B8A8)
+    data, stride = downloader.download_bytes()
+    data = data.get_data()
+    width, height = texture.get_width(), texture.get_height()
+    longest = min(width, height, 24) // 2
+
+    def radius(x, y, dx, dy):
+        # Along the diagonal of the corner the window starts where the picture is opaque
+        for i in range(longest):
+            if data[(y + i * dy) * stride + (x + i * dx) * 4 + 3] == 255:
+                # A circle of radius r leaves r * (1 - 1 / √2) of the diagonal outside
+                return i / 0.293
+        return 0
+
+    right, bottom = width - 1, height - 1
+    return [radius(0, 0, 1, 1), radius(right, 0, -1, 1), radius(right, bottom, -1, -1), radius(0, bottom, 1, -1)]
+
+
+def _get_shape(area, radii):
+    shape = Gsk.RoundedRect()
+    sizes = [Graphene.Size().init(radius, radius) for radius in radii]
+    shape.init(_to_rect(area), *sizes)
+    return shape
+
+
 def _contains(area, other):
     return area[0] <= other[0] < area[0] + area[2] and area[1] <= other[1] < area[1] + area[3]
 
@@ -93,6 +124,8 @@ class AakaarLinksCanvas(Gtk.Fixed):
         self.windows = []
         # Area of everything visible by object id
         self.bounds = {}
+        # Corners of the windows by object id
+        self.radii = {}
         self.arrows = []
         # Areas of what closes its own window
         self.closers = []
@@ -114,6 +147,7 @@ class AakaarLinksCanvas(Gtk.Fixed):
         """Place the windows one next to the other, in as many rows as needed to fit in max_width"""
         self.windows = []
         self.bounds = {}
+        self.radii = {}
         x, y, right, bottom = MARGIN, MARGIN, 0, 0
 
         for window in windows:
@@ -121,7 +155,9 @@ class AakaarLinksCanvas(Gtk.Fixed):
             width, height = window["width"], window["height"]
             if x > MARGIN and x + width + MARGIN > max_width:
                 x, y = MARGIN, bottom + SPACING
-            self.windows.append((texture, (x, y, width, height)))
+            radii = _get_radii(texture)
+            self.windows.append((texture, (x, y, width, height), radii))
+            self.radii[window["object_id"]] = radii
 
             for object_id, (ox, oy, owidth, oheight) in window["objects"].items():
                 # What is scrolled out of its window can not be seen
@@ -212,7 +248,7 @@ class AakaarLinksCanvas(Gtk.Fixed):
             if _closes_own_window(link):
                 # An arrow to the window it is in looks like half a link. It is marked, and said below the window
                 self.closers.append(start)
-                window = next((area for t, area in self.windows if _contains(area, start)), end or start)
+                window = next((area for t, area, r in self.windows if _contains(area, start)), end or start)
                 x, y = window[0] + window[2] / 2, window[1] + window[3] + 22
                 name = link.source.properties_dict.get("label", None)
                 name = (name.value if name else None) or link.source.name or _("Button")
@@ -246,16 +282,21 @@ class AakaarLinksCanvas(Gtk.Fixed):
 
     def __append_outline(self, snapshot, object_id, color, width):
         if area := self.bounds.get(object_id, None):
-            outline = Gsk.RoundedRect()
-            outline.init_from_rect(_to_rect(area), 4)
+            outline = _get_shape(area, self.radii.get(object_id, [4] * 4))
             snapshot.append_border(outline, [width] * 4, [color] * 4)
 
     def do_snapshot(self, snapshot):
         manager = Adw.StyleManager.get_default()
         color = manager.get_accent_color().to_standalone_rgba(manager.get_dark())
 
-        for texture, area in self.windows:
+        shadow, edge = Gdk.RGBA(0, 0, 0, 0.18), Gdk.RGBA(0, 0, 0, 0.12)
+        for texture, area, radii in self.windows:
+            shape = _get_shape(area, radii)
+            snapshot.append_outset_shadow(shape, shadow, 0, 3, 0, 14)
+            snapshot.push_rounded_clip(shape)
             snapshot.append_texture(texture, _to_rect(area))
+            snapshot.pop()
+            snapshot.append_border(shape, [1] * 4, [edge] * 4)
 
         if self.hover_id != self.selected_id:
             self.__append_outline(snapshot, self.hover_id, color, 1)
@@ -477,6 +518,8 @@ class AakaarLinksView(Gtk.Box):
             text = _("Click the element {name} links to · Esc cancels").format(name=get_title(self.__linking))
         elif can_link:
             text = get_title(obj)
+        elif obj and obj.info.is_a("GtkNotebook"):
+            text = _("Tabs switch their pages by themselves. To open a page from somewhere else, choose a button first.")
         elif obj:
             text = _("{name} can not start a link. Choose a button, a switch or a field.").format(name=get_title(obj))
         else:
