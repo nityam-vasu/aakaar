@@ -46,6 +46,16 @@
                         </style>
                       </object>
                     </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="label" translatable="yes">Convert a .cmb project…</property>
+                        <property name="tooltip-text" translatable="yes">Make an Aakaar project from a Cambalache one, which stays as it is</property>
+                        <signal name="clicked" handler="on_convert_button_clicked"/>
+                        <style>
+                          <class name="pill"/>
+                        </style>
+                      </object>
+                    </child>
                   </object>
                 </child>
                 <child>

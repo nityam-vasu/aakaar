@@ -47,6 +47,7 @@ class AakaarStartPage(Adw.Bin):
         "starter-selected": (GObject.SignalFlags.RUN_LAST, None, (str,)),
         "demo-selected": (GObject.SignalFlags.RUN_LAST, None, ()),
         "import-selected": (GObject.SignalFlags.RUN_LAST, None, ()),
+        "convert-selected": (GObject.SignalFlags.RUN_LAST, None, ()),
         "project-selected": (GObject.SignalFlags.RUN_LAST, None, (str,)),
     }
 
@@ -112,6 +113,10 @@ class AakaarStartPage(Adw.Bin):
     @Gtk.Template.Callback("on_import_button_clicked")
     def __on_import_button_clicked(self, button):
         self.emit("import-selected")
+
+    @Gtk.Template.Callback("on_convert_button_clicked")
+    def __on_convert_button_clicked(self, button):
+        self.emit("convert-selected")
 
     @Gtk.Template.Callback("on_demo_button_clicked")
     def __on_demo_button_clicked(self, button):

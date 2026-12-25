@@ -121,7 +121,7 @@ class AakaarApplication(Adw.Application):
         window.present()
 
     def import_file(self, path):
-        window = self.add_new_window() if self.props.active_window is None else self.props.active_window
+        window = self.__get_active_project_window() or self.add_new_window()
         window.import_file(path)
         window.present()
 
@@ -237,6 +237,11 @@ class AakaarApplication(Adw.Application):
 
         return retval
 
+    def __get_active_project_window(self):
+        """The active window could be the manual, which holds no project"""
+        window = self.props.active_window
+        return window if isinstance(window, AakaarWindow) else next(iter(self.__get_windows()), None)
+
     def __on_window_close_request(self, window):
         self.check_can_quit(window)
         return True
@@ -259,7 +264,7 @@ class AakaarApplication(Adw.Application):
         target_tk = target_tk if target_tk else None
         filename = filename if filename else None
 
-        window = self.props.active_window
+        window = self.__get_active_project_window()
 
         if window and window.project is None:
             window.open_project(filename, target_tk)
@@ -274,7 +279,7 @@ class AakaarApplication(Adw.Application):
         filename = filename if filename else None
         uipath = uipath if uipath else None
 
-        window = self.props.active_window
+        window = self.__get_active_project_window()
 
         if window is None or window.project is not None:
             window = self.add_new_window()

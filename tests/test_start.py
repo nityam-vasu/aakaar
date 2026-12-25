@@ -790,3 +790,23 @@ def test_desktop_theme_for_preview(tmp_path):
     (tmp_path / "themes").mkdir()
     env = get_desktop_theme_env({"XDG_DATA_DIRS": "/app/share", "ADAP_DEBUG_THEME_NAME": "Mine"}, str(tmp_path))
     assert env == {"XDG_DATA_DIRS": f"/app/share:{tmp_path}"}
+
+
+def test_convert_cambalache_project(tmp_path):
+    old = str(tmp_path / "old.cmb")
+    project = AakaarProject(target_tk="gtk-4.0", filename=old)
+    project.add_ui(str(tmp_path / "main.ui"))
+    project.add_object(1, "GtkWindow", "window")
+    project.save()
+    before = {name: (tmp_path / name).read_bytes() for name in ["old.cmb", "main.ui"]}
+
+    window.project = None
+    # The manual being in front must not matter
+    app.activate_action("guide", None)
+    pump(0.5)
+    window.convert_file(old)
+    opened = next(w for w in app.get_windows() if getattr(w, "project", None) and w.project.filename.endswith("old.aakaar"))
+
+    assert opened.project.filename == str(tmp_path / "old.aakaar")
+    assert (tmp_path / "old.aakaar").exists()
+    assert {name: (tmp_path / name).read_bytes() for name in before} == before

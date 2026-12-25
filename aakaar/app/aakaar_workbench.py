@@ -457,6 +457,7 @@ class AakaarWorkbench(Gtk.Box):
         page.connect("starter-selected", lambda page, starter: window.new_project(starter))
         page.connect("demo-selected", lambda page: window.open_demo())
         page.connect("import-selected", lambda page: window.import_screen())
+        page.connect("convert-selected", lambda page: window.convert_project())
         page.connect("project-selected", lambda page, path: window.actions["open_recent"].activate(GLib.Variant("s", path)))
 
     def __add_header_widgets(self, window):

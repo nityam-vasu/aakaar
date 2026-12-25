@@ -1056,6 +1056,51 @@ class AakaarWindow(Adw.ApplicationWindow):
         dialog = self.__file_open_dialog_new(_("Choose a screen"), filter_obj=file_filter, accept_label=_("Import"))
         dialog.open(self, None, dialog_callback)
 
+    def convert_project(self):
+        """Choose a Cambalache project and make an Aakaar one out of it"""
+
+        def dialog_callback(dialog, res):
+            try:
+                file = dialog.open_finish(res)
+            except Exception as e:
+                # Closed without choosing one
+                logger.debug(e)
+                return
+            self.convert_file(file.get_path())
+
+        file_filter = Gtk.FileFilter(name=_("Cambalache projects (.cmb)"), patterns=["*.cmb"])
+        dialog = self.__file_open_dialog_new(_("Choose a project to convert"), filter_obj=file_filter, accept_label=_("Convert"))
+        dialog.open(self, None, dialog_callback)
+
+    def convert_file(self, filename):
+        """Open a .cmb project and save it as .aakaar next to it, the .cmb stays as it is"""
+        self.__app_activate_open(filename)
+
+        # It can have opened in another window, or not at all
+        for window in self.props.application.get_windows():
+            project = getattr(window, "project", None)
+            if project and project.filename and os.path.abspath(project.filename) == os.path.abspath(filename):
+                window.switch_format()
+                return
+
+    def switch_format(self, on_saved=None):
+        """Save a .cmb project in the format of Aakaar from now on, asking before replacing anything"""
+        filename = self.project.filename
+        new_filename = filename.removesuffix(constants.CAMBALACHE_EXTENSION) + constants.PROJECT_EXTENSION
+
+        def switch():
+            self.__save_over(lambda: self.__save_with_name(new_filename, on_saved))
+
+        if os.path.exists(new_filename):
+            self.__ask(
+                _("Replace the file?"),
+                _("There is already a {name} in the folder.").format(name=os.path.basename(new_filename)),
+                _("Replace"),
+                switch,
+            )
+        else:
+            switch()
+
     def new_project(self, starter=None):
         self.new_project_dialog = AakaarNewProjectDialog()
         if starter:
@@ -1533,25 +1578,13 @@ class AakaarWindow(Adw.ApplicationWindow):
     def __ask_format(self, on_saved):
         """The project comes from Cambalache or from an old version"""
         filename = self.project.filename
-        new_filename = filename.removesuffix(constants.CAMBALACHE_EXTENSION) + constants.PROJECT_EXTENSION
 
         def on_response(dialog, response):
             if response == "keep":
                 self.__cambalache_filename = filename
                 self.save_project(on_saved)
             elif response == "switch":
-                def switch():
-                    self.__save_over(lambda: self.__save_with_name(new_filename, on_saved))
-
-                if os.path.exists(new_filename):
-                    self.__ask(
-                        _("Replace the file?"),
-                        _("There is already a {name} in the folder.").format(name=os.path.basename(new_filename)),
-                        _("Replace"),
-                        switch,
-                    )
-                else:
-                    switch()
+                self.switch_format(on_saved)
 
         dialog = Adw.AlertDialog(
             heading=_("Switch to the .aakaar format?"),
