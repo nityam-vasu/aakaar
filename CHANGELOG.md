@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4
+
+- The canvas can be light, dark or both next to each other, whatever the system has
+- Boards in the Links view show only some of the windows of a big project. Drag a window there to move it
+- The preview starts in the middle. ✕ ends it, and − puts the window in a dock which brings it back
+- Elements can be shown as cards with a picture, and dragged onto the canvas
+- “Export UI…” in the main menu makes a .zip with all the UI files, styles and resources
+- Windows of GTK 3 have no frame around their shadow in the Links view
+- No square corners over the round text boxes of the Agent panel and the Advanced page
+- “Save changes before closing?” looks like the other dialogs, and closing it keeps your changes
+- The website is dark, with a button for light colors
+- Nightly and experiments are applications of their own, to have them next to the released one
+- Every push to a branch makes a release: main the one of its version, nightly and experiments the latest build
+
 ## 0.3
 
 - A website at <https://nityam-vasu.github.io/aakaar/>, with a page for every guide

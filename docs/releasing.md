@@ -4,12 +4,13 @@ GitHub Actions does the work, the workflows are in `.github/workflows`.
 
 | When | What happens |
 |---|---|
-| Pull request | Lint, tests, Flatpak build for x86_64 and aarch64, tests inside the Flatpak |
-| Push to `experiments` or `nightly` | The same, then that branch of the Flatpak remote is updated |
-| Push to `main` | The same, then the website and the remote are published again |
-| Tag `v0.1` | The same, then a GitHub release with bundles, source archive and checksums, and the `stable` branch of the remote |
+| Pull request | Order of the branches, lint, tests, Flatpak build for x86_64 and aarch64, tests inside the Flatpak |
+| Push or merge to `experiments` | The same, then the pre-release `experiments-build` gets the new build |
+| Push or merge to `nightly` | The same, then the pre-release `nightly-build` gets the new build |
+| Push or merge to `main` | The same, then the release of the version in `meson.build`, such as `v0.4` |
 
-The bundles of every run can be downloaded from its page under Actions.
+Every release has the Flatpak bundles, a source archive and checksums. After it the website and the Flatpak remote are
+published again.
 
 ## Set up the Flatpak remote (once)
 
@@ -29,7 +30,7 @@ Nothing is published until the last step is done.
 3. Settings → Environments → `github-pages` → add the secret `FLATPAK_GPG_KEY` with the content
    of `private.asc`. Do not commit that file.
 4. Settings → Secrets and variables → Actions → Variables: add `PUBLISH_FLATPAK` = `true`.
-5. Actions → CI → Run workflow, on `main`.
+5. Actions → Pages → Run workflow, on `main`.
 
 Users then install with:
 
@@ -41,8 +42,8 @@ or `aakaar-nightly.flatpakref` or `aakaar-experiments.flatpakref`, see the chann
 
 ## Website
 
-`website/` is the page at <https://nityam-vasu.github.io/aakaar/>. It is published with the remote, on every run on
-`main`. The guides there are made from the files in `docs/`. To see a change before pushing it:
+`website/` is the page at <https://nityam-vasu.github.io/aakaar/>. It is published with the remote, from `main`.
+The guides there are made from the files in `docs/`. To see a change before pushing it:
 
 ```bash
 tools/build_website.py /tmp/site && xdg-open /tmp/site/index.html
@@ -50,35 +51,36 @@ tools/build_website.py /tmp/site && xdg-open /tmp/site/index.html
 
 ## Channels
 
-Work moves from left to right:
+Work moves from left to right, a pull request can not skip a branch:
 
 ```
 experiments  →  nightly  →  main (stable)
-new ideas       next release    tagged releases
+new ideas       next release
 ```
+
+| Branch | Pull requests from | Who can push |
+|---|---|---|
+| `experiments` | Everybody | Owner |
+| `nightly` | `experiments` | Owner |
+| `main` | `nightly` | Owner |
+
+The rules are on GitHub under Settings → Rules, and `branches.yml` checks where a pull request comes from.
 
 ```bash
-# Something new is tried on experiments
-git switch experiments
-git push origin experiments
-
-# When it works, it goes on to nightly
-git switch nightly && git merge experiments && git push origin nightly
-
-# When nightly is good, it goes to main and is released from there
-git switch main && git merge nightly && git push origin main
+# From experiments to nightly, and from there to main
+gh pr create --base nightly --head experiments --fill
+gh pr create --base main --head nightly --fill
 ```
-
-A channel is published when its tests pass. GitHub keeps the builds for 90 days, after that a channel which had no
-push is left out of the remote until the next one.
 
 ## Make a release
 
 1. Set the version in `meson.build`.
-2. In `CHANGELOG.md`, name the section after the version, `## 0.1` instead of `## 0.1 Dev`.
+2. In `CHANGELOG.md`, name the section after the version, `## 0.4` and not `## 0.4 Dev`.
 3. In the metainfo, add the release at the top, without `type="development"`.
-4. Check that they match: `tools/release_notes.py v0.1`
-5. Merge to `main`, then `git tag v0.1` and `git push origin v0.1`.
+4. Check that they match: `tools/release_notes.py`
+5. Merge `nightly` to `main`.
+
+Pushing to `main` again with the same version replaces the files of that release. Use a new version for a new release.
 
 ## Flathub
 

@@ -42,6 +42,16 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-25" version="0.4">
+      <description translate="no">
+        <ul>
+          <li>Light, dark or both on the canvas</li>
+          <li>Boards for projects with many windows, which can be moved by dragging</li>
+          <li>Elements as cards, to drag onto the canvas</li>
+          <li>A preview with a dock, and the export of all UI files as one zip</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-25" version="0.3">
       <description translate="no">
         <ul>

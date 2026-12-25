@@ -7,6 +7,8 @@ how it looks, and see the real result right away.
 
 ![Designing a notes application](data/screenshots/main.png)
 
+**[Website](https://nityam-vasu.github.io/aakaar/)** · [Download](https://github.com/nityam-vasu/aakaar/releases/latest)
+
 **Guides:** [Install](docs/install.md) · [Your first window](docs/getting-started.md) ·
 [How elements fit](docs/how-elements-fit.md) · [Get the UI code](docs/ui-files.md) · [Connect an AI](docs/connect-ai.md) ·
 [Libraries and templates](docs/libraries-and-templates.md) · [From Cambalache](docs/from-cambalache.md) · [Problems](docs/troubleshooting.md) ·
