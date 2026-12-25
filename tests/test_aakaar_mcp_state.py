@@ -6,6 +6,8 @@ import io
 import os
 import json
 import shlex
+import subprocess
+import sys
 import pytest
 
 from aakaar import aakaar_mcp_state as state
@@ -79,3 +81,18 @@ def test_no_notification_server_by_default(monkeypatch):
     monkeypatch.delenv("AAKAAR_NOTIFICATION_URL")
     center = AakaarNotificationCenter()
     assert center.connection is None
+
+
+def test_channels_have_their_own_id():
+    def get_id(flatpak_id):
+        code = "from aakaar import aakaar_mcp_state as s; print('ID', s.APP_ID, s.RELEASE_ID)"
+        env = {**os.environ, "FLATPAK_ID": flatpak_id}
+        result = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60)
+        return next(line for line in result.stdout.splitlines() if line.startswith("ID ")).split()[1]
+
+    release = "io.github.nityam_vasu.Aakaar"
+    assert get_id(f"{release}.Nightly") == f"{release}.Nightly"
+    assert get_id(release) == release
+    # Not in a Flatpak, or in the one of an editor
+    assert get_id("") == release
+    assert get_id("com.example.Editor") == release

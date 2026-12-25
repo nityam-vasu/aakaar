@@ -32,7 +32,11 @@ import fcntl
 import shlex
 import shutil
 
-APP_ID = "io.github.nityam_vasu.Aakaar"
+RELEASE_ID = "io.github.nityam_vasu.Aakaar"
+# The Flatpaks of nightly and experiments have an id of their own, see tools/prepare_manifest.py
+APP_ID = os.environ.get("FLATPAK_ID", "")
+if not APP_ID.startswith(f"{RELEASE_ID}."):
+    APP_ID = RELEASE_ID
 
 
 def _directory():
