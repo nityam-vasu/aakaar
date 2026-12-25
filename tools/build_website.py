@@ -47,10 +47,11 @@ PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <title>{title} · Aakaar</title>
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -119,6 +120,14 @@ def main(site):
     # One header and footer for the whole website
     header = re.search(r'<header class="bar">.*?</header>', home, re.S)[0].replace('href="#', 'href="index.html#')
     footer = re.search(r"<footer>.*?</footer>", home, re.S)[0]
+
+    # Made by flatpak_remote.sh, it knows which channels there are
+    channels = os.path.join(site, "channels.html")
+    if os.path.exists(channels):
+        with open(channels) as fd:
+            text = fd.read()
+        with open(channels, "w") as fd:
+            fd.write(text.replace("<!-- header -->", header).replace("<!-- footer -->", footer))
 
     for name, source, title in PAGES:
         side = [

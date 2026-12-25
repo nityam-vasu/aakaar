@@ -54,10 +54,12 @@ EOF
 
 links=""
 for branch in stable nightly experiments; do
-    if ostree --repo="$site/repo" refs --list | grep -q "^app/$app/[^/]*/$branch\$"; then
+    # Only stable has the plain id, the others are applications of their own
+    name=$(ostree --repo="$site/repo" refs --list | sed -n "s#^app/\(${app}[^/]*\)/[^/]*/$branch\$#\1#p" | head -n 1)
+    if [ -n "$name" ]; then
         cat > "$site/aakaar-$branch.flatpakref" <<EOF
 [Flatpak Ref]
-Name=$app
+Name=$name
 Branch=$branch
 Title=Aakaar ($branch)
 IsRuntime=false
@@ -75,14 +77,26 @@ done
 cat > "$site/channels.html" <<EOF
 <!DOCTYPE html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<meta name="color-scheme" content="light dark">
-<title>Aakaar channels</title>
-<style>body { font-family: sans-serif; max-width: 45rem; margin: 2rem auto; padding: 0 1rem } pre { overflow-x: auto }</style>
-<h1>Aakaar</h1>
-<p>Visual designer for GTK user interfaces. <a href="https://github.com/nityam-vasu/aakaar">Source code</a></p>$links
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Channels · Aakaar</title>
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<!-- header -->
+<div class="wrap docs">
+<main class="page">
+<h1>Channels</h1>
+<p>Stable is for your work. Nightly is the next release, experiments has what is being tried.</p>$links
 <p>Signing key: <code>$key</code></p>
+</main>
+</div>
+<!-- footer -->
+</body>
 </html>
 EOF
 

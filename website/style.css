@@ -1,28 +1,19 @@
 /* The colors and shapes of the GNOME Human Interface Guidelines, with the fonts of the reader */
 :root {
-  --window: #fafafb;
-  --card: #ffffff;
-  --text: #222226;
-  --dim: #5e5c64;
-  --border: #0000061a;
+  color-scheme: dark;
+  --window: light-dark(#fafafb, #222226);
+  --card: light-dark(#ffffff, #36363a);
+  --text: light-dark(#222226, #ffffff);
+  --dim: light-dark(#5e5c64, #c0bfbc);
+  --border: light-dark(#0000061a, #ffffff1f);
   --accent: #3584e4;
-  --link: #1a5fb4;
-  --band: #ebebed;
-  --shadow: 0 0 0 1px #0000060d, 0 2px 8px #00000614, 0 12px 40px #0000061a;
+  --link: light-dark(#1a5fb4, #99c1f1);
+  --band: light-dark(#ebebed, #1d1d20);
+  --shadow: 0 0 0 1px light-dark(#0000060d, #ffffff14), 0 2px 8px light-dark(#00000614, #00000000),
+    0 12px 40px light-dark(#0000061a, #00000066);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --window: #222226;
-    --card: #36363a;
-    --text: #ffffff;
-    --dim: #c0bfbc;
-    --border: #ffffff1f;
-    --link: #99c1f1;
-    --band: #1d1d20;
-    --shadow: 0 0 0 1px #ffffff14, 0 12px 40px #00000066;
-  }
-}
+/* Chosen with the button at the top */
+:root[data-theme=light] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -54,7 +45,12 @@ h3 { font-size: 1.15rem; }
 .brand { display: flex; align-items: center; gap: .6rem; font-weight: 800; color: var(--text); text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: .25rem; }
 nav a { padding: .35rem .8rem; border-radius: 9px; color: var(--text); font-weight: 600; text-decoration: none; }
-nav a:hover { background: var(--border); }
+nav a:hover, .theme:hover { background: var(--border); }
+.theme { display: grid; place-items: center; width: 2.4rem; padding: 0; border: 0; border-radius: 9px; cursor: pointer;
+  background: none; color: var(--text); }
+.theme[hidden] { display: none; }
+.theme svg { grid-area: 1 / 1; width: 1.15rem; height: 1.15rem; }
+.theme[aria-pressed=true] .moon, .theme[aria-pressed=false] .sun { visibility: hidden; }
 
 .hero { text-align: center; padding: 4.5rem 0 2rem; }
 .hero h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); font-weight: 800; letter-spacing: -.02em; }
