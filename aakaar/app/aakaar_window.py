@@ -60,6 +60,8 @@ from aakaar.app import (
 )
 
 from aakaar.aakaar_blueprint import AakaarBlueprintError
+from aakaar.aakaar_export import export_zip
+from aakaar.aakaar_mcp_state import APP_ID, RELEASE_ID
 from aakaar.aakaar_placement import history_group
 from aakaar.aakaar_plain_names import get_new_file_name, get_object_name, get_type_name
 
@@ -201,6 +203,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             "remove_placeholder",
             "remove_placeholder_row",
             "save",
+            "export_ui",
             "save_as",
             "settings",
             "show_workspace",
@@ -285,6 +288,9 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.__cambalache_filename = None
 
         self.version_label.props.label = f"version {config.VERSION}"
+        if APP_ID != RELEASE_ID:
+            # Stripes in the title bar, to know it from the released one
+            self.add_css_class("devel")
 
         # Their tooltips say what will be undone, and nothing when there is nothing to undo
         for button, name in [(self.undo_button, _("Undo")), (self.redo_button, _("Redo"))]:
@@ -749,6 +755,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             "close",
             "debug",
             "delete",
+            "export_ui",
             "import",
             "import_directory",
             "save_as",
@@ -841,7 +848,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         dialog.present()
 
     def __check_if_filename_is_in_portal(self, filename):
-        if os.environ.get("FLATPAK_ID", None) != "io.github.nityam_vasu.Aakaar":
+        if os.environ.get("FLATPAK_ID", None) != APP_ID:
             return False
 
         return filename.startswith(f"/run/user/{os.getuid()}/doc/")
@@ -1206,6 +1213,59 @@ class AakaarWindow(Adw.ApplicationWindow):
             return
 
         self.__choose_file_to_save()
+
+    def _on_export_ui_activate(self, action, data):
+        # It shows what is wrong with the code
+        if self.project is None or (self.workbench and not self.workbench.code_editor.apply()):
+            return
+
+        dialog = self.__file_open_dialog_new(_("Export the code"), accept_label=_("Export"))
+        dialog.set_initial_name(f"{self.__get_export_name()}.zip")
+        dialog.save(self, None, self.__on_export_dialog_done)
+
+    def __get_export_name(self):
+        name = os.path.basename(self.project.filename) if self.project.filename else _("Untitled")
+        return os.path.splitext(name)[0] + "-ui"
+
+    def __on_export_dialog_done(self, dialog, res):
+        try:
+            file = dialog.save_finish(res)
+        except GLib.Error:
+            # They changed their mind
+            return
+        self.export_ui(file)
+
+    def export_ui(self, file):
+        """Write a zip file with the code of the project. Returns True if it worked"""
+        try:
+            content, n_files, missing = export_zip(self.project, self.__get_export_name())
+            file.replace_contents(content, None, False, Gio.FileCreateFlags.NONE, None)
+        except AakaarBlueprintError as e:
+            self.present_message_to_user(
+                _("Error exporting the code"),
+                secondary_text=ngettext("blueprintcompiler found the following error:", "blueprintcompiler found the following errors:", len(e.errors)),
+                details=[str(e)]
+            )
+            return False
+        except Exception as e:
+            logger.warning("Error exporting the code", exc_info=True)
+            self.present_error_to_user(_("Error exporting the code"), e)
+            return False
+
+        if missing:
+            self.present_message_to_user(
+                _("Some files are not in the zip file"),
+                secondary_text=_("The resource bundles have files which are not in the folder of the project."),
+                details=missing,
+            )
+            return True
+
+        message = ngettext("Exported {n} file", "Exported {n} files", n_files).format(n=n_files)
+        if self.workbench:
+            self.workbench.show_toast(message)
+        else:
+            self._show_message(message)
+        return True
 
     def __choose_file_to_save(self, on_saved=None):
         name = os.path.basename(self.project.filename) if self.project.filename else _("Untitled")
@@ -1605,26 +1665,19 @@ class AakaarWindow(Adw.ApplicationWindow):
         dialog.present(self)
 
     def _close_project_dialog_new(self):
-        text = _("Save changes before closing?")
-        dialog = Gtk.MessageDialog(
-            transient_for=self,
-            message_type=Gtk.MessageType.QUESTION,
-            text=f"<b><big>{text}</big></b>",
-            use_markup=True,
-            modal=True,
+        # Closing the dialog is the same as Cancel, nothing is lost
+        dialog = Adw.AlertDialog(
+            heading=_("Save changes before closing?"),
+            body=_("Your changes are lost if you do not save them."),
+            default_response="save",
+            close_response="cancel",
+            prefer_wide_layout=True,
         )
-
-        # Add buttons
-        dialog.add_buttons(
-            _("Close without Saving"),
-            Gtk.ResponseType.CLOSE,
-            _("Cancel"),
-            Gtk.ResponseType.CANCEL,
-            _("Save"),
-            Gtk.ResponseType.ACCEPT,
-        )
-
-        dialog.set_default_response(Gtk.ResponseType.ACCEPT)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("discard", _("Close without Saving"))
+        dialog.add_response("save", _("Save"))
+        dialog.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_response_appearance("save", Adw.ResponseAppearance.SUGGESTED)
         return dialog
 
     def _on_close_activate(self, action, data):
@@ -1636,16 +1689,14 @@ class AakaarWindow(Adw.ApplicationWindow):
         if self.actions["save"].get_enabled():
             dialog = self._close_project_dialog_new()
 
-            def callback(dialog, response, window):
-                dialog.destroy()
-
-                if response == Gtk.ResponseType.ACCEPT:
+            def callback(dialog, response):
+                if response == "save":
                     self.save_project(close_project)
-                elif response == Gtk.ResponseType.CLOSE:
+                elif response == "discard":
                     close_project()
 
-            dialog.connect("response", callback, self)
-            dialog.present()
+            dialog.connect("response", callback)
+            dialog.present(self)
         else:
             close_project()
 

@@ -199,6 +199,13 @@ class AakaarView(Gtk.Box):
         "placeholder-activated": (GObject.SignalFlags.RUN_LAST, None, (int, int, object, int, str)),
         # UI id and a list of windows with a picture and the place of every object
         "picture": (GObject.SignalFlags.RUN_LAST, None, (int, object)),
+        # The close button of the first window was used in the preview
+        "exit-preview": (GObject.SignalFlags.RUN_LAST, None, ()),
+        # Object id and title of a window minimized in the preview, an empty title when it is back
+        "window-minimized": (GObject.SignalFlags.RUN_LAST, None, (int, str)),
+        # An element was dragged onto the canvas: key of the AakaarElement, UI id, object id and the place in it for
+        # add_object(), which is None if it was not dropped on an empty place
+        "element-dropped": (GObject.SignalFlags.RUN_LAST, None, (str, int, int, object)),
     }
 
     show_merengue = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
@@ -223,10 +230,11 @@ class AakaarView(Gtk.Box):
         self.__theme = None
         self.__css_update_timeout = {}
         self.__picture_requested = False
-
-        self.menu = self.__create_context_menu()
+        self.__color_scheme = "auto"
 
         super().__init__(**kwargs)
+
+        self.menu = self.__create_context_menu()
 
         self.__click_gesture = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE, button=3)
         self.__click_gesture.connect("released", self.__on_click_gesture_released)
@@ -370,6 +378,19 @@ class AakaarView(Gtk.Box):
         else:
             # Everything goes back to how it was designed
             self.__merengue_update_ui(self.__ui.ui_id)
+
+    @GObject.Property(type=str, default="auto")
+    def color_scheme(self):
+        """How the windows are drawn: light, dark, or auto to do as the system"""
+        return self.__color_scheme
+
+    @color_scheme.setter
+    def _set_color_scheme(self, scheme):
+        self.__color_scheme = scheme
+        self.__merengue_command("set_color_scheme", args={"scheme": scheme})
+
+    def restore_window(self, object_id):
+        self.__merengue_command("restore_window", args={"object_id": object_id})
 
     def request_picture(self):
         """Ask for a picture of the current UI, it comes in the picture signal"""
@@ -795,6 +816,9 @@ class AakaarView(Gtk.Box):
 
             self.__load_css_providers()
 
+            if self.__color_scheme != "auto":
+                self.__merengue_command("set_color_scheme", args={"scheme": self.__color_scheme})
+
             self.__ui = None
             self.__on_project_selection_changed(self.__project)
 
@@ -826,6 +850,14 @@ class AakaarView(Gtk.Box):
             self.__set_error_message(args["error"])
         elif command == "picture":
             self.emit("picture", args["ui_id"], args["windows"])
+        elif command == "exit_preview":
+            self.emit("exit-preview")
+        elif command == "window_minimized":
+            self.emit("window-minimized", args["object_id"], args["title"])
+        elif command == "window_restored":
+            self.emit("window-minimized", args["object_id"], "")
+        elif command == "element_dropped":
+            self.emit("element-dropped", args["element"], args["ui_id"], args["object_id"], args.get("place", None))
         elif command == "css_parsing_status":
             css = self.project.get_css_by_id(args["css_id"])
             if css:

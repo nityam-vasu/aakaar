@@ -185,7 +185,53 @@ AakaarElementsPanel list > row.group {
 
 .agent-panel {
   border-left: 1px solid var(--border-color);
-  padding: 12px;
+  padding: 12px 0;
+}
+
+.agent-panel > * {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
+.agent-panel > scrolledwindow:not(.card) {
+  margin: 0;
+}
+
+.agent-panel .history {
+  padding: 3px 12px 6px 12px;
+}
+
+/* Pictures of the elements */
+.element-card {
+  padding: 8px 4px;
+  border-radius: 9px;
+  background-color: alpha(currentColor, 0.05);
+}
+
+.element-card:hover {
+  background-color: alpha(currentColor, 0.1);
+}
+
+.element-card:active {
+  background-color: alpha(currentColor, 0.16);
+}
+
+AakaarElementsPanel button.group {
+  margin-top: 4px;
+  padding: 4px 6px;
+}
+
+.element-drag {
+  padding: 6px 12px;
+  border-radius: 9px;
+  color: var(--accent-fg-color);
+  background-color: var(--accent-bg-color);
+}
+
+/* Boards of the Links mode */
+.boards {
+  border-right: 1px solid var(--border-color);
+  background-color: var(--window-bg-color);
 }
 
 /* The guide for beginners */
@@ -219,4 +265,9 @@ AakaarElementsPanel list > row.group {
   font-weight: bold;
   background-color: @accent_bg_color;
   color: @accent_fg_color;
+}
+
+/* The colors of the canvas are chosen over it */
+.canvas-scheme {
+  border-radius: 9px;
 }

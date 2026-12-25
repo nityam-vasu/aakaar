@@ -23,9 +23,12 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import GObject, Gtk
+from gi.repository import Gdk, GObject, Gtk
 
 from merengue import utils, MrgPlaceholder
+
+# What the elements of the editor are when they are dragged, before their type
+ELEMENT_PREFIX = "aakaar-element:"
 
 
 class FindInContainerData:
@@ -59,10 +62,43 @@ class MrgSelection(GObject.GObject):
             self.gesture = utils.gesture_click_new(self._container, propagation_phase=Gtk.PropagationPhase.CAPTURE)
             self.gesture.connect("pressed", self.__on_gesture_button_pressed)
             self.gesture.connect("released", self.__on_gesture_button_released)
+            self.__add_drop_target()
         elif self.gesture:
             self.gesture.disconnect_by_func(self.__on_gesture_button_pressed)
             self.gesture.disconnect_by_func(self.__on_gesture_button_released)
             self.gesture = None
+
+    def __add_drop_target(self):
+        if Gtk.MAJOR_VERSION == 4:
+            target = Gtk.DropTarget.new(GObject.TYPE_STRING, Gdk.DragAction.COPY)
+            target.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+            target.connect("drop", lambda target, value, x, y: self.__drop(value, x, y))
+            self._container.add_controller(target)
+        else:
+            self._container.drag_dest_set(Gtk.DestDefaults.ALL, [], Gdk.DragAction.COPY)
+            self._container.drag_dest_add_text_targets()
+            self._container.connect("drag-data-received", self.__on_drag_data_received)
+
+    def __on_drag_data_received(self, widget, context, x, y, data, info, time):
+        self.__drop(data.get_text(), x, y)
+
+    def __drop(self, text, x, y):
+        """Tell the editor what is under the pointer, it knows where things can go"""
+        if self.app.links.running or not text or not text.startswith(ELEMENT_PREFIX):
+            return False
+
+        child = self.get_child_at_position(self._container, x, y)
+        args = {"element": text[len(ELEMENT_PREFIX):], "ui_id": self.app.ui_id}
+        if isinstance(child, MrgPlaceholder) and child.controller:
+            args.update(object_id=child.controller.object_id, place=child.controller.get_place(child))
+        else:
+            controller = self.app.get_controller_from_object(child) if child else None
+            if controller is None:
+                return False
+            args.update(object_id=controller.object_id)
+
+        self.app.write_command("element_dropped", args=args)
+        return True
 
     def __on_gesture_button_pressed(self, gesture, n_press, x, y):
         # Everything works like in the real application

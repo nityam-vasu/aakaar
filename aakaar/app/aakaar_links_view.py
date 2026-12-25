@@ -25,12 +25,14 @@ import base64
 from gi.repository import Adw, Gdk, GLib, GObject, Graphene, Gsk, Gtk
 
 from aakaar import AakaarObject, _
+from aakaar.aakaar_boards import AakaarBoards
 from aakaar.aakaar_links import (
     add_link,
     get_link_problem,
     get_links,
     get_title,
     get_triggers,
+    get_window,
     remove_link,
     resolve_target,
 )
@@ -40,6 +42,8 @@ MARGIN = 32
 SPACING = 200
 # Many changes can come together
 UPDATE_DELAY = 150
+# Moving the pointer less than this is still a click
+DRAG_THRESHOLD = 8
 
 
 def _get_radii(texture):
@@ -122,6 +126,8 @@ class AakaarLinksCanvas(Gtk.Fixed):
 
     def __init__(self, **kwargs):
         self.windows = []
+        # Where each window is by object id
+        self.places = {}
         # Area of everything visible by object id
         self.bounds = {}
         # Corners of the windows by object id
@@ -143,20 +149,38 @@ class AakaarLinksCanvas(Gtk.Fixed):
         motion.connect("leave", lambda controller: self.__set_hover(None))
         self.add_controller(motion)
 
-    def set_windows(self, windows, max_width=0):
-        """Place the windows one next to the other, in as many rows as needed to fit in max_width"""
+    def set_windows(self, windows, max_width=0, positions=None):
+        """
+        Place the windows one next to the other, in as many rows as needed to fit in max_width.
+        The ones with a position go there, and then the others go below all of them.
+        """
         self.windows = []
+        self.places = {}
         self.bounds = {}
         self.radii = {}
-        x, y, right, bottom = MARGIN, MARGIN, 0, 0
+        placed = [(positions[w["object_id"]], w) for w in windows if positions and w["object_id"] in positions]
+        x, y, right = MARGIN, MARGIN, 0
+        bottom = int(max([place[1] + w["height"] for place, w in placed], default=0))
+        if placed:
+            y = bottom + SPACING
 
         for window in windows:
-            texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(base64.b64decode(window["png"])))
+            # They are drawn again and again while one is dragged
+            if "texture" not in window:
+                window["texture"] = Gdk.Texture.new_from_bytes(GLib.Bytes.new(base64.b64decode(window["png"])))
+                window["radii"] = _get_radii(window["texture"])
+            texture, radii = window["texture"], window["radii"]
             width, height = window["width"], window["height"]
-            if x > MARGIN and x + width + MARGIN > max_width:
+
+            free_x, free_y = x, y
+            if positions and window["object_id"] in positions:
+                x, y = positions[window["object_id"]]
+            elif x > MARGIN and x + width + MARGIN > max_width:
                 x, y = MARGIN, bottom + SPACING
-            radii = _get_radii(texture)
+                free_x, free_y = x, y
+
             self.windows.append((texture, (x, y, width, height), radii))
+            self.places[window["object_id"]] = (x, y)
             self.radii[window["object_id"]] = radii
 
             for object_id, (ox, oy, owidth, oheight) in window["objects"].items():
@@ -167,10 +191,18 @@ class AakaarLinksCanvas(Gtk.Fixed):
                     self.bounds[int(object_id)] = (x + left, y + top, owidth, oheight)
 
             right, bottom = max(right, x + width), max(bottom, y + height)
-            x += width + SPACING
+            if positions and window["object_id"] in positions:
+                x, y = free_x, free_y
+            else:
+                x += width + SPACING
 
         self.set_size_request(int(right + MARGIN) if windows else -1, int(bottom + MARGIN) if windows else -1)
         self.queue_draw()
+
+    def find_window(self, x, y):
+        """The one on top at that place"""
+        found = [i for i in self.places if _contains(self.bounds[i], (x, y))]
+        return found[-1] if found else None
 
     def find_object(self, x, y):
         """The smallest one at that place"""
@@ -336,6 +368,140 @@ class AakaarLinksCanvas(Gtk.Fixed):
         Gtk.Fixed.do_snapshot(self, snapshot)
 
 
+class AakaarBoardsPanel(Gtk.Box):
+    """The boards of a screen, and which windows are on the current one"""
+
+    __gtype_name__ = "AakaarBoardsPanel"
+
+    __gsignals__ = {
+        "board-selected": (GObject.SignalFlags.RUN_LAST, None, (object,)),
+        "board-added": (GObject.SignalFlags.RUN_LAST, None, ()),
+        "board-removed": (GObject.SignalFlags.RUN_LAST, None, (object,)),
+        # Something in the current one
+        "changed": (GObject.SignalFlags.RUN_LAST, None, ()),
+    }
+
+    def __init__(self, **kwargs):
+        self.board = None
+        self.checks = {}
+        self.__updating = False
+
+        super().__init__(
+            orientation=Gtk.Orientation.VERTICAL, spacing=6, width_request=200, css_classes=["boards"], **kwargs
+        )
+
+        # What is in it asks for all the room there is
+        self.set_hexpand(False)
+
+        title = Gtk.Box(margin_start=12, margin_end=6, margin_top=6)
+        title.append(Gtk.Label(label=_("Boards"), xalign=0, hexpand=True, css_classes=["heading"]))
+        self.add_button = Gtk.Button(
+            icon_name="list-add-symbolic", tooltip_text=_("New board with the selected window and its links"),
+            css_classes=["flat"]
+        )
+        self.add_button.update_property([Gtk.AccessibleProperty.LABEL], [_("New board")])
+        self.add_button.connect("clicked", lambda button: self.emit("board-added"))
+        title.append(self.add_button)
+        self.append(title)
+
+        self.list = Gtk.ListBox(css_classes=["navigation-sidebar"])
+        self.list.connect("row-selected", self.__on_row_selected)
+        self.append(self.list)
+
+        # Only for the ones somebody made
+        self.edit_box = Gtk.Box(spacing=6, margin_start=6, margin_end=6)
+        self.name_entry = Gtk.Entry(hexpand=True, width_chars=8)
+        self.name_entry.update_property([Gtk.AccessibleProperty.LABEL], [_("Name of the board")])
+        self.name_entry.connect("changed", self.__on_name_changed)
+        self.edit_box.append(self.name_entry)
+        self.remove_button = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Remove board"), css_classes=["flat"])
+        self.remove_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Remove board")])
+        self.remove_button.connect("clicked", lambda button: self.emit("board-removed", self.board))
+        self.edit_box.append(self.remove_button)
+        self.append(self.edit_box)
+
+        self.append(Gtk.Label(label=_("Windows"), xalign=0, margin_start=12, margin_top=6, css_classes=["heading"]))
+        self.hint = Gtk.Label(
+            label=_("Make a board with + to show only some of them"), xalign=0, wrap=True, max_width_chars=22,
+            margin_start=12, margin_end=12,
+            css_classes=["dim-label", "caption"]
+        )
+        self.append(self.hint)
+        self.windows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=12, margin_end=12)
+        self.append(Gtk.ScrolledWindow(child=self.windows, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
+
+        self.arrange_button = Gtk.Button(
+            label=_("Arrange again"), tooltip_text=_("Forget where the windows were moved to"), css_classes=["flat"],
+            margin_start=6, margin_end=6, margin_bottom=6
+        )
+        self.arrange_button.connect("clicked", self.__on_arrange_clicked)
+        self.append(self.arrange_button)
+
+    def update(self, board, boards, windows):
+        """Windows are (object id, title)"""
+        self.__updating = True
+        self.board = board
+        self.add_button.set_sensitive(bool(windows))
+
+        self.list.remove_all()
+        for item in boards:
+            row = Gtk.ListBoxRow(child=Gtk.Label(label=item.name, xalign=0, ellipsize="end"))
+            row.board = item
+            self.list.append(row)
+            if item is board:
+                self.list.select_row(row)
+
+        custom = board is not None and board.windows is not None
+        self.edit_box.set_visible(custom)
+        if custom and self.name_entry.get_text() != board.name:
+            self.name_entry.set_text(board.name)
+        self.hint.set_visible(not custom)
+
+        while child := self.windows.get_first_child():
+            self.windows.remove(child)
+        self.checks = {}
+        for object_id, title in windows:
+            if not custom:
+                self.windows.append(Gtk.Label(label=title, xalign=0, ellipsize="end", margin_top=4, margin_bottom=4))
+                continue
+            label = Gtk.Label(label=title, xalign=0, ellipsize="end")
+            check = self.checks[object_id] = Gtk.CheckButton(child=label, active=board.has(object_id))
+            check.connect("toggled", self.__on_check_toggled, object_id)
+            self.windows.append(check)
+
+        self.__updating = False
+        self.update_buttons()
+
+    def update_buttons(self):
+        self.arrange_button.set_visible(self.board is not None and bool(self.board.positions))
+
+    def __on_row_selected(self, listbox, row):
+        if row and not self.__updating and row.board is not self.board:
+            # The list is filled again, not while it is telling everybody about this
+            GLib.idle_add(self.__select, row.board)
+
+    def __select(self, board):
+        if board is not self.board:
+            self.emit("board-selected", board)
+        return GLib.SOURCE_REMOVE
+
+    def __on_name_changed(self, entry):
+        name = entry.get_text().strip()
+        if self.__updating or not name or self.board is None:
+            return
+        self.board.name = name
+        self.list.get_selected_row().get_child().set_label(name)
+        self.emit("changed")
+
+    def __on_check_toggled(self, check, object_id):
+        self.board.set_visible(object_id, check.get_active())
+        self.emit("changed")
+
+    def __on_arrange_clicked(self, button):
+        self.board.positions = {}
+        self.emit("changed")
+
+
 class AakaarLinksView(Gtk.Box):
     __gtype_name__ = "AakaarLinksView"
 
@@ -352,17 +518,36 @@ class AakaarLinksView(Gtk.Box):
         self.__handlers = []
         self.__update_source = 0
         self.__linking = None
+        self.__drag = None
+        # What the preview sent last, and of which screen
+        self.__windows = []
+        self.__ui_id = None
+        self.boards = None
         self.labels = []
 
         super().__init__(**kwargs)
-        # The template ignores what is given to the constructor
-        self.set_orientation(Gtk.Orientation.VERTICAL)
         self.add_css_class("view")
+
+        self.panel = AakaarBoardsPanel()
+        self.panel.connect("board-selected", self.__on_board_selected)
+        self.panel.connect("board-added", lambda panel: self.add_board())
+        self.panel.connect("board-removed", self.__on_board_removed)
+        self.panel.connect("changed", lambda panel: self.__on_board_changed())
+        self.append(self.panel)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.append(content)
 
         self.canvas = AakaarLinksCanvas(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
         self.canvas.connect("object-clicked", self.__on_object_clicked)
         self.scrolled = Gtk.ScrolledWindow(child=self.canvas, vexpand=True, hexpand=True)
-        self.append(self.scrolled)
+        content.append(self.scrolled)
+
+        # Not in the canvas, which changes its own size and place while something is dragged in it
+        drag = Gtk.GestureDrag()
+        drag.connect("drag-begin", self.__on_drag_begin)
+        drag.connect("drag-update", self.__on_drag_update)
+        drag.connect("drag-end", self.__on_drag_end)
+        self.scrolled.add_controller(drag)
 
         bar = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
         self.hint = Gtk.Label(wrap=True, natural_wrap_mode=Gtk.NaturalWrapMode.NONE, accessible_role=Gtk.AccessibleRole.STATUS)
@@ -373,7 +558,7 @@ class AakaarLinksView(Gtk.Box):
         self.cancel_button = Gtk.Button(label=_("Cancel"), tooltip_text=_("Esc"))
         self.cancel_button.connect("clicked", lambda button: self.stop_linking())
         bar.append(self.cancel_button)
-        self.append(bar)
+        content.append(bar)
 
         self.connect("map", lambda widget: self.queue_update())
 
@@ -396,9 +581,16 @@ class AakaarLinksView(Gtk.Box):
         for handler in self.__handlers:
             self.__project.disconnect(handler)
 
+        if self.boards:
+            self.boards.save()
+
         self.__linking = None
         self.__project = project
         self.__handlers = []
+        self.__windows = []
+        self.__ui_id = None
+        self.boards = AakaarBoards(project) if project else None
+        self.panel.update(None, [], [])
         self.canvas.set_windows([])
         self.canvas.set_links([])
 
@@ -406,6 +598,8 @@ class AakaarLinksView(Gtk.Box):
             self.__handlers = [
                 project.connect("changed", lambda project: self.queue_update()),
                 project.connect("selection-changed", self.__on_selection_changed),
+                # It can have a file now, or other names
+                project.connect("saved", lambda project: self.boards.save()),
             ]
         self.__update_selection()
 
@@ -430,12 +624,124 @@ class AakaarLinksView(Gtk.Box):
         if self.__project is None or not self.get_mapped():
             return
 
-        self.canvas.set_windows(windows, self.scrolled.get_width())
-        self.labels = self.canvas.set_links(get_links(self.__project, ui_id))
+        self.__windows = windows
+        self.__ui_id = ui_id
+        self.__update_canvas()
+        self.__update_panel()
+
+    # Boards
+
+    @property
+    def board(self):
+        return self.boards.get_current(self.__ui_id) if self.boards and self.__ui_id else None
+
+    def __update_canvas(self):
+        board = self.board
+        windows = [window for window in self.__windows if board.has(window["object_id"])]
+        shown = [window["object_id"] for window in windows]
+
+        # In the middle until somebody moves something, it would go back there otherwise
+        align = Gtk.Align.START if board.positions else Gtk.Align.CENTER
+        self.canvas.set_halign(align)
+        self.canvas.set_valign(align)
+        self.canvas.set_windows(windows, self.scrolled.get_width(), board.positions)
+
+        # Half a link means nothing
+        links = [
+            link for link in get_links(self.__project, self.__ui_id)
+            if get_window(link.source).object_id in shown and get_window(link.target).object_id in shown
+        ]
+        self.labels = self.canvas.set_links(links)
         for label in self.labels:
             label.button.connect("clicked", lambda button, link: self.__project.set_selection([link.source]), label.link)
             label.remove_button.connect("clicked", self.__on_remove_button_clicked, label.link)
         self.__update_selection()
+
+    def __update_panel(self):
+        windows = []
+        for window in self.__windows:
+            if obj := self.__project.get_object_by_id(self.__ui_id, window["object_id"]):
+                windows.append((obj.object_id, get_title(obj)))
+        self.panel.update(self.board, self.boards.get_boards(self.__ui_id), windows)
+
+    def add_board(self):
+        """A board with the window of what is selected and the ones it has links with, everybody can add more"""
+        if self.board is None:
+            return None
+
+        ids = [window["object_id"] for window in self.__windows]
+        selected = self.__get_selected()
+        if selected and get_window(selected).object_id in ids:
+            first = get_window(selected).object_id
+            related = {first}
+            for link in get_links(self.__project, self.__ui_id):
+                ends = {get_window(link.source).object_id, get_window(link.target).object_id}
+                if first in ends:
+                    related |= ends
+            ids = [object_id for object_id in ids if object_id in related]
+
+        board = self.boards.add(self.__ui_id, ids)
+        self.__update_canvas()
+        self.__update_panel()
+        return board
+
+    def __on_board_selected(self, panel, board):
+        self.boards.set_current(self.__ui_id, board)
+        self.__update_canvas()
+        self.__update_panel()
+
+    def __on_board_removed(self, panel, board):
+        self.boards.remove(self.__ui_id, board)
+        self.__update_canvas()
+        self.__update_panel()
+
+    def __on_board_changed(self):
+        self.boards.save()
+        self.__update_canvas()
+        self.panel.update_buttons()
+
+    # Moving the windows
+
+    def move_window(self, object_id, x, y):
+        """Put a window in some place of the current board"""
+        board = self.board
+        if not board.positions:
+            # The others stay where they are on screen
+            valid, origin = self.canvas.compute_point(self.scrolled, Graphene.Point().init(0, 0))
+            left = origin.x + self.scrolled.get_hadjustment().get_value() if valid else 0
+            top = origin.y + self.scrolled.get_vadjustment().get_value() if valid else 0
+            board.positions = {i: (px + left, py + top) for i, (px, py) in self.canvas.places.items()}
+            x, y = x + left, y + top
+            if self.__drag:
+                self.__drag["start"] = (self.__drag["start"][0] + left, self.__drag["start"][1] + top)
+
+        board.positions[object_id] = (round(max(x, 0)), round(max(y, 0)))
+        self.__update_canvas()
+
+    def __on_drag_begin(self, gesture, x, y):
+        self.__drag = None
+        valid, point = self.scrolled.compute_point(self.canvas, Graphene.Point().init(x, y))
+        object_id = self.canvas.find_window(point.x, point.y) if valid else None
+        if object_id is not None:
+            self.__drag = {"object_id": object_id, "start": self.canvas.places[object_id], "moving": False}
+
+    def __on_drag_update(self, gesture, dx, dy):
+        drag = self.__drag
+        if drag is None or (not drag["moving"] and abs(dx) + abs(dy) < DRAG_THRESHOLD):
+            return
+
+        if not drag["moving"]:
+            drag["moving"] = True
+            # It is not a click anymore
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+        x, y = drag["start"]
+        self.move_window(drag["object_id"], x + dx, y + dy)
+
+    def __on_drag_end(self, gesture, dx, dy):
+        if self.__drag and self.__drag["moving"]:
+            self.boards.save()
+            self.panel.update_buttons()
+        self.__drag = None
 
     # Linking
 
@@ -522,8 +828,10 @@ class AakaarLinksView(Gtk.Box):
             text = _("Tabs switch their pages by themselves. To open a page from somewhere else, choose a button first.")
         elif obj:
             text = _("{name} can not start a link. Choose a button, a switch or a field.").format(name=get_title(obj))
+        elif self.__windows and not self.canvas.windows:
+            text = _("This board is empty. Choose what to show on the left.")
         else:
-            text = _("Click a button, a switch or a field to start a link.")
+            text = _("Click a button, a switch or a field to start a link. Drag a window to move it.")
 
         self.hint.set_label(text)
         self.link_button.set_visible(can_link and not self.__linking)

@@ -4,8 +4,6 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 from unittest import mock
 
-from gi.repository import Gtk
-
 from aakaar.app.aakaar_application import AakaarApplication, untitled_project_path
 
 
@@ -48,7 +46,7 @@ def save_all_and_quit(windows):
     AakaarApplication.check_can_quit(app)
 
     callback = dialog.connect.call_args.args[1]
-    callback(dialog, Gtk.ResponseType.ACCEPT, None)
+    callback(dialog, "save")
     return app
 
 

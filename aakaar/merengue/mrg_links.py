@@ -23,7 +23,7 @@
 import base64
 import io
 
-from gi.repository import GLib, GObject, Gtk
+from gi.repository import GLib, GObject, Gtk, AakaarPrivate
 
 from merengue import getLogger
 
@@ -32,6 +32,12 @@ logger = getLogger(__name__)
 # Time for new windows to get their size, and how many times to wait for it
 PICTURE_DELAY = 50
 PICTURE_TRIES = 40
+# Time for the canvas to get its new size when the preview starts
+CENTER_DELAY = 250
+
+
+class NothingToDraw(Exception):
+    """The window was just shown"""
 
 
 class MrgLinks:
@@ -40,6 +46,7 @@ class MrgLinks:
         self.running = False
         self.__handlers = []
         self.__picture_source = 0
+        self.__center_source = 0
 
     def __get_window(self, object_id):
         """Window with the object, which can be one made only to show it"""
@@ -64,6 +71,9 @@ class MrgLinks:
 
     def stop(self):
         """What was shown or hidden stays that way until the UI is updated"""
+        if self.__center_source:
+            GLib.source_remove(self.__center_source)
+            self.__center_source = 0
         for obj, handler in self.__handlers:
             obj.disconnect(handler)
         self.__handlers = []
@@ -89,6 +99,82 @@ class MrgLinks:
             except TypeError as e:
                 logger.warning(f"Can not run link: {e}")
 
+        self.__center_source = GLib.timeout_add(CENTER_DELAY, self.__on_center_timeout, ui_id)
+
+    # Windows of the preview
+
+    def __get_toplevels(self):
+        """Object id and window of every screen"""
+        controllers = [c for c in self.app.controllers.values() if c.object and c.toplevel and c.ui_id == self.app.ui_id]
+        windows = [(c.object_id, self.__get_window(c.object_id)) for c in sorted(controllers, key=lambda c: c.object_id)]
+        return [(object_id, window) for object_id, window in windows if window]
+
+    def __on_center_timeout(self, ui_id):
+        """
+        Show the windows again as new ones, the canvas puts those in the middle. It keeps the place of the
+        ones whose id starts with "Casilda:", which is how they stay where they were left while designing.
+        """
+        self.__center_source = 0
+        if ui_id != self.app.ui_id or not self.app.preview:
+            return GLib.SOURCE_REMOVE
+
+        for object_id, window in self.__get_toplevels():
+            visible = window.get_visible()
+            window.hide()
+            if Gtk.MAJOR_VERSION == 3:
+                # It only takes another id when it is made
+                window.unrealize()
+                window.realize()
+            AakaarPrivate.widget_set_application_id(window, f"AakaarPreview.{ui_id}.{object_id}")
+            if visible:
+                window.show()
+            self.__take_over_minimize(window, object_id)
+
+        return GLib.SOURCE_REMOVE
+
+    def __take_over_minimize(self, widget, object_id):
+        """The canvas can not minimize, the editor keeps a dock for what is"""
+        if isinstance(widget, Gtk.Button):
+            if Gtk.MAJOR_VERSION == 4:
+                is_minimize = widget.has_css_class("minimize")
+            else:
+                is_minimize = widget.get_style_context().has_class("minimize")
+
+            if is_minimize:
+                widget.set_action_name(None)
+                # The action was not possible on the canvas
+                widget.set_sensitive(True)
+                self.__handlers.append((widget, widget.connect("clicked", self.__on_minimize_clicked, object_id)))
+            return
+
+        if Gtk.MAJOR_VERSION == 4:
+            child = widget.get_first_child()
+            while child:
+                self.__take_over_minimize(child, object_id)
+                child = child.get_next_sibling()
+        elif isinstance(widget, Gtk.Container):
+            # The buttons of a header bar are not children anybody else sees
+            widget.forall(self.__take_over_minimize, object_id)
+
+    def __on_minimize_clicked(self, button, object_id):
+        if window := self.__get_window(object_id):
+            window.hide()
+            title = window.get_title() or "Window"
+            self.app.write_command("window_minimized", args={"object_id": object_id, "title": title})
+
+    def restore_window(self, object_id):
+        if window := self.__get_window(object_id):
+            window.show()
+            window.present()
+
+    def close_window(self, window):
+        """The close button in the preview: the first window ends it, the others only close"""
+        visible = [(object_id, other) for object_id, other in self.__get_toplevels() if other.get_visible()]
+        if visible and visible[0][1] is window:
+            self.app.write_command("exit_preview", args={})
+        else:
+            window.hide()
+
     def __set_visible(self, object_id, visible):
         if self.__is_toplevel(object_id):
             window = self.__get_window(object_id)
@@ -96,6 +182,8 @@ class MrgLinks:
                 window.set_visible(visible)
                 if visible:
                     window.present()
+                    # A link brought it back, it has no place in the dock anymore
+                    self.app.write_command("window_restored", args={"object_id": object_id})
             return
 
         obj = self.__get_object(object_id)
@@ -158,42 +246,72 @@ class MrgLinks:
         windows = {object_id: window for object_id, window in windows.items() if window}
 
         tries[0] -= 1
-        if tries[0] > 0 and not all(self.__is_ready(window) for window in windows.values()):
+        if tries[0] > 0 and not (all(map(self.__is_ready, windows.values())) and self.__is_laid_out(ui_id)):
             return GLib.SOURCE_CONTINUE
 
-        self.__picture_source = 0
         retval = []
         for object_id, window in windows.items():
             if not self.__is_ready(window):
                 continue
             try:
                 retval.append(self.__get_window_picture(ui_id, object_id, window))
+            except NothingToDraw:
+                if tries[0] > 0:
+                    return GLib.SOURCE_CONTINUE
             except Exception as e:
                 logger.warning(f"Error getting a picture of {object_id}: {e}")
 
+        self.__picture_source = 0
         self.app.write_command("picture", args={"ui_id": ui_id, "windows": retval})
         return GLib.SOURCE_REMOVE
 
     def __is_ready(self, window):
         return window.get_mapped() and window.get_allocated_width() > 1 and window.get_allocated_height() > 1
 
+    def __is_laid_out(self, ui_id):
+        """GTK 3 shows a window before everything in it has a place, until then it is one pixel out of the window"""
+        if Gtk.MAJOR_VERSION == 4:
+            return True
+
+        for controller in self.app.controllers.values():
+            obj = controller.object
+            if controller.ui_id == ui_id and isinstance(obj, Gtk.Widget) and obj.get_mapped():
+                area = obj.get_allocation()
+                if (area.x, area.y, area.width, area.height) == (-1, -1, 1, 1):
+                    return False
+        return True
+
+    def __get_content_area(self, window):
+        """A GTK 3 window is bigger than what people call the window, its shadow is part of it"""
+        whole = [0, 0, window.get_allocated_width(), window.get_allocated_height()]
+        if Gtk.MAJOR_VERSION == 4:
+            return whole
+
+        areas = []
+        window.forall(lambda child: areas.append(child.get_allocation()) if child.get_mapped() else None)
+        if not areas:
+            return whole
+        left, top = min(a.x for a in areas), min(a.y for a in areas)
+        return [left, top, max(a.x + a.width for a in areas) - left, max(a.y + a.height for a in areas) - top]
+
     def __get_window_picture(self, ui_id, object_id, window):
         objects = {}
+        left, top, width, height = area = self.__get_content_area(window)
         for controller in self.app.controllers.values():
             obj = controller.object
             if controller.ui_id != ui_id or not isinstance(obj, Gtk.Widget) or not obj.get_mapped():
                 continue
             if controller.object_id == object_id:
-                objects[object_id] = [0, 0, window.get_allocated_width(), window.get_allocated_height()]
+                objects[object_id] = [0, 0, width, height]
             elif self.__get_window(controller.object_id) is window:
                 if bounds := self.__get_bounds(obj, window):
-                    objects[controller.object_id] = bounds
+                    objects[controller.object_id] = [bounds[0] - left, bounds[1] - top, *bounds[2:]]
 
         return {
             "object_id": object_id,
-            "width": window.get_allocated_width(),
-            "height": window.get_allocated_height(),
-            "png": base64.b64encode(self.__render(window)).decode(),
+            "width": width,
+            "height": height,
+            "png": base64.b64encode(self.__render(window, area)).decode(),
             "objects": objects,
         }
 
@@ -205,9 +323,9 @@ class MrgLinks:
         position = obj.translate_coordinates(window, 0, 0)
         return [*position, obj.get_allocated_width(), obj.get_allocated_height()] if position else None
 
-    def __render(self, window):
-        """PNG of the window"""
-        width, height = window.get_allocated_width(), window.get_allocated_height()
+    def __render(self, window, area):
+        """PNG of an area of the window"""
+        left, top, width, height = area
 
         if Gtk.MAJOR_VERSION == 4:
             from gi.repository import Graphene
@@ -217,14 +335,16 @@ class MrgLinks:
             paintable.snapshot(snapshot, width, height)
             node = snapshot.to_node()
             if node is None:
-                raise Exception("nothing to draw")
+                raise NothingToDraw()
             area = Graphene.Rect().init(0, 0, width, height)
             return window.get_renderer().render_texture(node, area).save_to_png_bytes().get_data()
 
         import cairo
 
         surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
-        window.draw(cairo.Context(surface))
+        context = cairo.Context(surface)
+        context.translate(-left, -top)
+        window.draw(context)
         buffer = io.BytesIO()
         surface.write_to_png(buffer)
         return buffer.getvalue()

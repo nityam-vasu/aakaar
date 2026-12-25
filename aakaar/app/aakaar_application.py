@@ -32,6 +32,7 @@ from gi.repository import GLib, Gdk, Gtk, Gio, Adw, AakaarPrivate
 from .aakaar_window import AakaarWindow
 from .aakaar_help_window import AakaarHelpWindow
 from aakaar import utils, config, constants, _, getLogger
+from aakaar.aakaar_mcp_state import APP_ID
 
 
 basedir = os.path.dirname(__file__) or "."
@@ -63,7 +64,8 @@ class AakaarApplication(Adw.Application):
         if "AAKAAR_APPLICATION_NON_UNIQUE" in os.environ:
             flags |= Gio.ApplicationFlags.NON_UNIQUE
 
-        super().__init__(application_id="io.github.nityam_vasu.Aakaar", flags=flags)
+        # The resources are the same whatever the id is
+        super().__init__(application_id=APP_ID, resource_base_path="/io/github/nityam_vasu/Aakaar", flags=flags)
 
         self.add_main_option("version", b"v", GLib.OptionFlags.NONE, GLib.OptionArg.NONE, _("Print version"), None)
 
@@ -158,10 +160,7 @@ class AakaarApplication(Adw.Application):
         dialog = parent._close_project_dialog_new()
 
         if unsaved_windows_len > 1 or unsaved_windows[0].project.filename is None:
-            # Add checkbox for each unsaved project
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-            box.append(Gtk.Label(label=_("Select which files:"), halign=Gtk.Align.START))
-
+            files = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
             home = GLib.get_home_dir()
             untitled = 0
 
@@ -173,36 +172,34 @@ class AakaarApplication(Adw.Application):
                     while os.path.exists(os.path.join(home, f"Untitled {untitled}{constants.PROJECT_EXTENSION}")):
                         untitled += 1
 
-                    check = Gtk.CheckButton(active=True, margin_start=8, can_focus=False)
-                    entry = Gtk.Entry(
+                    row = entry = Adw.EntryRow(
+                        title=_("File name, in your home folder"),
                         text=f"Untitled {untitled}{constants.PROJECT_EXTENSION}",
                         tooltip_text=_("Saved in your home folder unless a full path is given"),
+                        activates_default=True,
                     )
-
-                    hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
-                    hbox.append(check)
-                    hbox.append(entry)
-
-                    box.append(hbox)
                 else:
                     path = win.project.filename.replace(home, "~")
-                    check = Gtk.CheckButton(label=path, active=True, margin_start=8, can_focus=False)
-                    box.append(check)
+                    row = Adw.ActionRow(use_markup=False, title=path)
                     entry = None
 
+                # With only one there is nothing to choose
+                check = None
+                if unsaved_windows_len > 1:
+                    check = Gtk.CheckButton(active=True, valign=Gtk.Align.CENTER, tooltip_text=_("Save this project"))
+                    row.add_prefix(check)
+
+                files.append(row)
                 windows2save.append((win, check, entry))
 
-            box.show()
-            dialog.props.message_area.append(box)
+            dialog.set_extra_child(files)
         else:
             windows2save.append((unsaved_windows[0], None, None))
 
-        def callback(dialog, response, window):
-            dialog.destroy()
-
-            if response == Gtk.ResponseType.ACCEPT:
+        def callback(dialog, response):
+            if response == "save":
                 save_next([(win, entry) for win, check, entry in windows2save if check is None or check.props.active])
-            elif response != Gtk.ResponseType.CANCEL:
+            elif response == "discard":
                 do_quit()
 
         def save_next(windows):
@@ -225,8 +222,9 @@ class AakaarApplication(Adw.Application):
             if not saved:
                 win.present()
 
-        dialog.connect("response", callback, parent)
-        dialog.present()
+        dialog.connect("response", callback)
+        parent.present()
+        dialog.present(parent)
 
     def __get_windows(self):
         retval = []

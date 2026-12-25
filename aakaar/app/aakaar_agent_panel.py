@@ -54,6 +54,8 @@ class AakaarAgentPanel(Gtk.Box):
         history = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, valign=Gtk.Align.START)
         history.append(self.activity)
         history.append(self.answer)
+        # It reaches the sides of the panel, or it would cut the shadows of what is in it
+        history.add_css_class("history")
         self.append(Gtk.ScrolledWindow(child=history, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
 
         self.append(Gtk.Label(label=_("What should change?"), xalign=0, css_classes=["heading"]))
@@ -63,7 +65,9 @@ class AakaarAgentPanel(Gtk.Box):
                                  left_margin=8, right_margin=8, height_request=80)
         self.text.update_property([Gtk.AccessibleProperty.LABEL], [_("What should change?")])
         self.text.get_buffer().connect("changed", lambda b: self.__update_buttons())
-        frame = Gtk.ScrolledWindow(child=self.text, css_classes=["card"], hscrollbar_policy=Gtk.PolicyType.NEVER)
+        frame = Gtk.ScrolledWindow(child=self.text, css_classes=["card"], hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                   # The corners of the text are square
+                                   overflow=Gtk.Overflow.HIDDEN)
         self.append(frame)
 
         buttons = Gtk.Box(spacing=6)
