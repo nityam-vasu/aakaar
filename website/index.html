@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Aakaar is a free visual designer for GTK apps. Draw your windows, alone or with an AI assistant.">
+<title>Aakaar, draw the windows of your Linux app</title>
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="images/icon.svg" width="32" height="32" alt="">Aakaar</a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#guides">Guides</a>
+      <a href="https://github.com/nityam-vasu/aakaar">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <h1>Draw your app,<br>don’t type it</h1>
+      <p class="lead">Aakaar is a free visual designer for GTK, the toolkit behind GNOME and many other Linux apps.
+        Design alone, or together with an AI assistant.</p>
+      <p class="actions">
+        <a class="button suggested" href="#install">Install Aakaar</a>
+        <a class="button" href="getting-started.html">Make your first window</a>
+      </p>
+      <a href="images/design.png"><img class="shot" src="images/design.png" width="1270" height="790"
+        alt="Aakaar with a settings window on the canvas, elements on the left and properties on the right"></a>
+    </div>
+  </div>
+
+  <div class="wrap" id="features">
+<section class="feature">
+  <div class="words"><h2>Make your buttons do something</h2><p>Link elements and try them in the preview, before you write a line of code.</p><ul><li>“When clicked → Open this window”</li><li>Show, hide and switch pages</li><li>A label which follows what is typed</li></ul></div>
+  <a href="images/links.png"><img src="images/links.png" width="1270" height="790" alt="A button of a notes window linked with an arrow to the window it opens" loading="lazy"></a>
+</section>
+<section class="feature flip">
+  <div class="words"><h2>Build together with AI</h2><p>Connect the agent you already use over MCP, or your own AI service with its key. You watch, and change what you like by hand.</p><ul><li>An agent in a terminal, an editor or an application</li><li>Any OpenAI compatible address, also on your computer</li><li>Undo a whole request, turn agents off at any time</li></ul></div>
+  <a href="images/agent.png"><img src="images/agent.png" width="1270" height="790" alt="The agent panel beside a settings window, with a request typed in it" loading="lazy"></a>
+</section>
+<section class="feature">
+  <div class="words"><h2>Start in seconds</h2><p>Pick a template or bring a .ui file you already have.</p><ul><li>No setup before the first window</li><li>A page for people new to GTK, inside the app</li></ul></div>
+  <a href="images/start.png"><img src="images/start.png" width="1270" height="790" alt="The start page with template cards" loading="lazy"></a>
+</section>
+    <section class="cards" aria-label="More">
+      <article><h3>Plain names</h3><p>You add a Button or a Text field, not a GtkButton or a GtkEntry. The elements panel says where each one goes.</p></article>
+      <article><h3>Standard files</h3><p>You get ordinary .ui files, for Python, C, Rust, Vala and every other language with GTK.</p></article>
+      <article><h3>Design and code</h3><p>Two views of the same screen. Change either one, and undo anything.</p></article>
+      <article><h3>GTK 4 and GTK 3</h3><p>Each drawn with its own toolkit, with libadwaita, libadapta and libhandy when you want them.</p></article>
+      <article><h3>Templates</h3><p>Start from a window, a settings screen, a list with details or a dialog, or add your own.</p></article>
+      <article><h3>From Cambalache</h3><p>Convert a .cmb project with one button. Your old file stays as it is.</p></article>
+    </section>
+  </div>
+
+  <div class="band" id="install">
+    <div class="wrap narrow">
+      <h2>Install</h2>
+      <p>Aakaar is a Flatpak for x86_64 and ARM computers. New to Flatpak?
+        <a href="https://flathub.org/setup">Set it up first</a>.</p>
+      <div class="command"><pre><code>flatpak install --user https://nityam-vasu.github.io/aakaar/aakaar-stable.flatpakref</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+      <p>Updates come with <code>flatpak update</code> or your software center.</p>
+      <details>
+        <summary>Try what is coming</summary>
+        <p>Work starts in <strong>experiments</strong>, moves to <strong>nightly</strong> and is released as
+          <strong>stable</strong>. The channels share your settings and projects, keep a copy of what you care about.</p>
+        <h3>Nightly, the next release</h3>
+        <div class="command"><pre><code>flatpak install --user https://nityam-vasu.github.io/aakaar/aakaar-nightly.flatpakref</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+        <h3>Experiments, new ideas which can break</h3>
+        <div class="command"><pre><code>flatpak install --user https://nityam-vasu.github.io/aakaar/aakaar-experiments.flatpakref</code></pre><button type="button" class="copy" hidden>Copy</button></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="wrap narrow" id="guides">
+    <h2>Guides</h2>
+    <ul class="list">
+      <li><a href="getting-started.html">Your first window</a></li>
+      <li><a href="how-elements-fit.html">How elements fit together</a></li>
+      <li><a href="ui-files.html">Get the UI code</a></li>
+      <li><a href="connect-ai.html">Connect an AI</a></li>
+      <li><a href="libraries-and-templates.html">Libraries and templates</a></li>
+      <li><a href="from-cambalache.html">Coming from Cambalache</a></li>
+      <li><a href="install.html">Install and update</a></li>
+      <li><a href="changelog.html">What is new</a></li>
+      <li><a href="https://github.com/nityam-vasu/aakaar/issues">Problems ↗</a></li>
+    </ul>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Aakaar is free software under the LGPL 2.1, built on
+      <a href="https://gitlab.gnome.org/jpu/cambalache">Cambalache</a>. It is not an official GNOME project.</p>
+    <p><a href="https://github.com/nityam-vasu/aakaar/issues">Report a problem</a> · <a href="https://github.com/nityam-vasu/aakaar/releases">Releases</a> ·
+      <a href="privacy.html">Privacy</a> · <a href="channels.html">Channels and signing key</a></p>
+  </div>
+</footer>
+<script src="copy.js"></script>
+</body>
+</html>

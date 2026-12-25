@@ -72,19 +72,22 @@ EOF
     fi
 done
 
-cat > "$site/index.html" <<EOF
+cat > "$site/channels.html" <<EOF
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light dark">
-<title>Install Aakaar</title>
+<title>Aakaar channels</title>
 <style>body { font-family: sans-serif; max-width: 45rem; margin: 2rem auto; padding: 0 1rem } pre { overflow-x: auto }</style>
 <h1>Aakaar</h1>
 <p>Visual designer for GTK user interfaces. <a href="https://github.com/nityam-vasu/aakaar">Source code</a></p>$links
 <p>Signing key: <code>$key</code></p>
 </html>
 EOF
+
+# The website of the project
+python3 "$(dirname "$0")/build_website.py" "$site"
 
 # Pages would hide files starting with an underscore otherwise
 touch "$site/.nojekyll"

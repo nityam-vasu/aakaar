@@ -1,0 +1,124 @@
+/* The colors and shapes of the GNOME Human Interface Guidelines, with the fonts of the reader */
+:root {
+  --window: #fafafb;
+  --card: #ffffff;
+  --text: #222226;
+  --dim: #5e5c64;
+  --border: #0000061a;
+  --accent: #3584e4;
+  --link: #1a5fb4;
+  --band: #ebebed;
+  --shadow: 0 0 0 1px #0000060d, 0 2px 8px #00000614, 0 12px 40px #0000061a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --window: #222226;
+    --card: #36363a;
+    --text: #ffffff;
+    --dim: #c0bfbc;
+    --border: #ffffff1f;
+    --link: #99c1f1;
+    --band: #1d1d20;
+    --shadow: 0 0 0 1px #ffffff14, 0 12px 40px #00000066;
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--window);
+  color: var(--text);
+  font: 1.0625rem/1.6 "Adwaita Sans", Inter, Cantarell, system-ui, sans-serif;
+}
+
+a { color: var(--link); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+img { max-width: 100%; height: auto; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
+h2 { font-size: 1.9rem; }
+h3 { font-size: 1.15rem; }
+
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+.narrow { max-width: 46rem; }
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--card); padding: .5rem 1rem; z-index: 1; }
+
+.bar { background: var(--card); border-bottom: 1px solid var(--border); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem;
+  min-height: 3.5rem; }
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 800; color: var(--text); text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+nav a { padding: .35rem .8rem; border-radius: 9px; color: var(--text); font-weight: 600; text-decoration: none; }
+nav a:hover { background: var(--border); }
+
+.hero { text-align: center; padding: 4.5rem 0 2rem; }
+.hero h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); font-weight: 800; letter-spacing: -.02em; }
+.lead { max-width: 38rem; margin: 0 auto 1.75rem; font-size: 1.25rem; color: var(--dim); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-bottom: 3rem; }
+.button { padding: .65rem 1.6rem; border-radius: 999px; background: var(--border); color: var(--text);
+  font-weight: 700; text-decoration: none; }
+.button.suggested { background: #1c71d8; color: #fff; }
+.button:hover { filter: brightness(1.1); }
+.shot, .feature img { display: block; border-radius: 15px; box-shadow: var(--shadow); }
+.shot { margin: 0 auto; }
+
+.feature { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 3rem; padding: 3.5rem 0; }
+.feature.flip { grid-template-columns: 3fr 2fr; }
+.feature.flip .words { order: 2; }
+.feature p, .feature li { color: var(--dim); }
+.feature ul { padding-left: 1.2rem; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; padding: 2rem 0 4rem; }
+.cards article { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 1.4rem; }
+.cards p { margin: 0; color: var(--dim); }
+
+.band { background: var(--band); padding: 3.5rem 0; }
+.command { display: flex; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: .25rem .5rem .25rem 1rem; margin-bottom: 1rem; }
+.command pre { flex: 1; overflow-x: auto; margin: 0; padding: .6rem 0; font-size: .9rem; }
+.copy { font: inherit; font-weight: 700; border: 0; border-radius: 9px; padding: .35rem .9rem; cursor: pointer;
+  background: var(--border); color: var(--text); }
+summary { cursor: pointer; font-weight: 700; margin: 1rem 0; }
+
+#guides { padding-top: 3.5rem; padding-bottom: 4rem; }
+.list { list-style: none; padding: 0; background: var(--card); border: 1px solid var(--border); border-radius: 15px; }
+.list li + li { border-top: 1px solid var(--border); }
+.list a { display: block; padding: .8rem 1.25rem; color: var(--text); text-decoration: none; font-weight: 600; }
+.list a::after { content: "›"; float: right; color: var(--dim); }
+.list a:hover { background: var(--border); }
+
+footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: center; color: var(--dim); font-size: .95rem; }
+
+@media (max-width: 48rem) {
+  .feature, .feature.flip { grid-template-columns: 1fr; gap: 1.5rem; padding: 2.5rem 0; }
+  .feature.flip .words { order: 0; }
+}
+
+/* Pages of the guides */
+.docs { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 3rem; align-items: start; padding-top: 2rem;
+  padding-bottom: 4rem; }
+.side { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: .15rem; }
+.side a { padding: .45rem .8rem; }
+.side a[aria-current] { background: var(--border); }
+.page { max-width: 46rem; }
+.page h1 { font-size: 2.4rem; letter-spacing: -.01em; }
+.page h2 { font-size: 1.45rem; margin-top: 2rem; }
+.page h3 { margin-top: 1.5rem; }
+.page img { border-radius: 12px; box-shadow: var(--shadow); }
+.page code { background: var(--border); border-radius: 5px; padding: .1em .35em; font-size: .9em; }
+.page pre code { background: none; padding: 0; font-size: inherit; }
+.page .command { align-items: flex-start; }
+.page .command .copy { margin-top: .5rem; }
+.page table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1rem 0; }
+.page th, .page td { text-align: left; vertical-align: top; padding: .55rem .9rem; border: 1px solid var(--border); }
+.page th { background: var(--card); }
+
+@media (max-width: 48rem) {
+  .docs { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .side { position: static; flex-direction: row; flex-wrap: wrap; }
+}

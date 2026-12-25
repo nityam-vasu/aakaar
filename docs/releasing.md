@@ -39,6 +39,15 @@ flatpak install --user https://nityam-vasu.github.io/aakaar/aakaar-stable.flatpa
 
 or `aakaar-nightly.flatpakref` or `aakaar-experiments.flatpakref`, see the channels below.
 
+## Website
+
+`website/` is the page at <https://nityam-vasu.github.io/aakaar/>. It is published with the remote, on every run on
+`main`. The guides there are made from the files in `docs/`. To see a change before pushing it:
+
+```bash
+tools/build_website.py /tmp/site && xdg-open /tmp/site/index.html
+```
+
 ## Channels
 
 Work moves from left to right:

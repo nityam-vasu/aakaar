@@ -47,7 +47,7 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak ostree
+          sudo apt-get install -y --no-install-recommends flatpak ostree python3-markdown
       - name: Get the builds of nightly and experiments
         env:
           GH_TOKEN: ${{ github.token }}
