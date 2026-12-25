@@ -7,6 +7,11 @@ how it looks, and see the real result right away.
 
 ![Designing a notes application](data/screenshots/main.png)
 
+**Guides:** [Install](docs/install.md) · [Your first window](docs/getting-started.md) ·
+[How elements fit](docs/how-elements-fit.md) · [Get the UI code](docs/ui-files.md) · [Connect an AI](docs/connect-ai.md) ·
+[Libraries and templates](docs/libraries-and-templates.md) · [From Cambalache](docs/from-cambalache.md) · [Problems](docs/troubleshooting.md) ·
+[All guides](docs/README.md)
+
 ## Why Aakaar?
 
 [Cambalache](https://gitlab.gnome.org/jpu/cambalache) can design almost anything GTK can do. But it speaks the language
@@ -48,19 +53,16 @@ Aakaar has an [MCP](https://modelcontextprotocol.io) server. MCP is the common w
 so any assistant which supports it works: in the terminal, in an editor or as an application.
 
 1. In Aakaar, open **Main menu → Agent connection**.
-2. Copy the **command** if your assistant runs in the terminal, or the **settings** for other apps, and add it there as an
-   MCP server.
+2. Say where your AI is: a **Terminal**, an **Editor or app**, or a **Service and key**, and follow the screen.
 3. Ask for what you want:
 
    > Make a settings window with a switch for notifications and a field for my name.
 
-When the assistant saves, Aakaar offers to reload the project and shows you the result.
+When an agent saves, Aakaar offers to reload the project and shows you the result.
 
-No assistant is connected until you add it yourself. Through Aakaar it can only open and save files in one folder, which
-the same screen shows and lets you change: the one of the open project, or `Aakaar` in your home. Turn off **Allow
-agents** to stop it at any time. Aakaar's part runs on your computer and opens no network port, but what you ask, and the
-files the assistant reads, go to the service behind it. More in the
-[agent guide](docs/mcp-server.md#11-connecting-an-agent) and in [privacy](docs/privacy.md).
+Nothing is connected until you set it up yourself. An agent can only open and save files in one folder, which you can
+change, and **Allow agents** turns it off at any time. What you ask, and what the AI reads, go to the service behind it.
+More in [Connect an AI](docs/connect-ai.md) and [privacy](docs/privacy.md).
 
 ## Install
 
