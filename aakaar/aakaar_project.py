@@ -2555,8 +2555,30 @@ class AakaarProject(GObject.Object, Gio.ListModel):
     def _library_info_changed(self, obj, field):
         self.emit("library-info-changed", obj, field)
 
+        if field == "enabled" and obj.enabled:
+            self.__disable_rival(obj.library_id)
+
+    def __disable_rival(self, library_id):
+        """libadwaita and libadapta both style the whole application, the last one chosen wins"""
+        rivals = {"libadwaita": "libadapta", "libadapta": "libadwaita"}
+        rival = self.library_info.get(rivals.get(library_id))
+        if not rival or not rival.enabled:
+            return
+
+        # What is used stays, its elements would be lost
+        types = list(rival.type_info)
+        marks = ",".join("?" * len(types))
+        if not self.db.execute(f"SELECT 1 FROM object WHERE type_id IN ({marks}) LIMIT 1;", types).fetchone():
+            rival.enabled = False
+
     def db_move_to_fs(self, filename):
         self.db.move_to_fs(filename)
+
+    def use_modern_look(self):
+        """What new GTK 4 projects start with, the look of current GNOME applications"""
+        library = self.library_info.get("libadwaita")
+        if self.target_tk == "gtk-4.0" and library:
+            library.enabled = True
 
     def history_push(self, message):
         if not self.history_enabled:

@@ -36,13 +36,25 @@ from aakaar.aakaar_links import (
 )
 
 MARGIN = 32
-SPACING = 72
+# Room for a label between two windows
+SPACING = 200
 # Many changes can come together
 UPDATE_DELAY = 150
 
 
+def _contains(area, other):
+    return area[0] <= other[0] < area[0] + area[2] and area[1] <= other[1] < area[1] + area[3]
+
+
 def _to_rect(area):
     return Graphene.Rect().init(*area)
+
+
+def _closes_own_window(link):
+    obj = link.source
+    while obj.parent:
+        obj = obj.parent
+    return link.action == "close" and link.target == obj
 
 
 class AakaarLinkLabel(Gtk.Box):
@@ -50,11 +62,11 @@ class AakaarLinkLabel(Gtk.Box):
 
     __gtype_name__ = "AakaarLinkLabel"
 
-    def __init__(self, link, **kwargs):
+    def __init__(self, link, text=None, **kwargs):
         self.link = link
         super().__init__(spacing=2, css_classes=["osd"], **kwargs)
 
-        self.button = Gtk.Button(label=link.short_title, tooltip_text=link.title, css_classes=["flat", "caption"])
+        self.button = Gtk.Button(label=text or link.short_title, tooltip_text=link.title, css_classes=["flat", "caption"])
         self.remove_button = Gtk.Button(
             icon_name="window-close-symbolic", tooltip_text=_("Remove link"), css_classes=["flat", "circular"]
         )
@@ -82,6 +94,8 @@ class AakaarLinksCanvas(Gtk.Fixed):
         # Area of everything visible by object id
         self.bounds = {}
         self.arrows = []
+        # Areas of what closes its own window
+        self.closers = []
         self.selected_id = None
         self.hover_id = None
 
@@ -184,6 +198,7 @@ class AakaarLinksCanvas(Gtk.Fixed):
             child = self.get_first_child()
 
         self.arrows = []
+        self.closers = []
         labels = []
         used = []
 
@@ -193,14 +208,23 @@ class AakaarLinksCanvas(Gtk.Fixed):
             if start is None:
                 continue
 
-            if end is None or start == end:
+            text = None
+            if _closes_own_window(link):
+                # An arrow to the window it is in looks like half a link. It is marked, and said below the window
+                self.closers.append(start)
+                window = next((area for t, area in self.windows if _contains(area, start)), end or start)
+                x, y = window[0] + window[2] / 2, window[1] + window[3] + 22
+                name = link.source.properties_dict.get("label", None)
+                name = (name.value if name else None) or link.source.name or _("Button")
+                text = _("✕ “{name}” closes this window").format(name=name)
+            elif end is None or start == end:
                 x, y = start[0] + start[2] / 2, start[1] + start[3]
             else:
                 a, b, c, d = curve = self.__get_curve(start, end)
                 self.arrows.append(curve)
                 x, y = [(a[i] + 3 * b[i] + 3 * c[i] + d[i]) / 8 for i in (0, 1)]
 
-            label = AakaarLinkLabel(link)
+            label = AakaarLinkLabel(link, text)
             self.put(label, 0, 0)
             size = label.get_preferred_size()[1]
             x, y = max(x - size.width / 2, 0), max(y - size.height / 2, 0)
@@ -211,6 +235,11 @@ class AakaarLinksCanvas(Gtk.Fixed):
             used.append((x, y, size.width, size.height))
             self.move(label, x, y)
             labels.append(label)
+
+        # The ones below the last row need room too
+        width, height = self.get_size_request()
+        if used:
+            self.set_size_request(width, max(height, int(max(y + h for x, y, w, h in used) + MARGIN)))
 
         self.queue_draw()
         return labels
@@ -248,6 +277,19 @@ class AakaarLinksCanvas(Gtk.Fixed):
             head.line_to(d[0] - dx + dy / 2, d[1] - dy - dx / 2)
             head.close()
             snapshot.append_fill(head.to_path(), Gsk.FillRule.WINDING, color)
+
+        # A cross on the corner of what closes its window
+        for x, y, width, height in self.closers:
+            cx, cy = x + width - 2, y + 2
+            circle = Gsk.PathBuilder()
+            circle.add_circle(Graphene.Point().init(cx, cy), 9)
+            snapshot.append_fill(circle.to_path(), Gsk.FillRule.WINDING, color)
+            cross = Gsk.PathBuilder()
+            for dx, dy in [(-3.5, -3.5), (-3.5, 3.5)]:
+                cross.move_to(cx + dx, cy + dy)
+                cross.line_to(cx - dx, cy - dy)
+            white = Gdk.RGBA(1, 1, 1, 1)
+            snapshot.append_stroke(cross.to_path(), Gsk.Stroke.new(2), white)
 
         # Labels go on top
         Gtk.Fixed.do_snapshot(self, snapshot)

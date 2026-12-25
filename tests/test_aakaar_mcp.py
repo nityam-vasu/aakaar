@@ -518,3 +518,29 @@ assert not [name for name in sys.modules if name.startswith("aakaar.control") or
 """
     env = {key: value for key, value in os.environ.items() if key not in ["DISPLAY", "WAYLAND_DISPLAY"]}
     subprocess.run([sys.executable, "-c", code], check=True, env=env, cwd=os.path.join(basedir, ".."))
+
+
+def test_a_ui_is_not_added_twice(tmp_path):
+    session = AakaarAgentSession(str(tmp_path))
+    session.call("project_create", {"path": "a.aakaar"})
+    session.call("ui_add", {"filename": "main.ui"})
+    with pytest.raises(ToolError, match="already part of the project"):
+        session.call("ui_add", {"filename": "main.ui"})
+
+    (tmp_path / "other.ui").write_text('<interface><object class="GtkWindow" id="w"/></interface>')
+    session.call("import_ui", {"path": "other.ui"})
+    with pytest.raises(ToolError, match="already part of the project"):
+        session.call("import_ui", {"path": "other.ui"})
+
+
+def test_templates_come_from_files(tmp_path, monkeypatch):
+    from aakaar import aakaar_starters as starters
+
+    (tmp_path / "gtk4").mkdir()
+    code = '<interface><!-- interface-description Name &amp; password --><object class="GtkWindow" id="w"/></interface>'
+    (tmp_path / "gtk4" / "login-screen.ui").write_text(code)
+    monkeypatch.setattr(starters, "get_templates_dir", lambda: str(tmp_path))
+
+    blank, login = starters.get_starters()
+    assert (login.name, login.description, login.targets) == ("Login screen", "Name & password", {"gtk-4.0"})
+    assert starters.get_starter_code("login-screen", "gtk-4.0") == code

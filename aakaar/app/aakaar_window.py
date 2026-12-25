@@ -958,6 +958,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             return
 
         project = AakaarProject(filename=filename, target_tk=target_tk)
+        project.use_modern_look()
         # Not saved yet
         self.__last_saved_index = project.history_index
         self.__last_saved_index_version = project.history_index_version

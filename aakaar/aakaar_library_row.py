@@ -26,7 +26,7 @@
 
 from gi.repository import GObject, Gtk, Adw
 from .aakaar_library_info import AakaarLibraryInfo
-from aakaar import ngettext
+from aakaar import _, ngettext
 
 
 @Gtk.Template(resource_path="/io/github/nityam_vasu/Aakaar/aakaar_library_row.ui")
@@ -69,7 +69,8 @@ class AakaarLibraryRow(Adw.PreferencesRow):
             )
             self.stack.set_visible_child(self.clear)
         else:
-            self.label.props.label = f"{info.library_id}-{info.version}"
+            names = {"libadwaita": _("libadwaita, the modern GNOME look"), "casilda": _("Casilda, windows inside yours")}
+            self.label.props.label = names.get(info.library_id, f"{info.library_id}-{info.version}")
             self.stack.set_visible_child(self.switch)
 
     @Gtk.Template.Callback("on_clear_clicked")

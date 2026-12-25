@@ -28,8 +28,13 @@ from .aakaar_placement import history_group
 from .aakaar_plain_names import get_property_groups
 from .aakaar_property_label import AakaarPropertyLabel
 from .control import aakaar_create_editor
+from .control.aakaar_enum_combo_box import AakaarEnumComboBox
 from . import utils
 from aakaar import _
+
+
+# Zero or less leaves the size to GTK
+SIZES = ("width-request", "height-request", "default-width", "default-height")
 
 
 def _get_looks(obj):
@@ -126,6 +131,29 @@ def remove_style_class(obj, name):
         for style in [data for data in obj.data if data.info.key == "style"]:
             if not style.children:
                 obj.remove_data(style)
+
+
+def _show_plainly(property_id, editor):
+    if isinstance(editor, AakaarEnumComboBox):
+        def set_text(layout, renderer, model, row, *data):
+            renderer.set_property("text", model[row][editor.text_column].replace("-", " ").capitalize())
+
+        editor.set_cell_data_func(editor.get_cells()[0], set_text)
+    elif property_id == "opacity":
+        editor.props.digits = 2
+    elif property_id in SIZES:
+        def on_output(button):
+            if button.props.value > 0:
+                return False
+            button.set_text(_("Auto"))
+            return True
+
+        # Only numbers can be typed, the word could not be shown
+        editor.props.numeric = False
+        # Leaving the field does not turn the word into a number
+        editor.props.update_policy = Gtk.SpinButtonUpdatePolicy.IF_VALID
+        editor.connect("output", on_output)
+        on_output(editor)
 
 
 class AakaarDesignEditor(Gtk.Box):
@@ -228,6 +256,9 @@ class AakaarDesignEditor(Gtk.Box):
                 # Type names like <gchararray> mean nothing here
                 if editor.find_property("placeholder-text"):
                     editor.set_property("placeholder-text", "")
+
+                # Before it is connected, changing how it shows a value must not write one
+                _show_plainly(property_id, editor)
 
                 self.__bindings.append(
                     GObject.Object.bind_property(

@@ -313,6 +313,7 @@ class AakaarAgentSession:
             raise ToolError("target must be gtk4 or gtk3")
         os.makedirs(os.path.dirname(full), exist_ok=True)
         self._open(full, TARGETS[target])
+        self.project.use_modern_look()
         self.project.save()
         return {"project": full, "target": TARGETS[target]}
 
@@ -362,7 +363,7 @@ class AakaarAgentSession:
           required=["filename"], filename=STR,
           start_from={"type": "string", "enum": [s.id for s in get_starters()], "description": "Default blank"})
     def ui_add(self, filename, start_from="blank"):
-        starters = [starter.id for starter in get_starters()]
+        starters = [s.id for s in get_starters() if self._project().target_tk in s.targets]
         if start_from not in starters:
             raise ToolError(f"start_from must be one of {', '.join(starters)}")
         full = self._project_path(filename)
@@ -372,7 +373,7 @@ class AakaarAgentSession:
             self._check_blueprint()
         if os.path.exists(full):
             raise ToolError(f"{filename} already exists on disk, use import_ui")
-        if self.project.get_ui_by_filename(os.path.relpath(full, os.path.dirname(self.project.filename))):
+        if self.project.get_ui_by_filename(full):
             raise ToolError(f"{filename} is already part of the project")
         with self._step(f"Add UI {filename}"):
             ui = self.project.add_ui(full)
@@ -399,7 +400,7 @@ class AakaarAgentSession:
             raise ToolError("Only .ui and .blp files can be imported")
         if full.endswith(".blp"):
             self._check_blueprint()
-        if project.get_ui_by_filename(os.path.relpath(full, os.path.dirname(project.filename))):
+        if project.get_ui_by_filename(full):
             raise ToolError(f"{path} is already part of the project")
 
         # Check syntax first, the importer can not recover from a broken file

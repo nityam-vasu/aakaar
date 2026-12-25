@@ -217,16 +217,20 @@ Agents in the terminal usually have a command to add a server, which takes the c
 Typical order: `project_create` → `ui_add` → `object_add` … → `signal_add` → `project_save`.
 Changes are only written to disk by `project_save`.
 
-### The Agent Connection screen
+### The connect screen and the agent panel
 
-- **Allow agents** (on by default) applies to running connections too: when off, every
-  request is refused.
-- **Folder agents can use** goes into the copied command as `--root`. It starts as the open
-  project's folder. Changing it does not affect an agent which is already set up.
-- **Status** lists the running servers with their last request. The agent app starts and
-  stops the server, so there is no start button.
+**Main menu → Agent connection** asks where your AI is: an agent in a terminal, in an editor or app, or a service with
+a key. Once an agent connects, the same screen shows what it changed. **Allow agents** applies to running connections
+too. **Advanced** has the folder agents can use (`--root`).
 
-Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`aakaar/aakaar_mcp_state.py`).
+The **Agent** button of an open project shows a panel in place of the properties:
+
+- With an AI service (any OpenAI compatible chat completions address, the model has to support tool calls), typing what
+  should change does it on the open project. **Undo request** takes all of it back. Saving stays with you.
+- With only a connected agent, the text is copied with the project and selected element, to paste into the agent. MCP
+  gives Aakaar no way to send it by itself.
+
+Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`aakaar/aakaar_mcp_state.py`, `aakaar/aakaar_assistant.py`).
 
 ## 12. Implementation notes
 

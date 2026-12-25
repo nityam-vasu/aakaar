@@ -63,6 +63,24 @@ def save_settings(**changes):
     os.replace(f"{path}.tmp", path)
 
 
+# How many changes the application can show
+RECENT = 20
+# These only look, the user does not need to know
+LOOKING = ("project_tree", "object_info", "css_info", "type_list", "type_info")
+
+
+def summarize(tool, arguments):
+    """What is worth keeping of a tool call: names, not the contents of the design"""
+    if tool in LOOKING:
+        return None
+
+    step = {"tool": tool, "time": time.time()}
+    for key in ("name", "object", "type", "property", "filename", "path", "ui", "signal"):
+        if isinstance(value := arguments.get(key), str):
+            step[key] = value[:60]
+    return step
+
+
 class ServerStatus:
     """Status of one running server, visible while it keeps the lock"""
 
@@ -70,7 +88,8 @@ class ServerStatus:
         directory = os.path.join(_directory(), "servers")
         os.makedirs(directory, exist_ok=True)
         self.path = os.path.join(directory, f"{uuid.uuid4().hex}.json")
-        self.data = {"folder": folder, "client": None, "started": time.time(), "last_tool": None, "last_time": None}
+        self.data = {"folder": folder, "client": None, "started": time.time(), "last_tool": None, "last_time": None,
+                     "project": None, "recent": []}
         self.fd = open(self.path, "w")
         fcntl.flock(self.fd, fcntl.LOCK_EX)
         self.update()
@@ -81,6 +100,12 @@ class ServerStatus:
         self.fd.truncate()
         json.dump(self.data, self.fd)
         self.fd.flush()
+
+    def add_activity(self, tool, arguments, project):
+        """Remember what was changed, for the application to show"""
+        step = summarize(tool, arguments)
+        if step is not None:
+            self.update(recent=[*self.data["recent"], step][-RECENT:], project=project)
 
     def close(self):
         os.unlink(self.path)

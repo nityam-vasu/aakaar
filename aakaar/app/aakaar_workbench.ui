@@ -97,7 +97,7 @@
                     <child>
                       <object class="GtkMenuButton">
                         <property name="halign">end</property>
-                        <property name="icon-name">list-add-symbolic</property>
+                        <property name="label" translatable="yes">Add file…</property>
                         <property name="margin-end">6</property>
                         <property name="margin-top">6</property>
                         <property name="menu-model">add_file_menu</property>

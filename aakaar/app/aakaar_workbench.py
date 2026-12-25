@@ -39,6 +39,7 @@ from aakaar.aakaar_plain_names import (
     get_element_names, get_elements, get_file_name, get_object_name, get_type_name, has_plain_name
 )
 from aakaar.control import AakaarEntry
+from .aakaar_agent_panel import AakaarAgentPanel
 from .aakaar_code_editor import AakaarCodeEditor  # noqa: F401 used in the template
 from .aakaar_elements_panel import AakaarElementsPanel  # noqa: F401 used in the template
 from .aakaar_links_view import AakaarLinksView  # noqa: F401 used in the template
@@ -477,8 +478,22 @@ class AakaarWorkbench(Gtk.Box):
         search.connect("clicked", lambda b: self.open_palette())
         window.headerbar.pack_end(search)
 
+        self.agent_panel = AakaarAgentPanel()
+        revealer = self.agent_revealer = Gtk.Revealer(
+            child=self.agent_panel, transition_type=Gtk.RevealerTransitionType.SLIDE_LEFT
+        )
+        self.append(revealer)
+        agent = self.agent_button = Gtk.ToggleButton(label=_("Agent"), tooltip_text=_("Ask an agent for changes"))
+        agent.bind_property("active", revealer, "reveal-child", GObject.BindingFlags.SYNC_CREATE)
+        # Without it the closed panel would still be reached with the keyboard
+        agent.bind_property("active", self.agent_panel, "visible", GObject.BindingFlags.SYNC_CREATE)
+        agent.connect("notify::active", lambda b, p: self.__show_right_panel(self.preview))
+        window.headerbar.pack_end(agent)
+        for name in ["notify::mode", "notify::panel"]:
+            self.connect(name, lambda *args: self.__show_right_panel(self.preview))
+
         # Meaningless without a project
-        for widget in (modes, search, preview, save):
+        for widget in (modes, search, preview, save, agent):
             window.bind_property(
                 "project", widget, "visible", GObject.BindingFlags.SYNC_CREATE, lambda b, project: project is not None
             )
@@ -506,6 +521,7 @@ class AakaarWorkbench(Gtk.Box):
         self.__handlers = []
         self.bundle_editor.object = None
         self.elements.project = project
+        self.agent_panel.project = project
         self.links_view.project = project
         self.preview = False
         self.mode = "design"
@@ -928,11 +944,20 @@ class AakaarWorkbench(Gtk.Box):
                 self.preview = False
                 return
 
-        for widget in [self.rail, self.rail_separator, self.side_stack, self.inspector, self.window.headerbar]:
+        for widget in [self.rail, self.rail_separator, self.window.headerbar]:
             widget.set_visible(not preview)
+        self.__show_right_panel(preview)
 
         self.exit_preview_button.set_visible(preview)
         self.__fade_in(self.canvas)
+
+    def __show_right_panel(self, preview):
+        """The agent panel takes the place of the properties, there is no room for both"""
+        agent = self.agent_button.props.active
+        design = self.mode == "design"
+        self.inspector.set_visible(not preview and not agent and design)
+        self.side_stack.set_visible(not preview and (design or self.panel != "elements"))
+        self.agent_revealer.set_visible(not preview)
 
     def __fade_in(self, widget):
         """Soften a sudden change. It is skipped when animations are turned off in the system"""
@@ -960,7 +985,7 @@ class AakaarWorkbench(Gtk.Box):
 
     def move_focus(self, forward=True):
         """Go to the next part of the window, nothing else gets the keyboard out of the canvas"""
-        areas = [self.window.headerbar, self.rail, self.side_stack, self.mode_stack, self.inspector]
+        areas = [self.window.headerbar, self.rail, self.side_stack, self.mode_stack, self.inspector, self.agent_panel]
         focus = self.window.get_focus()
         current = next((i for i, area in enumerate(areas) if focus and focus.is_ancestor(area)), -1 if forward else 0)
         step = 1 if forward else -1

@@ -60,6 +60,15 @@ class McpServer:
         except OSError as e:
             print(f"Could not write status: {e}", file=sys.stderr)
 
+    def _add_activity(self, tool, arguments):
+        if self.status is None:
+            return
+        project = getattr(self.session, "project", None)
+        try:
+            self.status.add_activity(tool, arguments, project.filename if project else None)
+        except OSError as e:
+            print(f"Could not write status: {e}", file=sys.stderr)
+
     def _call_tool(self, params):
         try:
             if not load_settings()["enabled"]:
@@ -67,6 +76,7 @@ class McpServer:
             self._update_status(last_tool=str(params.get("name")), last_time=time.time())
             data = self.session.call(params.get("name"), params.get("arguments") or {})
             is_error = False
+            self._add_activity(params.get("name"), params.get("arguments") or {})
         except self.tool_error as e:
             data, is_error = str(e), True
         except Exception as e:

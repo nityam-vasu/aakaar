@@ -283,14 +283,17 @@ class AakaarApplication(Adw.Application):
         window.present()
 
     def _on_help_activate(self, action, data):
+        self.__show_help("introduction")
+
+    def _on_guide_activate(self, action, data):
+        self.__show_help("start")
+
+    def __show_help(self, page):
         if self.__help_window is None:
             self.__help_window = AakaarHelpWindow(application=self)
 
+        self.__help_window.show_page(page)
         self.__help_window.present()
-
-    def _on_guide_activate(self, action, data):
-        self._on_help_activate(action, data)
-        self.__help_window.show_page("start")
 
     # GApplication interface
     def do_open(self, files, nfiles, hint):

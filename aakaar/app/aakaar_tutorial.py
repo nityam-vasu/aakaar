@@ -75,7 +75,7 @@ intro = [
     (_("Quite easy! Isn't it?"), "intro_button", 3),
     (
         _("If you have any question or find a problem, contact us!"),
-        _("Contact"),
+        _("Report a problem"),
         7,
         None,
         AakaarTutorPosition.LEFT,

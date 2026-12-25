@@ -40,6 +40,7 @@ install_data([
     'aakaar_base.py',
     'aakaar_base_file_monitor.py',
     'aakaar_binding_popover.py',
+    'aakaar_assistant.py',
     'aakaar_blueprint.py',
     'aakaar_context_menu.py',
     'aakaar_css.py',
@@ -108,6 +109,8 @@ install_data([
     'utils.py',
     ],
     install_dir: moduledir)
+
+install_subdir('../templates', install_dir: pkgdatadir)
 
 subdir('private')
 subdir('control')

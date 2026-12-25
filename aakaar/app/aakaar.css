@@ -171,3 +171,19 @@ AakaarLinkLabel > button {
   min-width: 0;
   padding: 3px 6px;
 }
+
+/* Short rows, more elements fit */
+AakaarElementsPanel list > row {
+  min-height: 30px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+AakaarElementsPanel list > row.group {
+  margin-top: 4px;
+}
+
+.agent-panel {
+  border-left: 1px solid var(--border-color);
+  padding: 12px;
+}

@@ -54,10 +54,12 @@ class AakaarNewProjectDialog(Adw.Dialog):
         projects = os.path.join(home, "Projects")
         self.location = projects if os.path.isdir(projects) else home
 
-        self.__starters = get_starters()
-        self.starter_row.props.model = Gtk.StringList.new([starter.name for starter in self.__starters])
+        self.__all_starters = get_starters()
+        self.__starters = []
+        self.__filling = False
         self.starter_row.connect("notify::selected", lambda o, p: self.__update_starter())
-        self.__update_starter()
+        self.toolkit_chooser.connect("notify::active-name", lambda o, p: self.__fill_starters())
+        self.__fill_starters()
 
     @GObject.Property(type=str)
     def starter(self):
@@ -66,9 +68,28 @@ class AakaarNewProjectDialog(Adw.Dialog):
 
     @starter.setter
     def _set_starter(self, starter_id):
+        if starter_id not in [starter.id for starter in self.__starters]:
+            # It is only for the other toolkit
+            starter = next(s for s in self.__all_starters if s.id == starter_id)
+            self.toolkit_chooser.props.active_name = next(iter(starter.targets))
         self.starter_row.props.selected = [starter.id for starter in self.__starters].index(starter_id)
 
+    def __fill_starters(self):
+        """Only the templates which exist for the chosen toolkit"""
+        chosen = self.starter if self.__starters else "blank"
+        target = self.toolkit_chooser.props.active_name
+        self.__starters = [s for s in self.__all_starters if target in s.targets]
+
+        self.__filling = True
+        self.starter_row.props.model = Gtk.StringList.new([starter.name for starter in self.__starters])
+        ids = [starter.id for starter in self.__starters]
+        self.starter_row.props.selected = ids.index(chosen) if chosen in ids else 0
+        self.__filling = False
+        self.__update_starter()
+
     def __update_starter(self):
+        if self.__filling:
+            return
         self.starter_row.props.subtitle = self.__starters[self.starter_row.props.selected].description
 
     @GObject.Property(type=str)

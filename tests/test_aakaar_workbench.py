@@ -272,7 +272,7 @@ def test_keys(project):
 def get_row(name):
     i = 0
     while row := bench.elements.listbox.get_row_at_index(i):
-        if row.element.name == name:
+        if row.element and row.element.name == name:
             return row
         i += 1
 
@@ -758,6 +758,19 @@ def test_links_mode(project):
     assert button.signals == []
     wait_for(lambda: len(view.labels) == 0)
 
+    # An arrow to the window the button is in would look like half a link, it is marked instead
+    toplevel = button
+    while toplevel.parent:
+        toplevel = toplevel.parent
+    from aakaar.aakaar_links import add_link
+
+    add_link(button, toplevel, "close")
+    wait_for(lambda: len(view.labels) == 1)
+    assert not view.canvas.arrows and len(view.canvas.closers) == 1
+    assert view.labels[0].button.get_label().endswith("closes this window")
+    view.labels[0].remove_button.emit("clicked")
+    wait_for(lambda: len(view.labels) == 0)
+
     assert press("l")
     assert bench.mode == "design"
     assert not view.get_visible()
@@ -931,3 +944,24 @@ def test_dialog_waits_in_preview(tmp_path):
     finally:
         window.view.disconnect(handler)
         window.project = None
+
+
+def test_element_groups_open_and_close(project):
+    listbox = bench.elements.listbox
+    bench.elements.searchentry.props.text = ""
+    bench.elements.searchentry.emit("search-changed")
+    title = listbox.get_row_at_index(0)
+    assert title.element is None
+
+    listbox.emit("row-activated", title)
+    assert not get_row("Row").get_child_visible() and title.get_child_visible()
+
+    # Searching looks in closed groups too
+    bench.elements.searchentry.props.text = "box"
+    bench.elements.searchentry.emit("search-changed")
+    assert get_row("Row").get_child_visible() and not title.get_child_visible()
+
+    bench.elements.searchentry.props.text = ""
+    bench.elements.searchentry.emit("search-changed")
+    listbox.emit("row-activated", title)
+    assert get_row("Row").get_child_visible()

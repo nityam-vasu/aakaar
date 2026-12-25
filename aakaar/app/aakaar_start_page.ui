@@ -21,8 +21,14 @@
                 <property name="spacing">24</property>
                 <property name="valign">center</property>
                 <child>
-                  <object class="AdwBin" id="logo_bin">
-                    <property name="height-request">128</property>
+                  <object class="AdwClamp">
+                    <property name="maximum-size">220</property>
+                    <property name="tightening-threshold">220</property>
+                    <property name="child">
+                      <object class="AdwBin" id="logo_bin">
+                        <property name="height-request">96</property>
+                      </object>
+                    </property>
                   </object>
                 </child>
                 <child>
@@ -30,25 +36,6 @@
                     <property name="align">0.5</property>
                     <property name="child-spacing">12</property>
                     <property name="line-spacing">12</property>
-                    <child>
-                      <object class="GtkButton" id="new_button">
-                        <property name="action-name">win.create_new</property>
-                        <property name="label" translatable="yes">New project</property>
-                        <style>
-                          <class name="pill"/>
-                          <class name="suggested-action"/>
-                        </style>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkButton">
-                        <property name="action-name">win.open</property>
-                        <property name="label" translatable="yes">Open…</property>
-                        <style>
-                          <class name="pill"/>
-                        </style>
-                      </object>
-                    </child>
                     <child>
                       <object class="GtkButton">
                         <property name="label" translatable="yes">Import a .ui file…</property>

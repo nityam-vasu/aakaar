@@ -11,15 +11,7 @@
     <file>aakaar_help_window.ui</file>
     <file>aakaar_shortcuts.ui</file>
     <file>aakaar_start_page.ui</file>
-    <file compressed="true">starters/gtk3/app-window.ui</file>
-    <file compressed="true">starters/gtk3/dialog.ui</file>
-    <file compressed="true">starters/gtk3/list-detail.ui</file>
-    <file compressed="true">starters/gtk3/settings.ui</file>
-    <file compressed="true">starters/gtk4/app-window.ui</file>
-    <file compressed="true">starters/gtk4/dialog.ui</file>
-    <file compressed="true">starters/gtk4/list-detail.ui</file>
     <file compressed="true">starters/gtk4/notes.ui</file>
-    <file compressed="true">starters/gtk4/settings.ui</file>
     <file>aakaar.css</file>
     <file compressed="true" preprocess="xml-stripblanks">images/logo.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">images/logo-dark.svg</file>

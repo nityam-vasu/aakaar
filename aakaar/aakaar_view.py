@@ -40,7 +40,7 @@ from .aakaar_object import AakaarObject
 from .aakaar_context_menu import AakaarContextMenu
 from .aakaar_links import get_preview_data
 
-from gi.repository import GObject, GLib, Gtk, Casilda
+from gi.repository import GObject, GLib, Gdk, Gtk, Casilda
 
 from aakaar import getLogger, _, ngettext
 from aakaar.aakaar_blueprint import aakaar_blueprint_decompile
@@ -53,6 +53,29 @@ basedir = os.path.dirname(__file__) or "."
 
 # The first code of X11, which no key has
 NO_KEYCODE = 8
+
+# Where a sandbox shows the data of the system it runs on, when it is allowed to
+HOST_DATA_DIR = "/run/host/usr/share"
+
+
+def get_desktop_theme_env(environ, host_data_dir=HOST_DATA_DIR):
+    """What the preview needs to draw libadapta with the theme of the desktop"""
+    if not os.path.isdir(os.path.join(host_data_dir, "themes")):
+        return {}
+
+    # Searched last, what comes with the application goes first
+    data_dirs = environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    retval = {"XDG_DATA_DIRS": f"{data_dirs}:{host_data_dir}"}
+
+    # libadwaita hides the name from the settings of the editor, the display still has it
+    display = Gdk.Display.get_default()
+    value = GObject.Value(str)
+    if "ADAP_DEBUG_THEME_NAME" not in environ and display and display.get_setting("gtk-theme-name", value):
+        # The only way libadapta takes a name. The preview has no desktop to ask
+        retval["ADAP_DEBUG_THEME_NAME"] = value.get_string()
+
+    return retval
+
 
 GObject.type_ensure(Casilda.Compositor.__gtype__)
 
@@ -101,7 +124,9 @@ class AakaarMerengueProcess(GObject.Object, MrgCommand):
         # Create Merengue environment, dont include variables that interfere with backend choice
         ignore_vars = {"GDK_BACKEND", "WAYLAND_SOCKET", "WAYLAND_DISPLAY"}
 
-        envp = [f"{var}={val}" for var, val in os.environ.items() if var not in ignore_vars]
+        environ = dict(os.environ)
+        environ.update(get_desktop_theme_env(environ))
+        envp = [f"{var}={val}" for var, val in environ.items() if var not in ignore_vars]
 
         # Force Gdk backend to wayland
         envp.append("GDK_BACKEND=wayland")

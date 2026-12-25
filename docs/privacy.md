@@ -8,6 +8,9 @@ Aakaar has no account, analytics or telemetry.
   notification code contacts a server only when `AAKAAR_NOTIFICATION_URL` is set to an HTTPS
   address. It then sends a random ID and a description of the system (distribution, kernel,
   library versions), and any vote on a poll.
+- **An AI service, if you add one.** Nothing is sent until you fill in its address and ask for a change. Then your
+  request, and the parts of the project the model looks at (names, texts, properties and styles), go to that address,
+  under its terms. The key is kept in the password store of your system, never in a file.
 - **The preview can use the network.** A web view in your design loads what you set it to.
 - **Links** open in your browser only when you click them.
 - **The MCP server** talks to the agent app over stdin and stdout and opens no network
@@ -21,7 +24,8 @@ The Flatpak has network permission, so these limits are a property of the code, 
 - **Preferences:** window state, tutorial progress and notification settings, in GSettings.
 - **Recent projects:** file paths, in the recent files list.
 - **Agent connection:** the on/off switch and folder in `mcp.json`, and one status file per
-  running server (folder, client name, last tool used), in the `aakaar` config folder.
+  running server (folder, client name, the last changes by name), in the `aakaar` config folder.
+- **AI service:** its address and model name in `ai.json`, in the `aakaar` config folder.
 - **Debugging:** "Inspect database" writes a copy of the project next to it (`.db`).
 
 An agent connected through MCP can read and change files under the folder you choose, and

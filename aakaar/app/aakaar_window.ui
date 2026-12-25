@@ -60,10 +60,6 @@
         <attribute name="hidden-when">action-disabled</attribute>
         <attribute name="label" translatable="yes">Tour of the window</attribute>
       </item>
-      <item>
-        <attribute name="action">win.contact</attribute>
-        <attribute name="label" translatable="yes">Contact</attribute>
-      </item>
     </section>
     <section>
       <item>
@@ -81,6 +77,10 @@
       <item>
         <attribute name="action">app.help</attribute>
         <attribute name="label" translatable="yes">Help</attribute>
+      </item>
+      <item>
+        <attribute name="action">win.contact</attribute>
+        <attribute name="label" translatable="yes">Report a problem</attribute>
       </item>
       <item>
         <attribute name="action">win.about</attribute>

@@ -85,7 +85,7 @@ def add(name):
     bench.panel = "elements"
     pump(0.1)
     listbox = bench.elements.listbox
-    row = next(r for r in widget_get_children(listbox) if isinstance(r, Gtk.ListBoxRow) and r.element.name == name)
+    row = next(r for r in widget_get_children(listbox) if isinstance(r, Gtk.ListBoxRow) and r.element and r.element.name == name)
     listbox.emit("row-activated", row)
     pump(0.1)
     return window.project.get_selection()[0]
@@ -135,6 +135,20 @@ def test_first_screen(tmp_path, toolkit):
     assert project.get_object_by_id(text.ui_id, project.get_object_by_id(text.ui_id, text.parent_id).parent_id).type_id == "GtkWindow"
 
     # Change
+    # Looking at an element does not change the file
+    saved = project.db.tostring(button.ui_id)
+    project.set_selection([text])
+    pump(0.2)
+    project.set_selection([button])
+    pump(0.2)
+    assert project.db.tostring(button.ui_id) == saved and "opacity" not in saved
+
+    # An unset size stays unset when the field is left
+    size = get_field("Minimum width")
+    assert size.get_text() == "Auto"
+    size.update()
+    assert size.props.value == -1 and size.get_text() == "Auto"
+
     get_field("Text on screen").aakaar_value = "Say hello"
     looks = get_field("Look")
     names = [looks.get_model().get_string(i) for i in range(looks.get_model().get_n_items())]

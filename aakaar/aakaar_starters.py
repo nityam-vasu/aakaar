@@ -21,6 +21,8 @@
 #
 
 import os
+import re
+import html
 
 from gi.repository import Gio, GLib
 
@@ -28,7 +30,10 @@ from aakaar import _, config
 from aakaar.aakaar_links import add_link
 
 PREFIX = "/io/github/nityam_vasu/Aakaar/app/starters"
+# Toolkit and the folder its templates are in
 DIRS = {"gtk-4.0": "gtk4", "gtk+-3.0": "gtk3"}
+ICON = "document-new-symbolic"
+DESCRIPTION_RE = re.compile(r"<!--\s*interface-description\s+(.*?)\s*-->", re.DOTALL)
 
 # Not in the list, it is something to play with and not something to build on
 DEMO = "notes"
@@ -44,26 +49,75 @@ DEMO_LINKS = [
 
 
 class AakaarStarter:
-    def __init__(self, id, name, description, icon_name):
+    def __init__(self, id, name, description, icon_name, targets=tuple(DIRS)):
         self.id = id
         self.name = name
         self.description = description
         self.icon_name = icon_name
+        # The toolkits it exists for
+        self.targets = set(targets)
+
+
+def get_templates_dir():
+    """The installed templates, or the ones of the sources when running from them"""
+    installed = os.path.join(config.pkgdatadir, "templates")
+    if os.path.isdir(installed):
+        return installed
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates")
+
+
+def _find_templates():
+    """Every .ui file in the templates folders, {id: {toolkit: path}}"""
+    found = {}
+    for target, folder in DIRS.items():
+        directory = os.path.join(get_templates_dir(), folder)
+        try:
+            names = os.listdir(directory)
+        except OSError:
+            continue
+        for name in names:
+            if name.endswith(".ui"):
+                found.setdefault(name.removesuffix(".ui"), {})[target] = os.path.join(directory, name)
+    return found
+
+
+def _describe(paths):
+    """What "About this file" says in Aakaar"""
+    for path in paths:
+        with open(path, errors="replace") as fd:
+            if match := DESCRIPTION_RE.search(fd.read()):
+                return " ".join(html.unescape(match.group(1)).split())
+    return ""
 
 
 def get_starters():
-    return [
-        AakaarStarter("blank", _("Blank"), _("An empty screen"), "document-new-symbolic"),
-        AakaarStarter("app-window", _("App window"), _("A window with a title bar and a button"), "window-new-symbolic"),
-        AakaarStarter("settings", _("Settings screen"), _("Switches and fields with their names"), "emblem-system-symbolic"),
-        AakaarStarter(
-            "list-detail", _("List and detail"), _("A list on the side, what is chosen next to it"), "view-dual-symbolic"
-        ),
-        AakaarStarter("dialog", _("Dialog"), _("A small window which asks something"), "dialog-question-symbolic"),
+    # The ones Aakaar comes with, translated and in this order
+    known = [
+        ("app-window", _("App window"), _("A window with a title bar and a button"), "window-new-symbolic"),
+        ("settings", _("Settings screen"), _("Switches and fields with their names"), "emblem-system-symbolic"),
+        ("list-detail", _("List and detail"), _("A list on the side, what is chosen next to it"), "view-dual-symbolic"),
+        ("dialog", _("Dialog"), _("A small window which asks something"), "dialog-question-symbolic"),
     ]
+    found = _find_templates()
+    starters = [AakaarStarter("blank", _("Blank"), _("An empty screen"), ICON)]
+
+    for id, name, description, icon_name in known:
+        if paths := found.pop(id, None):
+            starters.append(AakaarStarter(id, name, description, icon_name, paths))
+
+    # Any other file is a template too, named after it
+    for id, paths in sorted(found.items()):
+        name = id.replace("-", " ").replace("_", " ").capitalize()
+        starters.append(AakaarStarter(id, name, _describe(paths.values()), ICON, paths))
+
+    return starters
 
 
 def get_starter_code(starter_id, target_tk):
+    if starter_id != DEMO:
+        with open(os.path.join(get_templates_dir(), DIRS[target_tk], f"{starter_id}.ui")) as fd:
+            return fd.read()
+
     path = f"{PREFIX}/{DIRS[target_tk]}/{starter_id}.ui"
     try:
         data = Gio.resources_lookup_data(path, Gio.ResourceLookupFlags.NONE)

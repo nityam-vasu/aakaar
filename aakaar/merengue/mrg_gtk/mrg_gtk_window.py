@@ -23,7 +23,7 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import GObject, Gtk, AakaarPrivate
+from gi.repository import GLib, GObject, Gtk, AakaarPrivate
 
 from .mrg_gtk_bin import MrgGtkBin
 from .mrg_selection import MrgSelection
@@ -63,6 +63,11 @@ class MrgGtkWindow(MrgGtkBin):
             else:
                 self.object.connect("delete-event", lambda o, e: True)
 
+            # Nothing gives the canvas the focus, GTK 3 would draw every window faded
+            if Gtk.MAJOR_VERSION == 3:
+                self.object.connect("state-flags-changed", self.__on_state_flags_changed)
+                self.__remove_backdrop(self.object)
+
             # Disable modal at runtime
             self.object.props.modal = False
 
@@ -80,6 +85,17 @@ class MrgGtkWindow(MrgGtkBin):
             else:
                 self.object.get_style_context().add_class("gtk3")
 
+    def __on_state_flags_changed(self, widget, flags):
+        if widget.get_state_flags() & Gtk.StateFlags.BACKDROP:
+            # Once all of them have it
+            GLib.idle_add(self.__remove_backdrop, widget)
+
+    def __remove_backdrop(self, widget):
+        widget.unset_state_flags(Gtk.StateFlags.BACKDROP)
+        if isinstance(widget, Gtk.Container):
+            widget.forall(self.__remove_backdrop)
+        return False
+
     def _update_name(self):
         # Only if there is nothing better to show
         if self.object is None or self.object.props.title:
@@ -87,4 +103,4 @@ class MrgGtkWindow(MrgGtkBin):
 
         # TODO: find a way to get object name instead of ID
         type_name = GObject.type_name(self.object.__gtype__)
-        self.object.props.title = type_name
+        self.object.props.title = "Dialog" if type_name.endswith("Dialog") else "Window"

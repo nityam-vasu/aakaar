@@ -44,6 +44,8 @@ class AakaarElementsPanel(Gtk.Box):
 
     def __init__(self, **kwargs):
         self.__project = None
+        # The groups which show their elements
+        self.__open = {e.category for e in get_elements() if {"GtkBox", "GtkButton"} & set(e.types)}
 
         super().__init__(**kwargs)
 
@@ -53,7 +55,6 @@ class AakaarElementsPanel(Gtk.Box):
         self.all_button.connect("notify::active", lambda o, p: self.__update_page())
 
         self.listbox.set_filter_func(self.__filter_func)
-        self.listbox.set_header_func(self.__header_func)
 
     @GObject.Property(type=AakaarProject)
     def project(self):
@@ -83,12 +84,17 @@ class AakaarElementsPanel(Gtk.Box):
             return
 
         self.listbox.remove_all()
+        category = None
         for element in elements if self.__project else []:
             type_id = element.get_type_id(self.__project)
             if type_id is None:
                 continue
 
-            label = Gtk.Label(label=element.name, xalign=0, ellipsize="end")
+            if element.category != category:
+                category = element.category
+                self.listbox.append(self.__new_group_row(category))
+
+            label = Gtk.Label(label=element.name, xalign=0, ellipsize="end", margin_start=22)
             row = Gtk.ListBoxRow(child=label, tooltip_text=f"{element.purpose}\n{type_id}")
             row.element = element
             row.type_id = type_id
@@ -96,16 +102,29 @@ class AakaarElementsPanel(Gtk.Box):
 
         self.__update_page()
 
+    def __new_group_row(self, category):
+        box = Gtk.Box(spacing=6)
+        icon = Gtk.Image(icon_name=self.__group_icon(category))
+        box.append(icon)
+        box.append(Gtk.Label(label=category, xalign=0, ellipsize="end", css_classes=["heading"]))
+
+        row = Gtk.ListBoxRow(child=box, css_classes=["group"])
+        row.element = None
+        row.category = category
+        row.icon = icon
+        return row
+
+    def __group_icon(self, category):
+        return "pan-down-symbolic" if category in self.__open else "pan-end-symbolic"
+
     def __filter_func(self, row):
-        return row.element.matches(self.searchentry.props.text, row.type_id)
-
-    def __header_func(self, row, before):
-        category = row.element.category
-
-        if before is None or before.element.category != category:
-            row.set_header(Gtk.Label(label=category, xalign=0, css_classes=["heading"], margin_top=6, margin_bottom=3))
-        else:
-            row.set_header(None)
+        text = self.searchentry.props.text
+        if row.element is None:
+            return not text
+        # Searching looks everywhere
+        if text:
+            return row.element.matches(text, row.type_id)
+        return row.element.category in self.__open
 
     def __update_page(self):
         text = self.searchentry.props.text
@@ -114,7 +133,7 @@ class AakaarElementsPanel(Gtk.Box):
             rows.append(row)
 
         # Nobody should have to know where something is to find it
-        found = any(self.__filter_func(row) for row in rows)
+        found = not text or any(self.__filter_func(row) for row in rows)
         self.stack.set_visible_child_name("common" if found and not self.all_button.props.active else "all")
         self.all_types.searchentry.props.text = text
 
@@ -131,13 +150,19 @@ class AakaarElementsPanel(Gtk.Box):
 
         i = 0
         while row := self.listbox.get_row_at_index(i):
-            if self.__filter_func(row):
+            if row.element and self.__filter_func(row):
                 self.__on_listbox_row_activated(self.listbox, row)
                 return
             i += 1
 
     @Gtk.Template.Callback("on_listbox_row_activated")
     def __on_listbox_row_activated(self, listbox, row):
+        if row.element is None:
+            self.__open ^= {row.category}
+            row.icon.props.icon_name = self.__group_icon(row.category)
+            self.listbox.invalidate_filter()
+            return
+
         self.emit("element-selected", self.__project.type_info[row.type_id], row.element)
 
 

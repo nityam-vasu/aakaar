@@ -751,7 +751,8 @@ def test_elements_have_a_purpose(tmp_path):
         assert element.purpose and not any(word in element.purpose for word in ["Gtk", "Adw", "widget", "container"])
 
     create(tmp_path)
-    row = bench.elements.listbox.get_row_at_index(0)
+    # The first row is the title of its group
+    row = bench.elements.listbox.get_row_at_index(1)
     assert row.get_tooltip_text() == "Puts things below each other\nGtkBox"
 
 
@@ -761,3 +762,31 @@ def test_open_with_missing_name(tmp_path):
     assert get_file_name(ui) == "Screen 1, not named yet"
     assert get_file_name(project.add_css()) == "Styles 1, not named yet"
     assert get_file_name(project.add_gresource("gresources")) == "Bundle 1, not named yet"
+
+
+def test_one_style_library(tmp_path):
+    project = AakaarProject(target_tk="gtk-4.0", filename=str(tmp_path / "a.aakaar"))
+    project.use_modern_look()
+    adwaita, adapta = project.library_info.get("libadwaita"), project.library_info.get("libadapta")
+    if not adwaita or not adapta:
+        pytest.skip("Needs both libraries")
+
+    adapta.enabled = True
+    assert adapta.enabled and not adwaita.enabled
+
+    # What is in use is not switched off
+    ui = project.add_ui(str(tmp_path / "a.ui"))
+    project.add_object(ui.ui_id, "AdapBin")
+    adwaita.enabled = True
+    assert adwaita.enabled and adapta.enabled
+
+
+def test_desktop_theme_for_preview(tmp_path):
+    from aakaar.aakaar_view import get_desktop_theme_env
+
+    # Without access nothing changes
+    assert get_desktop_theme_env({}, str(tmp_path)) == {}
+
+    (tmp_path / "themes").mkdir()
+    env = get_desktop_theme_env({"XDG_DATA_DIRS": "/app/share", "ADAP_DEBUG_THEME_NAME": "Mine"}, str(tmp_path))
+    assert env == {"XDG_DATA_DIRS": f"/app/share:{tmp_path}"}

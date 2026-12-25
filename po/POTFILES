@@ -14,7 +14,10 @@ aakaar/app/aakaar_start_page.py
 aakaar/app/aakaar_start_page.ui
 aakaar/aakaar_starters.py
 aakaar/app/aakaar_tutorial.py
+aakaar/aakaar_assistant.py
+aakaar/app/aakaar_agent_common.py
 aakaar/app/aakaar_agent_dialog.py
+aakaar/app/aakaar_agent_panel.py
 aakaar/app/aakaar_window.py
 aakaar/app/aakaar_window.ui
 aakaar/app/aakaar_workbench.py

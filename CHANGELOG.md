@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2 (not released)
+
+- Connecting an agent is three steps, or one message to copy. Once connected the screen shows what the agent changed
+- A new Agent panel beside the canvas: type what should change
+- Own AI service: any OpenAI compatible address, the key is kept in the password store
+- The groups in the list of elements open and close, rows are shorter
+- "Contact" in the main menu is now "Report a problem"
+- Templates are the `.ui` files of the `templates` folder
+- New GTK 4 projects use libadwaita. GTK 3 windows on the canvas are not drawn faded
+- Help opens the manual, "New to GTK?" the page for beginners. Links and Code show only what they need
+- A link which closes its own window is a mark on the button and a line below the window, not an arrow
+- Choosing libadapta switches libadwaita off and the other way around, unless it is in use
+
 ## 0.1
 
 First Aakaar version. It is based on Cambalache 1.3.
