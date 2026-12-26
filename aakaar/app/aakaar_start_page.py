@@ -49,10 +49,15 @@ class AakaarStartPage(Adw.Bin):
         "import-selected": (GObject.SignalFlags.RUN_LAST, None, ()),
         "convert-selected": (GObject.SignalFlags.RUN_LAST, None, ()),
         "project-selected": (GObject.SignalFlags.RUN_LAST, None, (str,)),
+        # An AakaarLostWork to bring back or to delete
+        "lost-work-selected": (GObject.SignalFlags.RUN_LAST, None, (object,)),
+        "lost-work-removed": (GObject.SignalFlags.RUN_LAST, None, (object,)),
     }
 
     logo_bin = Gtk.Template.Child()
     version_bin = Gtk.Template.Child()
+    lost_box = Gtk.Template.Child()
+    lost = Gtk.Template.Child()
     starters = Gtk.Template.Child()
     recent_box = Gtk.Template.Child()
     recent = Gtk.Template.Child()
@@ -84,6 +89,31 @@ class AakaarStartPage(Adw.Bin):
         for widget, target in [(logo, self.logo_bin), (version_label, self.version_bin)]:
             widget.get_parent().remove(widget)
             target.set_child(widget)
+
+    def set_lost_work(self, items):
+        """Changes which were not saved when the application stopped"""
+        self.lost.remove_all()
+
+        for work in items:
+            name = os.path.basename(work.filename or "").removesuffix(constants.PROJECT_EXTENSION) or _("Without a name")
+            date = GLib.DateTime.new_from_unix_local(int(work.time))
+            row = Adw.ActionRow(
+                title=name, subtitle=f"{get_date_text(date)}, {date.format('%H:%M')}", use_markup=False,
+                tooltip_text=work.filename or "",
+            )
+            row.work = work
+            recover = Gtk.Button(label=_("Bring Back"), valign=Gtk.Align.CENTER)
+            recover.connect("clicked", lambda button, work: self.emit("lost-work-selected", work), work)
+            remove = Gtk.Button(
+                icon_name="user-trash-symbolic", tooltip_text=_("Delete"), valign=Gtk.Align.CENTER, css_classes=["flat"]
+            )
+            remove.update_property([Gtk.AccessibleProperty.LABEL], [_("Delete {name}").format(name=name)])
+            remove.connect("clicked", lambda button, work: self.emit("lost-work-removed", work), work)
+            row.add_suffix(recover)
+            row.add_suffix(remove)
+            self.lost.append(row)
+
+        self.lost_box.set_visible(bool(items))
 
     def set_recent(self, items):
         """List of (path, GLib.DateTime)"""

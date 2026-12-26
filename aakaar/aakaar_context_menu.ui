@@ -20,6 +20,10 @@
         <attribute name="label" translatable="yes">Paste</attribute>
       </item>
       <item>
+        <attribute name="action">win.duplicate</attribute>
+        <attribute name="label" translatable="yes">Duplicate</attribute>
+      </item>
+      <item>
         <attribute name="action">win.delete</attribute>
         <attribute name="label" translatable="yes">Delete</attribute>
       </item>

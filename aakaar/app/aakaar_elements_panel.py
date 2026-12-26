@@ -20,11 +20,11 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import Gdk, GObject, Gtk
+from gi.repository import Adw, Gdk, GObject, Gtk
 
 from aakaar import AakaarProject, _
 from aakaar.aakaar_placement import get_add_problem, get_add_target
-from aakaar.aakaar_plain_names import get_elements, get_object_name
+from aakaar.aakaar_plain_names import OFTEN_USED, get_elements, get_object_name
 from aakaar.aakaar_type_info import AakaarTypeInfo
 
 PICTURES = "/io/github/nityam_vasu/Aakaar/app/images/elements"
@@ -41,8 +41,10 @@ class AakaarElementsPanel(Gtk.Box):
         "element-selected": (GObject.SignalFlags.RUN_LAST, None, (AakaarTypeInfo, object)),
     }
 
-    # Pictures of the elements instead of their names in a list
-    show_cards = GObject.Property(type=bool, default=False)
+    # Pictures of the elements, or only their names in a list
+    show_cards = GObject.Property(type=bool, default=True)
+    # Keys of what was added, the last one first
+    recent_elements = GObject.Property(type=GObject.TYPE_STRV)
 
     searchentry = Gtk.Template.Child()
     stack = Gtk.Template.Child()
@@ -53,31 +55,43 @@ class AakaarElementsPanel(Gtk.Box):
     def __init__(self, **kwargs):
         self.__project = None
         # The groups which show their elements
-        self.__open = {e.category for e in get_elements() if {"GtkBox", "GtkButton"} & set(e.types)}
+        self.__often = _("Often used")
+        self.__open = {self.__often, get_elements()[0].category}
+        # Keys in the first group, in the order they are shown
+        self.__shown = []
         # One FlowBox and its title for every group
         self.__groups = []
 
         super().__init__(**kwargs)
 
+        search = Gtk.Box(spacing=6, margin_start=6, margin_end=6, margin_top=6)
+        self.insert_child_after(search, None)
+        self.remove(self.searchentry)
+        self.searchentry.props.hexpand = True
+        search.append(self.searchentry)
+        self.view_toggle = Adw.ToggleGroup(valign=Gtk.Align.CENTER, css_classes=["flat"])
+        for name, icon, text in [
+            ("cards", "view-grid-symbolic", _("Card view")),
+            ("list", "view-list-symbolic", _("List view")),
+        ]:
+            self.view_toggle.add(Adw.Toggle(name=name, icon_name=icon, tooltip=text))
+        search.append(self.view_toggle)
+
         # Where a click would put it, so that nobody has to guess how things go into each other
         self.target_label = Gtk.Label(
-            xalign=0, wrap=True, hexpand=True, margin_start=12, margin_end=6, css_classes=["dim-label", "caption"]
+            xalign=0, wrap=True, margin_start=12, margin_end=6, css_classes=["dim-label", "caption"]
         )
-        bar = Gtk.Box(margin_end=6)
-        bar.append(self.target_label)
-        self.cards_button = Gtk.ToggleButton(
-            icon_name="view-grid-symbolic", tooltip_text=_("Show pictures"), css_classes=["flat"], valign=Gtk.Align.CENTER
-        )
-        self.cards_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Show pictures")])
-        bar.append(self.cards_button)
-        self.insert_child_after(bar, self.searchentry)
+        self.insert_child_after(self.target_label, search)
 
         self.cards = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=6, margin_end=6, margin_bottom=6)
         self.stack.add_named(Gtk.ScrolledWindow(child=self.cards, hscrollbar_policy=Gtk.PolicyType.NEVER), "cards")
         self.bind_property(
-            "show-cards", self.cards_button, "active", GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE
+            "show-cards", self.view_toggle, "active-name",
+            GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE,
+            lambda binding, cards: "cards" if cards else "list", lambda binding, name: name != "list",
         )
         self.connect("notify::show-cards", self.__on_show_cards_notify)
+        self.connect("notify::recent-elements", lambda o, p: self.__update_often())
 
         # One search field is enough
         self.all_types.searchentry.set_visible(False)
@@ -117,28 +131,76 @@ class AakaarElementsPanel(Gtk.Box):
 
         self.listbox.remove_all()
         self.__clear_cards()
-        category = None
-        for element in elements if self.__project else []:
-            type_id = element.get_type_id(self.__project)
-            if type_id is None:
-                continue
-
-            if element.category != category:
-                category = element.category
-                self.listbox.append(self.__new_group_row(category))
-
-            label = Gtk.Label(label=element.name, xalign=0, ellipsize="end", margin_start=22)
-            row = Gtk.ListBoxRow(child=label, tooltip_text=f"{element.purpose}\n{type_id}")
-            row.element = element
-            row.type_id = type_id
-            row.tip = row.get_tooltip_text()
-            row.add_controller(self.__new_drag_source(element))
-            self.listbox.append(row)
+        self.__shown = [element.key for element in self.__get_often()]
+        for category, elements in self.__get_groups():
+            self.listbox.append(self.__new_group_row(category))
+            for element in elements:
+                self.listbox.append(self.__new_row(element, category))
 
         if self.show_cards:
             self.__add_cards()
         self.__update_state()
         self.__update_page()
+
+    def __get_groups(self):
+        """The name and the elements of every group which has something for this project"""
+        if self.__project is None:
+            return []
+
+        elements = [element for element in get_elements() if element.get_type_id(self.__project)]
+        by_key = {element.key: element for element in elements}
+        groups = {self.__often: [by_key[key] for key in self.__shown if key in by_key]}
+        for element in elements:
+            groups.setdefault(element.category, []).append(element)
+        return [(category, elements) for category, elements in groups.items() if elements]
+
+    # What is used often
+
+    def __get_often(self):
+        """The last ones used, and what everybody needs until there are enough of them"""
+        if self.__project is None:
+            return []
+        elements = {element.key: element for element in get_elements() if element.get_type_id(self.__project)}
+        keys = [key for key in dict.fromkeys([*(self.recent_elements or []), *OFTEN_USED]) if key in elements]
+        return [elements[key] for key in keys[:len(OFTEN_USED)]]
+
+    def mark_used(self, element):
+        keys = [element.key, *[key for key in self.recent_elements or [] if key != element.key]]
+        self.recent_elements = keys[:len(OFTEN_USED)]
+
+    def __update_often(self):
+        # The others stay where they are, things that move are hard to click
+        often = {element.key: element for element in self.__get_often()}
+        added = [element for key, element in often.items() if key not in self.__shown]
+        removed = [key for key in self.__shown if key not in often]
+
+        for key, element in zip(removed, added):
+            i = self.__shown.index(key)
+            self.__shown[i] = element.key
+            row = self.listbox.get_row_at_index(i + 1)
+            self.listbox.remove(row)
+            self.listbox.insert(self.__new_row(element, self.__often), i + 1)
+            if self.__groups:
+                flow = self.__groups[0]
+                flow.remove(flow.get_child_at_index(i))
+                flow.insert(self.__new_card(element, self.__often), i)
+
+        if added:
+            self.__update_state()
+
+    def __new_row(self, element, category):
+        label = Gtk.Label(label=element.name, xalign=0, ellipsize="end", margin_start=22)
+        row = Gtk.ListBoxRow(child=label)
+        self.__set_up(row, element, category)
+        return row
+
+    def __set_up(self, item, element, category):
+        item.element = element
+        item.category = category
+        item.type_id = element.get_type_id(self.__project)
+        item.tip = f"{element.purpose}\n{item.type_id}"
+        item.set_tooltip_text(item.tip)
+        item.add_controller(self.__new_drag_source(element))
 
     # Cards
 
@@ -156,44 +218,38 @@ class AakaarElementsPanel(Gtk.Box):
             self.cards.remove(child)
 
     def __add_cards(self):
-        flow = None
-        for element in get_elements() if self.__project else []:
-            type_id = element.get_type_id(self.__project)
-            if type_id is None:
-                continue
+        for category, elements in self.__get_groups():
+            title = Gtk.Box(spacing=6)
+            icon = Gtk.Image()
+            title.append(icon)
+            title.append(Gtk.Label(label=category, xalign=0, ellipsize="end", css_classes=["heading"]))
+            button = Gtk.Button(child=title, css_classes=["flat", "group"])
+            button.connect("clicked", self.__on_group_clicked, category)
+            self.cards.append(button)
 
-            if flow is None or flow.category != element.category:
-                title = Gtk.Box(spacing=6)
-                icon = Gtk.Image()
-                title.append(icon)
-                title.append(Gtk.Label(label=element.category, xalign=0, ellipsize="end", css_classes=["heading"]))
-                button = Gtk.Button(child=title, css_classes=["flat", "group"])
-                button.connect("clicked", self.__on_group_clicked, element.category)
-                self.cards.append(button)
+            flow = Gtk.FlowBox(
+                homogeneous=True, min_children_per_line=2, max_children_per_line=4, selection_mode=Gtk.SelectionMode.NONE,
+                row_spacing=6, column_spacing=6
+            )
+            flow.category = category
+            flow.button, flow.icon = button, icon
+            flow.set_filter_func(self.__filter_func)
+            flow.connect("child-activated", lambda flow, card: self.__on_listbox_row_activated(None, card))
+            for element in elements:
+                flow.append(self.__new_card(element, category))
+            self.cards.append(flow)
+            self.__groups.append(flow)
 
-                flow = Gtk.FlowBox(
-                    homogeneous=True, min_children_per_line=2, max_children_per_line=4, selection_mode=Gtk.SelectionMode.NONE,
-                    row_spacing=6, column_spacing=6
-                )
-                flow.category = element.category
-                flow.button, flow.icon = button, icon
-                flow.set_filter_func(self.__filter_func)
-                flow.connect("child-activated", lambda flow, card: self.__on_listbox_row_activated(None, card))
-                self.cards.append(flow)
-                self.__groups.append(flow)
-
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-            picture = Gtk.Picture.new_for_resource(f"{PICTURES}/{element.key}.svg")
-            picture.set_size_request(72, 42)
-            box.append(picture)
-            box.append(Gtk.Label(label=element.name, ellipsize="end", css_classes=["caption"]))
-            card = Gtk.FlowBoxChild(child=box, css_classes=["element-card"], tooltip_text=f"{element.purpose}\n{type_id}")
-            card.update_property([Gtk.AccessibleProperty.LABEL], [element.name])
-            card.element = element
-            card.type_id = type_id
-            card.tip = card.get_tooltip_text()
-            card.add_controller(self.__new_drag_source(element))
-            flow.append(card)
+    def __new_card(self, element, category):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        picture = Gtk.Picture.new_for_resource(f"{PICTURES}/{element.key}.svg")
+        picture.set_size_request(72, 42)
+        box.append(picture)
+        box.append(Gtk.Label(label=element.name, ellipsize="end", css_classes=["caption"]))
+        card = Gtk.FlowBoxChild(child=box, css_classes=["element-card"])
+        card.update_property([Gtk.AccessibleProperty.LABEL], [element.name])
+        self.__set_up(card, element, category)
+        return card
 
     def __get_cards(self):
         for flow in self.__groups:
@@ -279,10 +335,10 @@ class AakaarElementsPanel(Gtk.Box):
         text = self.searchentry.props.text
         if row.element is None:
             return not text
-        # Searching looks everywhere
+        # Searching looks everywhere, and finds everything once
         if text:
-            return row.element.matches(text, row.type_id)
-        return row.element.category in self.__open
+            return row.category != self.__often and row.element.matches(text, row.type_id)
+        return row.category in self.__open
 
     def __update_page(self):
         text = self.searchentry.props.text
@@ -296,7 +352,7 @@ class AakaarElementsPanel(Gtk.Box):
             flow.invalidate_filter()
             flow.button.set_visible(not text)
             flow.icon.props.icon_name = self.__group_icon(flow.category)
-            flow.set_visible(bool(text) or flow.category in self.__open)
+            flow.set_visible(flow.category != self.__often if text else flow.category in self.__open)
 
         common = "cards" if self.show_cards else "common"
         self.stack.set_visible_child_name(common if found and not self.all_button.props.active else "all")

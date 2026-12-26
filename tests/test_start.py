@@ -29,7 +29,7 @@ import time
 
 import pytest
 
-from gi.repository import Adw
+from gi.repository import Adw, Gio
 
 from aakaar import AakaarProject
 from aakaar.aakaar_links import get_links
@@ -296,6 +296,10 @@ def test_file_status(tmp_path):
     assert not row.warning.get_visible()
 
     os.remove(tmp_path / "app.ui")
+    # Told late about the last time it was saved
+    new = Gio.File.new_for_path(str(tmp_path / ".app.ui.tmp"))
+    ui._AakaarBaseFileMonitor__on_file_changed(None, new, ui.gfile, Gio.FileMonitorEvent.RENAMED)
+    assert not row.warning.get_visible()
     assert pump(5, row.warning.get_visible)
     assert "deleted" in row.get_tooltip_text()
 
@@ -564,8 +568,6 @@ def test_start_from_a_screen(tmp_path):
 
 
 def test_saving_somewhere_else(tmp_path):
-    from gi.repository import Gio
-
     class Dialog:
         def save_finish(self, res):
             return Gio.File.new_for_path(res)
@@ -690,8 +692,6 @@ def test_switch_format_when_closing(old_project):
 
 
 def test_name_without_extension(tmp_path):
-    from gi.repository import Gio
-
     class Dialog:
         def save_finish(self, res):
             return Gio.File.new_for_path(res)

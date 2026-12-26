@@ -18,12 +18,16 @@
                 <child>
                   <object class="GtkScrolledWindow">
                     <property name="child">
-                      <object class="AakaarGraphicsOffload" id="compositor_offload">
+                      <object class="AakaarZoom" id="zoom_box">
                         <property name="child">
-                          <object class="CasildaCompositor" id="compositor">
-                            <!-- Custom object fragments -->
-                            <property name="hexpand">True</property>
-                            <property name="vexpand">True</property>
+                          <object class="AakaarGraphicsOffload" id="compositor_offload">
+                            <property name="child">
+                              <object class="CasildaCompositor" id="compositor">
+                                <!-- Custom object fragments -->
+                                <property name="hexpand">True</property>
+                                <property name="vexpand">True</property>
+                              </object>
+                            </property>
                           </object>
                         </property>
                       </object>
@@ -55,7 +59,7 @@
                     <child>
                       <object class="GtkButton" id="restart_button">
                         <property name="halign">center</property>
-                        <property name="label" translatable="yes">Restart workspace</property>
+                        <property name="label" translatable="yes">Restart the canvas</property>
                         <property name="valign">start</property>
                         <property name="vexpand">True</property>
                         <signal name="clicked" handler="on_restart_button_clicked"/>

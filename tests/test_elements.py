@@ -60,8 +60,64 @@ def test_all_elements_can_be_added(project):
         obj = add_element(project, project.type_info[type_id], element.properties, element.name)
         assert obj, element.name
         for property_id, value in element.properties.items():
-            if prop := obj.properties_dict.get(property_id, None):
+            prop = obj.properties_dict.get(property_id, None)
+            if prop and value in project.type_info:
+                assert project.get_object_by_id(obj.ui_id, prop.inline_object_id or prop.value).type_id == value
+            elif prop:
                 assert prop.value == value
+
+
+def test_all_elements_of_libadwaita():
+    names = set()
+    for element in get_elements():
+        project = AakaarProject(target_tk="gtk-4.0")
+        project.use_modern_look()
+        type_id = element.get_type_id(project)
+        if type_id is None:
+            continue
+        info = project.type_info[type_id]
+        if get_add_problem(project, info) or info.is_a("GtkListBoxRow"):
+            add(project, "AdwPreferencesGroup")
+        obj = add_element(project, info, element.properties, element.name)
+        assert obj and obj.type_id == type_id, element.name
+        project.db.tostring(1)
+        names.add(element.name)
+        assert element.key.isalpha()
+    assert {"File chooser", "Color chooser", "Question", "Settings page", "Fold-out row"} <= names
+    assert len({element.key for element in get_elements()}) == len(get_elements())
+
+
+def test_chooser_buttons_work():
+    project = AakaarProject(target_tk="gtk-4.0")
+    element = next(e for e in get_elements() if e.key == "colordialogbutton")
+    obj = add_element(project, project.type_info["GtkColorDialogButton"], element.properties, element.name)
+    # Without a dialog nothing can be chosen
+    assert "GtkColorDialog" in project.db.tostring(1)
+    project.undo()
+    assert project.get_ui_list() == [] and obj.name is None
+
+
+def test_rows_in_a_row():
+    project = AakaarProject(target_tk="gtk-4.0")
+    project.use_modern_look()
+    group = add(project, "AdwPreferencesGroup")
+    row = add(project, "AdwExpanderRow")
+    assert row.parent is group
+    inside = add(project, "AdwSwitchRow")
+    assert inside.parent is row
+    # The next one goes to the same place
+    assert add(project, "AdwSwitchRow").parent is row
+    assert add(project, "AdwSwitchRow", group).parent is group
+    # And nothing else goes in it
+    assert add(project, "GtkButton", row).parent is not row
+
+
+def test_bottom_bar():
+    project = AakaarProject(target_tk="gtk-4.0")
+    project.use_modern_look()
+    view = add(project, "AdwToolbarView")
+    bar = add(project, "GtkActionBar")
+    assert (bar.parent, bar.type) == (view, "bottom")
 
 
 def test_first_element_gets_a_window(project):
@@ -86,12 +142,16 @@ def test_names_of_everything(project):
     for element in get_elements():
         if element.get_type_id(project):
             add_element(project, project.type_info[element.get_type_id(project)], element.properties, element.name)
-    add(project, "GtkLabel").properties_dict["label"].value = "Two\nlines"
+    # The last one is a window of its own
+    window = add(project, "GtkWindow")
+    add(project, "GtkLabel", window).properties_dict["label"].value = "Two\nlines"
     add(project, "GtkBox").properties_dict["orientation"].value = "vertical"
     add(project, "GtkEntry").properties_dict["placeholder-text"].value = "Type"
 
     names = get_element_names(project)
     assert len(names) > 25
+    # Texts which are only the ones GTK has by itself
+    assert not any("null" in title for _ui_id, _object_id, title, _words in names)
     for ui_id, object_id, title, words in names:
         obj = project.get_object_by_id(ui_id, object_id)
         assert title == f"{get_object_name(obj)} {get_object_text(obj)}".strip()

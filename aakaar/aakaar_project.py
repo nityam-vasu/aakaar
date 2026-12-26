@@ -24,6 +24,7 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
+import io
 import os
 import json
 import time
@@ -53,7 +54,7 @@ from .aakaar_library_info import AakaarLibraryInfo
 from .aakaar_type_info import AakaarTypeInfo
 from .aakaar_base_objects import AakaarSignal
 from .aakaar_blueprint import aakaar_blueprint_decompile, aakaar_blueprint_compile
-from .utils import FileHash
+from .aakaar_contents import AakaarContents
 from . import constants, utils
 from aakaar import config, getLogger, _, ngettext
 
@@ -116,7 +117,10 @@ class AakaarProject(GObject.Object, Gio.ListModel):
     undo_msg = GObject.Property(type=str)
     redo_msg = GObject.Property(type=str)
 
-    def __init__(self, target_tk=None, filename=None, **kwargs):
+    def __init__(self, target_tk=None, filename=None, contents=None, **kwargs):
+        """contents is an AakaarContents to load instead of what is on disk, which is not touched until it is saved"""
+        self.__contents = contents
+
         # Type Information
         self.type_info = {}
 
@@ -137,12 +141,15 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         self.__css_id = {}
         self.__gresource_id = {}
 
-        # File state
+        # Comment with the version which last wrote each file, a new version alone is no reason to write it again
         self._file_state = {}
 
         self.__template_info = {}
 
         self.__filename = None
+
+        # What was copied, see AakaarDB.copy_object()
+        self.clipboard = []
 
         # Icon theme search paths
         self.icontheme_search_paths = Gtk.StringList()
@@ -153,13 +160,17 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         self.filename = filename
 
         # Target from file take precedence over target_tk property
-        if self.filename and os.path.isfile(self.filename):
+        if contents:
+            self.target_tk = contents.target_tk
+        elif self.filename and os.path.isfile(self.filename):
             target_tk = AakaarDB.get_target_from_file(self.filename)
 
             if target_tk is not None:
                 self.target_tk = target_tk
 
         if self.target_tk is None or self.target_tk == "":
+            if self.filename and os.path.isfile(self.filename):
+                raise Exception(self.__get_file_problem())
             raise Exception(_("Either target_tk or filename are required"))
 
         # DataModel is only used internally
@@ -307,34 +318,38 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         return fullpath, relpath
 
+    def __get_file_problem(self):
+        """Why the project file does not even say what it is for"""
+        try:
+            root = etree.parse(self.filename).getroot()
+        except etree.XMLSyntaxError as e:
+            return _("The project file is damaged, line {line} can not be read").format(line=e.lineno or 1)
+        except OSError as e:
+            return e.strerror
+
+        if root.tag not in (*constants.PROJECT_TAGS, "project"):
+            return _("This is not a project of Aakaar or Cambalache")
+        return _("The project file is damaged, it does not say if it is for GTK 3 or GTK 4")
+
+    def __read_file(self, filename):
+        if self.__contents:
+            try:
+                return self.__contents.files[filename]
+            except KeyError:
+                raise FileNotFoundError(filename)
+
+        with open(self.get_abs_path(filename)[0], "rb") as fd:
+            return fd.read()
+
     def __parse_xml_file(self, filename):
-        fullpath, relpath = self.get_abs_path(filename)
-
-        with open(fullpath, "rb") as fd:
-            hash_file = FileHash(fd)
-            tree = etree.parse(hash_file)
-            hexdigest = hash_file.hexdigest()
-            root = tree.getroot()
-
-            return root, relpath, hexdigest
-
-        return None, None, None
+        data = self.__read_file(filename)
+        root = etree.parse(io.BytesIO(data)).getroot()
+        return root, self.get_abs_path(filename)[1]
 
     def __parse_blp_file(self, filename):
-        fullpath, relpath = self.get_abs_path(filename)
-
-        with open(fullpath, "rb") as fd:
-            blueprint_decompiled = fd.read()
-            m = hashlib.sha256()
-            m.update(blueprint_decompiled)
-            hexdigest = m.hexdigest()
-
-            blueprint_compiled = aakaar_blueprint_compile(blueprint_decompiled.decode())
-            root = etree.fromstring(blueprint_compiled)
-
-            return root, relpath, hexdigest
-
-        return None, None, None
+        data = self.__read_file(filename)
+        root = etree.fromstring(aakaar_blueprint_compile(data.decode()))
+        return root, self.get_abs_path(filename)[1]
 
     def __get_version_comment_from_root(self, root):
         comment = root.getprevious()
@@ -346,10 +361,11 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         filename, = utils.xml_node_get(node, ["filename"])
         if filename:
             try:
-                if filename.endswith(".blp"):
-                    root, relpath, hexdigest = self.__parse_blp_file(filename)
+                # The contents are always XML
+                if filename.endswith(".blp") and not self.__contents:
+                    root, relpath = self.__parse_blp_file(filename)
                 else:
-                    root, relpath, hexdigest = self.__parse_xml_file(filename)
+                    root, relpath = self.__parse_xml_file(filename)
             except FileNotFoundError:
                 ui_id = self.db.add_ui(None, filename)
                 ui = self.__populate_ui(ui_id)
@@ -358,8 +374,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
             ui_id = self.db.import_from_node(root, relpath)
 
-            aakaar_version = self.__get_version_comment_from_root(root)
-            self._file_state[filename] = aakaar_version, hexdigest
+            self._file_state[filename] = self.__get_version_comment_from_root(root)
         else:
             content = node.find("content")
             if content is not None:
@@ -435,10 +450,8 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         filename, priority, is_global = utils.xml_node_get(node, ["filename", "priority", "is_global"])
 
         if filename:
-            fullpath, relpath = self.get_abs_path(filename)
             try:
-                with open(fullpath) as fd:
-                    css_content = fd.read()
+                css_content = self.__read_file(filename).decode()
             except FileNotFoundError:
                 css_content = None
         else:
@@ -459,7 +472,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         if filename:
             try:
-                root, relpath, hexdigest = self.__parse_xml_file(filename)
+                root, relpath = self.__parse_xml_file(filename)
             except FileNotFoundError:
                 gresource_id = self.db.add_gresource("gresources", gresources_filename=filename)
                 gresource = self.__populate_gresource(gresource_id)
@@ -468,11 +481,10 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
             gresource_id = self.db.import_gresource_from_node(root, relpath)
 
-            aakaar_version = self.__get_version_comment_from_root(root)
-            self._file_state[filename] = aakaar_version, hexdigest
+            self._file_state[filename] = self.__get_version_comment_from_root(root)
         else:
             content = node.find("content")
-            if content:
+            if content is not None:
                 root = etree.fromstring(content.text.encode())
                 gresource_id = self.db.import_gresource_from_node(root, None)
             else:
@@ -481,13 +493,14 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         self.__populate_gresource(gresource_id)
 
     def __load(self):
-        if self.filename is None or not os.path.isfile(self.filename):
+        if self.__contents:
+            root = etree.fromstring(self.__contents.project)
+        elif self.filename is None or not os.path.isfile(self.filename):
             return
+        else:
+            root = etree.parse(self.filename).getroot()
 
         self.history_enabled = False
-
-        tree = etree.parse(self.filename)
-        root = tree.getroot()
 
         target_tk = root.get("target_tk", None)
 
@@ -595,6 +608,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         for node in sorted_ui_nodes:
             self.__load_ui_from_node(node)
 
+        self.__contents = None
         self.history_enabled = True
 
     def __populate_ui(self, ui_id):
@@ -629,85 +643,41 @@ class AakaarProject(GObject.Object, Gio.ListModel):
     def dirname(self):
         return os.path.dirname(self.__filename) if self.__filename else "."
 
-    def __save_xml_and_update_node(self, file_object, node, root, filename):
-        if file_object is None or root is None or filename is None:
-            return
-
-        if not os.path.isabs(filename):
-            if self.filename is None:
-                return
-
-            dirname = os.path.dirname(self.filename)
-            fullpath = os.path.join(dirname, filename)
-        else:
-            fullpath = filename
-
+    def __collect_file(self, files, root, filename):
+        """
+        Add a file to files as filename: (root, content, digest). The digest is the one which the file would have if
+        only our version changed, None if there is no way to know.
+        """
         interface = root.getroot()
-        hexdigest = None
-        blueprint_decompiled = None
 
-        use_blp = filename.endswith(".blp") if isinstance(file_object, AakaarUI) else False
+        def render():
+            data = io.BytesIO()
+            root.write(data, pretty_print=True, xml_declaration=True, encoding="UTF-8")
+            return data.getvalue()
 
-        if use_blp:
-            str_exported = etree.tostring(interface, pretty_print=True, encoding="UTF-8").decode("UTF-8")
-            blueprint_decompiled = aakaar_blueprint_decompile(str_exported)
-            if blueprint_decompiled:
-                blueprint_decompiled = blueprint_decompiled.encode()
+        data = render()
+        original_comment = self._file_state.get(filename, None)
+        digest = None
 
-        # Ensure directory exists
-        os.makedirs(os.path.dirname(fullpath), exist_ok=True)
-
-        original_comment, original_hash = self._file_state.get(filename, (None, None))
         if original_comment is not None:
-            if use_blp:
-                m = hashlib.sha256()
-                m.update(blueprint_decompiled)
-                hexdigest = m.hexdigest()
-            else:
-                comment = self.__get_version_comment_from_root(interface)
-                new_comment = comment.text
-                comment.text = original_comment.text
+            comment = self.__get_version_comment_from_root(interface)
+            new_comment = comment.text
+            comment.text = original_comment.text
+            digest = hashlib.sha256(render()).hexdigest()
+            comment.text = new_comment
 
-                # Calculate hash
-                hash_file = FileHash()
-                root.write(hash_file, pretty_print=True, xml_declaration=True, encoding="UTF-8")
-                hexdigest = hash_file.hexdigest()
-                hash_file.close()
+        files[filename] = interface, data, digest
 
-                comment.text = new_comment
-
-        # Somebody could have deleted it
-        if original_hash is None or original_hash != hexdigest or not os.path.exists(fullpath):
-            file_object.saving = True
-
-            if use_blp:
-                m = hashlib.sha256()
-                m.update(blueprint_decompiled)
-                hexdigest = m.hexdigest()
-
-                with open(fullpath, "wb") as fd:
-                    fd.write(blueprint_decompiled)
-            else:
-                # Dump xml to file
-                with open(fullpath, "wb") as fd:
-                    hash_file = FileHash(fd)
-                    root.write(hash_file, pretty_print=True, xml_declaration=True, encoding="UTF-8")
-                    hexdigest = hash_file.hexdigest()
-                    hash_file.close()
-
-            file_object.saving = False
-
-        # Store filename and hash in node
-        utils.xml_node_set(node, "filename", filename)
+    def __get_blueprint(self, interface):
+        xml = etree.tostring(interface, pretty_print=True, encoding="UTF-8").decode("UTF-8")
+        return (aakaar_blueprint_decompile(xml) or "").encode()
 
     def __save_xml_in_node(self, node, root):
         xml_string = etree.tostring(root, pretty_print=True, encoding="UTF-8").decode("UTF-8")
         content = E.content(etree.CDATA(xml_string))
         node.append(content)
 
-    def __save_ui_and_get_node(self, ui_id, template_id, filename):
-        file_object = self.get_object_by_id(ui_id)
-
+    def __save_ui_and_get_node(self, files, ui_id, template_id, filename):
         ui = E.ui()
 
         # Get a list of types declared in the project used by this UI
@@ -774,8 +744,8 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         # Save UI file
         if filename:
-            root = self.db.export_ui(ui_id)
-            self.__save_xml_and_update_node(file_object, ui, root, filename)
+            self.__collect_file(files, self.db.export_ui(ui_id), filename)
+            utils.xml_node_set(ui, "filename", filename)
         else:
             # Embed UI content in project as CDATA
             root = self.db.export_ui(ui_id)
@@ -783,8 +753,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         return ui
 
-    def __save_css_and_get_node(self, css_id, filename, css_text, priority, is_global):
-        file_object = self.get_css_by_id(css_id)
+    def __save_css_and_get_node(self, files, filename, css_text, priority, is_global):
         css = E.css()
 
         utils.xml_node_set(css, "priority", priority)
@@ -793,18 +762,8 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         if filename:
             # Load from file
             utils.xml_node_set(css, "filename", filename)
-
-            if os.path.isabs(filename):
-                fullpath = filename
-            elif self.filename:
-                dirname = os.path.dirname(self.filename)
-                fullpath = os.path.join(dirname, filename)
-
-            file_object.saving = True
-            with open(fullpath, "w") as fd:
-                fd.write(css_text or "")
-
-            file_object.saving = False
+            data = (css_text or "").encode()
+            files[filename] = None, data, hashlib.sha256(data).hexdigest()
         else:
             # Load from project
             content = E.content(css_text or "")
@@ -812,13 +771,12 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         return css
 
-    def __save_gresource_and_get_node(self, gresource_id, filename):
-        file_object = self.get_gresource_by_id(gresource_id)
+    def __save_gresource_and_get_node(self, files, gresource_id, filename):
         gresources = E.gresources()
 
         if filename:
-            root = self.db.export_gresource(gresource_id)
-            self.__save_xml_and_update_node(file_object, gresources, root, filename)
+            self.__collect_file(files, self.db.export_gresource(gresource_id), filename)
+            utils.xml_node_set(gresources, "filename", filename)
         else:
             # Embed file contents in project as CDATA
             root = self.db.export_gresource(gresource_id)
@@ -839,17 +797,14 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         for ui_id, object_id in rows:
             self.get_object_by_id(ui_id, object_id).ensure_name()
 
-    def save(self):
-        if self.filename is None:
-            return False
-
-        self.__name_linked_objects()
-        self.db.commit()
-
+    def __collect(self):
+        """The XML of the project file, and every other file as __collect_file() adds them"""
+        files = {}
         c = self.db.cursor()
 
         # Cambalache looks for its own name. It ignores what it does not know, such as links
-        name = "cambalache-project" if self.filename.endswith(constants.CAMBALACHE_EXTENSION) else "aakaar-project"
+        is_cambalache = self.filename and self.filename.endswith(constants.CAMBALACHE_EXTENSION)
+        name = "cambalache-project" if is_cambalache else "aakaar-project"
         project = E(name, version=config.FILE_FORMAT_VERSION, target_tk=self.target_tk)
 
         project.addprevious(etree.Comment(f" Created with Aakaar {config.VERSION} "))
@@ -866,36 +821,108 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         # Save GResources
         for row in c.execute("SELECT gresource_id, gresources_filename FROM gresource WHERE resource_type='gresources';"):
             gresource_id, gresources_filename = row
-            gresources = self.__save_gresource_and_get_node(gresource_id, gresources_filename)
+            gresources = self.__save_gresource_and_get_node(files, gresource_id, gresources_filename)
             project.append(gresources)
 
         # Save CSS files
         for row in c.execute("SELECT css_id, filename, css, priority, is_global FROM css;"):
             css_id, css_filename, css, priority, is_global = row
-            css = self.__save_css_and_get_node(css_id, css_filename, css, priority, is_global)
+            css = self.__save_css_and_get_node(files, css_filename, css, priority, is_global)
             project.append(css)
 
         # Save UI files
         for row in c.execute("SELECT ui_id, template_id, filename FROM ui;"):
             ui_id, template_id, ui_filename = row
-            ui = self.__save_ui_and_get_node(ui_id, template_id, ui_filename)
+            ui = self.__save_ui_and_get_node(files, ui_id, template_id, ui_filename)
             project.append(ui)
 
-        # Dump project xml to file
-        with open(self.filename, "wb") as fd:
-            tree = etree.ElementTree(project)
-            # FIXME: update DTD
-            tree.write(
-                fd,
-                pretty_print=True,
-                xml_declaration=True,
-                encoding="UTF-8",
-                standalone=False,
-                doctype=f'<!DOCTYPE {name} SYSTEM "{name}.dtd">',
-            )
-            fd.close()
-
         c.close()
+
+        # Dump project xml
+        data = io.BytesIO()
+        # FIXME: update DTD
+        etree.ElementTree(project).write(
+            data,
+            pretty_print=True,
+            xml_declaration=True,
+            encoding="UTF-8",
+            standalone=False,
+            doctype=f'<!DOCTYPE {name} SYSTEM "{name}.dtd">',
+        )
+        return data.getvalue(), files
+
+    def __get_file_items(self):
+        """Screens, styles and bundles with a file, and its name"""
+        rows = self.db.execute("SELECT gresource_id FROM gresource WHERE resource_type='gresources';").fetchall()
+        items = [(ui, ui.filename) for ui in self.get_ui_list()]
+        items += [(css, css.filename) for css in self.get_css_providers()]
+        items += [(item, item.gresources_filename) for item in (self.get_gresource_by_id(row[0]) for row in rows)]
+        return [(item, filename) for item, filename in items if filename]
+
+    @property
+    def is_complete(self):
+        """If every file it mentions was there"""
+        return not self.__get_missing_files()
+
+    def take_file_state(self, project):
+        """The files are now as project, the same one loaded again, has them"""
+        self._file_state = dict(project._file_state)
+        for item, _filename in self.__get_file_items():
+            item.file_status = FileStatus.NONE
+
+    def __get_missing_files(self):
+        """Files which were not there when the project was opened, and nobody made anything new for"""
+        return {
+            filename
+            for item, filename in self.__get_file_items()
+            if item.file_status in [FileStatus.NOT_FOUND, FileStatus.CHANGED]
+            and not (item.css if isinstance(item, AakaarCSS) else item.n_items)
+        }
+
+    def get_contents(self):
+        """Everything as it is now, saved or not. See the contents argument of the constructor"""
+        project, files = self.__collect()
+        return AakaarContents(project, {filename: data for filename, (_root, data, _digest) in files.items()})
+
+    def save(self):
+        if self.filename is None:
+            return False
+
+        self.__name_linked_objects()
+        self.db.commit()
+
+        project, files = self.__collect()
+        missing = self.__get_missing_files()
+        pending, comments = {}, {}
+
+        for filename, (interface, data, digest) in files.items():
+            # It can come back, nothing of what was in it is here
+            if filename in missing:
+                continue
+
+            fullpath = self.get_abs_path(filename)[0]
+            is_xml = interface is not None
+
+            # Blueprint does not have the comment with our version
+            if is_xml and filename.endswith(".blp"):
+                data = self.__get_blueprint(interface)
+                digest = hashlib.sha256(data).hexdigest()
+
+            # Somebody could have changed or deleted it
+            if digest is None or digest != utils.file_digest(fullpath):
+                pending[fullpath] = data
+                if is_xml:
+                    comments[filename] = self.__get_version_comment_from_root(interface)
+
+        # The project file goes last, what it mentions has to be there
+        pending[self.filename] = project
+        utils.write_files(pending)
+
+        self._file_state.update(comments)
+        for item, filename in self.__get_file_items():
+            if filename in files and filename not in missing:
+                item.file_status = FileStatus.NONE
+
         self.emit("saved")
 
         return True
@@ -1010,9 +1037,9 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         # Import file
         if filename.endswith(".blp"):
-            root, relpath, hexdigest = self.__parse_blp_file(filename)
+            root, relpath = self.__parse_blp_file(filename)
         else:
-            root, relpath, hexdigest = self.__parse_xml_file(filename)
+            root, relpath = self.__parse_xml_file(filename)
 
         self.__enable_used_libraries(root)
         ui_id = self.db.import_from_node(root, relpath)
@@ -1097,10 +1124,10 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             self.db.errors = None
             self.db.foreign_keys = True
 
-    def set_ui_code(self, ui, text):
+    def set_ui_code(self, ui, text, links=None):
         """
         Replace the contents of ui with a GtkBuilder XML string.
-        The file, styles and templates that use it are kept.
+        The file, styles and templates that use it are kept, and the links if there are no others for it.
         """
         root = self.__parse_code(text)
         self.__check_code(ui, root)
@@ -1110,7 +1137,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         selection = self.__get_selection_keys()
         n_items = ui.n_items
         # Taken before the names they had are gone
-        links = self.db.export_links(ui_id)
+        links = self.db.export_links(ui_id) if links is None else links
 
         def load():
             self.db.import_from_node(root, None, ui_id=ui_id)
@@ -1230,9 +1257,9 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         for filename in read_dir(dirpath):
             try:
                 if filename.endswith(".blp"):
-                    root, relpath, hexdigest = self.__parse_blp_file(filename)
+                    root, relpath = self.__parse_blp_file(filename)
                 elif filename.endswith(".ui"):
-                    root, relpath, hexdigest = self.__parse_xml_file(filename)
+                    root, relpath = self.__parse_xml_file(filename)
                 elif filename.endswith(".css") or filename.endswith(".gresource.xml"):
                     ui_graph[filename] = []
 
@@ -1292,7 +1319,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             if filename in self._file_state:
                 self._file_state.pop(filename)
 
-        root, relpath, hexdigest = self.__parse_xml_file(filename)
+        root, relpath = self.__parse_xml_file(filename)
         gresource_id = self.db.import_gresource_from_node(root, relpath)
 
         # Populate UI
@@ -1613,6 +1640,9 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         obj_name = name if name is not None else obj_type
 
+        # Half an object is worse than none
+        self.db.execute("SAVEPOINT add_object;")
+
         try:
             self.history_push(_("Add object {name}").format(name=obj_name))
             object_id = self.db.add_object(
@@ -1628,13 +1658,17 @@ class AakaarProject(GObject.Object, Gio.ListModel):
                 inline_binding_expression=inline_binding_expression,
             )
             self.history_pop()
-            self.db.commit()
         except Exception as e:
+            self.db.execute("ROLLBACK TO add_object;")
+            self.db.execute("RELEASE add_object;")
             logger.warning(f"Error adding object {obj_name}: {e}")
             return None
-        finally:
-            obj = self.__add_object(True, ui_id, object_id, obj_type, name, parent_id, position=position)
-            obj._update_new_parent()
+
+        self.db.execute("RELEASE add_object;")
+        self.db.commit()
+
+        obj = self.__add_object(True, ui_id, object_id, obj_type, name, parent_id, position=position)
+        obj._update_new_parent()
 
         return obj
 
@@ -1661,12 +1695,29 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         self.emit("object-removed", obj)
 
+    def __get_descendant_keys(self, obj):
+        rows = self.db.execute(
+            """
+            WITH RECURSIVE tree(object_id) AS (
+              SELECT object_id FROM object WHERE ui_id=? AND parent_id=?
+              UNION
+              SELECT o.object_id FROM object AS o JOIN tree ON o.parent_id = tree.object_id WHERE o.ui_id=?
+            )
+            SELECT object_id FROM tree;
+            """,
+            (obj.ui_id, obj.object_id, obj.ui_id),
+        ).fetchall()
+        return [f"{obj.ui_id}.{row[0]}" for row in rows]
+
     def remove_object(self, obj, allow_internal_removal=False):
         if not allow_internal_removal and obj.internal:
             raise Exception(_("Internal objects can not be removed"))
 
+        # They go away with it
+        children = [self._object_id[key] for key in self.__get_descendant_keys(obj) if key in self._object_id]
+
         try:
-            was_selected = obj in self.__selection
+            was_selected = obj in self.__selection or any(child in self.__selection for child in children)
             parent = obj.parent
 
             template_ui = None
@@ -1726,6 +1777,9 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         except Exception as e:
             logger.warning(f"Error removing object {obj}: {e}")
         finally:
+            for child in children:
+                self.__selection_forget(child)
+                self._object_id.pop(f"{child.ui_id}.{child.object_id}", None)
             self.__remove_object(obj, template_ui, template_instances, inline_properties)
             obj._remove_from_old_parent()
 
@@ -1747,7 +1801,6 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             to_remove.add((obj, str(obj)))
 
         for obj, name in to_remove:
-            print("remove_library_objects REMOVE", name)
             if self.db.execute(
                 "SELECT COUNT(object_id) FROM object WHERE ui_id=? AND object_id=?;", (obj.ui_id, obj.object_id)
             ).fetchone()[0] == 1:
@@ -1961,8 +2014,8 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         elif table in ["object", "ui", "css", "gresource"]:
             if removing:
                 if table == "object":
-                    obj = self.get_object_by_id(pk[0], pk[1])
-                    self.__remove_object(obj)
+                    if obj := self.get_object_by_id(pk[0], pk[1]):
+                        self.__remove_object(obj)
                 elif table == "ui":
                     obj = self.get_object_by_id(pk[0])
                     self.__remove_ui(obj)
@@ -2599,46 +2652,69 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         self.db.execute("INSERT INTO history (history_id, command) VALUES (?, 'POP')", (self.history_index_max + 1,))
         self.emit("changed")
 
+    def get_selected_objects(self):
+        """Without the ones inside another one, they come with it"""
+
+        def is_inside_selection(obj):
+            while obj := obj.parent:
+                if obj in self.__selection:
+                    return True
+            return False
+
+        return [o for o in self.__selection if isinstance(o, AakaarObject) and not is_inside_selection(o)]
+
     def copy(self):
-        # TODO: filter children out
-        selection = [(o.ui_id, o.object_id) for o in self.__selection if isinstance(o, AakaarObject)]
-        self.db.clipboard_copy(selection)
+        self.clipboard = [self.db.copy_object(o.ui_id, o.object_id) for o in self.get_selected_objects()]
 
-    def paste(self):
-        if len(self.__selection) == 0:
-            return
+    def can_paste(self, item, parent):
+        # There is no way to know with an unknown class, but where it was is fine
+        if item.type_id == constants.CUSTOM_TYPE:
+            return parent.type_id == item.parent_type_id
+        return self._check_can_add(item.type_id, parent.type_id)
 
-        c = self.db.cursor()
+    def paste_object(self, item, ui_id, parent_id=None, layout=None, child_type=None, new_names=None):
+        """
+        Add something from copy_object(). See paste_elements() and duplicate_elements() for a place it fits in,
+        this only refuses what GTK can not do.
+        """
+        parent = self.get_object_by_id(ui_id, parent_id) if parent_id else None
+        if parent and not self.can_paste(item, parent):
+            return None
 
-        obj = self.__selection[0]
-        ui_id = obj.ui_id
-        parent_id = obj.object_id if isinstance(obj, AakaarObject) else None
+        if new_names is None:
+            new_names = self.db.get_new_names(ui_id, item.names)
 
-        self.history_push(_("Paste clipboard to {name}").format(name=obj.display_name))
-
-        new_objects = self.db.clipboard_paste(ui_id, parent_id)
-
-        self.history_pop()
+        self.history_push(_("Paste {name}").format(name=item.names[0] if item.names else item.type_id))
+        object_id, object_ids = self.db.paste_object(item, ui_id, parent_id, new_names, child_type)
         self.db.commit()
 
         # Update UI objects
-        for object_id in new_objects:
-            for child_id in new_objects[object_id]:
-                c.execute("SELECT * FROM object WHERE ui_id=? AND object_id=?;", (ui_id, child_id))
-                self.__add_object(False, *c.fetchone())
+        for child_id in object_ids:
+            row = self.db.execute("SELECT * FROM object WHERE ui_id=? AND object_id=?;", (ui_id, child_id)).fetchone()
+            self.__add_object(False, *row)
 
-            obj = self.get_object_by_id(ui_id, object_id)
-            self.emit("object-added", obj)
-            obj._update_new_parent()
+        obj = self.get_object_by_id(ui_id, object_id)
+        for property_id, value in (layout or {}).items():
+            if prop := obj.layout_dict.get(property_id, None):
+                prop.value = value
+        self.history_pop()
+        self.db.commit()
 
-        c.close()
+        item.places.add((ui_id, object_id))
+        self.emit("object-added", obj)
+        obj._update_new_parent()
+
+        return obj
 
     def cut(self):
-        # TODO: filter children out
-        selection = [o for o in self.__selection if isinstance(o, AakaarObject)]
+        selection = self.get_selected_objects()
 
         # Copy to clipboard
         self.copy()
+
+        # Something else can get the same id
+        for item in self.clipboard:
+            item.places.clear()
 
         # Delete from project
         try:
@@ -2798,7 +2874,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             obj.notify("parent-id")
 
     def clipboard_count(self):
-        return len(self.db.clipboard)
+        return len(self.clipboard)
 
     @staticmethod
     def get_target_from_ui_file(filename):
@@ -2895,12 +2971,19 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         path_parent = item.path_parent
 
-        # Do not do anything if item has no parent
-        if not path_parent and not os.path.dirname(filename):
+        # It could be gone by now
+        if not path_parent and item not in self.__items:
             return GLib.SOURCE_REMOVE
 
+        # Without a name it goes with the unsaved ones
+        if filename is None:
+            if path_parent and path_parent is self.__unsaved_item:
+                return GLib.SOURCE_REMOVE
+        # Do not do anything if item has no parent
+        elif not path_parent and not os.path.dirname(filename):
+            return GLib.SOURCE_REMOVE
         # Do not do anything if the path is the same
-        if path_parent and path_parent.path and path_parent.path == os.path.dirname(filename):
+        elif path_parent and path_parent.path and path_parent.path == os.path.dirname(filename):
             return GLib.SOURCE_REMOVE
 
         # Remove item

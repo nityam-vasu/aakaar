@@ -51,6 +51,7 @@ ROOM = {
     "AdwPreferencesDialog": None,
     "AdwPreferencesWindow": None,
     "AdwCarousel": None,
+    "AdwExpanderRow": None,
     "AdwWrapBox": None,
     "AdwViewStack": None,
     "AdwBin": 1,
@@ -59,9 +60,12 @@ ROOM = {
     "AdwStatusPage": 1,
     "AdwToastOverlay": 1,
     "AdwToolbarView": 1,
+    "HdyCarousel": None,
     "HdyClamp": 1,
+    "HdyExpanderRow": None,
     "HdyPreferencesGroup": None,
     "HdyPreferencesPage": None,
+    "HdyPreferencesWindow": None,
 }
 
 # These take nothing else
@@ -70,6 +74,9 @@ ONLY = {
     "AdwPreferencesDialog": "AdwPreferencesPage",
     "AdwPreferencesWindow": "AdwPreferencesPage",
     "HdyPreferencesPage": "HdyPreferencesGroup",
+    "HdyPreferencesWindow": "HdyPreferencesPage",
+    "AdwExpanderRow": "GtkListBoxRow",
+    "HdyExpanderRow": "GtkListBoxRow",
 }
 
 # Containers in theory, but what is inside is theirs
@@ -85,9 +92,16 @@ CLOSED = [
     "AdwAlertDialog",
     "AdwMessageDialog",
     "AdwPreferencesRow",
+    "HdyPreferencesRow",
 ]
+# Rows with rows in them
+OPEN_ROWS = ["AdwExpanderRow", "HdyExpanderRow"]
 
 HEADER_BARS = ["GtkHeaderBar", "AdwHeaderBar"]
+
+
+def _is_closed(info):
+    return _get_kind(info, CLOSED) is not None and _get_kind(info, OPEN_ROWS) is None
 
 
 def is_toplevel(info):
@@ -133,13 +147,15 @@ def _get_grid_cell(obj, children):
 
 def get_room(obj, info):
     """Extra arguments for AakaarProject.add_object(), None if there is no room for it"""
-    if not obj.project._check_can_add(info.type_id, obj.type_id) or _get_kind(obj.info, CLOSED):
+    if not obj.project._check_can_add(info.type_id, obj.type_id) or _is_closed(obj.info):
         return None
 
     header_bar = _get_kind(info, HEADER_BARS)
 
     if header_bar and obj.info.is_a("AdwToolbarView"):
         return {"child_type": "top"}
+    if info.is_a("GtkActionBar") and obj.info.is_a("AdwToolbarView"):
+        return {"child_type": "bottom"}
 
     # Libadwaita windows have no place for a title bar
     if header_bar and obj.info.is_a("GtkWindow") and _get_kind(obj.info, ["AdwWindow", "AdwApplicationWindow"]) is None:
@@ -198,7 +214,7 @@ def find_place(obj, info):
 
 # Rows look and work right only inside these
 ROW_TYPES = ["GtkListBoxRow", "AdwPreferencesRow", "HdyPreferencesRow"]
-ROW_PARENTS = ["GtkListBox", "AdwPreferencesGroup", "HdyPreferencesGroup"]
+ROW_PARENTS = ["GtkListBox", "AdwPreferencesGroup", "HdyPreferencesGroup", *OPEN_ROWS]
 
 
 def find_row_place(obj, info, others=()):
@@ -295,7 +311,7 @@ def get_add_target(project, info):
 def find_wrappable(obj, info):
     """The only child of a full container, a column around it makes room for more"""
     while obj:
-        if _get_kind(obj.info, CLOSED) is None and _get_kind(obj.info, ONLY) is None:
+        if not _is_closed(obj.info) and _get_kind(obj.info, ONLY) is None:
             children = _get_children(obj)
             kind = _get_kind(obj.info, ROOM)
 
@@ -320,7 +336,9 @@ def history_group(project, message):
 def _set_properties(obj, properties):
     for property_id, value in properties.items():
         prop = obj.properties_dict.get(property_id, None)
-        if prop:
+        if prop and value in obj.project.type_info:
+            obj.project.add_object(obj.ui_id, value, None, obj.object_id, inline_property=property_id)
+        elif prop:
             prop.value = value
             if prop.info.translatable:
                 prop.translatable = True
@@ -410,3 +428,136 @@ def drop_element(project, info, properties, name, target, place=None):
         if obj and obj.parent and obj.parent is target.parent and _get_kind(obj.parent.info, ORDERED):
             obj.parent.reorder_child(obj, target.position + 1)
     return obj
+
+
+# Copies
+
+# These can have any number of children, the others only one
+SLOTS = ["start", "end", "top", "bottom", "overlay", "action", "prefix", "suffix"]
+
+
+def _find_place_beside(obj, item, info, same_kind=True):
+    """
+    Like find_place() but as near to obj as possible and never in it. It has to go right after the third value.
+    same_kind is when obj is what was copied, so it can go wherever obj is.
+    """
+    parent = obj.parent
+    if parent is None:
+        return None
+
+    if not info.is_a("GtkWidget"):
+        return (parent, {}, obj) if obj.project.can_paste(item, parent) else None
+
+    if same_kind and obj.type in SLOTS and parent.type_id != "GtkCenterBox":
+        return parent, {"child_type": obj.type}, obj
+
+    room = get_room(parent, info)
+    if room is not None:
+        return parent, room, obj
+
+    # Something with room for one becomes something with a column
+    kind = _get_kind(parent.info, ROOM)
+    if kind and ROOM[kind] == 1 and find_wrappable(parent, info) is obj:
+        return obj, None, obj
+
+    return _find_place_beside(parent, item, info, False)
+
+
+def _find_copy_place(project, item, info):
+    """
+    Where a copy goes: the parent, which is None for the screen itself, the arguments for the place in it and what
+    to put it after. Without arguments the parent has to be put in a column first.
+    """
+    ui, selected, roots = _get_start(project)
+    is_window = info.is_a("GtkWindow") or info.is_a("AdwDialog")
+
+    if ui is None or is_window or item.parent_type_id is None and (selected is None or not info.is_a("GtkWidget")):
+        return None, {}, None
+
+    if selected is None:
+        return None, {}, None
+
+    # Next to the original or to another copy, not inside
+    if (selected.ui_id, selected.object_id) in item.places:
+        if selected.parent is None:
+            return None, {}, None
+        return _find_place_beside(selected, item, info)
+
+    if not info.is_a("GtkWidget"):
+        parents = []
+        parent = selected
+        while parent:
+            parents.append(parent)
+            parent = parent.parent
+        parents = [parent for parent in parents if project.can_paste(item, parent)]
+        same = [parent for parent in parents if parent.type_id == item.parent_type_id]
+        return next(((parent, {}, None) for parent in same + parents), None)
+
+    if _get_kind(info, ROW_TYPES):
+        place = find_row_place(selected, info, roots)
+        return (*place, None) if place else None
+
+    if _get_kind(info, HEADER_BARS) and (room := get_room(top := _get_top(selected), info)) and "child_type" in room:
+        return top, room, None
+
+    if place := find_place(selected, info):
+        return *place, None
+
+    child = find_wrappable(selected, info)
+    return (child, None, child) if child else None
+
+
+def _add_copies(project, items, find, message):
+    """Returns the new objects, all of them are one undo step"""
+    ui = _get_start(project)[0]
+    objects = []
+
+    for item in items:
+        info = project.type_info.get(item.type_id, None)
+        place = find(item, info) if info else None
+        if place is None:
+            continue
+
+        if ui is None:
+            ui = project.add_ui()
+        if not objects:
+            project.history_push(message)
+
+        parent, args, after = place
+        if args is None:
+            project.add_parent("GtkBox", parent)
+            parent, args = project.get_selection()[0], {}
+            _set_properties(parent, {"orientation": "vertical", "spacing": "12"})
+
+        ui_id = parent.ui_id if parent else ui.ui_id
+        if obj := project.paste_object(item, ui_id, parent.object_id if parent else None, **args):
+            objects.append(obj)
+            if after and parent and after.parent is parent and _get_kind(parent.info, ROOM) != "GtkGrid":
+                parent.reorder_child(obj, after.position + 1)
+        elif not objects:
+            project.history_pop()
+
+    if objects:
+        project.history_pop()
+        project.set_selection(objects)
+
+    return objects
+
+
+def paste_elements(project):
+    """Add what was copied next to what is selected, making room for it if needed. Returns the new objects"""
+    return _add_copies(
+        project, project.clipboard, lambda item, info: _find_copy_place(project, item, info), _("Paste")
+    )
+
+
+def duplicate_elements(project):
+    """Add a copy of what is selected right after it. Returns the new objects"""
+    originals = [obj for obj in project.get_selected_objects() if not obj.internal]
+    items = [project.db.copy_object(obj.ui_id, obj.object_id) for obj in originals]
+
+    def find(item, info):
+        obj = originals[items.index(item)]
+        return _find_place_beside(obj, item, info) if obj.parent else (None, {}, obj)
+
+    return _add_copies(project, items, find, _("Duplicate"))

@@ -36,12 +36,15 @@ class _EmptyMedia:
     def object_changed(self, old, new):
         super().object_changed(old, new)
 
-        if old is not None:
-            old.disconnect_by_func(self._update_empty)
+        # GTK 3 disconnects everything of what it destroys
+        for handler in getattr(self, "_media_handlers", []):
+            if old is not None and old.handler_is_connected(handler):
+                old.disconnect(handler)
+        self._media_handlers = []
 
         if new is not None:
             for name in self.SOURCE_PROPERTIES:
-                new.connect(f"notify::{name}", self._update_empty)
+                self._media_handlers.append(new.connect(f"notify::{name}", self._update_empty))
             self._update_empty()
 
     def _update_empty(self, *args):

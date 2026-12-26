@@ -125,7 +125,8 @@ class MrgGtkWidget(MrgController):
 
             toplevel = self.object.get_toplevel()
 
-        if toplevel and self.selected:
+        # GTK 3 answers with the widget itself when it is not in a window
+        if isinstance(toplevel, Gtk.Window) and self.selected:
             toplevel.present()
 
         # This will make the selected object shown in the workspace

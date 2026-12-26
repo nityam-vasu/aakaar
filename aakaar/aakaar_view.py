@@ -213,11 +213,13 @@ class AakaarView(Gtk.Box):
     # Make links work, instead of selecting what is clicked
     run_links = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
     show_selection = GObject.Property(type=bool, default=True, flags=GObject.ParamFlags.READWRITE)
+    zoom = GObject.Property(type=float, default=1.0, flags=GObject.ParamFlags.READWRITE)
 
     stack = Gtk.Template.Child()
     compositor = Gtk.Template.Child()
     compositor_offload = Gtk.Template.Child()
     compositor_box = Gtk.Template.Child()
+    zoom_box = Gtk.Template.Child()
     error_box = Gtk.Template.Child()
     error_message = Gtk.Template.Child()
     text_view = Gtk.Template.Child()
@@ -249,7 +251,10 @@ class AakaarView(Gtk.Box):
         self.__merengue_last_exit = None
         self.__merengue_started = None
         self.__restart_merenge_timeout_source = None
+        # It stopped twice in a row, trying again makes sense when something changes
+        self.__is_waiting = False
 
+        self.bind_property("zoom", self.zoom_box, "zoom", GObject.BindingFlags.SYNC_CREATE)
         self.connect("notify::preview", self.__on_preview_notify)
         self.connect("notify::run-links", self.__on_run_links_notify)
         self.connect("notify::show-selection", lambda o, p: self.__send_selection())
@@ -420,6 +425,8 @@ class AakaarView(Gtk.Box):
 
     def __on_changed(self, project):
         self.__update_view()
+        if self.__is_waiting:
+            self.restart_workspace()
 
     def __on_ui_changed(self, project, ui, field):
         if field in ["custom-fragment", "filename", "code"]:
@@ -678,6 +685,7 @@ class AakaarView(Gtk.Box):
             self.__merengue.gresource_overlays = project.gresource_overlays
 
             # Clear any error
+            self.__is_waiting = False
             self.__set_error_message(None)
             self.__merengue.start()
 
@@ -711,6 +719,7 @@ class AakaarView(Gtk.Box):
         # Clear last exit timestamp
         self.__merengue_last_exit = None
         self.__merengue_started = None
+        self.__is_waiting = False
 
         if self.__merengue.pid:
             # Let __on_process_exit() restart Merengue
@@ -737,8 +746,11 @@ class AakaarView(Gtk.Box):
         else:
             # Stop auto restart if Merengue exited less than 2 seconds ago
             if (time.monotonic() - self.__merengue_last_exit) < 2:
-                self.__set_error_message(_("Workspace process error\nStopping auto restart"))
+                self.__set_error_message(
+                    _("The canvas stopped, GTK can not draw something in this screen.\nIt starts again after your next change.")
+                )
                 self.__merengue_last_exit = None
+                self.__is_waiting = True
                 return
 
         self.__ui = None
@@ -868,10 +880,11 @@ class AakaarView(Gtk.Box):
             return
 
         selection = self.project.get_selection()
-        if len(selection) < 0:
+        obj = selection[0] if selection else None
+        # A screen or a file has no places
+        if not isinstance(obj, AakaarObject):
             return
 
-        obj = selection[0]
         self.__merengue_command(command, args={"ui_id": obj.ui_id, "object_id": obj.object_id, "modifier": modifier})
 
     def add_placeholder(self, modifier=False):

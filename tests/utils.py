@@ -25,6 +25,7 @@
 
 import itertools
 import os
+import tempfile
 import io
 import cairo
 import struct
@@ -173,7 +174,12 @@ def aakaar_create_app(layout="classic"):
     # Until aakaar_destroy_app(), the application may open more windows
     os.environ["AAKAAR_UI_SHELL"] = layout
 
+    from aakaar import aakaar_backup
     from aakaar.app import AakaarApplication
+
+    # Not the ones of whoever runs the tests
+    backups = os.path.join(tempfile.mkdtemp(), "backups")
+    aakaar_backup._get_directory = lambda: backups
 
     settings = Gtk.Settings.get_default()
     settings.props.gtk_enable_animations = False
@@ -207,3 +213,17 @@ def aakaar_destroy_app(app, window):
     app.quit()
 
     process_all_pending_gtk_events()
+
+
+def stop_without_saving(window):
+    """What is left when the application is killed: the copy without its lock"""
+    backup = window._AakaarWindow__backup
+    backup.save()
+    path = backup.path
+    with open(path) as fd:
+        data = fd.read()
+    window.actions["save"].set_enabled(False)
+    window.project = None
+    with open(path, "w") as fd:
+        fd.write(data)
+    return path

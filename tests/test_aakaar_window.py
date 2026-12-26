@@ -435,3 +435,223 @@ def test_reload_keeps_the_project_when_the_file_is_broken(project):
 
     window.reload_project()
     assert window.project is old
+
+
+def review(project):
+    agent_adds_a_window(project)
+    settle()
+    window.review_project()
+    return window.review_dialog
+
+
+def test_review_keeps_the_changes(project):
+    old = window.project
+    dialog = review(project)
+    assert [change.change.text for change in dialog.list if hasattr(change, "change")] == ["Window from_agent was added"]
+    # Nothing happens until it is decided
+    assert objects() == []
+
+    dialog.keep_button.emit("clicked")
+    assert window.project is old
+    assert objects() == ["from_agent"]
+    assert not window.actions["save"].get_enabled() and not window.disk_banner.get_revealed()
+
+    window.project.undo()
+    assert objects() == []
+    assert window.actions["save"].get_enabled()
+
+
+def test_review_rejects_the_changes(project):
+    window.project.add_object(window.project.get_ui_list()[0].ui_id, "GtkWindow", "mine")
+    dialog = review(project)
+    assert "not saved" in dialog.note.get_label()
+
+    dialog.reject_button.emit("clicked")
+    settle()
+    assert objects() == ["mine"]
+    assert not window.disk_banner.get_revealed() and not window.actions["save"].get_enabled()
+    ui = AakaarProject(filename=project).get_ui_list()[0]
+    assert [obj.name for obj in ui] == ["mine"]
+
+
+def test_review_can_wait(project):
+    dialog = review(project)
+    dialog.force_close()
+    settle()
+    assert window.disk_banner.get_revealed()
+    assert objects() == []
+
+
+def test_review_is_about_what_is_there_now(project):
+    dialog = review(project)
+    other = AakaarProject(filename=project)
+    other.add_object(other.get_ui_list()[0].ui_id, "GtkWindow", "later")
+    other.save()
+
+    dialog.keep_button.emit("clicked")
+    # It changed again while somebody was reading
+    assert objects() == [] and window.review_dialog is not dialog
+    window.review_dialog.keep_button.emit("clicked")
+    assert objects() == ["from_agent", "later"]
+
+
+@pytest.fixture
+def without_asking(project):
+    # Nothing of the user is waiting to be saved
+    window.save_project()
+    window.settings.set_boolean("keep-changes", True)
+    yield project
+    window.settings.reset("keep-changes")
+
+
+def test_changes_are_kept_without_asking(without_asking):
+    old = window.project
+    agent_adds_a_window(without_asking)
+    settle()
+    assert window.project is old and objects() == ["from_agent"]
+    assert not window.disk_banner.get_revealed() and not window.actions["save"].get_enabled()
+
+    # An agent saves often, together it is one thing to look at
+    other = AakaarProject(filename=without_asking)
+    other.add_object(other.get_ui_list()[0].ui_id, "GtkWindow", "later")
+    other.save()
+    settle()
+    assert objects() == ["from_agent", "later"]
+    window.show_kept_changes()
+    dialog = window.review_dialog
+    assert [row.change.text for row in dialog.list if hasattr(row, "change")] == [
+        "Window from_agent was added", "Window later was added",
+    ]
+    assert not dialog.always_button.get_visible()
+
+    # They can still be rejected, also in the files
+    dialog.reject_button.emit("clicked")
+    settle()
+    assert window.project is old and objects() == []
+    assert AakaarProject(filename=without_asking).get_ui_list()[0].get_n_items() == 0
+    assert not window.disk_banner.get_revealed()
+
+
+def test_rejecting_kept_changes_leaves_later_ones(without_asking):
+    agent_adds_a_window(without_asking)
+    settle()
+    window.show_kept_changes()
+    window.project.add_object(window.project.get_ui_list()[0].ui_id, "GtkWindow", "mine")
+    window.review_dialog.reject_button.emit("clicked")
+    assert objects() == ["from_agent", "mine"]
+
+
+def test_own_changes_are_not_replaced_without_asking(without_asking):
+    window.project.add_object(window.project.get_ui_list()[0].ui_id, "GtkWindow", "mine")
+    agent_adds_a_window(without_asking)
+    settle()
+    assert objects() == ["mine"] and window.disk_banner.get_revealed()
+
+
+def test_only_what_can_be_undone_is_kept_without_asking(without_asking):
+    # A broken file, and no message about it
+    with open(os.path.join(os.path.dirname(without_asking), "app.ui"), "w") as fd:
+        fd.write("<interface>")
+    settle()
+    assert window.disk_banner.get_revealed() and window.get_visible_dialog() is None
+    assert objects() == []
+
+
+def test_stop_asking(project):
+    dialog = review(project)
+    dialog.always_button.set_active(True)
+    dialog.reject_button.emit("clicked")
+    assert not window.settings.get_boolean("keep-changes")
+
+    dialog = review(project)
+    dialog.force_close()
+    settle()
+    assert window.disk_banner.get_revealed()
+    # Also for what is waiting
+    window.settings.set_boolean("keep-changes", True)
+    assert objects() == ["from_agent"] and not window.disk_banner.get_revealed()
+    window.settings.reset("keep-changes")
+
+    window.project.undo()
+    window.save_project()
+    dialog = review(project)
+    dialog.always_button.set_active(True)
+    dialog.keep_button.emit("clicked")
+    assert window.settings.get_boolean("keep-changes") and objects() == ["from_agent"]
+    window.settings.reset("keep-changes")
+
+
+def test_reload_keeps_the_place(project):
+    ui = window.project.get_ui_list()[0]
+    obj = window.project.add_object(ui.ui_id, "GtkWindow", "mine")
+    window.save_project()
+    window.project.set_selection([obj])
+    old = window.project
+
+    # A project which can not be updated in place is loaded again
+    other = AakaarProject(filename=project)
+    other.icontheme_search_paths.append("icons")
+    other.add_ui(os.path.join(other.dirname, "gone.ui"))
+    other.save()
+    os.unlink(os.path.join(other.dirname, "gone.ui"))
+    window.reload_project()
+    assert window.project is not old
+    assert [obj.name for obj in window.project.get_selection()] == ["mine"]
+
+
+def test_lost_work_is_offered_and_brought_back(project):
+    window.project.add_object(window.project.get_ui_list()[0].ui_id, "GtkWindow", "mine")
+    path = utils.stop_without_saving(window)
+
+    window.open_project(project, None)
+    assert objects() == []
+    dialog = window.get_visible_dialog()
+    assert "Bring back" in dialog.get_heading()
+    dialog.emit("response", "recover")
+    dialog.force_close()
+    assert objects() == ["mine"] and window.actions["save"].get_enabled()
+    assert not os.path.exists(path)
+
+    window.project.undo()
+    assert objects() == []
+    window.project.redo()
+    window.save_project()
+    # There is nothing to bring back anymore
+    window.project = None
+    window.open_project(project, None)
+    assert window.get_visible_dialog() is None
+    assert objects() == ["mine"]
+
+
+def test_gtk_version_question_can_be_cancelled(tmp_path):
+    path = tmp_path / "plain.ui"
+    path.write_text('<interface><object class="GtkWindow" id="w"/></interface>')
+    window.project = None
+
+    window.ask_gtk_version(str(path))
+    dialog = window.get_visible_dialog()
+    assert dialog.get_close_response() == "cancel"
+    dialog.close()
+    assert window.project is None
+
+    window.ask_gtk_version(str(path))
+    window.get_visible_dialog().emit("response", "gtk+-3.0")
+    window.get_visible_dialog().force_close()
+    assert window.project.target_tk == "gtk+-3.0"
+    window.project = None
+
+
+def test_removing_a_file_asks_first(project):
+    ui = window.project.get_ui_list()[0]
+    window.project.set_selection([ui])
+    window.remove_selection()
+    dialog = window.get_visible_dialog()
+    assert ui.filename in dialog.get_heading()
+    dialog.emit("response", "cancel")
+    dialog.force_close()
+    assert window.project.get_ui_list() == [ui]
+
+    window.remove_selection()
+    window.get_visible_dialog().emit("response", "accept")
+    window.get_visible_dialog().force_close()
+    assert window.project.get_ui_list() == []

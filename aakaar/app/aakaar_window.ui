@@ -68,7 +68,7 @@
     <section>
       <item>
         <attribute name="action">win.agent_connection</attribute>
-        <attribute name="label" translatable="yes">Agent connection</attribute>
+        <attribute name="label" translatable="yes">Connect your agent</attribute>
       </item>
       <item>
         <attribute name="action">win.show-help-overlay</attribute>
@@ -259,7 +259,7 @@
         </child>
         <child>
           <object class="AdwBanner" id="disk_banner">
-            <property name="button-label" translatable="yes">Reload</property>
+            <property name="button-label" translatable="yes">Review changes</property>
             <property name="title" translatable="yes">The project was changed by another application</property>
             <signal name="button-clicked" handler="on_disk_banner_button_clicked"/>
           </object>
@@ -505,7 +505,7 @@
                       </object>
                     </property>
                     <property name="name">workspace</property>
-                    <property name="title" translatable="yes">Workspace</property>
+                    <property name="title" translatable="yes">Canvas</property>
                   </object>
                 </child>
               </object>

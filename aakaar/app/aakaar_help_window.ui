@@ -933,7 +933,7 @@ Holding Alt while selecting a type will force the creation of a new object in th
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">A placeholder is a workspace widget that looks like a grid added to container objects to hold a place for future widgets.
+                                    <property name="label" translatable="yes">A placeholder is a widget of the canvas that looks like a grid added to container objects to hold a place for future widgets.
 
 After selecting a type you can create a new object where the placeholder is by clicking on it.
 
@@ -1234,7 +1234,7 @@ More information about how GResources works is available &lt;a href="https://doc
                                 <child>
                                   <object class="GtkLabel" id="preview">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Workspace preview</property>
+                                    <property name="label" translatable="yes">Canvas preview</property>
                                     <property name="selectable">True</property>
                                     <property name="xalign">0.0</property>
                                     <style>
@@ -1245,7 +1245,7 @@ More information about how GResources works is available &lt;a href="https://doc
                                 <child>
                                   <object class="GtkLabel">
                                     <property name="can-focus">False</property>
-                                    <property name="label" translatable="yes">Once you define a file in a resource prefix it will be available to the workspace for use in GFile uri properties or plain resource properties.</property>
+                                    <property name="label" translatable="yes">Once you define a file in a resource prefix it will be available to the canvas for use in GFile uri properties or plain resource properties.</property>
                                     <property name="selectable">True</property>
                                     <property name="use-markup">True</property>
                                     <property name="wrap">True</property>

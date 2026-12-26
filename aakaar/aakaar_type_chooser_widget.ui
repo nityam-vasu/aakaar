@@ -21,24 +21,6 @@
         <property name="vexpand">True</property>
         <child>
           <object class="GtkListView" id="listview">
-            <property name="factory">
-              <object class="GtkBuilderListItemFactory">
-                <property name="bytes"><![CDATA[<?xml version='1.0' encoding='UTF-8'?>
-<interface>
-  <template class="GtkListItem" parent="GObject">
-    <property name="child">
-      <object class="GtkInscription">
-        <binding name="markup">
-          <lookup name="type_id" type="AakaarTypeInfo">
-            <lookup name="item">GtkListItem</lookup>
-          </lookup>
-        </binding>
-      </object>
-    </property>
-  </template>
-</interface>]]></property>
-              </object>
-            </property>
             <property name="hexpand">True</property>
             <property name="orientation">vertical</property>
             <property name="single-click-activate">True</property>

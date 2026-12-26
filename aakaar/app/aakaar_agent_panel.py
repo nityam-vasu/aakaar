@@ -23,10 +23,12 @@ from gi.repository import GLib, GObject, Gtk
 from aakaar import _
 from aakaar import aakaar_assistant as assistant
 from aakaar import aakaar_mcp_state as state
+from aakaar.aakaar_compare import get_changes
 from aakaar.aakaar_object import AakaarObject
 from aakaar.aakaar_project import AakaarProject
 
-from .aakaar_agent_common import Activity
+from .aakaar_agent_common import Activity, AgentStatus
+from .aakaar_review_dialog import AakaarReviewDialog
 
 
 class AakaarAgentPanel(Gtk.Box):
@@ -43,8 +45,10 @@ class AakaarAgentPanel(Gtk.Box):
         self.__timeout = None
         self.assistant = None
         self.steps = []
-        # history_index before the last request, after it, and the version of the history then
+        # The request that was done last, as long as it can be taken back
         self.__request = None
+        # The project when the last request was made, to compare with
+        self.__before = None
 
         self.title = Gtk.Label(xalign=0, wrap=True, css_classes=["heading"])
         self.append(self.title)
@@ -75,11 +79,23 @@ class AakaarAgentPanel(Gtk.Box):
         self.send_button.connect("clicked", lambda b: self.send())
         self.stop_button = Gtk.Button(label=_("Stop"), hexpand=True, visible=False)
         self.stop_button.connect("clicked", lambda b: self.stop())
-        self.undo_button = Gtk.Button(label=_("Undo request"), visible=False)
-        self.undo_button.connect("clicked", lambda b: self.undo_request())
-        for button in [self.send_button, self.stop_button, self.undo_button]:
+        for button in [self.send_button, self.stop_button]:
             buttons.append(button)
         self.append(buttons)
+
+        # What to do with the request which is done
+        self.review_button = Gtk.Button(label=_("Show changes"), hexpand=True)
+        self.review_button.connect("clicked", lambda b: self.review_request())
+        self.undo_button = Gtk.Button(label=_("Undo request"), hexpand=True)
+        self.undo_button.connect("clicked", lambda b: self.undo_request())
+        self.done_buttons = Gtk.Box(spacing=6, homogeneous=True, visible=False)
+        self.done_buttons.append(self.review_button)
+        self.done_buttons.append(self.undo_button)
+        self.append(self.done_buttons)
+
+        self.copy_button = Gtk.Button(label=_("Copy for my agent"), visible=False)
+        self.copy_button.connect("clicked", lambda b: self.copy_request())
+        self.append(self.copy_button)
 
         self.hint = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label", "caption"])
         self.append(self.hint)
@@ -113,9 +129,6 @@ class AakaarAgentPanel(Gtk.Box):
             self.__handler = project.connect("selection-changed", lambda p: self.update())
         self.update()
 
-    def __servers(self):
-        return state.list_servers()
-
     def __selected(self):
         selection = self.__project.get_selection() if self.__project else []
         item = selection[0] if selection else None
@@ -142,28 +155,19 @@ class AakaarAgentPanel(Gtk.Box):
         buffer = self.text.get_buffer()
         return buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False).strip()
 
-    def __mode(self):
-        if assistant.is_configured():
+    def __mode(self, status=None):
+        status = status or AgentStatus()
+        if status.kind == "paused":
+            return "paused"
+        if status.model:
             return "service"
-        return "agent" if self.__servers() else "none"
+        return "agent" if status.agents else "none"
 
     def update(self):
-        mode = self.__mode()
-        servers = self.__servers()
-
-        if mode == "service":
-            self.title.set_label(assistant.load_settings()["model"])
-        elif mode == "agent":
-            name = servers[-1].get("client") or _("Unknown agent")
-            self.title.set_label(_("{name} is connected").format(name=name))
-        else:
-            self.title.set_label(_("No agent connected"))
-
-        # What an agent of its own did, when there is no request here
-        if mode == "agent" and not self.assistant:
-            self.activity.set_steps(servers[-1].get("recent") or [], limit=12)
-        else:
-            self.activity.set_steps(self.steps, limit=12)
+        status = AgentStatus()
+        mode = self.__mode(status)
+        self.title.set_label(status.text)
+        self.activity.set_steps(status.get_steps(self.__project and self.__project.filename or "", self.steps), limit=12)
 
         obj = self.__selected()
         if obj:
@@ -172,27 +176,38 @@ class AakaarAgentPanel(Gtk.Box):
         else:
             self.about.set_label(_("About: the whole project"))
 
-        self.send_button.set_label(
-            {"service": _("Do it"), "agent": _("Copy for my agent"), "none": _("Connect…")}[mode]
-        )
-        self.hint.set_label({
-            "service": _("The request and parts of the design are sent to your service."),
-            "agent": _("Paste it into your agent. Save your own changes first."),
-            "none": _("Connect an agent, or add an AI service with its key."),
+        self.send_button.set_label({
+            "service": _("Do it"),
+            "agent": _("Copy for my agent"),
+            "paused": _("Turn on…"),
+            "none": _("Connect your agent"),
         }[mode])
-        self.__update_buttons()
+        hint = {
+            "service": _("The request and parts of the design are sent to your custom API."),
+            "agent": _("Paste it into your agent. Save your own changes first."),
+            "paused": _("Agents can not change anything now."),
+            "none": _("Use an agent of yours, or a custom API with its key."),
+        }[mode]
+        self.hint.set_label(hint)
+        # With both, the one in here is the first choice
+        self.copy_button.set_visible(mode == "service" and bool(status.agents) and self.assistant is None)
+        self.__update_buttons(mode)
 
-    def __update_buttons(self):
-        running = self.assistant is not None
+    def __update_buttons(self, mode=None):
+        running, has_text = self.assistant is not None, bool(self.__get_text())
         self.stop_button.set_visible(running)
         self.send_button.set_visible(not running)
-        self.send_button.set_sensitive(self.__mode() == "none" or bool(self.__get_text()))
+        self.send_button.set_sensitive(has_text or (mode or self.__mode()) in ["none", "paused"])
+        self.copy_button.set_sensitive(has_text)
 
         project, request = self.__project, self.__request
-        self.undo_button.set_visible(bool(
-            not running and project and request and request[1] > request[0]
-            and (project.history_index, project.history_index_version) == request[1:]
+        self.done_buttons.set_visible(bool(
+            not running and project and request and request.history_end[0] > request.history_start[0]
+            and (project.history_index, project.history_index_version) == request.history_end
         ))
+        self.undo_button.set_tooltip_text(
+            _("Goes back to your last change") if request and request.interrupted else _("Goes back to before the request")
+        )
 
     def __show_answer(self, text):
         self.answer.set_label(text)
@@ -200,25 +215,28 @@ class AakaarAgentPanel(Gtk.Box):
 
     def send(self):
         mode = self.__mode()
-        if mode == "none":
+        if mode in ["none", "paused"]:
             self.activate_action("win.agent_connection", None)
-            return
+        elif mode == "agent":
+            self.copy_request()
+        elif self.__check_request():
+            self.__start(self.__get_text())
 
-        text = self.__get_text()
-        if not text:
-            return
-
+    def __check_request(self):
+        if not self.__get_text():
+            return False
         if not self.__project.filename:
             self.__show_answer(_("Save the project first."))
-        elif mode == "agent":
+            return False
+        return True
+
+    def copy_request(self):
+        if self.__check_request():
             self.get_clipboard().set(self.get_agent_message())
             self.__show_answer(_("Copied, now paste it into your agent."))
-        else:
-            self.__start(text)
 
     def __start(self, text):
         project = self.__project
-        before = project.history_index
 
         def on_step(name, arguments):
             if running is self.assistant and (step := state.summarize(name, arguments)):
@@ -229,7 +247,7 @@ class AakaarAgentPanel(Gtk.Box):
             if running is not self.assistant:
                 return
             self.assistant = None
-            self.__request = (before, project.history_index, project.history_index_version)
+            self.__request = running
             if error is None:
                 self.text.get_buffer().set_text("")
             self.__show_answer(error or answer)
@@ -244,6 +262,7 @@ class AakaarAgentPanel(Gtk.Box):
         self.assistant = running
         self.steps = []
         self.__request = None
+        self.__before = project.get_contents()
         self.__show_answer(_("Working…"))
         self.update()
         running.start()
@@ -260,23 +279,44 @@ class AakaarAgentPanel(Gtk.Box):
         running.cancel()
         self.assistant = None
         # What was done until now can be taken back
-        before = running.history_start
-        self.__request = (before, self.__project.history_index, self.__project.history_index_version)
+        self.__request = running
         self.__show_answer(_("Stopped."))
         self.update()
+
+    def review_request(self):
+        """What the last request did, next to how it was before"""
+        project, request = self.__project, self.__request
+        if not request or not self.__before:
+            return None
+
+        changes = get_changes(self.__before, project.get_contents())
+        if not changes:
+            self.__show_answer(_("The design is the same as before."))
+            return None
+
+        def on_decided(dialog, keep):
+            if not keep and request is self.__request:
+                self.undo_request()
+
+        before = AakaarProject(filename=project.filename, contents=self.__before)
+        dialog = AakaarReviewDialog(before, project, changes, _("Rejecting them goes back to before the request."))
+        dialog.connect("decided", on_decided)
+        dialog.present(self)
+        return dialog
 
     def undo_request(self):
         if not self.__request:
             return
-        before = self.__request[0]
+        before = self.__request.history_start[0]
         while self.__project.history_index > before:
             index = self.__project.history_index
             self.__project.undo()
             if self.__project.history_index == index:
                 break
+        text = _("Undone up to your last change.") if self.__request.interrupted else _("Undone.")
         self.__request = None
         self.steps = []
-        self.__show_answer(_("Undone."))
+        self.__show_answer(text)
         self.update()
 
     def __on_timeout(self):
@@ -284,6 +324,7 @@ class AakaarAgentPanel(Gtk.Box):
         return GLib.SOURCE_CONTINUE
 
     def __on_map(self, widget):
+        assistant.check_service(10)
         self.update()
         if self.__timeout is None:
             self.__timeout = GLib.timeout_add_seconds(1, self.__on_timeout)

@@ -21,7 +21,6 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-import os
 import time
 import pytest
 from unittest import mock
@@ -219,6 +218,39 @@ def test_preview(project):
     assert window.headerbar.get_visible() and bench.inspector.get_visible()
 
 
+def test_changes_kept_without_asking(project):
+    from aakaar import AakaarProject
+
+    def save_label(text):
+        other = AakaarProject(filename=project.filename)
+        get_button(other).properties_dict["label"].value = text
+        other.save()
+        # Longer than the time the watch waits for more changes
+        utils.process_all_pending_gtk_events(15)
+
+    window.settings.set_boolean("keep-changes", True)
+    try:
+        project.set_selection([get_button(project)])
+        save_label("First")
+        assert window.project is project and get_button(project).properties_dict["label"].value == "First"
+        assert project.get_selection() == [get_button(project)]
+        toast = bench._AakaarWorkbench__action_toast
+        assert toast.get_title() == "1 new change"
+        toast.emit("button-clicked")
+        assert window.review_dialog.get_mapped()
+        window.review_dialog.keep_button.emit("clicked")
+
+        # The preview is not changed under the fingers of who tries it
+        assert press("p")
+        save_label("Second")
+        assert get_button(project).properties_dict["label"].value == "First"
+        assert press("Escape")
+        assert get_button(project).properties_dict["label"].value == "Second"
+        assert not window.disk_banner.get_revealed()
+    finally:
+        window.settings.reset("keep-changes")
+
+
 def test_keys_on_canvas(project):
     """The canvas takes every key which gets to it, so the window has to be first"""
     from gi.repository import Gtk
@@ -272,7 +304,8 @@ def test_keys(project):
 def get_row(name):
     i = 0
     while row := bench.elements.listbox.get_row_at_index(i):
-        if row.element and row.element.name == name:
+        # The ones used often are there twice
+        if row.element and row.element.name == name and row.category == row.element.category:
             return row
         i += 1
 
@@ -323,9 +356,10 @@ def test_search_elements(project):
     assert search("box")[0] == ["Row"]
     assert search("INPUT")[0] == ["Text field"]
     assert search("GtkButton")[0] == ["Button"]
-    # Not in the short list
-    assert search("levelbar") == ([], "all")
-    assert search("") == (["Row", "Button", "Text field"], "common")
+    # Not one of the cards
+    assert search("gtkfixed") == ([], "all")
+    # The groups which are closed at first
+    assert search("") == (["Row"], "cards")
 
 
 def test_change_look(project):
@@ -946,12 +980,78 @@ def test_dialog_waits_in_preview(tmp_path):
         window.project = None
 
 
+def get_canvas_windows():
+    """What the canvas shows now, None if it does not answer"""
+    pictures = []
+    handler = window.view.connect("picture", lambda view, ui_id, windows: pictures.append(windows))
+    try:
+        window.view.request_picture()
+        wait_for(lambda: pictures)
+        return [w["object_id"] for w in pictures[0]] if pictures else None
+    finally:
+        window.view.disconnect(handler)
+
+
+def test_copies_in_the_canvas(project):
+    ui = get_ui(project)
+    win = get_button(project).parent
+    before = project.db.tostring(ui.ui_id)
+    index = project.history_index
+
+    # A window next to the window, not inside of it
+    project.set_selection([win])
+    assert not window.actions["paste"].get_enabled()
+    window.actions["copy"].activate(None)
+    window.actions["paste"].activate(None)
+    copy = project.get_selection()[0]
+    assert copy.parent is None and copy.type_id == win.type_id
+    wait_for(lambda: get_canvas_windows() == [win.object_id, copy.object_id])
+    assert not window.view.error_box.get_visible()
+
+    window.actions["undo"].activate(None)
+    wait_for(lambda: get_canvas_windows() == [win.object_id])
+    assert project.db.tostring(ui.ui_id) == before
+
+    # The keys work on the canvas and leave text alone
+    project.set_selection([get_button(project)])
+    assert app.get_accels_for_action("win.duplicate") == ["<Control>d"]
+    window.actions["duplicate"].activate(None)
+    assert project.get_selection()[0].type_id == "GtkButton"
+    assert project.get_selection()[0].position == get_button(project).position + 1
+    while project.history_index > index:
+        project.undo()
+    project.set_selection([ui])
+    assert not window.actions["duplicate"].get_enabled()
+
+
+def test_places_need_an_element(project):
+    """Ctrl+Insert with a screen selected, or with nothing"""
+    project.set_selection([get_ui(project)])
+    window.actions["add_placeholder"].activate(None)
+    project.set_selection([])
+    window.actions["remove_placeholder"].activate(None)
+
+
+def test_canvas_starts_again_after_a_change(project):
+    view = window.view
+    button = get_button(project)
+    wait_for(lambda: get_canvas_windows())
+    # As when the process stopped twice in a row
+    view._AakaarView__merengue.stop()
+    view._AakaarView__is_waiting = True
+    view._AakaarView__set_error_message("stopped")
+    button.properties_dict["label"].value = "Again"
+    assert not view.error_box.get_visible()
+    wait_for(lambda: get_canvas_windows())
+    project.undo()
+
+
 def test_element_groups_open_and_close(project):
     listbox = bench.elements.listbox
     bench.elements.searchentry.props.text = ""
     bench.elements.searchentry.emit("search-changed")
-    title = listbox.get_row_at_index(0)
-    assert title.element is None
+    rows = [listbox.get_row_at_index(i) for i in range(20)]
+    title = next(row for row in rows if row.element is None and row.category == "Layout")
 
     listbox.emit("row-activated", title)
     assert not get_row("Row").get_child_visible() and title.get_child_visible()
@@ -1076,10 +1176,10 @@ def test_element_cards(project):
     from aakaar.aakaar_plain_names import get_elements
 
     panel = bench.elements
-    assert not panel.show_cards
-    panel.cards_button.set_active(True)
+    # Cards are what everybody starts with
+    assert window.settings.get_default_value("show-cards").get_boolean()
+    assert panel.show_cards and panel.view_toggle.get_active_name() == "cards"
     assert panel.stack.get_visible_child_name() == "cards"
-    assert window.settings.get_boolean("show-cards")
 
     cards = {card.element.key: card for card in panel._AakaarElementsPanel__get_cards()}
     assert {"column", "row", "button", "window"} <= set(cards)
@@ -1110,8 +1210,66 @@ def test_element_cards(project):
     assert display.get_visible()
     display.button.emit("clicked")
 
-    panel.cards_button.set_active(False)
+    # The choice is kept
+    panel.view_toggle.set_active_name("list")
     assert panel.stack.get_visible_child_name() == "common"
+    assert not window.settings.get_boolean("show-cards")
+    assert not list(panel._AakaarElementsPanel__get_cards())
+
+    panel.view_toggle.set_active_name("cards")
+    assert panel.stack.get_visible_child_name() == "cards"
+    assert window.settings.get_boolean("show-cards")
+
+
+def test_often_used_elements(project):
+    from aakaar.aakaar_plain_names import OFTEN_USED
+
+    panel = bench.elements
+    window.settings.reset("recent-elements")
+
+    def get_first_group():
+        flow = panel._AakaarElementsPanel__groups[0]
+        cards = [flow.get_child_at_index(i).element.key for i in range(len(OFTEN_USED))]
+        rows = [panel.listbox.get_row_at_index(i + 1).element.key for i in range(len(OFTEN_USED))]
+        assert cards == rows
+        return cards
+
+    before = get_first_group()
+    cards = {card.element.key: card for card in panel._AakaarElementsPanel__get_cards()}
+    project.set_selection([get_button(project)])
+    cards["switch"].get_parent().emit("child-activated", cards["switch"])
+    assert window.settings.get_strv("recent-elements")[0] == "switch"
+    after = get_first_group()
+    assert "switch" in after and len(after) == len(before)
+    # Only one of them was replaced, and using it again moves nothing
+    assert sum(a != b for a, b in zip(before, after)) == 1
+    panel.mark_used(next(card.element for card in panel._AakaarElementsPanel__get_cards() if card.element.key == "switch"))
+    assert get_first_group() == after
+    window.settings.reset("recent-elements")
+
+
+def test_complete_list(project):
+    chooser = bench.elements.all_types
+    model = chooser.listview.get_model()
+
+    def get_names():
+        return [model.get_item(i).type_id for i in range(model.get_n_items())]
+
+    # Only the titles of the groups
+    titles = get_names()
+    assert "Layout" in titles and "GtkBox" not in titles
+    chooser.listview.emit("activate", titles.index("Layout"))
+    assert "GtkBox" in get_names()
+    chooser.listview.emit("activate", titles.index("Layout"))
+    assert get_names() == titles
+
+    # By the name people know, or by the one in code
+    for text in ["progress bar", "gtkprogressbar"]:
+        chooser.searchentry.set_text(text)
+        wait_for(lambda: "GtkProgressBar" in get_names())
+        assert not set(titles) & set(get_names())
+    chooser.searchentry.set_text("")
+    wait_for(lambda: get_names() == titles)
 
 
 def test_drop_element(project):
@@ -1268,3 +1426,54 @@ def test_export_ui(project, tmp_path):
     assert message.call_args.kwargs["details"] == ["../../secret"]
     with zipfile.ZipFile(path) as archive:
         assert set(archive.namelist()) == names
+
+
+def test_zoom(project):
+    for step, expected in [("out", 0.9), ("out", 0.75), ("reset", 1.0), ("in", 1.25)]:
+        bench.change_zoom(step)
+        assert bench.zoom == expected
+        assert window.view.zoom_box.zoom == expected
+    assert bench.zoom_reset_button.get_label() == "125 %"
+
+    # Users see the real size
+    bench.preview = True
+    assert window.view.zoom == 1.0 and not bench.zoom_group.get_visible()
+    bench.preview = False
+    assert window.view.zoom == 1.25
+
+    bench.zoom = 0.5
+    utils.process_all_pending_gtk_events()
+    box = window.view.zoom_box
+    assert abs(window.view.compositor.get_width() - box.get_width() * 2) <= 1
+    for _step in range(20):
+        bench.change_zoom("out")
+    assert not bench.zoom_out_button.get_sensitive()
+    bench.change_zoom("reset")
+
+
+def test_starter_code_dialog(project):
+    dialog = bench.show_starter_code()
+    assert "gi.require_version" in dialog.view.text
+    dialog.copy_button.emit("clicked")
+    dialog.force_close()
+
+
+def test_lost_work_without_a_name():
+    window.project = None
+    window.create_project("gtk-4.0", None, None, "blank")
+    window.project.add_object(window.project.get_ui_list()[0].ui_id, "GtkWindow", "mine")
+    utils.stop_without_saving(window)
+
+    window._on_show_workspace_activate(None, None)
+    page = bench.start_page
+    assert page.lost_box.get_visible()
+    row = page.lost.get_row_at_index(0)
+    page.emit("lost-work-selected", row.work)
+    assert [obj.name for obj in window.project.get_ui_list()[0]] == ["mine"] and window.project.filename is None
+    assert window.actions["save"].get_enabled()
+
+    window.forget_backup()
+    window.actions["save"].set_enabled(False)
+    window.project = None
+    window._on_show_workspace_activate(None, None)
+    assert not page.lost_box.get_visible()

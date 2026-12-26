@@ -70,7 +70,9 @@ def save_settings(**changes):
 # How many changes the application can show
 RECENT = 20
 # These only look, the user does not need to know
-LOOKING = ("project_tree", "object_info", "css_info", "type_list", "type_info")
+LOOKING = (
+    "project_tree", "object_info", "css_info", "type_list", "type_info", "screen_picture", "starter_code"
+)
 
 
 def summarize(tool, arguments):
@@ -91,18 +93,22 @@ class ServerStatus:
     def __init__(self, folder):
         directory = os.path.join(_directory(), "servers")
         os.makedirs(directory, exist_ok=True)
-        self.path = os.path.join(directory, f"{uuid.uuid4().hex}.json")
+        name = uuid.uuid4().hex
+        self.path = os.path.join(directory, f"{name}.json")
         self.data = {"folder": folder, "client": None, "started": time.time(), "last_tool": None, "last_time": None,
                      "project": None, "recent": []}
-        self.fd = open(self.path, "w")
+        # It gets its name once it is locked and complete, one without a lock would be taken for a dead one
+        temporary = os.path.join(directory, f"{name}.new")
+        self.fd = open(temporary, "w")
         fcntl.flock(self.fd, fcntl.LOCK_EX)
         self.update()
+        os.rename(temporary, self.path)
 
     def update(self, **changes):
         self.data.update(changes)
         self.fd.seek(0)
         self.fd.truncate()
-        json.dump(self.data, self.fd)
+        self.fd.write(json.dumps(self.data))
         self.fd.flush()
 
     def add_activity(self, tool, arguments, project):
@@ -114,6 +120,15 @@ class ServerStatus:
     def close(self):
         os.unlink(self.path)
         self.fd.close()
+
+
+def _read_running(path):
+    """It can be in the middle of an update"""
+    for _attempt in range(5):
+        if data := _read(path):
+            return data
+        time.sleep(0.002)
+    return {}
 
 
 def list_servers():
@@ -128,12 +143,14 @@ def list_servers():
 
     for name in names:
         path = os.path.join(directory, name)
+        if not name.endswith(".json"):
+            continue
         try:
             with open(path) as fd:
                 try:
                     fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
                 except BlockingIOError:
-                    data = _read(path)
+                    data = _read_running(path)
                     if data:
                         retval.append(data)
                 else:

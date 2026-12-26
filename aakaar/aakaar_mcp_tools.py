@@ -23,6 +23,7 @@ keeps file access inside one folder, validates values before they are stored,
 and makes every call a single undo step which is rolled back if it fails.
 """
 
+import math
 import os
 import re
 from contextlib import contextmanager
@@ -36,10 +37,13 @@ from .aakaar_blueprint import aakaar_blueprint_compile, aakaar_blueprint_decompi
 from .aakaar_db import AakaarDB
 from .aakaar_links import add_link, get_actions, get_links, get_link_problem, get_targets, get_triggers, remove_link
 from .aakaar_links import resolve_target
+from .aakaar_picture import PictureError, get_pictures
 from .aakaar_plain_events import get_signal_name
 from .aakaar_project import AakaarProject
 from .aakaar_starters import fill_screen, get_starters
+from .aakaar_starter_code import get_starter_code
 from .aakaar_value_links import get_linked_properties, get_sources, link_value
+from .utils import file_digest
 
 TARGETS = {"gtk4": "gtk-4.0", "gtk-4.0": "gtk-4.0", "gtk3": "gtk+-3.0", "gtk+-3.0": "gtk+-3.0"}
 
@@ -49,6 +53,13 @@ NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]*$")
 
 class ToolError(Exception):
     """An error meant to be read by the agent"""
+
+
+class ToolContent:
+    """What a tool answers with when it is more than data, as parts of an MCP result"""
+
+    def __init__(self, parts):
+        self.parts = parts
 
 
 TOOLS = {}
@@ -81,6 +92,8 @@ class AakaarAgentSession:
         if not os.path.isdir(self.root):
             raise ToolError(f"Root folder {root} does not exist")
         self.project = None
+        # What the files of the project had in them the last time they were read or written here
+        self.digests = {}
 
     def call(self, name, arguments):
         if name not in TOOLS:
@@ -94,9 +107,25 @@ class AakaarAgentSession:
         if unknown:
             raise ToolError(f"Unknown arguments: {', '.join(unknown)}")
 
-        return function(self, **arguments)
+        try:
+            return function(self, **arguments)
+        finally:
+            self._remember_files()
 
     # Helpers
+
+    def _remember_files(self, again=False):
+        """Files which are new in the project, or all of them again"""
+        if again:
+            self.digests = {}
+        for path in self.project.get_files() if self.project else []:
+            if path not in self.digests:
+                self.digests[path] = file_digest(path)
+
+    def _get_changed_files(self):
+        """Files somebody else wrote after they were read here"""
+        files = self.project.get_files()
+        return [p for p in files if p in self.digests and file_digest(p) not in [None, self.digests[p]]]
 
     def _path(self, path):
         full = os.path.realpath(os.path.join(self.root, os.path.expanduser(path)))
@@ -136,7 +165,11 @@ class AakaarAgentSession:
         else:
             object_id = int(ref)
 
-        obj = self.project.get_object_by_id(ui.ui_id, object_id) if object_id else None
+        # Something removed can still be known to the project, for undo
+        exists = self.project.db.execute(
+            "SELECT 1 FROM object WHERE ui_id=? AND object_id=?;", (ui.ui_id, object_id)
+        ).fetchone()
+        obj = self.project.get_object_by_id(ui.ui_id, object_id) if exists else None
         if obj is None:
             raise ToolError(f"Object {ref!r} not found in {self._ui_name(ui)}, see project_tree")
         return obj
@@ -205,7 +238,13 @@ class AakaarAgentSession:
             try:
                 if isinstance(value, bool):
                     raise ValueError()
-                number = int(text) if info.type_id in INTEGER_TYPES else float(text)
+                number = float(text)
+                if not math.isfinite(number):
+                    raise ValueError()
+                if info.type_id in INTEGER_TYPES:
+                    # Some agents write every number as 400.0
+                    number = int(number) if isinstance(value, float) and number.is_integer() else int(text)
+                    text = str(number)
             except ValueError:
                 raise ToolError(f"The {where} needs a number, got {value!r}")
 
@@ -294,6 +333,7 @@ class AakaarAgentSession:
             raise
 
         project.history_enabled = True
+        self._remember_files(again=True)
 
     def _check_blueprint(self):
         if self._project().target_tk != "gtk-4.0":
@@ -315,6 +355,7 @@ class AakaarAgentSession:
         self._open(full, TARGETS[target])
         self.project.use_modern_look()
         self.project.save()
+        self._remember_files(again=True)
         return {"project": full, "target": TARGETS[target]}
 
     @tool("Open an existing .aakaar or .cmb project. Unsaved changes of the current project are lost",
@@ -326,14 +367,22 @@ class AakaarAgentSession:
         self._open(full)
         return self.project_tree()
 
-    @tool("Write the project and its UI files to disk")
-    def project_save(self):
+    @tool("Write the project and its UI files to disk. It refuses to when the user saved something else meanwhile",
+          overwrite={"type": "boolean", "description": "Replace what the user saved. Only after asking the user"})
+    def project_save(self, overwrite=False):
         project = self._project()
+        if (changed := self._get_changed_files()) and not overwrite:
+            names = ", ".join(os.path.relpath(path, self.root) for path in changed)
+            raise ToolError(
+                f"Not saved, the user changed {names} after you opened the project. Use project_open to get that version "
+                "and make your changes again. Or ask the user, and use overwrite if that version is not needed"
+            )
         files = [self._project_path(self._ui_name(ui)) for ui in project.get_ui_list()]
         for filename in files:
             os.makedirs(os.path.dirname(filename), exist_ok=True)
         if not project.save():
             raise ToolError("The project could not be saved")
+        self._remember_files(again=True)
         return {"saved": [project.filename] + files}
 
     @tool("Show every UI file and its object tree")
@@ -435,11 +484,39 @@ class AakaarAgentSession:
                 raise ToolError(f"Could not convert to Blueprint: {e}")
         return {"xml": xml}
 
+    @tool("Get a picture of a screen as it looks now, to check your work. Without object you get every window in it. "
+          "It shows how things look, not what happens when they are used",
+          ui=UI, object=OBJ, dark={"type": "boolean", "description": "With the dark style, default false"})
+    def screen_picture(self, ui=None, object=None, dark=False):
+        ui_obj = self._ui(ui)
+        obj = self._object(ui_obj, object) if object is not None else None
+        if obj and obj.parent_id:
+            raise ToolError("Only a window or something else without a parent can be drawn alone")
+
+        try:
+            pictures = get_pictures(self.project, ui_obj, obj.object_id if obj else None, "dark" if dark else "light")
+        except PictureError as e:
+            raise ToolError(str(e))
+
+        parts = []
+        for object_id, width, height, png in pictures:
+            obj = self.project.get_object_by_id(ui_obj.ui_id, object_id)
+            text = f"{obj.type_id} {obj.name or object_id}, {width} × {height} pixels"
+            parts += [{"type": "text", "text": text}, {"type": "image", "data": png, "mimeType": "image/png"}]
+        return ToolContent(parts)
+
+    @tool("A complete Python program which shows the screen and does what its links say, to start an application from. "
+          "Nothing is written, save it next to the .ui file", ui=UI)
+    def starter_code(self, ui=None):
+        return {"python": get_starter_code(self.project, self._ui(ui))}
+
     # Objects
 
     @tool("Add an element. properties is an object of property name to value", required=["type"], ui=UI,
           type={"type": "string", "description": "Type name such as GtkButton, see type_list"},
-          parent=OBJ, name=STR, position=INT, properties={"type": "object"})
+          parent=OBJ, name=STR, position={"type": "integer", "description": "Among the elements in parent, starting at 0. "
+                                                                            "Default is the end"},
+          properties={"type": "object"})
     def object_add(self, type, ui=None, parent=None, name=None, position=None, properties=None):
         ui_obj = self._ui(ui)
         info = self._type(type)
@@ -451,6 +528,11 @@ class AakaarAgentSession:
             raise ToolError(f"{type} can not be a child of {parent_obj.type_id}")
         if name is not None:
             self._check_name(ui_obj, name)
+        if position is not None:
+            if parent_obj is None:
+                raise ToolError("position needs a parent")
+            if not 0 <= position <= parent_obj.n_items:
+                raise ToolError(f"position must be between 0 and {parent_obj.n_items}")
 
         # Validate every property before changing anything
         known = self._type_members(info, "properties")
@@ -460,11 +542,12 @@ class AakaarAgentSession:
             self._value(known[property_id], value, ui_obj)
 
         with self._step(f"Add object {name or type}"):
-            obj = self.project.add_object(
-                ui_obj.ui_id, type, name, parent_obj.object_id if parent_obj else None, position=position
-            )
+            obj = self.project.add_object(ui_obj.ui_id, type, name, parent_obj.object_id if parent_obj else None)
             if obj is None:
                 raise ToolError(f"Could not add {type}")
+            # The others make room for it
+            if position is not None and position != obj.position:
+                parent_obj.reorder_child(obj, position)
             for property_id, value in (properties or {}).items():
                 prop = self._property(obj, property_id)
                 prop.value = self._value(prop.info, value, ui_obj)
@@ -944,7 +1027,10 @@ class AakaarAgentSession:
                 prefix_id = add("gresource", parent_id=bundle_id, gresource_prefix=prefix)
             add("file", parent_id=prefix_id, file_filename=file, file_alias=alias,
                 file_compressed=compressed, file_preprocess=preprocess)
-        return {"resource": relpath, "prefix": prefix, "file": file}
+        retval = {"resource": relpath, "prefix": prefix, "file": file}
+        if not os.path.isfile(os.path.join(os.path.dirname(full), file)):
+            retval["warning"] = f"{file} does not exist yet, the application can not be built without it"
+        return retval
 
     @tool("Remove a file, a prefix or a whole bundle from the GResource list, files stay on disk",
           required=["resource"], resource=STR, prefix=STR, file=STR)

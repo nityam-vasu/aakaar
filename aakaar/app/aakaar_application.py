@@ -133,6 +133,8 @@ class AakaarApplication(Adw.Application):
         windows2save = []
 
         def do_quit():
+            for win in windows:
+                win.forget_backup()
             if window is None:
                 # Nobody asks the windows to close, the first one is the last which was used
                 if windows:

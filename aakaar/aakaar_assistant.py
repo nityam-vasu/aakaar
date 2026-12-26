@@ -1,5 +1,5 @@
 #
-# Aakaar - Requests in plain words, done by an AI service the user chose
+# Aakaar - Requests in plain words, done by a custom API the user chose
 #
 # This library is free software; you can redistribute it and/or
 # modify it under the terms of the GNU Lesser General Public
@@ -22,9 +22,11 @@ Talks to a server with an OpenAI compatible chat completions API and lets the
 model change the open project with the same tools agents use.
 """
 
+import http.client
 import os
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
@@ -33,6 +35,7 @@ import gi
 from gi.repository import GLib
 
 from . import _
+from . import aakaar_mcp_state as state
 from .aakaar_mcp_tools import TOOLS, AakaarAgentSession, ToolError
 
 try:
@@ -83,7 +86,12 @@ def is_configured():
 
 
 def check_url(url, key):
-    parts = urlparse(url)
+    try:
+        parts = urlparse(url)
+        # Asking for it tells if it is a number
+        parts.port
+    except ValueError:
+        raise ServiceError(_("This is not a valid address"))
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise ServiceError(_("The address has to start with https:// or http://"))
     if key and parts.scheme == "http" and parts.hostname not in LOCAL_HOSTS:
@@ -104,7 +112,7 @@ def store_key(url, key):
         return not key
     try:
         if key:
-            Secret.password_store_sync(_schema(), {"url": url}, Secret.COLLECTION_DEFAULT, "Aakaar AI service", key, None)
+            Secret.password_store_sync(_schema(), {"url": url}, Secret.COLLECTION_DEFAULT, "Aakaar custom API", key, None)
         else:
             Secret.password_clear_sync(_schema(), {"url": url}, None)
     except GLib.Error:
@@ -125,6 +133,10 @@ def load_key(url):
 def save_settings(url, model, key):
     url = url.strip().rstrip("/")
     check_url(url, key)
+    before = load_settings()["url"]
+    if before and before != url:
+        # Nobody would find it to remove it
+        store_key(before, "")
     os.makedirs(os.path.dirname(_path()), exist_ok=True)
     with open(_path(), "w") as fd:
         json.dump({"url": url, "model": model.strip()}, fd)
@@ -133,6 +145,12 @@ def save_settings(url, model, key):
 
 def forget_settings():
     store_key(load_settings()["url"], "")
+    if Secret is not None:
+        try:
+            # Also the ones of addresses used before
+            Secret.password_clear_sync(_schema(), {}, None)
+        except GLib.Error:
+            pass
     try:
         os.unlink(_path())
     except OSError:
@@ -146,26 +164,87 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def chat(url, key, model, messages, tools=None, timeout=180):
-    """Return the message the service answers with"""
+def _request(url, key, path, body=None, timeout=180):
+    """Return the bytes the service answers with. Without a body it only asks for something"""
     check_url(url, key)
-    body = {"model": model, "messages": messages}
-    if tools:
-        body["tools"] = tools
-
     headers = {"Content-Type": "application/json"}
     if key:
         headers["Authorization"] = f"Bearer {key}"
 
-    request = urllib.request.Request(f"{url}/chat/completions", json.dumps(body).encode(), headers)
     try:
+        request = urllib.request.Request(url + path, json.dumps(body).encode() if body else None, headers)
         with urllib.request.build_opener(_NoRedirect).open(request, timeout=timeout) as response:
-            message = json.load(response)["choices"][0]["message"]
+            return response.read()
     except urllib.error.HTTPError as e:
-        detail = e.read(300).decode(errors="replace").strip()
-        raise ServiceError(_("The service answered {code}: {detail}").format(code=e.code, detail=detail or e.reason))
-    except (urllib.error.URLError, OSError) as e:
-        raise ServiceError(_("Can not reach the service: {error}").format(error=getattr(e, "reason", e)))
+        try:
+            detail = e.read(300).decode(errors="replace").strip()
+        except (OSError, http.client.HTTPException):
+            detail = ""
+        error = ServiceError(_("The service answered {code}: {detail}").format(code=e.code, detail=detail or e.reason))
+        error.code = e.code
+        raise error
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as e:
+        reason = getattr(e, "reason", None) or str(e) or type(e).__name__
+        raise ServiceError(_("Can not reach the service: {error}").format(error=reason))
+    except ValueError:
+        # Such as a key with characters that can not be sent
+        raise ServiceError(_("The address or the key has characters which can not be used"))
+
+
+# If the service answered the last time, None when it is not known. With when that was, and about which address
+_reached = {"url": None, "value": None, "time": 0}
+
+
+def _set_reached(url, value):
+    _reached.update(url=url, value=value, time=time.monotonic())
+
+
+def is_reached():
+    return _reached["value"] if _reached["url"] == load_settings()["url"] else None
+
+
+def check_service(max_age=60):
+    """Find out in a thread if the service is there, without sending anything of the project"""
+    settings = load_settings()
+    url = settings["url"]
+    if not (url and settings["model"]) or (_reached["url"] == url and time.monotonic() - _reached["time"] < max_age):
+        return
+
+    # Once is enough, also while it is being asked
+    _set_reached(url, is_reached())
+    key = load_key(url)
+
+    def run():
+        try:
+            _request(url, key, "/models", timeout=8)
+            value = True
+        except ServiceError as e:
+            # Not every service has this list, but one that answers is there
+            code = getattr(e, "code", None)
+            value = code is not None and code < 500 and code not in (401, 403)
+        except Exception:
+            value = False
+        if _reached["url"] == url:
+            _set_reached(url, value)
+
+    threading.Thread(target=run, daemon=True).start()
+
+
+def chat(url, key, model, messages, tools=None, timeout=180):
+    """Return the message the service answers with"""
+    body = {"model": model, "messages": messages}
+    if tools:
+        body["tools"] = tools
+
+    try:
+        data = _request(url, key, "/chat/completions", body, timeout)
+    except ServiceError:
+        _set_reached(url, False)
+        raise
+    _set_reached(url, True)
+
+    try:
+        message = json.loads(data)["choices"][0]["message"]
     except (ValueError, KeyError, IndexError, TypeError):
         raise ServiceError(_("The answer of the service was not understood"))
 
@@ -190,7 +269,9 @@ class AakaarAssistant:
     def __init__(self, project, text, context, on_step, on_done):
         self.session = AakaarAgentSession(os.path.dirname(project.filename))
         self.session.project = project
-        self.history_start = project.history_index
+        # Where taking the request back ends. The user can change something too while it is being done
+        self.history_start = self.history_end = self.__get_history(project)
+        self.interrupted = False
         self.messages = [
             {"role": "system", "content": INSTRUCTIONS},
             {"role": "user", "content": f"{context}\n\n{text}" if context else text},
@@ -201,6 +282,9 @@ class AakaarAssistant:
         self.settings = load_settings()
         self.key = load_key(self.settings["url"])
         self.thread = threading.Thread(target=self._run, daemon=True)
+
+    def __get_history(self, project):
+        return project.history_index, project.history_index_version
 
     def start(self):
         self.thread.start()
@@ -238,7 +322,13 @@ class AakaarAssistant:
                 raise ToolError(f"Unknown tool {name}")
             if not isinstance(arguments, dict):
                 raise ToolError("Arguments must be an object")
-            data = self.session.call(name, arguments)
+            if self.__get_history(self.session.project) != self.history_end:
+                self.history_start = self.__get_history(self.session.project)
+                self.interrupted = True
+            try:
+                data = self.session.call(name, arguments)
+            finally:
+                self.history_end = self.__get_history(self.session.project)
         except ToolError as e:
             return f"Error: {e}"
         except Exception as e:
@@ -251,6 +341,9 @@ class AakaarAssistant:
         answer, error = "", None
         try:
             for _round in range(MAX_ROUNDS):
+                if not state.load_settings()["enabled"]:
+                    error = _("Agents were turned off")
+                    break
                 message = chat(
                     self.settings["url"], self.key, self.settings["model"], self.messages, tool_definitions()
                 )
