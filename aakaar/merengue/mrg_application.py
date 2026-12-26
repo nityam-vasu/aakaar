@@ -79,6 +79,11 @@ class MrgApplication(Gtk.Application, MrgCommand):
         # "auto", "light" or "dark"
         self.color_scheme = "auto"
 
+        # The size of the screen to try the windows on, None to have the size they are made with
+        self.screen_size = None
+        self.__measure_source = 0
+        self.__direction = Gtk.Widget.get_default_direction()
+
         # Keep a reference to the default seat to easily ungrab the pointer
         default_seat = Gdk.Display.get_default().get_default_seat()
         self.default_seat_pointer = default_seat.get_pointer() if default_seat else None
@@ -186,6 +191,48 @@ class MrgApplication(Gtk.Application, MrgCommand):
         self.set_selection(ui_id, selection)
 
         self.__update_css_providers()
+        self.__apply_screen_size()
+
+    def try_screen(self, width=0, height=0, text_size=1.0, right_to_left=False):
+        """How it is for somebody with another screen, larger text or another language"""
+        self.settings.reset_property("gtk-xft-dpi")
+        if text_size != 1:
+            dpi = self.settings.get_property("gtk-xft-dpi")
+            self.settings.set_property("gtk-xft-dpi", round((dpi if dpi > 0 else 96 * 1024) * text_size))
+        Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if right_to_left else self.__direction)
+
+        self.screen_size = (width, height) if width and height else None
+        self.__apply_screen_size()
+
+    def __get_windows(self):
+        return [c for c in self.controllers.values() if c.toplevel and isinstance(c.object, Gtk.Window)]
+
+    def __apply_screen_size(self):
+        if self.screen_size is None:
+            return
+        for controller in self.__get_windows():
+            if Gtk.MAJOR_VERSION == 4:
+                controller.object.set_default_size(*self.screen_size)
+            else:
+                controller.object.resize(*self.screen_size)
+        # Everything has to be in its place first
+        if not self.__measure_source:
+            self.__measure_source = GLib.timeout_add(200, self.__send_smallest_sizes)
+
+    def __send_smallest_sizes(self):
+        self.__measure_source = 0
+        windows = []
+        for controller in self.__get_windows():
+            window = controller.object
+            if Gtk.MAJOR_VERSION == 4:
+                width = window.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+            else:
+                # The shadow is not part of what has to have room
+                parts = [part for part in [window.get_titlebar(), window.get_child()] if part and part.get_visible()]
+                width = max([part.get_preferred_width()[0] for part in parts], default=0)
+            windows.append({"object_id": controller.object_id, "width": width})
+        self.write_command("screen_measured", args={"ui_id": self.ui_id, "windows": windows})
+        return GLib.SOURCE_REMOVE
 
     def __add_menu_actions(self, objects):
         """Entries of a menu are greyed out without an action, which only the application has"""
@@ -396,6 +443,8 @@ class MrgApplication(Gtk.Application, MrgCommand):
             self.object_property_changed(**args)
         elif command == "object_layout_property_changed":
             self.object_layout_property_changed(**args)
+        elif command == "try_screen":
+            self.try_screen(**args)
         elif command == "gtk_settings_set":
             self.gtk_settings_set(**args)
         elif command == "gtk_settings_get":

@@ -33,6 +33,7 @@ from .aakaar_object import AakaarObject
 from .aakaar_plain_names import get_property_groups, get_property_name, get_property_names, get_property_words
 from .aakaar_property import AakaarProperty
 from .aakaar_property_label import AakaarPropertyLabel
+from .aakaar_small_screen_editor import create_small_screen_editor
 from .control import aakaar_create_editor
 from .control.aakaar_enum_combo_box import AakaarEnumComboBox
 from .utils import Later
@@ -128,6 +129,7 @@ class AakaarDesignEditor(Gtk.Box):
         # Options, a menu, a picture or example rows
         self.fill_editor = None
         self.margin_editor = None
+        self.small_screen_editor = None
 
         # There has to be a page for it first
         obj = kwargs.pop("object", None)
@@ -195,10 +197,10 @@ class AakaarDesignEditor(Gtk.Box):
         self.__bindings = []
         self.__results = []
         self.__look = None
-        for editor in [self.fill_editor, self.margin_editor]:
+        for editor in [self.fill_editor, self.margin_editor, self.small_screen_editor]:
             if editor:
                 editor.close()
-        self.fill_editor = self.margin_editor = None
+        self.fill_editor = self.margin_editor = self.small_screen_editor = None
         for child in utils.widget_get_children(self.content):
             self.content.remove(child)
 
@@ -207,6 +209,8 @@ class AakaarDesignEditor(Gtk.Box):
             self.__update_look()
             if self.margin_editor:
                 self.margin_editor.refresh()
+            if self.small_screen_editor:
+                self.small_screen_editor.refresh()
             for prop, button in self.__results:
                 button.set_sensitive(_is_changed(prop))
 
@@ -341,6 +345,10 @@ class AakaarDesignEditor(Gtk.Box):
 
             if i:
                 self.__append_group(title, grid)
+
+        self.small_screen_editor = create_small_screen_editor(obj)
+        if self.small_screen_editor:
+            self.content.append(self.small_screen_editor)
 
     # Search and what is changed
 

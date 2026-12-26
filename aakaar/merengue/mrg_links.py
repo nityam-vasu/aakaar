@@ -31,7 +31,8 @@ logger = getLogger(__name__)
 
 # Time for new windows to get their size, and how many times to wait for it
 PICTURE_DELAY = 50
-PICTURE_TRIES = 40
+# On a busy computer it takes some seconds until a window is there
+PICTURE_TRIES = 200
 # Time for the canvas to get its new size when the preview starts
 CENTER_DELAY = 250
 

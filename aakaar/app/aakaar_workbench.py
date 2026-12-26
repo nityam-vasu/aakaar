@@ -52,7 +52,9 @@ from .aakaar_agent_panel import AakaarAgentPanel
 from .aakaar_code_editor import AakaarCodeEditor  # noqa: F401 used in the template
 from .aakaar_elements_panel import DRAG_PREFIX, AakaarElementsPanel  # noqa: F401 used in the template
 from .aakaar_links_view import AakaarLinksView  # noqa: F401 used in the template
+from .aakaar_checks_dialog import AakaarChecksDialog
 from .aakaar_palette import AakaarCommand, AakaarPalette
+from .aakaar_screen_button import OWN, SCREENS, AakaarScreenButton, get_screen_names
 from .aakaar_start_page import AakaarStartPage
 from .aakaar_starter_code_dialog import AakaarStarterCodeDialog
 
@@ -142,6 +144,8 @@ class AakaarWorkbench(Gtk.Box):
         self.__action_toast = None
         # Another canvas with the same project, to see it light and dark at the same time
         self.dark_view = None
+        self.screen_button = AakaarScreenButton()
+        self.__zoom_before = None
         self.palette = None
 
         super().__init__(**kwargs)
@@ -449,11 +453,17 @@ class AakaarWorkbench(Gtk.Box):
             label=_("Look of the app"), tooltip_text=_("Colors, font and round corners of every screen"), halign=Gtk.Align.START
         )
         look.connect("clicked", lambda button: self.open_app_style())
+        check = Gtk.Button(
+            label=_("Check this screen"), tooltip_text=_("Names for screen readers, contrast and size of buttons"),
+            halign=Gtk.Align.START
+        )
+        check.connect("clicked", lambda button: self.check_screen())
         self.__replace_contents(
             editor,
             [
                 create_field(_("File name"), filename),
                 look,
+                check,
                 format_field,
                 create_field(_("Reusable part"), template, _("Other screens can use this element by its name in code")),
                 self.about_screen,
@@ -540,6 +550,12 @@ class AakaarWorkbench(Gtk.Box):
         view.connect("element-resized", self.__on_element_resized)
         view.connect("element-activated", self.__on_element_activated)
         self.bind_property("show-distances", view, "show-distances", GObject.BindingFlags.SYNC_CREATE)
+        for prop in ["large-text", "long-texts", "right-to-left"]:
+            self.screen_button.bind_property(prop, view, prop, GObject.BindingFlags.SYNC_CREATE)
+        self.screen_button.bind_property(
+            "screen", view, "screen-size", GObject.BindingFlags.SYNC_CREATE, lambda binding, name: SCREENS[name]
+        )
+        view.connect("screen-measured", self.__on_screen_measured)
 
     def __add_canvas_widgets(self, window):
         overlay = self.canvas.get_parent()
@@ -600,7 +616,15 @@ class AakaarWorkbench(Gtk.Box):
             GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE
         )
         self.zoom_group.append(self.distances_button)
+        self.screen_button.connect("notify::screen", self.__on_screen_notify)
+        self.zoom_group.append(self.screen_button)
         overlay.add_overlay(self.zoom_group)
+        # Why it is not as narrow as the screen
+        self.screen_note = Gtk.Label(
+            halign=Gtk.Align.START, valign=Gtk.Align.END, margin_bottom=60, margin_start=12, visible=False, wrap=True,
+            max_width_chars=50, xalign=0, css_classes=["osd", "canvas-note"]
+        )
+        overlay.add_overlay(self.screen_note)
 
         # The canvas would take it as scrolling
         scroll = Gtk.EventControllerScroll(
@@ -618,6 +642,47 @@ class AakaarWorkbench(Gtk.Box):
             return Gdk.EVENT_PROPAGATE
         self.change_zoom("in" if dy < 0 else "out")
         return Gdk.EVENT_STOP
+
+    def __on_screen_notify(self, button, pspec):
+        """All of the screen is visible, and after it the canvas is as it was before"""
+        self.screen_note.set_visible(False)
+        if button.screen == OWN:
+            self.zoom, self.__zoom_before = self.__zoom_before or self.zoom, None
+            return
+
+        self.__zoom_before = self.__zoom_before or self.zoom
+        width, height = map(int, SCREENS[button.screen].split("x"))
+        room = self.canvas.get_width() / (2 if self.color_scheme == "both" else 1)
+        # The window has some space around it
+        largest = min((room - 72) / width, (self.canvas.get_height() - 120) / height, 1)
+        self.zoom = max([level for level in ZOOM_LEVELS if level <= largest], default=ZOOM_LEVELS[0])
+
+    def __on_screen_measured(self, view, ui_id, windows):
+        name = self.screen_button.screen
+        if name == OWN:
+            return
+        width = int(SCREENS[name].split("x")[0])
+        needed = max([window["width"] for window in windows], default=0)
+        self.screen_note.set_visible(needed > width)
+        self.screen_note.set_label(
+            _("It needs {needed} pixels, but the window has {width} on this screen. Let long texts wrap, or choose what is "
+              "different on small screens on the right.").format(needed=round(needed), width=width)
+        )
+
+    def check_screen(self):
+        """What makes the screen hard to use for some people"""
+        if ui := self.__get_screen():
+            self.checks_dialog = AakaarChecksDialog(ui)
+            self.checks_dialog.present(self.window)
+
+    def __get_screen(self):
+        """The one on the canvas"""
+        selection = self.__project.get_selection() if self.__project else []
+        item = selection[0] if selection else None
+        if isinstance(item, AakaarObject):
+            return item.ui
+        ui_list = self.__project.get_ui_list() if self.__project else []
+        return item if isinstance(item, AakaarUI) else ui_list[0] if ui_list else None
 
     def change_zoom(self, step):
         self.zoom = 1.0 if step == "reset" else get_next_zoom(self.zoom, step == "in")
@@ -1170,6 +1235,13 @@ class AakaarWorkbench(Gtk.Box):
                 (_("Put in a card"), _("wrap group frame box"), "card"),
             ]:
                 add(title, words, lambda kind=kind: window.activate_action("win.put_in", GLib.Variant("s", kind)), hidden=True)
+        if self.__get_screen():
+            add(_("Check this screen"), _("accessibility contrast screen reader names mistakes size"), self.check_screen)
+        for name, title in get_screen_names().items():
+            if name != self.screen_button.screen:
+                title = _("Show the window in its own size") if name == OWN else _("Show as on: {screen}").format(screen=title)
+                words = _("phone tablet desktop mobile responsive small size")
+                add(title, words, lambda name=name: self.screen_button.set_property("screen", name), hidden=True)
         title = _("Hide the space around elements") if self.show_distances else _("Show the space around elements")
         add(title, _("distances lines numbers measure"), show("show-distances", not self.show_distances), hidden=True)
         add_action(_("Import a file"), _("open ui glade blueprint"), "import", "Ctrl+I", True)

@@ -1,0 +1,287 @@
+#
+# Aakaar - Find what makes a screen hard to use for some people
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation;
+# version 2.1 of the License.
+#
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+#
+# SPDX-License-Identifier: LGPL-2.1-only
+#
+
+import base64
+import re
+
+from gi.repository import GdkPixbuf
+
+from . import _
+from .aakaar_app_style import get_contrast, parse_color
+from .aakaar_placement import history_group
+from .aakaar_plain_names import get_object_name
+
+# The guidelines for accessible content (WCAG 2.2)
+TEXT_CONTRAST = 4.5
+LARGE_TEXT_CONTRAST = 3
+LARGE_TEXT, LARGE_BOLD_TEXT = 24, 18.6
+SMALLEST_TARGET = 24
+# What a fix makes of it, easy to hit with a finger
+GOOD_TARGET = 32
+# Looking at more pixels does not say more
+MAX_PIXELS = 4000
+
+BUTTONS = ["GtkButton", "GtkMenuButton"]
+# GTK 3 has it as a button. The box is small everywhere, its text is a part of it
+CHECK = "GtkCheckButton"
+# They have no text of their own
+FIELDS = [
+    "GtkEntry", "GtkSpinButton", "GtkSwitch", "GtkScale", "GtkDropDown", "GtkComboBox", "GtkTextView", "GtkSearchEntry", CHECK
+]
+TARGETS = [*BUTTONS, "GtkEntry", "GtkSpinButton", "GtkSwitch", "GtkDropDown", "GtkComboBox"]
+TEXTS = ["GtkLabel", "GtkButton", "GtkMenuButton", "GtkCheckButton"]
+NAMES = ["tooltip-text", "tooltip-markup", "aakaar-a11y-properties-label", "aakaar-a11y-relations-labelled-by"]
+ICON_CATEGORIES = [
+    "document", "edit", "list", "go", "view", "window", "media-playback", "media", "mail", "folder", "dialog", "object",
+    "system", "user", "application", "format", "insert", "open", "x-office", "face", "network", "preferences"
+]
+
+
+class Problem:
+    """kind is "name", "picture", "contrast" or "size". fix is None if only a person can decide it"""
+
+    def __init__(self, kind, obj, title, detail, fix=None, fix_title=None):
+        self.kind = kind
+        self.object = obj
+        self.title = title
+        self.detail = detail
+        self.fix = fix
+        self.fix_title = fix_title
+
+
+def _is_kind(obj, names):
+    return any(obj.info.is_a(name) for name in names)
+
+
+def _get(obj, property_id):
+    prop = obj.properties_dict.get(property_id, None)
+    return prop.value if prop else None
+
+
+def _get_widgets(parent):
+    for i in range(parent.get_n_items()):
+        obj = parent.get_item(i)
+        yield obj
+        yield from _get_widgets(obj)
+
+
+# Names for screen readers
+
+def _has_text(obj):
+    if _get(obj, "label") or _get(obj, "title") or _get(obj, "text"):
+        return True
+    return any(_has_text(child) for child in _get_widgets(obj) if child.info.is_a("GtkWidget"))
+
+
+def _is_labelled(obj, widgets):
+    if any(_get(obj, name) for name in NAMES) or _get(obj, "placeholder-text"):
+        return True
+    if any(_get(other, "mnemonic-widget") == str(obj.object_id) for other in widgets if other.info.is_a("GtkLabel")):
+        return True
+    # The title of a row is the name of what is in it
+    parent = obj.parent
+    while parent:
+        if parent.info.is_a("AdwPreferencesRow") or parent.info.is_a("HdyPreferencesRow"):
+            return True
+        parent = parent.parent
+    return False
+
+
+def guess_name(icon_name):
+    """“Save” for document-save-symbolic"""
+    name = re.sub(r"-(symbolic|rtl|ltr)\b", "", icon_name or "")
+    category = next((c for c in sorted(ICON_CATEGORIES, key=len, reverse=True) if name.startswith(f"{c}-")), None)
+    name = name[len(category) + 1:] if category else name
+    return name.replace("-", " ").strip().capitalize() or None
+
+
+def _get_icon(obj):
+    for item in [obj, *_get_widgets(obj)]:
+        if icon := _get(item, "icon-name"):
+            return icon
+    return None
+
+
+def _create_setter(obj, title, values):
+    def fix():
+        with history_group(obj.project, title):
+            for target, property_id, value in values:
+                prop = target.properties_dict[property_id]
+                prop.value = value
+                if prop.info.translatable:
+                    prop.translatable = True
+
+    return fix
+
+
+def _find_label_before(obj):
+    """The text next to a field, which is its name for everybody who can see it"""
+    parent = obj.parent
+    if parent is None:
+        return None
+    before = None
+    for i in range(parent.get_n_items()):
+        child = parent.get_item(i)
+        if child is obj:
+            break
+        before = child
+    if before is None or not before.info.is_a("GtkLabel"):
+        return None
+    return before if _get(before, "label") and not _get(before, "mnemonic-widget") else None
+
+
+def _check_names(widgets):
+    for obj in widgets:
+        name = get_object_name(obj)
+        if _is_kind(obj, BUTTONS) and not obj.info.is_a(CHECK):
+            if _has_text(obj) or any(_get(obj, prop) for prop in NAMES) or obj.internal:
+                continue
+            guess = guess_name(_get_icon(obj))
+            fix = _create_setter(obj, _("Give a button a name"), [(obj, "tooltip-text", guess)]) if guess else None
+            yield Problem(
+                "name", obj, _("{name} has no name").format(name=name),
+                _("Screen readers can only say “button”. A tooltip is its name for everybody."),
+                fix, _("Name it “{name}”").format(name=guess) if guess else None
+            )
+        elif _is_kind(obj, FIELDS):
+            if _is_labelled(obj, widgets) or obj.internal or obj.info.is_a(CHECK) and _has_text(obj):
+                continue
+            label = _find_label_before(obj)
+            fix = _create_setter(
+                obj, _("Connect a text to its field"), [(label, "mnemonic-widget", str(obj.object_id))]
+            ) if label else None
+            text = _get(label, "label") if label else None
+            yield Problem(
+                "name", obj, _("{name} has no name").format(name=name),
+                _("Screen readers can not say what it is for. It needs a text which belongs to it, or a tooltip."),
+                fix, _("Use the text “{text}”").format(text=text) if label else None
+            )
+        elif obj.info.is_a("GtkPicture") and not _get(obj, "alternative-text"):
+            yield Problem(
+                "picture", obj, _("{name} has no description").format(name=name),
+                _("Write what can be seen in it as the alternative text, for people who can not see it.")
+            )
+
+
+# What can only be seen when it is drawn
+
+def _get_colors(pixbuf, area, scale):
+    """The background of an area and the color which is the furthest from it"""
+    x, y, width, height = [round(value * scale) for value in area]
+    # Without the border
+    border = 4 if width > 24 and height > 16 else 0
+    left, top = max(x + border, 0), max(y + border, 0)
+    right = min(x + width - border, pixbuf.get_width())
+    bottom = min(y + height - border, pixbuf.get_height())
+    if right <= left or bottom <= top:
+        return None, None
+
+    data, stride, channels = pixbuf.get_pixels(), pixbuf.get_rowstride(), pixbuf.get_n_channels()
+    # Every line, letters are thin
+    step = max(1, (right - left) * (bottom - top) // MAX_PIXELS)
+    counts = {}
+    for row in range(top, bottom):
+        for column in range(left + row % step, right, step):
+            position = row * stride + column * channels
+            color = data[position:position + 3]
+            counts[color] = counts.get(color, 0) + 1
+
+    def to_rgba(color):
+        return parse_color(f"rgb({color[0]}, {color[1]}, {color[2]})")
+
+    background = to_rgba(max(counts, key=counts.get))
+    text = max(map(to_rgba, counts), key=lambda rgba: get_contrast(rgba, background))
+    return background, text
+
+
+def _check_contrast(objects, window, scheme):
+    loader = GdkPixbuf.PixbufLoader()
+    loader.write(base64.b64decode(window["png"]))
+    loader.close()
+    pixbuf = loader.get_pixbuf()
+    scale = pixbuf.get_width() / max(window["width"], 1)
+
+    for object_id, element in window["elements"].items():
+        obj = objects.get(int(object_id), None)
+        # What can not be used is pale on purpose
+        if obj is None or not _is_kind(obj, TEXTS) or not _has_text(obj) or not element["sensitive"]:
+            continue
+        if not obj.info.is_a("GtkLabel") and obj.get_n_items():
+            # The text in it is looked at itself
+            continue
+        background, text = _get_colors(pixbuf, element["area"], scale)
+        if background is None:
+            continue
+        contrast = get_contrast(background, text)
+        is_large = element["size"] >= (LARGE_BOLD_TEXT if element["bold"] else LARGE_TEXT)
+        # The main buttons of the system have white on blue, which is a bit less than what text needs
+        needed = LARGE_TEXT_CONTRAST if is_large or _is_kind(obj, BUTTONS) else TEXT_CONTRAST
+        # Pixels on the edge of a letter are a bit paler than its color
+        if contrast < needed * 0.95:
+            where = _("in dark colors") if scheme == "dark" else _("in light colors")
+            yield Problem(
+                "contrast", obj, _("The text of {name} is hard to read {where}").format(name=get_object_name(obj), where=where),
+                _("Its contrast is {contrast} to 1 and should be {needed} to 1. Choose a darker or a lighter color for one of "
+                  "the two.").format(contrast=f"{contrast:.1f}", needed=f"{needed:g}")
+            )
+
+
+def _check_sizes(objects, window):
+    for object_id, element in window["elements"].items():
+        obj = objects.get(int(object_id), None)
+        if obj is None or obj.internal or not _is_kind(obj, TARGETS) or obj.info.is_a(CHECK):
+            continue
+        width, height = element["area"][2:]
+        if min(width, height) >= SMALLEST_TARGET or min(width, height) <= 1:
+            continue
+        values = [
+            (obj, name, str(GOOD_TARGET)) for name, size in [("width-request", width), ("height-request", height)]
+            if size < SMALLEST_TARGET
+        ]
+        title = _("Make {name} larger").format(name=get_object_name(obj))
+        yield Problem(
+            "size", obj, _("{name} is very small").format(name=get_object_name(obj)),
+            _("It is {width} × {height} pixels. With a finger or a shaking hand it needs at least {size} × {size}.").format(
+                width=round(width), height=round(height), size=SMALLEST_TARGET),
+            _create_setter(obj, title, values), _("Make it larger")
+        )
+
+
+def find_problems(ui, drawings=()):
+    """
+    Everything there is to say about a screen. drawings are (scheme, windows) with what prepare_measurements() returns,
+    without them it is only about names.
+    """
+    widgets = [obj for obj in _get_widgets(ui) if obj.info.is_a("GtkWidget")]
+    objects = {obj.object_id: obj for obj in widgets}
+    problems = list(_check_names(widgets))
+    seen = set()
+    for i, (scheme, windows) in enumerate(drawings):
+        for window in windows:
+            found = list(_check_contrast(objects, window, scheme))
+            if i == 0:
+                found += _check_sizes(objects, window)
+            for problem in found:
+                key = problem.kind, problem.object.object_id
+                # Once is enough, also if it is hard to read in both
+                if key not in seen:
+                    seen.add(key)
+                    problems.append(problem)
+    return problems

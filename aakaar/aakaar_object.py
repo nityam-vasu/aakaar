@@ -321,6 +321,27 @@ class AakaarObject(AakaarBaseObject, Gio.ListModel):
         if self.__layout is None:
             self.__populate_layout_properties()
 
+    @GObject.Property(type=str)
+    def name(self):
+        return self.db_get("SELECT name FROM object WHERE (ui_id, object_id) IS (?, ?);", (self.ui_id, self.object_id))
+
+    @name.setter
+    def _set_name(self, value):
+        from .aakaar_small_screens import has_rules_about, rename_in_rules
+
+        def set_name():
+            self.db_set("UPDATE object SET name=? WHERE (ui_id, object_id) IS (?, ?);", (self.ui_id, self.object_id), value)
+
+        old = self.name
+        if old == value or not has_rules_about(self.project, self.ui_id, [old]):
+            set_name()
+            return
+
+        self.project.history_push(_("Rename {old} to {new}").format(old=old, new=value or self.type_id))
+        set_name()
+        rename_in_rules(self.project, self.ui_id, old, value)
+        self.project.history_pop()
+
     @GObject.Property(type=int)
     def parent_id(self):
         retval = self.db_get(

@@ -41,6 +41,7 @@ from lxml.builder import E
 from .aakaar_db import AakaarDB
 from .aakaar_ui import AakaarUI
 from .aakaar_css import AakaarCSS
+from .aakaar_small_screens import rename_in_rules
 from .aakaar_gresource import AakaarGResource
 from .aakaar_base import AakaarBase
 from .aakaar_base_file_monitor import FileStatus
@@ -1749,6 +1750,10 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             for source_id, signal_pk in self.db.get_signals_linked_to(ui_id, object_id):
                 source = self.get_object_by_id(ui_id, source_id)
                 source.remove_signal(source.signals_dict[signal_pk])
+
+            # Nor what is different about it on small screens
+            for gone in [obj, *children]:
+                rename_in_rules(self, ui_id, gone.name, None)
 
             # Clear inline references to this object if any
             for row in self.db.execute(

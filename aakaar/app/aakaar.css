@@ -379,3 +379,18 @@ popover.aakaar-text-popover > contents {
 button.ready-look {
   padding: 6px 3px;
 }
+
+.canvas-zoom menubutton > button {
+  min-height: 24px;
+  padding: 3px 6px;
+}
+
+.canvas-zoom menubutton.changed > button {
+  background: @accent_bg_color;
+  color: @accent_fg_color;
+}
+
+.canvas-note {
+  border-radius: 9px;
+  padding: 6px 12px;
+}

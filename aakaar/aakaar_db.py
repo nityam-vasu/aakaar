@@ -3222,6 +3222,16 @@ class AakaarDB(GObject.GObject):
         # Dump custom fragments
         if not merengue:
             self.__export_custom_fragment(obj, custom_fragment)
+        elif type_id == "AdwBreakpoint" and custom_fragment:
+            # The canvas shows what is different on small screens, too
+            from .aakaar_small_screens import translate_rules
+
+            def get_id(name):
+                row = self.execute("SELECT object_id FROM object WHERE ui_id=? AND name=?;", (ui_id, name)).fetchone()
+                return f"__aakaar__{ui_id}.{row[0]}" if row else None
+
+            for node in translate_rules(custom_fragment, get_id):
+                obj.append(node)
 
         c.close()
         cc.close()

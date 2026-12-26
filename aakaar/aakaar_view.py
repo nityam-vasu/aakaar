@@ -36,6 +36,7 @@ gi.require_version('Casilda', '1.0')
 
 from . import config
 from .aakaar_ui import AakaarUI
+from .aakaar_long_texts import make_texts_longer
 from .aakaar_object import AakaarObject
 from .aakaar_context_menu import AakaarContextMenu
 from .aakaar_links import get_preview_data
@@ -48,6 +49,9 @@ from mrg_command import MrgCommand
 
 
 logger = getLogger(__name__)
+
+# What people with weak eyes choose in the settings of their system
+LARGE_TEXT = 1.5
 
 basedir = os.path.dirname(__file__) or "."
 
@@ -213,6 +217,8 @@ class AakaarView(Gtk.Box):
         "element-resized": (GObject.SignalFlags.RUN_LAST, None, (int, int, object)),
         # Double click: UI id, object id and the area of the element in compositor_box
         "element-activated": (GObject.SignalFlags.RUN_LAST, None, (int, int, Gdk.Rectangle)),
+        # On a screen with another size: UI id and a list of windows with the smallest width they can have
+        "screen-measured": (GObject.SignalFlags.RUN_LAST, None, (int, object)),
     }
 
     show_merengue = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
@@ -223,6 +229,11 @@ class AakaarView(Gtk.Box):
     zoom = GObject.Property(type=float, default=1.0, flags=GObject.ParamFlags.READWRITE)
     # Lines with the space around what is selected
     show_distances = GObject.Property(type=bool, default=True, flags=GObject.ParamFlags.READWRITE)
+    # To try the windows as they are for others. The size of the screen is like 360x720, or empty for their own size
+    screen_size = GObject.Property(type=str, default="", flags=GObject.ParamFlags.READWRITE)
+    large_text = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
+    long_texts = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
+    right_to_left = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
 
     stack = Gtk.Template.Child()
     compositor = Gtk.Template.Child()
@@ -276,6 +287,9 @@ class AakaarView(Gtk.Box):
         self.connect("notify::preview", self.__on_preview_notify)
         self.connect("notify::run-links", self.__on_run_links_notify)
         self.connect("notify::show-distances", lambda o, p: self.__send_show_distances())
+        for prop in ["screen-size", "large-text", "right-to-left"]:
+            self.connect(f"notify::{prop}", self.__on_screen_notify)
+        self.connect("notify::long-texts", lambda o, p: self.__draw_again())
         self.connect("notify::show-selection", lambda o, p: self.__send_selection())
 
         # Ensure we delete all socket files when exiting
@@ -404,6 +418,8 @@ class AakaarView(Gtk.Box):
             self.__pending_ui_id = None
 
         ui = self.__get_ui_xml(ui_id, merengue=True) if ui_id else None
+        if ui and self.long_texts:
+            ui = make_texts_longer(ui)
         toplevels = self.__project.db.get_toplevels(ui_id)
         selection = self.__project.get_selection()
         objects = self.__get_selection_objects(selection, ui_id)
@@ -503,7 +519,7 @@ class AakaarView(Gtk.Box):
         if info.is_a11y or obj.ui_id == self.__pending_ui_id:
             return
 
-        if obj.info.workspace_type is None and info.construct_only:
+        if obj.info.workspace_type is None and info.construct_only or self.long_texts and info.translatable:
             self.__queue_update_ui(obj.ui_id)
             return
 
@@ -817,6 +833,23 @@ class AakaarView(Gtk.Box):
     def __on_pressed(self, gesture, n_press, x, y):
         self.__press = (x, y)
 
+    def __draw_again(self):
+        if self.__ui:
+            self.__merengue_update_ui(self.__ui.ui_id)
+
+    def __on_screen_notify(self, obj, pspec):
+        self.__send_screen()
+        if pspec.name == "screen-size" and not self.screen_size:
+            # Back to the size of the design
+            self.__draw_again()
+
+    def __send_screen(self):
+        width, _x, height = (self.screen_size or "0x0").partition("x")
+        self.__merengue_command("try_screen", args={
+            "width": int(width), "height": int(height), "text_size": LARGE_TEXT if self.large_text else 1.0,
+            "right_to_left": self.right_to_left
+        })
+
     def __send_show_distances(self):
         args = {"property": "show_distances", "value": self.show_distances}
         self.__merengue_command("set_app_property", args=args)
@@ -914,6 +947,9 @@ class AakaarView(Gtk.Box):
             if not self.show_distances:
                 self.__send_show_distances()
 
+            if self.screen_size or self.large_text or self.right_to_left:
+                self.__send_screen()
+
             if self.__color_scheme != "auto":
                 self.__merengue_command("set_color_scheme", args={"scheme": self.__color_scheme})
 
@@ -962,6 +998,8 @@ class AakaarView(Gtk.Box):
             self.emit("element-resized", args["ui_id"], args["object_id"], args["size"])
         elif command == "element_activated":
             self.__command_element_activated(**args)
+        elif command == "screen_measured":
+            self.emit("screen-measured", args["ui_id"], args["windows"])
         elif command == "css_parsing_status":
             css = self.project.get_css_by_id(args["css_id"])
             if css:
