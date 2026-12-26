@@ -22,14 +22,19 @@
 
 from gi.repository import Adw, Gdk, GObject, Gtk
 
-from aakaar import AakaarProject, _
-from aakaar.aakaar_placement import get_add_problem, get_add_target
+from aakaar import AakaarProject, _, utils
+from aakaar import aakaar_own_templates as own
+from aakaar.aakaar_placement import get_add_problem, get_add_target, unchanged
 from aakaar.aakaar_plain_names import OFTEN_USED, get_elements, get_object_name
 from aakaar.aakaar_type_info import AakaarTypeInfo
+
+from .aakaar_template_dialogs import ask_to_remove, create_remove_button
 
 PICTURES = "/io/github/nityam_vasu/Aakaar/app/images/elements"
 # The canvas is another process, this is how it knows what is dragged onto it. See mrg_selection.py
 DRAG_PREFIX = "aakaar-element:"
+# Milliseconds without changes before looking at what can be added
+STATE_DELAY = 60
 
 
 @Gtk.Template(resource_path="/io/github/nityam_vasu/Aakaar/app/aakaar_elements_panel.ui")
@@ -39,6 +44,8 @@ class AakaarElementsPanel(Gtk.Box):
     __gsignals__ = {
         # The second one is an AakaarElement, or None if it came from the complete list
         "element-selected": (GObject.SignalFlags.RUN_LAST, None, (AakaarTypeInfo, object)),
+        # An AakaarPart, something they saved themselves
+        "part-selected": (GObject.SignalFlags.RUN_LAST, None, (object,)),
     }
 
     # Pictures of the elements, or only their names in a list
@@ -56,13 +63,18 @@ class AakaarElementsPanel(Gtk.Box):
         self.__project = None
         # The groups which show their elements
         self.__often = _("Often used")
-        self.__open = {self.__often, get_elements()[0].category}
+        self.__parts = _("My parts")
+        self.__open = {self.__often, self.__parts, get_elements()[0].category}
         # Keys in the first group, in the order they are shown
         self.__shown = []
         # One FlowBox and its title for every group
         self.__groups = []
 
         super().__init__(**kwargs)
+
+        # One change can be many of them for the project
+        shown = utils.WhenShown(self, self.__update_state)
+        self.__state_later = utils.Later(shown.queue, STATE_DELAY)
 
         search = Gtk.Box(spacing=6, margin_start=6, margin_end=6, margin_top=6)
         self.insert_child_after(search, None)
@@ -118,7 +130,7 @@ class AakaarElementsPanel(Gtk.Box):
             for signal in ["type-info-added", "type-info-removed"]:
                 self.__handlers.append(project.connect(signal, lambda p, info: self.__update_elements(info)))
             for signal in ["selection-changed", "changed"]:
-                self.__handlers.append(project.connect(signal, lambda p: self.__update_state()))
+                self.__handlers.append(project.connect(signal, lambda p: self.__state_later.queue()))
 
         self.__update_elements()
 
@@ -149,10 +161,25 @@ class AakaarElementsPanel(Gtk.Box):
 
         elements = [element for element in get_elements() if element.get_type_id(self.__project)]
         by_key = {element.key: element for element in elements}
-        groups = {self.__often: [by_key[key] for key in self.__shown if key in by_key]}
+        groups = {
+            self.__often: [by_key[key] for key in self.__shown if key in by_key],
+            self.__parts: own.get_parts(self.__project.target_tk),
+        }
         for element in elements:
             groups.setdefault(element.category, []).append(element)
         return [(category, elements) for category, elements in groups.items() if elements]
+
+    def update_parts(self):
+        """Something was saved or deleted"""
+        self.__open.add(self.__parts)
+        self.__update_elements()
+
+    def __ask_to_remove(self, part):
+        def remove():
+            own.remove(own.PARTS, part.target_tk, part.name)
+            self.update_parts()
+
+        ask_to_remove(self.get_root(), part.name, _("Where it was added it stays as it is."), remove)
 
     # What is used often
 
@@ -191,6 +218,13 @@ class AakaarElementsPanel(Gtk.Box):
     def __new_row(self, element, category):
         label = Gtk.Label(label=element.name, xalign=0, ellipsize="end", margin_start=22)
         row = Gtk.ListBoxRow(child=label)
+        if isinstance(element, own.AakaarPart):
+            label.set_hexpand(True)
+            row.set_child(None)
+            box = Gtk.Box()
+            box.append(label)
+            box.append(create_remove_button(element.name, lambda: self.__ask_to_remove(element)))
+            row.set_child(box)
         self.__set_up(row, element, category)
         return row
 
@@ -242,14 +276,28 @@ class AakaarElementsPanel(Gtk.Box):
 
     def __new_card(self, element, category):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        picture = Gtk.Picture.new_for_resource(f"{PICTURES}/{element.key}.svg")
+        picture = Gtk.Picture.new_for_resource(f"{PICTURES}/{self.__get_picture_name(element)}.svg")
         picture.set_size_request(72, 42)
         box.append(picture)
         box.append(Gtk.Label(label=element.name, ellipsize="end", css_classes=["caption"]))
-        card = Gtk.FlowBoxChild(child=box, css_classes=["element-card"])
+        child = box
+        if isinstance(element, own.AakaarPart):
+            child = Gtk.Overlay(child=box)
+            child.add_overlay(create_remove_button(element.name, lambda: self.__ask_to_remove(element)))
+        card = Gtk.FlowBoxChild(child=child, css_classes=["element-card"])
         card.update_property([Gtk.AccessibleProperty.LABEL], [element.name])
         self.__set_up(card, element, category)
         return card
+
+    def __get_picture_name(self, element):
+        """An own part looks like the element it is made with"""
+        if not isinstance(element, own.AakaarPart):
+            return element.key
+        type_id, node = element.types[0], element.item.node
+        if type_id == "GtkBox":
+            values = {child.get("name"): child.text for child in node.findall("property")}
+            return "column" if values.get("orientation") == "vertical" else "row"
+        return next((known.key for known in get_elements() if type_id in known.types), "column")
 
     def __get_cards(self):
         for flow in self.__groups:
@@ -298,23 +346,32 @@ class AakaarElementsPanel(Gtk.Box):
             if row.element:
                 items.append(row)
 
-        for item in items:
-            problem = get_add_problem(project, project.type_info[item.type_id])
-            item.set_sensitive(problem is None)
-            item.set_tooltip_text(problem or item.tip)
+        with unchanged():
+            self.__update_items(project, items)
+            self.target_label.set_label(self.__get_target_text(project))
 
+    def __update_items(self, project, items):
+        # Many of the elements are there twice, or have the same type
+        problems = {}
+        for item in items:
+            if item.type_id not in problems:
+                problems[item.type_id] = get_add_problem(project, project.type_info[item.type_id])
+            problem = item.element.get_problem(project) or problems[item.type_id]
+            tip = problem or item.tip
+            if item.get_sensitive() != (problem is None):
+                item.set_sensitive(problem is None)
+            if item.get_tooltip_text() != tip:
+                item.set_tooltip_text(tip)
+
+    def __get_target_text(self, project):
         button = project.type_info["GtkButton"]
         if get_add_problem(project, button):
-            text = _("Select another element to add more")
-        else:
-            target = get_add_target(project, button)
-            if target:
-                text = _("Goes into: {name}").format(name=get_object_name(target))
-            elif any(True for ui in project.get_ui_list() if ui.get_n_items()):
-                text = _("Goes into a new column")
-            else:
-                text = _("Goes into a new window")
-        self.target_label.set_label(text)
+            return _("Select another element to add more")
+        if target := get_add_target(project, button):
+            return _("Goes into: {name}").format(name=get_object_name(target))
+        if any(ui.get_n_items() for ui in project.get_ui_list()):
+            return _("Goes into a new column")
+        return _("Goes into a new window")
 
     def __new_group_row(self, category):
         box = Gtk.Box(spacing=6)
@@ -382,7 +439,10 @@ class AakaarElementsPanel(Gtk.Box):
             self.__toggle_group(row.category)
             return
 
-        self.emit("element-selected", self.__project.type_info[row.type_id], row.element)
+        if isinstance(row.element, own.AakaarPart):
+            self.emit("part-selected", row.element)
+        else:
+            self.emit("element-selected", self.__project.type_info[row.type_id], row.element)
 
 
 Gtk.WidgetClass.set_css_name(AakaarElementsPanel, "AakaarElementsPanel")

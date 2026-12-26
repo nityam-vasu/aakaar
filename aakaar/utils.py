@@ -37,6 +37,59 @@ from gi.repository import GLib, Gdk, Gio
 from . import constants
 
 
+class Later:
+    """Runs callback when nothing was changed for a moment, so that typing a word is one step to undo"""
+
+    def __init__(self, callback, time=400):
+        self.__callback = callback
+        self.__time = time
+        self.__source = 0
+
+    @property
+    def is_waiting(self):
+        return self.__source != 0
+
+    def queue(self):
+        self.cancel()
+        self.__source = GLib.timeout_add(self.__time, self.__on_timeout)
+
+    def cancel(self):
+        if self.__source:
+            GLib.source_remove(self.__source)
+            self.__source = 0
+
+    def flush(self):
+        """Do it now if there is something to do"""
+        if self.__source:
+            self.cancel()
+            self.__callback()
+
+    def __on_timeout(self):
+        self.__source = 0
+        self.__callback()
+        return GLib.SOURCE_REMOVE
+
+
+class WhenShown:
+    """Does something for a widget only while it can be seen, or else when it is shown the next time"""
+
+    def __init__(self, widget, callback):
+        self.__widget = widget
+        self.__callback = callback
+        self.__is_waiting = False
+        widget.connect("map", lambda widget: self.__on_map())
+
+    def queue(self):
+        self.__is_waiting = not self.__widget.get_mapped()
+        if not self.__is_waiting:
+            self.__callback()
+
+    def __on_map(self):
+        if self.__is_waiting:
+            self.__is_waiting = False
+            self.__callback()
+
+
 def parse_version(version):
     return tuple([int(x) for x in version.split(".")])
 

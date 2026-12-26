@@ -27,12 +27,16 @@ import html
 from gi.repository import Gio, GLib
 
 from aakaar import _, config
+from aakaar import aakaar_own_templates as own
 from aakaar.aakaar_links import add_link
 
 PREFIX = "/io/github/nityam_vasu/Aakaar/app/starters"
 # Toolkit and the folder its templates are in
 DIRS = {"gtk-4.0": "gtk4", "gtk+-3.0": "gtk3"}
 ICON = "document-new-symbolic"
+OWN_ICON = "user-bookmarks-symbolic"
+# Before the name of what people saved themselves
+OWN_PREFIX = "own:"
 DESCRIPTION_RE = re.compile(r"<!--\s*interface-description\s+(.*?)\s*-->", re.DOTALL)
 
 # Not in the list, it is something to play with and not something to build on
@@ -49,13 +53,14 @@ DEMO_LINKS = [
 
 
 class AakaarStarter:
-    def __init__(self, id, name, description, icon_name, targets=tuple(DIRS)):
+    def __init__(self, id, name, description, icon_name, targets=tuple(DIRS), is_own=False):
         self.id = id
         self.name = name
         self.description = description
         self.icon_name = icon_name
         # The toolkits it exists for
         self.targets = set(targets)
+        self.is_own = is_own
 
 
 def get_templates_dir():
@@ -97,6 +102,11 @@ def get_starters():
         ("settings", _("Settings screen"), _("Switches and fields with their names"), "emblem-system-symbolic"),
         ("list-detail", _("List and detail"), _("A list on the side, what is chosen next to it"), "view-dual-symbolic"),
         ("dialog", _("Dialog"), _("A small window which asks something"), "dialog-question-symbolic"),
+        ("login", _("Login"), _("Name and password with a button"), "dialog-password-symbolic"),
+        ("chat", _("Chat"), _("Messages and a field to write one"), "mail-unread-symbolic"),
+        ("music-player", _("Music player"), _("A cover, the song and its buttons"), "audio-x-generic-symbolic"),
+        ("dashboard", _("Dashboard"), _("The important numbers at a glance"), "view-grid-symbolic"),
+        ("first-start", _("First start"), _("Welcomes people and shows what the app does"), "starred-symbolic"),
     ]
     found = _find_templates()
     starters = [AakaarStarter("blank", _("Blank"), _("An empty screen"), ICON)]
@@ -109,6 +119,14 @@ def get_starters():
     for id, paths in sorted(found.items()):
         name = id.replace("-", " ").replace("_", " ").capitalize()
         starters.append(AakaarStarter(id, name, _describe(paths.values()), ICON, paths))
+
+    # And what they saved themselves
+    saved = {}
+    for target in DIRS:
+        for name in own.list_names(own.SCREENS, target):
+            saved.setdefault(name, []).append(target)
+    for name, targets in sorted(saved.items()):
+        starters.append(AakaarStarter(OWN_PREFIX + name, name, _("Saved by you"), OWN_ICON, targets, is_own=True))
 
     return starters
 
@@ -134,6 +152,13 @@ def fill_screen(ui, starter_id):
         return
 
     project = ui.project
+    if starter_id.startswith(OWN_PREFIX):
+        code, links = own.load_screen(project.target_tk, starter_id.removeprefix(OWN_PREFIX))
+        project.set_ui_code(ui, code)
+        project.db.import_links(ui.ui_id, links)
+        project.db.commit()
+        return
+
     project.set_ui_code(ui, get_starter_code(starter_id, project.target_tk))
 
     if starter_id == DEMO:

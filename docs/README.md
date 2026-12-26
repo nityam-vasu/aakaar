@@ -4,6 +4,7 @@
 |---|---|
 | [Install](install.md) | How do I get Aakaar, update it and remove it? |
 | [Your first window](getting-started.md) | How do I design, link and try a window? |
+| [Design faster](designing.md) | Content, colors, phones, checks, own templates and earlier versions |
 | [How elements fit together](how-elements-fit.md) | What goes inside what: window, layout, elements |
 | [Get the UI code](ui-files.md) | Where is the `.ui` file, and how does my app load it? |
 | [Connect your agent](connect-ai.md) | How do I connect an agent over MCP, or a custom API with a key? |

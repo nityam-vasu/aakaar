@@ -24,16 +24,18 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import GLib, GObject, Gdk, Gtk
+from gi.repository import GObject, Gdk, Gtk
 
 from .aakaar_ui import AakaarUI
 from .aakaar_object import AakaarObject
 from .aakaar_gresource import AakaarGResource
 from .aakaar_context_menu import AakaarContextMenu
 from .aakaar_path import AakaarPath
+from .aakaar_plain_names import get_object_name, get_object_text
 from .aakaar_project import AakaarProject
 from .aakaar_tree_expander import AakaarTreeExpander
 from .aakaar_base_file_monitor import AakaarBaseFileMonitor, FileStatus
+from .utils import Later
 
 from aakaar import _
 
@@ -43,12 +45,18 @@ class AakaarListView(Gtk.ListView):
 
     # Button instead of GtkButton, set it before the project
     plain_names = GObject.Property(type=bool, default=False)
+    # Only show what has this in its name or text, and what it is in
+    search = GObject.Property(type=str, default="")
 
     def __init__(self, **kwargs):
         self.__project = None
+        self.__found = set()
+        self.__filter = Gtk.CustomFilter.new(self.__filter_func)
+        self.__rows = Gtk.FilterListModel(filter=self.__filter)
+        self.__search_later = Later(self.__update_search, 200)
         self.__tree_model = None
         self.__in_selection_change = False
-        self.single_selection = Gtk.SingleSelection()
+        self.selection = Gtk.MultiSelection()
 
         super().__init__(**kwargs)
 
@@ -61,14 +69,17 @@ class AakaarListView(Gtk.ListView):
         factory.connect("unbind", self._on_factory_unbind)
         self.props.factory = factory
 
-        self.single_selection.connect("notify::selected-item", self.__on_selected_item_notify)
-        self.set_model(self.single_selection)
+        self.selection.connect("selection-changed", lambda *args: self.__on_selection_changed())
+        self.set_model(self.selection)
+        # The rows have to be there before one of them can be selected
+        self.selection.connect_after("items-changed", self.__on_items_changed)
 
         gesture = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
         gesture.connect("pressed", self.__on_button_press)
         self.add_controller(gesture)
 
         self.connect("activate", self.__on_activate)
+        self.connect("notify::search", lambda o, p: self.__update_search())
 
         self.add_css_class("navigation-sidebar")
         self.add_css_class("aakaar-list-view")
@@ -79,9 +90,10 @@ class AakaarListView(Gtk.ListView):
         if expander is None or npress != 1:
             return False
 
-        # Select row at x,y
-        list_row = expander.get_list_row()
-        self.single_selection.set_selected(list_row.get_position())
+        # The menu is about the row at x,y, or about all of them if it is selected
+        position = expander.get_list_row().get_position()
+        if not self.selection.is_selected(position):
+            self.selection.select_item(position, True)
 
         menu = AakaarContextMenu()
 
@@ -91,6 +103,57 @@ class AakaarListView(Gtk.ListView):
         menu.set_parent(self)
         menu.popup_at(x, y)
         return True
+
+    # Search
+
+    def __filter_func(self, row):
+        return not self.search or row.get_item() in self.__found
+
+    def __matches(self, item, words):
+        texts = [item.display_name or ""]
+        if isinstance(item, AakaarObject):
+            texts += [item.type_id, item.name or "", get_object_name(item), get_object_text(item)]
+        text = " ".join(texts).lower()
+        return all(word in text for word in words)
+
+    def __update_search(self):
+        """The rows of what is closed do not exist yet, so look in the project"""
+        self.__found = set()
+        # What has to be open to see all of them
+        around = set()
+        words = self.search.lower().split()
+
+        def look_in(parent):
+            found = False
+            for i in range(parent.get_n_items()):
+                item = parent.get_item(i)
+                inside = look_in(item) if self.__tree_model_create_func(item, None) else False
+                if inside:
+                    around.add(item)
+                if inside or not isinstance(item, AakaarPath) and self.__matches(item, words):
+                    self.__found.add(item)
+                    found = True
+            return found
+
+        if self.__project and words:
+            look_in(self.__project)
+            i = 0
+            while row := self.__tree_model.get_row(i):
+                if row.get_item() in around:
+                    row.set_expanded(True)
+                i += 1
+        self.__filter.changed(Gtk.FilterChange.DIFFERENT)
+        if self.__project and not words:
+            self.__on_project_selection_changed(self.__project)
+
+    def __on_project_changed(self, project):
+        # Something can be found now, or not anymore
+        if self.search:
+            self.__search_later.queue()
+
+    @property
+    def shown_items(self):
+        return [self.__rows.get_item(i).get_item() for i in range(self.__rows.get_n_items())]
 
     def __get_path_parent(self, obj):
         if isinstance(obj, AakaarObject):
@@ -119,7 +182,7 @@ class AakaarListView(Gtk.ListView):
 
         # Iterate over tree model
         # NOTE: only visible/expanded rows are returned
-        list_row = self.__tree_model.get_row(i)
+        list_row = self.__rows.get_item(i)
         while list_row:
             item = list_row.get_item()
 
@@ -131,30 +194,55 @@ class AakaarListView(Gtk.ListView):
                 list_row.set_expanded(True)
 
             i += 1
-            list_row = self.__tree_model.get_row(i)
+            list_row = self.__rows.get_item(i)
 
         return None
 
     def __on_project_selection_changed(self, p):
-        list_row = self.single_selection.get_selected_item()
-        current_selection = [list_row.get_item()] if list_row else []
         selection = self.__project.get_selection()
 
-        if selection == current_selection:
+        if set(selection) == set(self.__get_selected_items()):
             return
 
         self.__in_selection_change = True
-
-        if len(selection) > 0:
-            position = self.__object_ancestor_expand(selection[0])
+        # Rows get another position when the ones above are expanded
+        found = [self.__object_ancestor_expand(item) for item in selection]
+        if len(found) > 1:
+            found = [self.__object_ancestor_expand(item) for item in selection]
+        positions = Gtk.Bitset.new_empty()
+        for position in found:
             if position is not None:
-                self.single_selection.select_item(position, True)
-            else:
-                self.single_selection.unselect_all()
-        else:
-            self.single_selection.unselect_all()
-
+                positions.add(position)
+        everything = Gtk.Bitset.new_range(0, self.selection.get_n_items())
+        self.selection.set_selection(positions, everything)
         self.__in_selection_change = False
+        if found and found[0] is not None:
+            self.scroll_to(found[0], Gtk.ListScrollFlags.NONE, None)
+
+    def __on_items_changed(self, model, position, removed, added):
+        """Something is selected as long as there is something, it is what the canvas shows"""
+        if self.__project is None or self.__in_selection_change:
+            return
+        # What is selected does not have to be one of what is found
+        if self.search:
+            return
+        if not model.get_n_items() or model.get_selection().get_size():
+            return
+
+        selection = self.__project.get_selection()
+        if any(self.__object_ancestor_expand(item) is not None for item in selection):
+            # It has another row now
+            self.__on_project_selection_changed(self.__project)
+        else:
+            # The one next to what was removed
+            model.select_item(min(position, model.get_n_items() - 1), True)
+
+    def __get_selected_rows(self):
+        positions = self.selection.get_selection()
+        return [self.selection.get_item(positions.get_nth(i)) for i in range(positions.get_size())]
+
+    def __get_selected_items(self):
+        return [row.get_item() for row in self.__get_selected_rows()]
 
     @GObject.Property(type=AakaarProject)
     def project(self):
@@ -164,6 +252,7 @@ class AakaarListView(Gtk.ListView):
     def _set_project(self, project):
         if self.__project:
             self.__project.disconnect_by_func(self.__on_project_selection_changed)
+            self.__project.disconnect_by_func(self.__on_project_changed)
 
         self.__project = project
 
@@ -175,10 +264,13 @@ class AakaarListView(Gtk.ListView):
                 self.__tree_model_create_func,
                 None
             )
-            self.single_selection.props.model = self.__tree_model
+            self.__rows.set_model(self.__tree_model)
+            self.selection.props.model = self.__rows
             self.__project.connect("selection-changed", self.__on_project_selection_changed)
+            self.__project.connect("changed", self.__on_project_changed)
         else:
-            self.single_selection.props.model = None
+            self.selection.props.model = None
+            self.__rows.set_model(None)
 
     def __tree_model_create_func(self, item, data):
         if isinstance(item, AakaarObject):
@@ -192,26 +284,20 @@ class AakaarListView(Gtk.ListView):
 
         return None
 
-    def __on_selected_item_notify(self, single_selection, pspec):
+    def __on_selection_changed(self):
         if self.__in_selection_change or self.__project is None:
             return
 
-        list_item = single_selection.get_selected_item()
+        rows = self.__get_selected_rows()
+        if len(rows) == 1 and not rows[0].get_expanded():
+            rows[0].set_expanded(True)
 
-        if list_item is None:
-            self.__project.set_selection([])
-            return
-
-        if not list_item.get_expanded():
-            list_item.set_expanded(True)
-
-        item = list_item.get_item()
-
-        if item and not isinstance(item, AakaarPath):
-            item = list_item.get_item()
-            self.__project.set_selection([item])
-        else:
-            self.__project.set_selection([])
+        items = [row.get_item() for row in rows if not isinstance(row.get_item(), AakaarPath)]
+        if len(items) > 1:
+            # Only elements of one screen are edited together
+            elements = [item for item in items if isinstance(item, AakaarObject)]
+            items = [item for item in elements if item.ui is elements[0].ui] or items[:1]
+        self.__project.set_selection(items)
 
     def _on_factory_setup(self, factory, list_item):
         expander = AakaarTreeExpander()
@@ -249,7 +335,7 @@ class AakaarListView(Gtk.ListView):
         return None
 
     def __on_activate(self, column_view, position):
-        item = self.__tree_model.get_item(position)
+        item = self.__rows.get_item(position)
         item.set_expanded(not item.get_expanded())
 
     def do_query_tooltip(self, x, y, keyboard_mode, tooltip):

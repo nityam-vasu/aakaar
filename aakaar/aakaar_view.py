@@ -36,6 +36,7 @@ gi.require_version('Casilda', '1.0')
 
 from . import config
 from .aakaar_ui import AakaarUI
+from .aakaar_long_texts import make_texts_longer
 from .aakaar_object import AakaarObject
 from .aakaar_context_menu import AakaarContextMenu
 from .aakaar_links import get_preview_data
@@ -48,6 +49,9 @@ from mrg_command import MrgCommand
 
 
 logger = getLogger(__name__)
+
+# What people with weak eyes choose in the settings of their system
+LARGE_TEXT = 1.5
 
 basedir = os.path.dirname(__file__) or "."
 
@@ -206,6 +210,15 @@ class AakaarView(Gtk.Box):
         # An element was dragged onto the canvas: key of the AakaarElement, UI id, object id and the place in it for
         # add_object(), which is None if it was not dropped on an empty place
         "element-dropped": (GObject.SignalFlags.RUN_LAST, None, (str, int, int, object)),
+        # Elements were dragged somewhere else: UI id, list of object ids, the object they were dropped on, "before", "after"
+        # or "into" and the place in it like for element-dropped
+        "elements-moved": (GObject.SignalFlags.RUN_LAST, None, (int, object, int, str, object)),
+        # An edge was dragged: UI id, object id and what is different as width, height, halign and valign
+        "element-resized": (GObject.SignalFlags.RUN_LAST, None, (int, int, object)),
+        # Double click: UI id, object id and the area of the element in compositor_box
+        "element-activated": (GObject.SignalFlags.RUN_LAST, None, (int, int, Gdk.Rectangle)),
+        # On a screen with another size: UI id and a list of windows with the smallest width they can have
+        "screen-measured": (GObject.SignalFlags.RUN_LAST, None, (int, object)),
     }
 
     show_merengue = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
@@ -214,6 +227,13 @@ class AakaarView(Gtk.Box):
     run_links = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
     show_selection = GObject.Property(type=bool, default=True, flags=GObject.ParamFlags.READWRITE)
     zoom = GObject.Property(type=float, default=1.0, flags=GObject.ParamFlags.READWRITE)
+    # Lines with the space around what is selected
+    show_distances = GObject.Property(type=bool, default=True, flags=GObject.ParamFlags.READWRITE)
+    # To try the windows as they are for others. The size of the screen is like 360x720, or empty for their own size
+    screen_size = GObject.Property(type=str, default="", flags=GObject.ParamFlags.READWRITE)
+    large_text = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
+    long_texts = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
+    right_to_left = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
 
     stack = Gtk.Template.Child()
     compositor = Gtk.Template.Child()
@@ -232,6 +252,9 @@ class AakaarView(Gtk.Box):
         self.__theme = None
         self.__css_update_timeout = {}
         self.__picture_requested = False
+        # The screen to draw again when everything which is being done is done, and the source which does it
+        self.__pending_ui_id = None
+        self.__pending_source = 0
         self.__color_scheme = "auto"
 
         super().__init__(**kwargs)
@@ -241,6 +264,12 @@ class AakaarView(Gtk.Box):
         self.__click_gesture = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE, button=3)
         self.__click_gesture.connect("released", self.__on_click_gesture_released)
         self.compositor_box.add_controller(self.__click_gesture)
+
+        # Where something was clicked, the canvas only knows it in its windows
+        self.__press = (0, 0)
+        press = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE, button=1)
+        press.connect("pressed", self.__on_pressed)
+        self.compositor_box.add_controller(press)
 
         self.__modifiers_handler = None
         self.compositor.connect("realize", self.__on_compositor_realize)
@@ -257,6 +286,10 @@ class AakaarView(Gtk.Box):
         self.bind_property("zoom", self.zoom_box, "zoom", GObject.BindingFlags.SYNC_CREATE)
         self.connect("notify::preview", self.__on_preview_notify)
         self.connect("notify::run-links", self.__on_run_links_notify)
+        self.connect("notify::show-distances", lambda o, p: self.__send_show_distances())
+        for prop in ["screen-size", "large-text", "right-to-left"]:
+            self.connect(f"notify::{prop}", self.__on_screen_notify)
+        self.connect("notify::long-texts", lambda o, p: self.__draw_again())
         self.connect("notify::show-selection", lambda o, p: self.__send_selection())
 
         # Ensure we delete all socket files when exiting
@@ -297,7 +330,35 @@ class AakaarView(Gtk.Box):
         if not self.__merengue_started:
             return
 
+        # What comes next is about the new version
+        self.__update_pending_ui()
         self.__merengue.write_command(command, args)
+
+    def __update_pending_ui(self):
+        if self.__pending_source:
+            GLib.source_remove(self.__pending_source)
+            self.__pending_source = 0
+        if (ui_id := self.__pending_ui_id) is not None:
+            self.__pending_ui_id = None
+            # It can be gone by now
+            if self.__project and self.__project.get_object_by_id(ui_id):
+                self.__merengue_update_ui(ui_id)
+
+    def __on_pending_idle(self):
+        self.__pending_source = 0
+        self.__update_pending_ui()
+        return GLib.SOURCE_REMOVE
+
+    def __queue_update_ui(self, ui_id):
+        """
+        Most changes have many steps, and GTK can not draw all of the states in between. They are seen together when the
+        last one is done.
+        """
+        if self.__pending_ui_id not in [None, ui_id]:
+            self.__update_pending_ui()
+        self.__pending_ui_id = ui_id
+        if not self.__pending_source:
+            self.__pending_source = GLib.idle_add(self.__on_pending_idle, priority=GLib.PRIORITY_HIGH_IDLE)
 
     def __get_ui_xml(self, ui_id, merengue=False):
         if self.show_merengue:
@@ -352,7 +413,13 @@ class AakaarView(Gtk.Box):
         return dirname
 
     def __merengue_update_ui(self, ui_id):
+        if ui_id == self.__pending_ui_id:
+            # This is the one it was waiting for
+            self.__pending_ui_id = None
+
         ui = self.__get_ui_xml(ui_id, merengue=True) if ui_id else None
+        if ui and self.long_texts:
+            ui = make_texts_longer(ui)
         toplevels = self.__project.db.get_toplevels(ui_id)
         selection = self.__project.get_selection()
         objects = self.__get_selection_objects(selection, ui_id)
@@ -365,6 +432,7 @@ class AakaarView(Gtk.Box):
                 "toplevels": toplevels,
                 "selection": objects,
                 "xml": ui,
+                "hidden": self.__project.get_hidden_ids(ui_id),
             },
         )
 
@@ -399,8 +467,8 @@ class AakaarView(Gtk.Box):
 
     def request_picture(self):
         """Ask for a picture of the current UI, it comes in the picture signal"""
-        # The process could be starting
-        self.__picture_requested = not self.__merengue_started
+        # The process could be starting, or start again before it answers
+        self.__picture_requested = True
         if self.__ui:
             self.__merengue_command("get_picture", args={"ui_id": self.__ui.ui_id})
 
@@ -430,17 +498,17 @@ class AakaarView(Gtk.Box):
 
     def __on_ui_changed(self, project, ui, field):
         if field in ["custom-fragment", "filename", "code"]:
-            self.__merengue_update_ui(ui.ui_id)
+            self.__queue_update_ui(ui.ui_id)
 
     def __on_object_added(self, project, obj):
-        self.__merengue_update_ui(obj.ui_id)
+        self.__queue_update_ui(obj.ui_id)
 
     def __on_object_removed(self, project, obj):
-        self.__merengue_update_ui(obj.ui_id)
+        self.__queue_update_ui(obj.ui_id)
 
     def __on_object_changed(self, project, obj, field):
         if field in ["type", "position", "custom-fragment", "parent-id"]:
-            self.__merengue_update_ui(obj.ui_id)
+            self.__queue_update_ui(obj.ui_id)
 
     def __on_object_property_changed(self, project, obj, prop, field):
         if field != "value":
@@ -449,11 +517,11 @@ class AakaarView(Gtk.Box):
         info = prop.info
 
         # FIXME: implement new merengue command for updating a11y props
-        if info.is_a11y:
+        if info.is_a11y or obj.ui_id == self.__pending_ui_id:
             return
 
-        if obj.info.workspace_type is None and info.construct_only:
-            self.__merengue_update_ui(obj.ui_id)
+        if obj.info.workspace_type is None and info.construct_only or self.long_texts and info.translatable:
+            self.__queue_update_ui(obj.ui_id)
             return
 
         self.__merengue_command(
@@ -468,6 +536,9 @@ class AakaarView(Gtk.Box):
         )
 
     def __on_object_layout_property_changed(self, project, obj, child, prop):
+        if obj.ui_id == self.__pending_ui_id:
+            return
+
         self.__merengue_command(
             "object_layout_property_changed",
             args={
@@ -480,7 +551,7 @@ class AakaarView(Gtk.Box):
         )
 
     def __on_object_property_binding_changed(self, project, obj, prop):
-        self.__merengue_update_ui(obj.ui_id)
+        self.__queue_update_ui(obj.ui_id)
 
     def __get_selection_objects(self, selection, ui_id):
         objects = []
@@ -589,19 +660,19 @@ class AakaarView(Gtk.Box):
             self.restart_workspace()
 
     def __on_object_data_changed(self, project, data):
-        self.__merengue_update_ui(data.ui_id)
+        self.__queue_update_ui(data.ui_id)
 
     def __on_object_data_removed(self, project, obj, data):
-        self.__merengue_update_ui(data.ui_id)
+        self.__queue_update_ui(data.ui_id)
 
     def __on_object_data_data_removed(self, project, parent, data):
-        self.__merengue_update_ui(data.ui_id)
+        self.__queue_update_ui(data.ui_id)
 
     def __on_object_data_arg_changed(self, project, data, value):
-        self.__merengue_update_ui(data.ui_id)
+        self.__queue_update_ui(data.ui_id)
 
     def __on_object_child_reordered(self, project, obj, child, old_position, new_position):
-        self.__merengue_update_ui(obj.ui_id)
+        self.__queue_update_ui(obj.ui_id)
 
     def __set_error_message(self, message):
         if message:
@@ -635,6 +706,7 @@ class AakaarView(Gtk.Box):
             self.__project.disconnect_by_func(self.__on_object_data_arg_changed)
             self.__project.disconnect_by_func(self.__on_object_child_reordered)
             self.__project.disconnect_by_func(self.__on_project_selection_changed)
+            self.__project.disconnect_by_func(self.__on_hidden_changed)
             self.__project.disconnect_by_func(self.__on_css_added)
             self.__project.disconnect_by_func(self.__on_css_removed)
             self.__project.disconnect_by_func(self.__on_css_changed)
@@ -646,6 +718,7 @@ class AakaarView(Gtk.Box):
                 GLib.source_remove(self.__restart_merenge_timeout_source)
                 self.__restart_merenge_timeout_source = 0
 
+            self.__pending_ui_id = None
             self.__merengue.stop()
             self.__merengue_started = None
             self.__ui = self.__last_ui = None
@@ -662,6 +735,7 @@ class AakaarView(Gtk.Box):
             project.connect("object-changed", self.__on_object_changed)
             project.connect("object-property-changed", self.__on_object_property_changed)
             project.connect("object-layout-property-changed", self.__on_object_layout_property_changed)
+            project.connect("hidden-changed", self.__on_hidden_changed)
             project.connect("object-property-binding-changed", self.__on_object_property_binding_changed)
             project.connect("object-data-changed", self.__on_object_data_changed)
             project.connect("object-data-removed", self.__on_object_data_removed)
@@ -759,14 +833,64 @@ class AakaarView(Gtk.Box):
         if self.__project:
             self.__merengue.start()
 
-    def __command_selection_changed(self, selection):
-        objects = []
+    def __on_pressed(self, gesture, n_press, x, y):
+        self.__press = (x, y)
 
-        for key in selection:
-            obj = self.__project.get_object_by_key(key)
-            objects.append(obj)
+    def __on_hidden_changed(self, project):
+        if self.__ui:
+            args = {"ui_id": self.__ui.ui_id, "hidden": project.get_hidden_ids(self.__ui.ui_id)}
+            self.__merengue_command("set_hidden", args=args)
 
-        self.__project.set_selection(objects)
+    def __draw_again(self):
+        if self.__ui:
+            self.__merengue_update_ui(self.__ui.ui_id)
+
+    def __on_screen_notify(self, obj, pspec):
+        self.__send_screen()
+        if pspec.name == "screen-size" and not self.screen_size:
+            # Back to the size of the design
+            self.__draw_again()
+
+    def __send_screen(self):
+        width, _x, height = (self.screen_size or "0x0").partition("x")
+        self.__merengue_command("try_screen", args={
+            "width": int(width), "height": int(height), "text_size": LARGE_TEXT if self.large_text else 1.0,
+            "right_to_left": self.right_to_left
+        })
+
+    def __send_show_distances(self):
+        args = {"property": "show_distances", "value": self.show_distances}
+        self.__merengue_command("set_app_property", args=args)
+
+    def __is_adding(self):
+        """With Ctrl or Shift the others stay selected"""
+        keyboard = self.get_display().get_default_seat().get_keyboard()
+        state = keyboard.get_modifier_state() if keyboard else 0
+        return bool(state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK))
+
+    def __command_selection_changed(self, selection, add=False, only=False):
+        """add is if it is about one more, or one less. only is if it never is"""
+        objects = [obj for obj in map(self.__project.get_object_by_key, selection) if obj]
+
+        if not only and (add or self.__is_adding()):
+            selected = [o for o in self.__project.get_selection() if isinstance(o, AakaarObject) and o.ui is self.__ui]
+            rest = [obj for obj in selected if obj not in objects]
+            # The last one stays, there is always something to edit
+            objects = rest + [obj for obj in objects if obj not in selected] or objects
+
+        if objects == self.__project.get_selection():
+            # The canvas marked more than that
+            self.__send_selection()
+        else:
+            self.__project.set_selection(objects)
+
+    def __command_element_activated(self, ui_id, object_id, area):
+        """From the pointer in the element to the place on the canvas"""
+        x, y, width, height = (value * self.zoom for value in area)
+        rectangle = Gdk.Rectangle()
+        rectangle.x, rectangle.y = round(self.__press[0] - x), round(self.__press[1] - y)
+        rectangle.width, rectangle.height = round(width), round(height)
+        self.emit("element-activated", ui_id, object_id, rectangle)
 
     def __load_namespaces(self):
         if self.project is None:
@@ -820,6 +944,8 @@ class AakaarView(Gtk.Box):
             self.__command_selection_changed(**args)
         elif command == "started":
             self.__merengue_started = True
+            # Everything is drawn below, once the libraries it needs are there
+            self.__pending_ui_id = None
             self.__merengue_command("gtk_settings_get", args={"property": "gtk-theme-name"})
 
             self.__set_icontheme_search_paths()
@@ -827,6 +953,12 @@ class AakaarView(Gtk.Box):
             self.__load_namespaces()
 
             self.__load_css_providers()
+
+            if not self.show_distances:
+                self.__send_show_distances()
+
+            if self.screen_size or self.large_text or self.right_to_left:
+                self.__send_screen()
 
             if self.__color_scheme != "auto":
                 self.__merengue_command("set_color_scheme", args={"scheme": self.__color_scheme})
@@ -861,6 +993,7 @@ class AakaarView(Gtk.Box):
         elif command == "update_ui_error":
             self.__set_error_message(args["error"])
         elif command == "picture":
+            self.__picture_requested = False
             self.emit("picture", args["ui_id"], args["windows"])
         elif command == "exit_preview":
             self.emit("exit-preview")
@@ -870,6 +1003,14 @@ class AakaarView(Gtk.Box):
             self.emit("window-minimized", args["object_id"], "")
         elif command == "element_dropped":
             self.emit("element-dropped", args["element"], args["ui_id"], args["object_id"], args.get("place", None))
+        elif command == "elements_moved":
+            self.emit("elements-moved", *[args.get(name, None) for name in ["ui_id", "objects", "target", "side", "place"]])
+        elif command == "element_resized":
+            self.emit("element-resized", args["ui_id"], args["object_id"], args["size"])
+        elif command == "element_activated":
+            self.__command_element_activated(**args)
+        elif command == "screen_measured":
+            self.emit("screen-measured", args["ui_id"], args["windows"])
         elif command == "css_parsing_status":
             css = self.project.get_css_by_id(args["css_id"])
             if css:

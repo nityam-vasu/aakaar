@@ -41,8 +41,12 @@ class AakaarAccessibleEditor(Gtk.Box):
         self.__bindings = []
         self.__accessibility_metadata = None
         self.__role_filter_model = None
+        self.__is_open = False
 
         super().__init__(**kwargs)
+
+        # There are many controls, and most of the time nobody looks at them
+        self.__shown = utils.WhenShown(self, self.__open)
 
         self.props.orientation = Gtk.Orientation.VERTICAL
 
@@ -71,9 +75,12 @@ class AakaarAccessibleEditor(Gtk.Box):
 
         revealer.props.reveal_child = expanded
 
-    def __update_view(self):
+    def __clear_view(self):
         for child in utils.widget_get_children(self.__box):
             self.__box.remove(child)
+
+    def __update_view(self):
+        self.__clear_view()
 
         if self.__object is None or not self.__object.info.is_a("GtkWidget"):
             return
@@ -199,39 +206,47 @@ class AakaarAccessibleEditor(Gtk.Box):
         if obj == self.__object:
             return
 
-        if self.__object and self.__object.info.is_a("GtkWidget"):
+        self.__close()
+        self.__object = obj
+        self.__shown.queue()
+
+    def __close(self):
+        if self.__is_open:
             self.__object.disconnect_by_func(self.__on_object_property_changed_notify)
-            self.__role_combobox.props.model = None
-            self.__accessibility_metadata = None
+            self.__is_open = False
+
+        self.__role_combobox.props.model = None
+        self.__accessibility_metadata = None
 
         for binding in self.__bindings:
             binding.unbind()
 
         self.__bindings = []
-        self.__object = obj
+        self.__clear_view()
 
-        if self.__object and self.__object.info.is_a("GtkWidget"):
-            self.__object.connect("property-changed", self.__on_object_property_changed_notify)
+    def __open(self):
+        if self.__object is None or not self.__object.info.is_a("GtkWidget"):
+            return
 
-            self.__accessibility_metadata = self.__object.project.db.accessibility_metadata
-            a11y_info = self.__object.project.type_info.get("GtkAccessibleRole", None)
+        self.__is_open = True
+        self.__object.connect("property-changed", self.__on_object_property_changed_notify)
 
-            if a11y_info:
-                a11y_info = self.__object.project.type_info.get("GtkAccessibleRole", None)
+        self.__accessibility_metadata = self.__object.project.db.accessibility_metadata
+        a11y_info = self.__object.project.type_info.get("GtkAccessibleRole", None)
 
-                self.__role_filter_model = Gtk.TreeModelFilter(child_model=a11y_info.enum)
-                self.__role_filter_model.set_visible_func(self.__visible_func)
-                self.__role_combobox.info = a11y_info
-                self.__role_combobox.props.model = self.__role_filter_model
+        if a11y_info:
+            self.__role_filter_model = Gtk.TreeModelFilter(child_model=a11y_info.enum)
+            self.__role_filter_model.set_visible_func(self.__visible_func)
+            self.__role_combobox.info = a11y_info
+            self.__role_combobox.props.model = self.__role_filter_model
 
-                prop = self.__object.properties_dict.get("accessible-role", None)
-                self.bind_property(
-                        prop,
-                        "value",
-                        self.__role_combobox,
-                        "aakaar-value",
-                        GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL,
-                    )
+            self.bind_property(
+                self.__object.properties_dict.get("accessible-role", None),
+                "value",
+                self.__role_combobox,
+                "aakaar-value",
+                GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL,
+            )
 
         self.__update_view()
 

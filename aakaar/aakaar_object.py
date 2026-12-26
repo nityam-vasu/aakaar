@@ -321,6 +321,27 @@ class AakaarObject(AakaarBaseObject, Gio.ListModel):
         if self.__layout is None:
             self.__populate_layout_properties()
 
+    @GObject.Property(type=str)
+    def name(self):
+        return self.db_get("SELECT name FROM object WHERE (ui_id, object_id) IS (?, ?);", (self.ui_id, self.object_id))
+
+    @name.setter
+    def _set_name(self, value):
+        from .aakaar_small_screens import has_rules_about, rename_in_rules
+
+        def set_name():
+            self.db_set("UPDATE object SET name=? WHERE (ui_id, object_id) IS (?, ?);", (self.ui_id, self.object_id), value)
+
+        old = self.name
+        if old == value or not has_rules_about(self.project, self.ui_id, [old]):
+            set_name()
+            return
+
+        self.project.history_push(_("Rename {old} to {new}").format(old=old, new=value or self.type_id))
+        set_name()
+        rename_in_rules(self.project, self.ui_id, old, value)
+        self.project.history_pop()
+
     @GObject.Property(type=int)
     def parent_id(self):
         retval = self.db_get(
@@ -358,6 +379,18 @@ class AakaarObject(AakaarBaseObject, Gio.ListModel):
                 (ui_id, new_parent_id)
             )
 
+        # A property of the old parent can have it, there it would be in the file a second time
+        if inline_property_id := self.inline_property_id:
+            old_parent = self.parent
+            # Both changes are one step to undo
+            project.history_push(_("Move {name}").format(name=self.name or self.type_id))
+            project.db.execute(
+                "DELETE FROM object_property WHERE ui_id=? AND object_id=? AND inline_object_id=?;",
+                (ui_id, old_parent_id, object_id)
+            )
+            if prop := old_parent.properties_dict.get(inline_property_id, None):
+                prop.notify("inline-object-id")
+
         project.db.execute(
             "UPDATE object SET parent_id=?, position=? WHERE ui_id=? AND object_id=?;",
             (new_parent_id, new_position or 0, ui_id, object_id)
@@ -365,6 +398,9 @@ class AakaarObject(AakaarBaseObject, Gio.ListModel):
 
         # Update children positions in old parent
         project.db.update_children_position(ui_id, old_parent_id)
+
+        if inline_property_id:
+            project.history_pop()
 
         # Update GListModel
         self._remove_from_old_parent()
@@ -775,15 +811,9 @@ class AakaarObject(AakaarBaseObject, Gio.ListModel):
         # This query should use index object_ui_id_parent_id_position_idx
         retval = self.db_get(
             """
-            SELECT object_id
-            FROM (
-                SELECT ROW_NUMBER() OVER (ORDER BY position ASC) rownum, object_id
-                FROM object
-                WHERE ui_id=? AND parent_id=?
-            )
-            WHERE rownum=?;
+            SELECT object_id FROM object WHERE ui_id=? AND parent_id=? ORDER BY position LIMIT 1 OFFSET ?;
             """,
-            (ui_id, self.object_id, position+1)
+            (ui_id, self.object_id, position)
         )
         if retval is not None:
             return self.project.get_object_by_id(ui_id, retval)

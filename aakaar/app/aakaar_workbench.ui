@@ -10,6 +10,10 @@
       <attribute name="label" translatable="yes">Screen</attribute>
     </item>
     <item>
+      <attribute name="action">win.add_from_template</attribute>
+      <attribute name="label" translatable="yes">Screen from a template…</attribute>
+    </item>
+    <item>
       <attribute name="action">win.add_css</attribute>
       <attribute name="label" translatable="yes">Styles</attribute>
     </item>

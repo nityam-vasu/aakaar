@@ -1,0 +1,114 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk+" version="3.24"/>
+  <object class="GtkWindow" id="login_window">
+    <property name="default-height">480</property>
+    <property name="default-width">400</property>
+    <property name="title" translatable="yes">Log in</property>
+    <child>
+      <object class="GtkBox" id="content">
+        <property name="margin-bottom">24</property>
+        <property name="margin-end">24</property>
+        <property name="margin-start">24</property>
+        <property name="margin-top">24</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">12</property>
+        <property name="valign">center</property>
+        <property name="visible">True</property>
+        <child>
+          <object class="GtkImage" id="picture">
+            <property name="icon-name">avatar-default-symbolic</property>
+            <property name="pixel-size">72</property>
+            <property name="visible">True</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="welcome">
+            <property name="label" translatable="yes">Welcome back</property>
+            <property name="visible">True</property>
+            <style>
+              <class name="title-1"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="explanation">
+            <property name="label" translatable="yes">Log in to continue</property>
+            <property name="visible">True</property>
+            <style>
+              <class name="dim-label"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="user_name_field">
+            <property name="orientation">vertical</property>
+            <property name="spacing">6</property>
+            <property name="visible">True</property>
+            <child>
+              <object class="GtkLabel" id="user_name_label">
+                <property name="label" translatable="yes">Name or email</property>
+                <property name="mnemonic-widget">user_name</property>
+                <property name="visible">True</property>
+                <property name="xalign">0.0</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkEntry" id="user_name">
+                <property name="can-focus">True</property>
+                <property name="visible">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="password_field">
+            <property name="orientation">vertical</property>
+            <property name="spacing">6</property>
+            <property name="visible">True</property>
+            <child>
+              <object class="GtkLabel" id="password_label">
+                <property name="label" translatable="yes">Password</property>
+                <property name="mnemonic-widget">password</property>
+                <property name="visible">True</property>
+                <property name="xalign">0.0</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkEntry" id="password">
+                <property name="can-focus">True</property>
+                <property name="visibility">False</property>
+                <property name="visible">True</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkCheckButton" id="stay_logged_in">
+            <property name="label" translatable="yes">Stay logged in</property>
+            <property name="visible">True</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="log_in">
+            <property name="label" translatable="yes">Log in</property>
+            <property name="visible">True</property>
+            <style>
+              <class name="suggested-action"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="forgot_password">
+            <property name="halign">center</property>
+            <property name="label" translatable="yes">Forgot your password?</property>
+            <property name="visible">True</property>
+            <style>
+              <class name="flat"/>
+            </style>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

@@ -17,6 +17,10 @@
       <default>true</default>
     </key>
 
+    <key name='show-distances' type='b'>
+      <default>true</default>
+    </key>
+
     <key name='keep-changes' type='b'>
       <default>false</default>
     </key>

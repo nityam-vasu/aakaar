@@ -211,7 +211,8 @@ Agents in the terminal usually have a command to add a server, which takes the c
 | CSS | `css_add`, `css_set`, `css_info`, `css_remove` |
 | GResource | `resource_add`, `resource_remove` |
 | Links | `link_add`, `link_remove` (a button opens a window, goes to a page…), `value_follow` (a label shows what is typed) |
-| Looking | `screen_picture` (a PNG of the windows of a screen, light or dark) |
+| Looking | `screen_picture` (a PNG of the windows of a screen, light or dark), `check_screen` (missing names, weak contrast, small buttons) |
+| The user | `attached_picture` (the sketch or screenshot of a request), `note_done` (`project_tree` lists the notes), `suggestion_add` (one of several to choose from) |
 | Code | `starter_code` (a Python program which shows a screen and does what its links say) |
 | Discovery | `type_list`, `type_info` |
 | History | `undo`, `redo` |
@@ -234,6 +235,17 @@ The **Agent** button of an open project shows a panel in place of the properties
   it with before, **Undo request** takes all of it back. Saving stays with you.
 - With only a connected agent, the text is copied with the project and selected element, to paste into the agent. MCP
   gives Aakaar no way to send it by itself.
+
+- **Make 3 to choose from** runs the request three times at once in copies of the project. A connected agent makes them one
+  after the other: `suggestion_add` keeps the project as it is in `$XDG_DATA_HOME/aakaar/versions/…/suggestions/`
+  (`aakaar/aakaar_suggestions.py`), and opens the one on disk again.
+- A picture for a connected agent is in `$XDG_CACHE_HOME/aakaar/attachments/` for 7 days, `attached_picture` returns it.
+- Notes are `<note>` elements of the project file (`aakaar/aakaar_notes.py`).
+
+**Agent changes** lists what each `project_save` and each request changed, with a **Take back** button for every line.
+`project_save` writes the project before and after to `$XDG_DATA_HOME/aakaar/versions/` (`aakaar/aakaar_versions.py`), the
+application adds what was written to the files in another way. `aakaar/aakaar_take_back.py` looks for a change in the
+project of today and puts only that back.
 
 Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`aakaar/aakaar_mcp_state.py`, `aakaar/aakaar_assistant.py`).
 

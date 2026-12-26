@@ -238,7 +238,8 @@ def test_changes_kept_without_asking(project):
         assert toast.get_title() == "1 new change"
         toast.emit("button-clicked")
         assert window.review_dialog.get_mapped()
-        window.review_dialog.keep_button.emit("clicked")
+        assert [version.n_changes for version in window.review_dialog.versions] == [1]
+        window.review_dialog.force_close()
 
         # The preview is not changed under the fingers of who tries it
         assert press("p")
@@ -363,7 +364,7 @@ def test_search_elements(project):
 
 
 def test_change_look(project):
-    from aakaar.aakaar_design_editor import get_look, set_look
+    from aakaar.aakaar_look import get_look, set_look
 
     button = get_button(project)
     project.set_selection([button])
@@ -975,6 +976,25 @@ def test_dialog_waits_in_preview(tmp_path):
         assert get_windows() == [win.object_id]
         bench.preview = False
         wait_for(lambda: get_windows() == [win.object_id, dialog.object_id])
+    finally:
+        window.view.disconnect(handler)
+        window.project = None
+
+
+def test_picture_after_a_restart(project):
+    """The canvas starts again when libraries or resources change, also while it is asked for a picture"""
+    window.project = project
+    project.set_selection([get_button(project)])
+    pictures = []
+    handler = window.view.connect("picture", lambda view, ui_id, windows: pictures.append(windows))
+    try:
+        window.view.request_picture()
+        wait_for(lambda: pictures)
+        pictures.clear()
+        window.view.request_picture()
+        window.view.restart_workspace()
+        wait_for(lambda: pictures)
+        assert pictures[0]
     finally:
         window.view.disconnect(handler)
         window.project = None

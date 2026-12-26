@@ -18,6 +18,7 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
+from .aakaar_compare import get_notes
 from .aakaar_css import AakaarCSS
 from .aakaar_gresource import AakaarGResource
 from .aakaar_project import AakaarCodeError
@@ -104,7 +105,11 @@ def _set_item(project, item, node, data, old_node, old_data):
         links = node.findall("link")
         old_links = old_node.findall("link") if old_node is not None else []
         if data != old_data or [dict(link.attrib) for link in links] != [dict(link.attrib) for link in old_links]:
-            project.set_ui_code(item, data.decode(), links)
+            project.set_ui_code(item, data.decode(), links, node.findall("note"))
+        elif get_notes(node) != get_notes(old_node):
+            project.db.execute("DELETE FROM object_note WHERE ui_id=?;", (item.ui_id,))
+            project.db.import_notes(item.ui_id, node.findall("note"))
+            project.emit("notes-changed")
         _set_providers(project, item, node)
 
 

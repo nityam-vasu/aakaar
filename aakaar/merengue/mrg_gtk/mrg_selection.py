@@ -26,6 +26,7 @@
 from gi.repository import Gdk, GObject, Gtk
 
 from merengue import utils, MrgPlaceholder
+from .mrg_editing import MrgEditing
 
 # What the elements of the editor are when they are dragged, before their type
 ELEMENT_PREFIX = "aakaar-element:"
@@ -47,6 +48,10 @@ class MrgSelection(GObject.GObject):
         self.__selecting = False
         self._container = None
         self.gesture = None
+        self.menu_gesture = None
+        self.editing = None
+        # What was selected already when it was pressed
+        self.__again = None
 
         super().__init__(**kwargs)
 
@@ -57,11 +62,19 @@ class MrgSelection(GObject.GObject):
     @container.setter
     def _set_container(self, obj):
         self._container = obj
+        if self.editing:
+            self.editing.close()
+            self.editing = None
 
         if self._container:
             self.gesture = utils.gesture_click_new(self._container, propagation_phase=Gtk.PropagationPhase.CAPTURE)
             self.gesture.connect("pressed", self.__on_gesture_button_pressed)
             self.gesture.connect("released", self.__on_gesture_button_released)
+            self.menu_gesture = utils.gesture_click_new(
+                self._container, propagation_phase=Gtk.PropagationPhase.CAPTURE, button=3
+            )
+            self.menu_gesture.connect("pressed", self.__on_menu_button_pressed)
+            self.editing = MrgEditing(self, self._container)
             self.__add_drop_target()
         elif self.gesture:
             self.gesture.disconnect_by_func(self.__on_gesture_button_pressed)
@@ -100,9 +113,32 @@ class MrgSelection(GObject.GObject):
         self.app.write_command("element_dropped", args=args)
         return True
 
+    def __is_adding(self, gesture):
+        """With Ctrl or Shift the others stay selected"""
+        if Gtk.MAJOR_VERSION == 4:
+            state = gesture.get_current_event_state()
+        else:
+            _known, state = Gtk.get_current_event_state()
+        return bool(state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK))
+
+    def __on_menu_button_pressed(self, gesture, n_press, x, y):
+        """The menu is about what is under the pointer"""
+        if self.app.links.running:
+            return
+        controller = self.app.get_controller_from_object(self.get_child_at_position(self._container, x, y))
+        if controller and controller.object and not controller.selected:
+            object_id = utils.object_get_id(controller.object)
+            self.app.write_command("selection_changed", args={"selection": [object_id], "only": True})
+
     def __on_gesture_button_pressed(self, gesture, n_press, x, y):
+        self.__again = None
         # Everything works like in the real application
         if self.app.links.running:
+            return
+
+        if self.editing and self.editing.get_edges(x, y):
+            # It is about the size of what is selected, whatever is there
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
             return
 
         child = self.get_child_at_position(self._container, x, y)
@@ -118,16 +154,31 @@ class MrgSelection(GObject.GObject):
         else:
             controller = self.app.get_controller_from_object(child)
 
-        if controller is None or controller.selected:
+        if controller is None:
             return
 
         object_id = utils.object_get_id(controller.object)
         if object_id is None:
             return
 
+        if n_press == 2 and not isinstance(child, MrgPlaceholder) and (box := self.editing.get_box(controller.object)):
+            # The editor only knows where the pointer is
+            area = [x - box[0], y - box[1], box[2], box[3]]
+            args = {"ui_id": self.app.ui_id, "object_id": controller.object_id, "area": area}
+            self.app.write_command("element_activated", args=args)
+            # On a header bar it would maximize the window
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+
+        if controller.selected:
+            self.__again = object_id
+            # These would take the pointer, and what is typed on the canvas is not in the project anyway
+            if isinstance(child, (Gtk.Editable, Gtk.TextView, Gtk.Range)):
+                gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            return
+
         # Select widget on button release only if its preselected
-        self.app.write_command("selection_changed", args={"selection": [object_id]})
-        controller.selected = True
+        self.app.write_command("selection_changed", args={"selection": [object_id], "add": self.__is_adding(gesture)})
+        self.app.select(controller)
 
         if not isinstance(child, Gtk.Window) and not isinstance(child, Gtk.HeaderBar):
             gesture.set_state(Gtk.EventSequenceState.CLAIMED)
@@ -137,6 +188,11 @@ class MrgSelection(GObject.GObject):
         if self.__selecting:
             gesture.set_state(Gtk.EventSequenceState.CLAIMED)
             self.__selecting = False
+
+        again, self.__again = self.__again, None
+        if again and not (self.editing and self.editing.was_dragged):
+            # Only this one, or not this one anymore
+            self.app.write_command("selection_changed", args={"selection": [again], "add": self.__is_adding(gesture)})
 
     def is_widget_from_ui(self, obj):
         if isinstance(obj, MrgPlaceholder):

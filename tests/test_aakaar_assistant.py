@@ -174,7 +174,7 @@ def test_off_means_off(service):
     assert panel.title.get_label() == "Agents paused" and panel.send_button.get_label() == "Turn on…"
 
     done = []
-    running = assistant.AakaarAssistant(window.project, "Add", "", None, lambda answer, error: done.append(error))
+    running = assistant.AakaarAssistant(window.project, "Add", None, lambda answer, error: done.append(error))
     running.start()
     wait(lambda: done)
     assert done == ["Agents were turned off"] and not requests

@@ -1,0 +1,319 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <object class="GtkWindow" id="dashboard_window">
+    <property name="default-height">480</property>
+    <property name="default-width">720</property>
+    <property name="title" translatable="yes">Dashboard</property>
+    <child>
+      <object class="GtkBox" id="content">
+        <property name="margin-bottom">24</property>
+        <property name="margin-end">24</property>
+        <property name="margin-start">24</property>
+        <property name="margin-top">24</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">12</property>
+        <child>
+          <object class="GtkBox" id="top">
+            <child>
+              <object class="GtkLabel" id="greeting">
+                <property name="hexpand">True</property>
+                <property name="label" translatable="yes">Good morning</property>
+                <property name="wrap">True</property>
+                <property name="xalign">0.0</property>
+                <style>
+                  <class name="title-1"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="refresh">
+                <property name="label" translatable="yes">Refresh</property>
+                <property name="valign">center</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkFlowBox" id="cards">
+            <property name="column-spacing">12</property>
+            <property name="homogeneous">True</property>
+            <property name="max-children-per-line">3</property>
+            <property name="row-spacing">12</property>
+            <property name="selection-mode">none</property>
+            <child>
+              <object class="GtkFrame" id="visitors">
+                <property name="hexpand">True</property>
+                <child>
+                  <object class="GtkBox" id="visitors_content">
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkBox" id="visitors_title">
+                        <property name="spacing">6</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="icon-name">system-users-symbolic</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="visitors_name">
+                            <property name="label" translatable="yes">Visitors</property>
+                            <style>
+                              <class name="dim-label"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="visitors_number">
+                        <property name="label" translatable="yes">1,284</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="title-1"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="visitors_change">
+                        <property name="label" translatable="yes">12 % more than last week</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="caption"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkFrame" id="orders">
+                <property name="hexpand">True</property>
+                <child>
+                  <object class="GtkBox" id="orders_content">
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkBox" id="orders_title">
+                        <property name="spacing">6</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="icon-name">view-list-symbolic</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="orders_name">
+                            <property name="label" translatable="yes">Orders</property>
+                            <style>
+                              <class name="dim-label"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="orders_number">
+                        <property name="label" translatable="yes">86</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="title-1"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="orders_change">
+                        <property name="label" translatable="yes">4 more than yesterday</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="caption"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkFrame" id="messages">
+                <property name="hexpand">True</property>
+                <child>
+                  <object class="GtkBox" id="messages_content">
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkBox" id="messages_title">
+                        <property name="spacing">6</property>
+                        <child>
+                          <object class="GtkImage">
+                            <property name="icon-name">mail-unread-symbolic</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="messages_name">
+                            <property name="label" translatable="yes">Messages</property>
+                            <style>
+                              <class name="dim-label"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="messages_number">
+                        <property name="label" translatable="yes">7</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="title-1"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="messages_change">
+                        <property name="label" translatable="yes">2 are new</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="caption"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="goals_title">
+            <property name="label" translatable="yes">Goals of this month</property>
+            <property name="margin-top">12</property>
+            <property name="xalign">0.0</property>
+            <style>
+              <class name="heading"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkFrame" id="goals">
+            <child>
+              <object class="GtkBox" id="goals_content">
+                <property name="margin-bottom">12</property>
+                <property name="margin-end">12</property>
+                <property name="margin-start">12</property>
+                <property name="margin-top">12</property>
+                <property name="orientation">vertical</property>
+                <property name="spacing">12</property>
+                <child>
+                  <object class="GtkBox" id="sales_bar">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkBox" id="sales_names">
+                        <child>
+                          <object class="GtkLabel" id="sales_name">
+                            <property name="hexpand">True</property>
+                            <property name="label" translatable="yes">Sales</property>
+                            <property name="xalign">0.0</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="sales_part">
+                            <property name="label" translatable="yes">72 %</property>
+                            <style>
+                              <class name="dim-label"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkProgressBar" id="sales">
+                        <property name="fraction">0.72</property>
+                        <property name="tooltip-text" translatable="yes">Sales</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="new_customers_bar">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkBox" id="new_customers_names">
+                        <child>
+                          <object class="GtkLabel" id="new_customers_name">
+                            <property name="hexpand">True</property>
+                            <property name="label" translatable="yes">New customers</property>
+                            <property name="xalign">0.0</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="new_customers_part">
+                            <property name="label" translatable="yes">45 %</property>
+                            <style>
+                              <class name="dim-label"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkProgressBar" id="new_customers">
+                        <property name="fraction">0.45</property>
+                        <property name="tooltip-text" translatable="yes">New customers</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="answered_questions_bar">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">6</property>
+                    <child>
+                      <object class="GtkBox" id="answered_questions_names">
+                        <child>
+                          <object class="GtkLabel" id="answered_questions_name">
+                            <property name="hexpand">True</property>
+                            <property name="label" translatable="yes">Answered questions</property>
+                            <property name="xalign">0.0</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="answered_questions_part">
+                            <property name="label" translatable="yes">90 %</property>
+                            <style>
+                              <class name="dim-label"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkProgressBar" id="answered_questions">
+                        <property name="fraction">0.9</property>
+                        <property name="tooltip-text" translatable="yes">Answered questions</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

@@ -349,6 +349,22 @@ CREATE INDEX object_link_signal_fk ON object_link (signal_pk);
 CREATE INDEX object_link_target_fk ON object_link (ui_id, target_id);
 
 
+/* Object Note
+ *
+ * What the user wants to have changed about an object, for an agent to do.
+ * It is only in the project file.
+ */
+CREATE TABLE object_note (
+  note_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ui_id INTEGER REFERENCES ui ON DELETE CASCADE,
+  object_id INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  FOREIGN KEY(ui_id, object_id) REFERENCES object(ui_id, object_id) ON DELETE CASCADE
+);
+
+CREATE INDEX object_note_object_fk ON object_note (ui_id, object_id);
+
+
 /* Object Data
  *
  * This store any extra data defined in type_data table.

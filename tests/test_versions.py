@@ -13,7 +13,7 @@ import pytest
 from aakaar import AakaarProject
 from aakaar.aakaar_compare import get_changes
 from aakaar.aakaar_contents import AakaarContents
-from aakaar.aakaar_design_editor import add_style_class
+from aakaar.aakaar_look import add_style_class
 from aakaar.aakaar_links import add_link, get_links
 from aakaar.aakaar_update import update_project
 

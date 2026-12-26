@@ -30,6 +30,47 @@
     </section>
     <section>
       <item>
+        <attribute name="action">win.copy_look</attribute>
+        <attribute name="label" translatable="yes">Copy look</attribute>
+      </item>
+      <item>
+        <attribute name="action">win.paste_look</attribute>
+        <attribute name="label" translatable="yes">Paste look</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="action">win.toggle_hidden</attribute>
+        <attribute name="label" translatable="yes">Hide or show on the canvas</attribute>
+      </item>
+      <item>
+        <attribute name="action">win.save_template</attribute>
+        <attribute name="label" translatable="yes">Save as template…</attribute>
+      </item>
+      <item>
+        <attribute name="action">win.add_note</attribute>
+        <attribute name="label" translatable="yes">Add a note…</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="action">win.put_in</attribute>
+        <attribute name="target">row</attribute>
+        <attribute name="label" translatable="yes">Put in a row</attribute>
+      </item>
+      <item>
+        <attribute name="action">win.put_in</attribute>
+        <attribute name="target">column</attribute>
+        <attribute name="label" translatable="yes">Put in a column</attribute>
+      </item>
+      <item>
+        <attribute name="action">win.put_in</attribute>
+        <attribute name="target">card</attribute>
+        <attribute name="label" translatable="yes">Put in a card</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
         <attribute name="action">win.add_object</attribute>
         <attribute name="label" translatable="yes">Add object here</attribute>
       </item>
