@@ -3,13 +3,17 @@
 # Make the website: the pages of website/ plus one page for every guide, from the Markdown files of the
 # project. Needs the "markdown" module.
 #
-#   tools/build_website.py DIRECTORY
+#   tools/build_website.py [DIRECTORY]
+#
+# Without a directory it goes in build/website, to look at it before it is published. The files in website/ can not be
+# opened by themselves, the guides are not there.
 #
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 import ast
 import html
 import os
+import pathlib
 import re
 import shutil
 import sys
@@ -18,6 +22,7 @@ import markdown
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GITHUB = "https://github.com/nityam-vasu/aakaar"
+WEBSITE = "https://nityam-vasu.github.io/aakaar"
 
 # Page name, source file and name in the side bar. The ones without a name are only linked from others
 PAGES = [
@@ -173,6 +178,10 @@ def main(site):
         home = fd.read()
     assert "<!-- elements -->" in home
     home = home.replace("<!-- elements -->", get_elements_section(site))
+    # Made by flatpak_remote.sh, it knows which channels there are. Without it the published one is as good
+    channels = os.path.join(site, "channels.html")
+    if not os.path.exists(channels):
+        home = home.replace('"channels.html"', f'"{WEBSITE}/channels.html"')
     with open(path, "w") as fd:
         fd.write(home)
 
@@ -180,8 +189,6 @@ def main(site):
     header = re.search(r'<header class="bar">.*?</header>', home, re.S)[0].replace('href="#', 'href="index.html#')
     footer = re.search(r"<footer>.*?</footer>", home, re.S)[0]
 
-    # Made by flatpak_remote.sh, it knows which channels there are
-    channels = os.path.join(site, "channels.html")
     if os.path.exists(channels):
         with open(channels) as fd:
             text = fd.read()
@@ -208,6 +215,11 @@ def main(site):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("Usage: build_website.py DIRECTORY")
-    main(sys.argv[1])
+    if len(sys.argv) > 2:
+        sys.exit("Usage: build_website.py [DIRECTORY]")
+    if len(sys.argv) == 2:
+        main(sys.argv[1])
+    else:
+        directory = os.path.join(ROOT, "build", "website")
+        main(directory)
+        print(f"Open {pathlib.Path(directory, 'index.html').as_uri()}")

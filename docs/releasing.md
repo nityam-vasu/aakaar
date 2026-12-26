@@ -46,7 +46,7 @@ or `aakaar-nightly.flatpakref` or `aakaar-experiments.flatpakref`, see the chann
 The guides there are made from the files in `docs/`. To see a change before pushing it:
 
 ```bash
-tools/build_website.py /tmp/site && xdg-open /tmp/site/index.html
+tools/build_website.py && xdg-open build/website/index.html
 ```
 
 ## Channels
