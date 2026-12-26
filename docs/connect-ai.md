@@ -40,7 +40,7 @@ Press **Copy JSON** and paste it into the MCP settings (it has your folder fille
 ## Custom API
 
 Enter the base URL of a service with an OpenAI compatible interface, such as `http://localhost:11434/v1`, the model and
-the key if it needs one, then **Test & Save**. The model has to support tool calls. A key is only sent over `https`,
+the key if it needs one, then **Test & Save**. The model has to support tool calls, and pictures if you want to send some. A key is only sent over `https`,
 or to your own computer, and is kept in the password store when there is one. **Remove** forgets all of it.
 
 ## Ask for changes
@@ -51,6 +51,22 @@ Press **Agent** at the top of an open project and write what should change.
   shows how the screens looked before, **Undo request** takes all of it back. Saving stays with you.
 - With a connected agent, **Copy for my agent** copies your text with the project and selection. Paste it into the
   agent. When the agent saves, a bar at the top offers **Review changes**.
+
+The next request can be about the last one: "make it bigger" works. The button at the top right starts a new
+conversation, the design stays as it is.
+
+- **Make it nicer**, **Check for mistakes** and **Fill with examples** are requests which need no words. They are about what
+  is selected, or the screen.
+- **Picture** adds a sketch or a screenshot of what you want. You can also paste it or drop it on the panel.
+- **Make 3 to choose from** does the same request in three ways and changes nothing until you choose one.
+
+![Three suggestions](../data/screenshots/suggestions.png)
+
+### Leave notes
+
+Right-click an element → **Add a note…**, and write what should change. Notes are listed in the **Agent** panel, and a pen
+marks the element in **Layers**. **Work on the notes** lets the agent do them one after the other. What is done disappears.
+Notes are saved in the project file, not in the `.ui` file.
 
 ### Review changes
 

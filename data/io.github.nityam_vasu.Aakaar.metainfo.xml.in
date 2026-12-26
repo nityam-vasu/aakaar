@@ -20,6 +20,7 @@
       <li>Edits CSS and GResource files in the same project</li>
       <li>Links a button to the window or page it opens, and runs it in the preview</li>
       <li>Shows the code next to the design, and both can be edited</li>
+      <li>Shows windows as on a phone or tablet, and checks them for what is hard to read or use</li>
       <li>Undo and redo for every change</li>
       <li>Lets AI assistants you connect build interfaces over MCP, in a folder you choose</li>
     </ul>
@@ -45,6 +46,12 @@
     <release date="2026-12-25" version="0.4">
       <description translate="no">
         <ul>
+          <li>Drag, resize and edit texts right on the canvas</li>
+          <li>Colors, fonts and round corners without writing styles</li>
+          <li>See a window as on a phone, and check it for what is hard to read or use</li>
+          <li>More templates, and your own screens and parts to use again</li>
+          <li>Go back to any step, or to an earlier version you saved</li>
+          <li>Agents take a sketch, make three suggestions and work through your notes</li>
           <li>Review what an agent changed, or keep it without being asked</li>
           <li>Take back single changes of an agent later, and keep everything else</li>
           <li>Work which was not saved can be brought back</li>

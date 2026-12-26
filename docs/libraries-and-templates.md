@@ -17,4 +17,7 @@ Your own app follows the theme as usual.
 
 ## Your own templates
 
-Every `.ui` file in [`templates/`](../templates/README.md) is a card on the start page. Add yours and build Aakaar again.
+Right-click an element or a window in Aakaar → **Save as template…**. Screens are on the start page then, elements under
+**My parts**. See [Design faster](designing.md#use-it-again).
+
+To have a template in the application itself, for everyone who builds it: every `.ui` file in [`templates/`](../templates/README.md) is a card on the start page. Add yours and build Aakaar again.

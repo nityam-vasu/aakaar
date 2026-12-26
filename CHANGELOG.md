@@ -2,6 +2,21 @@
 
 ## 0.4
 
+- On the canvas: drag elements to another place, drag an edge to change the size, double-click a text to change it, select
+  several, see the space around them, and put them in a row, column or card with the context menu
+- Real content without code: options of a drop-down, entries of a menu, picture files, and examples in lists
+- The Design page has a search, one control for the space around, and a list of what you changed. A look can be copied
+- “Look of the app” sets the main color, font, text size and round corners, or takes a ready-made look
+- “Screen” shows a window as on a phone, tablet or desktop, with large text, long translations or from right to left
+- “Small screens” hides things or puts them below each other when the window is narrow
+- “Check this screen” finds missing names, weak contrast and buttons which are too small
+- Templates for a login, a chat, a music player, a dashboard and a first start. Save your own screens and parts as well
+- “Earlier versions” has what you saved, and the arrow next to Undo lists your steps
+- “Save as picture…” saves or copies a picture of a screen
+- Layers can be searched, and hidden on the canvas
+- Agents remember the last request, take a sketch or a screenshot, and make three suggestions to choose from
+- “Make it nicer”, “Check for mistakes” and “Fill with examples” are requests with one click
+- Notes on elements, which agents work through
 - The canvas can be light, dark or both next to each other, whatever the system has
 - Boards in the Links view show only some of the windows of a big project. Drag a window there to move it
 - The preview starts in the middle. ✕ ends it, and − puts the window in a dock which brings it back
@@ -30,6 +45,7 @@
 - Fixed: saving no longer replaces a file which was missing when the project was opened with an empty one
 - Fixed: a project with a resource bundle inside of it can be opened again
 - Fixed: the canvas starts again by itself after something GTK can not draw
+- Fixed: a picture of the canvas is not lost when it starts again
 - Fixed: agents can not overwrite changes you saved in the meantime without saying so
 
 ## 0.3

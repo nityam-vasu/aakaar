@@ -27,6 +27,7 @@ WEBSITE = "https://nityam-vasu.github.io/aakaar"
 # Page name, source file and name in the side bar. The ones without a name are only linked from others
 PAGES = [
     ("getting-started", "docs/getting-started.md", "Your first window"),
+    ("designing", "docs/designing.md", "Design faster"),
     ("how-elements-fit", "docs/how-elements-fit.md", "How elements fit together"),
     ("ui-files", "docs/ui-files.md", "Get the UI code"),
     ("connect-ai", "docs/connect-ai.md", "Connect your agent"),
@@ -48,6 +49,8 @@ PICTURES = {
     "data/screenshots/start.png": "images/start.png",
     "data/screenshots/review.png": "images/review.png",
     "data/screenshots/changes.png": "images/changes.png",
+    "data/screenshots/suggestions.png": "images/suggestions.png",
+    "data/screenshots/screens.png": "images/screens.png",
 }
 
 # In website/index.html, for whoever opens that one instead of the built website
