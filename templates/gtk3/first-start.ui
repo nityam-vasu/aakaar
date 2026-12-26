@@ -1,0 +1,202 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk+" version="3.24"/>
+  <object class="GtkWindow" id="welcome_window">
+    <property name="default-height">560</property>
+    <property name="default-width">480</property>
+    <property name="title" translatable="yes">Welcome</property>
+    <child>
+      <object class="GtkBox" id="content">
+        <property name="margin-bottom">24</property>
+        <property name="margin-end">24</property>
+        <property name="margin-start">24</property>
+        <property name="margin-top">24</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">12</property>
+        <property name="valign">center</property>
+        <property name="visible">True</property>
+        <child>
+          <object class="GtkImage" id="picture">
+            <property name="icon-name">starred-symbolic</property>
+            <property name="pixel-size">96</property>
+            <property name="visible">True</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="welcome">
+            <property name="justify">center</property>
+            <property name="label" translatable="yes">Welcome to My App</property>
+            <property name="visible">True</property>
+            <property name="wrap">True</property>
+            <style>
+              <class name="title-1"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="explanation">
+            <property name="justify">center</property>
+            <property name="label" translatable="yes">Everything you need is in one place.</property>
+            <property name="visible">True</property>
+            <property name="wrap">True</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="points">
+            <property name="margin-bottom">12</property>
+            <property name="margin-top">12</property>
+            <property name="orientation">vertical</property>
+            <property name="spacing">18</property>
+            <property name="visible">True</property>
+            <child>
+              <object class="GtkBox" id="simple">
+                <property name="spacing">12</property>
+                <property name="visible">True</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">object-select-symbolic</property>
+                    <property name="pixel-size">32</property>
+                    <property name="valign">center</property>
+                    <property name="visible">True</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="simple_texts">
+                    <property name="hexpand">True</property>
+                    <property name="orientation">vertical</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkLabel" id="simple_name">
+                        <property name="label" translatable="yes">Easy to use</property>
+                        <property name="visible">True</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="simple_text">
+                        <property name="label" translatable="yes">Start right away, there is nothing to set up.</property>
+                        <property name="visible">True</property>
+                        <property name="wrap">True</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="find">
+                <property name="spacing">12</property>
+                <property name="visible">True</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">system-search-symbolic</property>
+                    <property name="pixel-size">32</property>
+                    <property name="valign">center</property>
+                    <property name="visible">True</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="find_texts">
+                    <property name="hexpand">True</property>
+                    <property name="orientation">vertical</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkLabel" id="find_name">
+                        <property name="label" translatable="yes">Find everything</property>
+                        <property name="visible">True</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="find_text">
+                        <property name="label" translatable="yes">Search looks in all your files.</property>
+                        <property name="visible">True</property>
+                        <property name="wrap">True</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="private">
+                <property name="spacing">12</property>
+                <property name="visible">True</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">changes-prevent-symbolic</property>
+                    <property name="pixel-size">32</property>
+                    <property name="valign">center</property>
+                    <property name="visible">True</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="private_texts">
+                    <property name="hexpand">True</property>
+                    <property name="orientation">vertical</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkLabel" id="private_name">
+                        <property name="label" translatable="yes">Only yours</property>
+                        <property name="visible">True</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="private_text">
+                        <property name="label" translatable="yes">Your data stays on this computer.</property>
+                        <property name="visible">True</property>
+                        <property name="wrap">True</property>
+                        <property name="xalign">0.0</property>
+                        <style>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="start">
+            <property name="halign">center</property>
+            <property name="label" translatable="yes">Get started</property>
+            <property name="visible">True</property>
+            <style>
+              <class name="suggested-action"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkButton" id="look_around">
+            <property name="halign">center</property>
+            <property name="label" translatable="yes">Show me around</property>
+            <property name="visible">True</property>
+            <style>
+              <class name="flat"/>
+            </style>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

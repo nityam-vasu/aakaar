@@ -432,6 +432,7 @@ class AakaarView(Gtk.Box):
                 "toplevels": toplevels,
                 "selection": objects,
                 "xml": ui,
+                "hidden": self.__project.get_hidden_ids(ui_id),
             },
         )
 
@@ -705,6 +706,7 @@ class AakaarView(Gtk.Box):
             self.__project.disconnect_by_func(self.__on_object_data_arg_changed)
             self.__project.disconnect_by_func(self.__on_object_child_reordered)
             self.__project.disconnect_by_func(self.__on_project_selection_changed)
+            self.__project.disconnect_by_func(self.__on_hidden_changed)
             self.__project.disconnect_by_func(self.__on_css_added)
             self.__project.disconnect_by_func(self.__on_css_removed)
             self.__project.disconnect_by_func(self.__on_css_changed)
@@ -733,6 +735,7 @@ class AakaarView(Gtk.Box):
             project.connect("object-changed", self.__on_object_changed)
             project.connect("object-property-changed", self.__on_object_property_changed)
             project.connect("object-layout-property-changed", self.__on_object_layout_property_changed)
+            project.connect("hidden-changed", self.__on_hidden_changed)
             project.connect("object-property-binding-changed", self.__on_object_property_binding_changed)
             project.connect("object-data-changed", self.__on_object_data_changed)
             project.connect("object-data-removed", self.__on_object_data_removed)
@@ -832,6 +835,11 @@ class AakaarView(Gtk.Box):
 
     def __on_pressed(self, gesture, n_press, x, y):
         self.__press = (x, y)
+
+    def __on_hidden_changed(self, project):
+        if self.__ui:
+            args = {"ui_id": self.__ui.ui_id, "hidden": project.get_hidden_ids(self.__ui.ui_id)}
+            self.__merengue_command("set_hidden", args=args)
 
     def __draw_again(self):
         if self.__ui:

@@ -32,10 +32,15 @@ from gi.repository import GLib, GObject, Gio, Gdk, Gtk, Pango, Adw, GtkSource
 from .aakaar_tutor import AakaarTutor, AakaarTutorState
 from .aakaar_agent_dialog import AakaarAgentDialog
 from .aakaar_agent_changes_dialog import AakaarAgentChangesDialog
+from .aakaar_export_picture_dialog import AakaarExportPictureDialog
+from .aakaar_history_button import AakaarHistoryButton
+from .aakaar_template_dialogs import AakaarAddScreenDialog, AakaarSaveTemplateDialog
 from .aakaar_review_dialog import AakaarReviewDialog
 from .aakaar_error_dialog import AakaarErrorDialog, get_error_text
 from .aakaar_np_dialog import AakaarNewProjectDialog
+from aakaar.aakaar_own_templates import PARTS
 from aakaar.aakaar_starters import DEMO, fill_screen
+from aakaar.aakaar_steps import get_undo_redo_text
 from .aakaar_workbench import AakaarWorkbench
 from . import aakaar_tutorial
 
@@ -160,6 +165,9 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         super().__init__(**kwargs)
 
+        self.history_button = AakaarHistoryButton(visible=False)
+        self.history_button.connect("step-selected", lambda button, index: self.go_to_step(index))
+
         # What is there if the application stops without asking to save
         self.__backup = AakaarBackup(self.__needs_saving)
         self.__watch = AakaarProjectWatch()
@@ -188,6 +196,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         for action in [
             "about",
             "agent_changes",
+            "add_from_template",
             "agent_connection",
             "add_css",
             "add_gresource",
@@ -221,10 +230,14 @@ class AakaarWindow(Adw.ApplicationWindow):
             "remove_placeholder",
             "remove_placeholder_row",
             "save",
+            "export_picture",
             "export_ui",
+            "my_versions",
             "save_as",
+            "save_template",
             "settings",
             "show_workspace",
+            "toggle_hidden",
             "undo",
             "workspace_restart",
         ]:
@@ -416,8 +429,12 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.view.project = project
         self.type_chooser.project = project
         self.list_view.project = project
+        self.__saved_contents = None
         if self.workbench:
             self.workbench.project = project
+            self.history_button.project = project
+            if project:
+                self.__remember_version()
 
         # Clear Editors
         self.ui_editor.object = None
@@ -568,6 +585,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.project.take_file_state(fresh)
         # Agents can also write the files by themselves
         add_version(self.project.filename, before, after, only_unknown=True)
+        self.__saved_contents = after
         self.__on_files_taken()
         self.__watch.watch(self.project.get_files())
         return True
@@ -791,18 +809,20 @@ class AakaarWindow(Adw.ApplicationWindow):
 
     def __update_action_undo_redo(self):
         if self.__is_project_visible():
-            undo_msg, redo_msg = self.project.get_undo_redo_msg()
+            undo_msg, redo_msg = get_undo_redo_text(self.project) if self.workbench else self.project.get_undo_redo_msg()
             undo_text = _("Undo: {action}").format(action=undo_msg) if undo_msg is not None else None
             redo_text = _("Redo: {action}").format(action=redo_msg) if redo_msg is not None else None
-            self.undo_button.set_tooltip_markup(undo_text)
-            self.redo_button.set_tooltip_markup(redo_text)
+            self.undo_button.set_tooltip_text(undo_text)
+            self.redo_button.set_tooltip_text(redo_text)
 
             history_index = self.project.history_index
             history_index_max = self.project.history_index_max
             bench = self.workbench
             self.actions["undo"].set_enabled(history_index > 0 or bool(bench and bench.can_undo_code))
             self.actions["redo"].set_enabled(history_index < history_index_max or bool(bench and bench.can_redo_code))
+            self.history_button.set_sensitive(history_index_max > 0)
         else:
+            self.history_button.set_sensitive(False)
             self.actions["undo"].set_enabled(False)
             self.actions["redo"].set_enabled(False)
 
@@ -978,12 +998,16 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         for action in [
             "add_css",
+            "add_from_template",
             "add_gresource",
             "add_ui",
             "close",
             "debug",
             "delete",
+            "export_picture",
             "export_ui",
+            "my_versions",
+            "save_template",
             "import",
             "import_directory",
             "agent_changes",
@@ -1521,6 +1545,62 @@ class AakaarWindow(Adw.ApplicationWindow):
         ui = self.__add_file(_("Add a screen"), self.project.add_ui, "filename", "screen", ".ui")
         self.project.set_selection([ui])
 
+    def add_screen(self, starter):
+        """With what is in a template, as one step"""
+        def add():
+            ui = self.project.add_ui()
+            fill_screen(ui, starter)
+            return ui
+
+        ui = self.__add_file(_("Add a screen"), add, "filename", "screen", ".ui")
+        # What is in it was made again when it was filled
+        self.project.set_selection([ui.get_item(0) if ui.get_n_items() else ui])
+        return ui
+
+    def _on_add_from_template_activate(self, action, data):
+        self.template_dialog = AakaarAddScreenDialog(self.project)
+        self.template_dialog.connect("starter-selected", lambda dialog, starter: self.add_screen(starter))
+        self.template_dialog.present(self)
+
+    def __get_screen(self):
+        """The one which is shown, and what is selected in it"""
+        selection = self.project.get_selection()
+        item = selection[0] if selection else None
+        if isinstance(item, AakaarObject):
+            return item.ui, item
+        ui_list = self.project.get_ui_list()
+        return item if isinstance(item, AakaarUI) else ui_list[0] if ui_list else None, None
+
+    def _on_save_template_activate(self, action, data):
+        ui, obj = self.__get_screen()
+        if ui is None:
+            return
+        # A window is the whole screen
+        is_part = obj is not None and obj.info.is_a("GtkWidget") and obj.parent is not None and not obj.internal
+        self.template_dialog = AakaarSaveTemplateDialog(ui, obj if is_part else None)
+        self.template_dialog.connect("template-saved", self.__on_template_saved)
+        self.template_dialog.present(self)
+
+    def __on_template_saved(self, dialog, kind, name):
+        if self.workbench:
+            if kind == PARTS:
+                self.workbench.elements.update_parts()
+                text = _("“{name}” is with the elements now, under My parts")
+            else:
+                text = _("“{name}” is with the templates now")
+            self.workbench.show_toast(text.format(name=name))
+
+    def _on_export_picture_activate(self, action, data):
+        ui, _obj = self.__get_screen()
+        if ui:
+            self.picture_dialog = AakaarExportPictureDialog(ui)
+            self.picture_dialog.present(self)
+
+    def _on_toggle_hidden_activate(self, action, data):
+        objects = [obj for obj in self.project.get_selected_objects() if obj.info.is_a("GtkWidget")]
+        if objects:
+            self.project.set_hidden(objects, not self.project.is_hidden(objects[0]))
+
     def _on_add_css_activate(self, action, data):
         if self.project:
             self.add_styles()
@@ -1841,6 +1921,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             self.present_error_to_user(_("Error saving project"), e)
         finally:
             if retval:
+                self.__remember_version()
                 self.__last_saved_index = self.project.history_index
                 self.__last_saved_index_version = self.project.history_index_version
                 self.__update_action_save()
@@ -1852,6 +1933,16 @@ class AakaarWindow(Adw.ApplicationWindow):
             on_saved()
 
         return bool(retval)
+
+    def __remember_version(self):
+        """What was saved, to go back to it"""
+        try:
+            before, self.__saved_contents = self.__saved_contents, self.project.get_contents()
+        except Exception:
+            logger.warning("Could not remember this version", exc_info=True)
+            return
+        if before:
+            add_version(self.project.filename, before, self.__saved_contents, is_mine=True)
 
     def save_project(self, on_saved=None):
         """Returns True if there is something to answer first. on_saved is called once it is saved"""
@@ -1990,11 +2081,23 @@ class AakaarWindow(Adw.ApplicationWindow):
         if translator_list:
             about.props.translator_credits = "\n".join(translator_list)
 
-    def show_agent_changes(self):
-        """What agents did to the project, to take back some of it"""
+    def go_to_step(self, index):
+        """Several steps back or forth"""
+        try:
+            self.project.go_to_step(index)
+        except Exception as e:
+            logger.warning("Undo/Redo error", exc_info=True)
+            self.present_error_to_user(_("Undo did not work"), e)
+        self.__update_action_undo_redo()
+
+    def _on_my_versions_activate(self, action, data):
+        self.show_agent_changes("mine")
+
+    def show_agent_changes(self, kind="agents"):
+        """What agents did to the project, to take back some of it. kind is "mine" for what the user saved"""
         if self.workbench:
             self.workbench.code_editor.apply()
-        self.review_dialog = AakaarAgentChangesDialog(self.project)
+        self.review_dialog = AakaarAgentChangesDialog(self.project, kind)
         self.review_dialog.connect("closed", lambda dialog: GLib.idle_add(self.__check_disk))
         self.review_dialog.present(self)
 

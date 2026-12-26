@@ -18,6 +18,7 @@ pytests = [
     ['test_elements.py', 120],
     ['test_links.py', 120],
     ['test_moving.py', 120],
+    ['test_reuse.py', 240],
     ['test_screens.py', 240],
     ['test_start.py', 300],
     ['test_acceptance.py', 120],

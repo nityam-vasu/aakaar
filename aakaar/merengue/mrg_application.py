@@ -90,7 +90,12 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
         self.connect("notify::dirname", self.__on_dirname_notify)
         self.connect("notify::show-distances", lambda o, p: self.__draw_guides())
+        # Ids of what should not be in the way while designing, with the value they have in the design
+        self.__hidden = {}
+        self.__hidden_ids = []
+
         self.connect("notify::preview", lambda o, p: self.__update_double_click())
+        self.connect("notify::preview", lambda o, p: self.__update_hidden())
         self.__update_double_click()
 
     def handle_command(self, line):
@@ -129,8 +134,28 @@ class MrgApplication(Gtk.Application, MrgCommand):
             controller.object = None
             controller.selected = False
 
-    def update_ui(self, ui_id, dirname=None, toplevels=[], selection=[], xml=None):
+    def set_hidden(self, ui_id, hidden):
+        if ui_id == self.ui_id:
+            self.__hidden_ids = hidden
+            self.__update_hidden()
+
+    def __update_hidden(self):
+        """In the preview everything is there"""
+        wanted = [] if self.preview else self.__hidden_ids
+        for object_id in [object_id for object_id in self.__hidden if object_id not in wanted]:
+            visible = self.__hidden.pop(object_id)
+            if controller := self.get_controller(self.ui_id, object_id):
+                controller.object.set_visible(visible)
+        for object_id in wanted:
+            controller = self.get_controller(self.ui_id, object_id)
+            if controller and isinstance(controller.object, Gtk.Widget) and object_id not in self.__hidden:
+                self.__hidden[object_id] = controller.object.get_visible()
+                controller.object.set_visible(False)
+        self.__draw_guides()
+
+    def update_ui(self, ui_id, dirname=None, toplevels=[], selection=[], xml=None, hidden=[]):
         self.clear_all()
+        self.__hidden, self.__hidden_ids = {}, hidden
 
         if xml is None:
             return
@@ -191,6 +216,7 @@ class MrgApplication(Gtk.Application, MrgCommand):
         self.set_selection(ui_id, selection)
 
         self.__update_css_providers()
+        self.__update_hidden()
         self.__apply_screen_size()
 
     def try_screen(self, width=0, height=0, text_size=1.0, right_to_left=False):
@@ -443,6 +469,8 @@ class MrgApplication(Gtk.Application, MrgCommand):
             self.object_property_changed(**args)
         elif command == "object_layout_property_changed":
             self.object_layout_property_changed(**args)
+        elif command == "set_hidden":
+            self.set_hidden(**args)
         elif command == "try_screen":
             self.try_screen(**args)
         elif command == "gtk_settings_set":

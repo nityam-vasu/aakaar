@@ -37,8 +37,10 @@ from aakaar import getLogger
 
 logger = getLogger(__name__)
 
-# For each project
+# For each project, of agents and of the user
 MAX_VERSIONS = 50
+# At the end of the name of what the user saved
+MINE = ".mine.json.gz"
 MAX_DAYS = 90
 
 
@@ -60,6 +62,8 @@ class AakaarVersion:
         self.time = data["time"]
         # The name the agent has for itself, None if it was another application
         self.author = data.get("author")
+        # Saved by the user in Aakaar
+        self.is_mine = path.endswith(MINE)
         # What the user asked for, if it was asked in Aakaar
         self.request = data.get("request")
         self.n_changes = data["changes"]
@@ -101,9 +105,11 @@ def list_versions(filename):
 def _clean_up(filename):
     oldest = time.time() - MAX_DAYS * 24 * 60 * 60
     paths = _get_paths(filename)
+    mine = [path for path in paths if path.endswith(MINE)]
+    agents = [path for path in paths if not path.endswith(MINE)]
     # Projects nobody works on anymore too
     others = glob.glob(os.path.join(glob.escape(_get_directory()), "*", "*.json.gz"))
-    for path in {*paths[MAX_VERSIONS:], *(path for path in others if os.path.getmtime(path) < oldest)}:
+    for path in {*mine[MAX_VERSIONS:], *agents[MAX_VERSIONS:], *(path for path in others if os.path.getmtime(path) < oldest)}:
         os.unlink(path)
         try:
             os.rmdir(os.path.dirname(path))
@@ -118,10 +124,10 @@ def _is_known(filename, after):
     return bool(versions) and versions[0].after.is_same_design(after)
 
 
-def add_version(filename, before, after, author=None, request=None, only_unknown=False):
+def add_version(filename, before, after, author=None, request=None, only_unknown=False, is_mine=False):
     """
-    Remember that somebody made after, an AakaarContents, from before. Not being able to is no reason to stop what is
-    being done. Returns True if there is something new to look at.
+    Remember that somebody made after, an AakaarContents, from before. is_mine if it was the user and not an agent.
+    Not being able to is no reason to stop what is being done. Returns True if there is something new to look at.
     """
     if not filename:
         # It was never saved, there is no name to find it again
@@ -140,7 +146,8 @@ def add_version(filename, before, after, author=None, request=None, only_unknown
         data = "\n".join(json.dumps(part) for part in (head, {"before": before.to_dict(), "after": after.to_dict()}))
 
         # The name puts them in order
-        path = os.path.join(directory, f"{time.time_ns():020d}-{uuid.uuid4().hex[:8]}.json.gz")
+        extension = MINE if is_mine else ".json.gz"
+        path = os.path.join(directory, f"{time.time_ns():020d}-{uuid.uuid4().hex[:8]}{extension}")
         temporary = f"{path}.tmp"
         with open(temporary, "wb") as fd:
             fd.write(gzip.compress(data.encode(), 6))

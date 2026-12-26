@@ -75,6 +75,8 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
     __gsignals__ = {
         "changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
+        # Something is hidden on the canvas or shown again, the design is the same
+        "hidden-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "saved": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "ui-added": (GObject.SignalFlags.RUN_FIRST, None, (AakaarUI,)),
         "ui-removed": (GObject.SignalFlags.RUN_FIRST, None, (AakaarUI,)),
@@ -151,6 +153,8 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         # What was copied, see AakaarDB.copy_object()
         self.clipboard = []
+        # Only on the canvas, to see what is behind it. Not in the files
+        self.__hidden = set()
 
         # Icon theme search paths
         self.icontheme_search_paths = Gtk.StringList()
@@ -1751,6 +1755,9 @@ class AakaarProject(GObject.Object, Gio.ListModel):
                 source = self.get_object_by_id(ui_id, source_id)
                 source.remove_signal(source.signals_dict[signal_pk])
 
+            # Something else can get the same id
+            self.set_hidden([obj, *children], False)
+
             # Nor what is different about it on small screens
             for gone in [obj, *children]:
                 rename_in_rules(self, ui_id, gone.name, None)
@@ -2233,6 +2240,28 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         return names
 
     def get_undo_redo_msg(self):
+        """What undo and redo would do"""
+        return self.__get_step_messages([self.history_index, self.history_index + 1])
+
+    def get_history(self):
+        """Every step as (history_index after it, message), the oldest first"""
+        ends, index = [], 1
+        ranges = dict(self.db.execute("SELECT history_id, range_id FROM history WHERE command='PUSH';").fetchall())
+        while index <= self.history_index_max:
+            # What is in a group belongs to its step
+            end = ranges.get(index, None) or index
+            ends.append(end)
+            index = end + 1
+        return list(zip(ends, self.__get_step_messages(ends)))
+
+    def go_to_step(self, index):
+        """Undo or redo until history_index is index, one of get_history() or 0"""
+        while self.history_index > index:
+            self.undo()
+        while self.history_index < min(index, self.history_index_max):
+            self.redo()
+
+    def __get_step_messages(self, indexes):
         c = self.db.cursor()
 
         def get_type_data_name(owner_id, data_id):
@@ -2452,12 +2481,10 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             else:
                 return msg.format(**get_msg_vars(table, None, values))
 
-        undo_msg = get_msg(self.history_index)
-        redo_msg = get_msg(self.history_index + 1)
-
+        messages = tuple(get_msg(index) for index in indexes)
         c.close()
 
-        return (undo_msg, redo_msg)
+        return messages
 
     def undo(self):
         if self.history_index == 0:
@@ -2667,6 +2694,23 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             return False
 
         return [o for o in self.__selection if isinstance(o, AakaarObject) and not is_inside_selection(o)]
+
+    def is_hidden(self, obj):
+        return (obj.ui_id, obj.object_id) in self.__hidden
+
+    def has_hidden(self):
+        return bool(self.__hidden)
+
+    def get_hidden_ids(self, ui_id):
+        return sorted(object_id for hidden_ui_id, object_id in self.__hidden if hidden_ui_id == ui_id)
+
+    def set_hidden(self, objects, hidden):
+        """For everything if objects is None"""
+        keys = self.__hidden if objects is None else {(obj.ui_id, obj.object_id) for obj in objects}
+        changed = self.__hidden | keys if hidden else self.__hidden - keys
+        if changed != self.__hidden:
+            self.__hidden = changed
+            self.emit("hidden-changed")
 
     def copy(self):
         self.clipboard = [self.db.copy_object(o.ui_id, o.object_id) for o in self.get_selected_objects()]

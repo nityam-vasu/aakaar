@@ -45,8 +45,20 @@ class AakaarTreeExpander(Gtk.TreeExpander):
         # Button instead of GtkButton
         self.plain_names = False
 
-        self.label = Gtk.Inscription(hexpand=True)
-        self.set_child(self.label)
+        self.label = Gtk.Inscription(
+            hexpand=True, valign=Gtk.Align.CENTER, text_overflow=Gtk.InscriptionOverflow.ELLIPSIZE_END
+        )
+        # The keyboard has the context menu and the search for it
+        self.eye = Gtk.Button(
+            icon_name="view-reveal-symbolic", css_classes=["flat", "layer-eye"], valign=Gtk.Align.CENTER, visible=False,
+            focusable=False
+        )
+        self.eye.connect("clicked", self.__on_eye_clicked)
+        box = Gtk.Box()
+        box.append(self.label)
+        box.append(self.eye)
+        self.set_child(box)
+        self.__hidden_handler = None
 
         self.__parent = None
         self.__drag_source = None
@@ -78,6 +90,10 @@ class AakaarTreeExpander(Gtk.TreeExpander):
             self.__property_handler = item.connect("property-changed", lambda *args: self.__update_label(item))
 
         self.__project = item.project
+        if self.plain_names and isinstance(item, AakaarObject) and item.info.is_a("GtkWidget"):
+            self.eye.set_visible(True)
+            self.__hidden_handler = self.__project.connect("hidden-changed", lambda project: self.__update_eye())
+            self.__update_eye()
 
         if isinstance(item, AakaarCSS):
             self.props.hide_expander = True
@@ -100,6 +116,12 @@ class AakaarTreeExpander(Gtk.TreeExpander):
             self.__drag_source = None
             self.__drop_target = None
 
+        self.eye.set_visible(False)
+        self.remove_css_class("hidden-layer")
+        if self.__hidden_handler:
+            self.__project.disconnect(self.__hidden_handler)
+            self.__hidden_handler = None
+
         self.remove_css_class("aakaar-path")
         self.remove_css_class("aakaar-unsaved-path")
 
@@ -112,6 +134,20 @@ class AakaarTreeExpander(Gtk.TreeExpander):
             return
 
         item.disconnect_by_func(self.__on_item_n_items_notify)
+
+    def __update_eye(self):
+        hidden = self.__project.is_hidden(self.props.item)
+        self.eye.set_icon_name("view-conceal-symbolic" if hidden else "view-reveal-symbolic")
+        text = _("Show it on the canvas again") if hidden else _("Hide it on the canvas. It stays in the design")
+        self.eye.set_tooltip_text(text)
+        if hidden:
+            self.add_css_class("hidden-layer")
+        else:
+            self.remove_css_class("hidden-layer")
+
+    def __on_eye_clicked(self, button):
+        item = self.props.item
+        self.__project.set_hidden([item], not self.__project.is_hidden(item))
 
     def __on_item_n_items_notify(self, item, pspec):
         self.props.hide_expander = item.props.n_items == 0

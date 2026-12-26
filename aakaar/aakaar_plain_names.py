@@ -59,6 +59,10 @@ class AakaarElement:
     def get_type_id(self, project):
         return next((t for t in self.types if t in project.type_info), None)
 
+    def get_problem(self, project):
+        """Why it can not be added anywhere in the project"""
+        return None
+
     def matches(self, text, type_id):
         haystack = f"{self.name} {self.words} {type_id}".lower()
         return all(word in haystack for word in text.lower().split())

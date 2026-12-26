@@ -31,9 +31,11 @@ from .aakaar_object import AakaarObject
 from .aakaar_gresource import AakaarGResource
 from .aakaar_context_menu import AakaarContextMenu
 from .aakaar_path import AakaarPath
+from .aakaar_plain_names import get_object_name, get_object_text
 from .aakaar_project import AakaarProject
 from .aakaar_tree_expander import AakaarTreeExpander
 from .aakaar_base_file_monitor import AakaarBaseFileMonitor, FileStatus
+from .utils import Later
 
 from aakaar import _
 
@@ -43,9 +45,15 @@ class AakaarListView(Gtk.ListView):
 
     # Button instead of GtkButton, set it before the project
     plain_names = GObject.Property(type=bool, default=False)
+    # Only show what has this in its name or text, and what it is in
+    search = GObject.Property(type=str, default="")
 
     def __init__(self, **kwargs):
         self.__project = None
+        self.__found = set()
+        self.__filter = Gtk.CustomFilter.new(self.__filter_func)
+        self.__rows = Gtk.FilterListModel(filter=self.__filter)
+        self.__search_later = Later(self.__update_search, 200)
         self.__tree_model = None
         self.__in_selection_change = False
         self.selection = Gtk.MultiSelection()
@@ -71,6 +79,7 @@ class AakaarListView(Gtk.ListView):
         self.add_controller(gesture)
 
         self.connect("activate", self.__on_activate)
+        self.connect("notify::search", lambda o, p: self.__update_search())
 
         self.add_css_class("navigation-sidebar")
         self.add_css_class("aakaar-list-view")
@@ -94,6 +103,60 @@ class AakaarListView(Gtk.ListView):
         menu.set_parent(self)
         menu.popup_at(x, y)
         return True
+
+    # Search
+
+    def __filter_func(self, row):
+        return not self.search or row.get_item() in self.__found
+
+    def __matches(self, item, words):
+        texts = [item.display_name or ""]
+        if isinstance(item, AakaarObject):
+            texts += [item.type_id, item.name or "", get_object_name(item), get_object_text(item)]
+        text = " ".join(texts).lower()
+        return all(word in text for word in words)
+
+    def __update_search(self):
+        """The rows of what is closed do not exist yet, so look in the project"""
+        self.__found = set()
+        words = self.search.lower().split()
+
+        def look_in(parent):
+            found = False
+            for i in range(parent.get_n_items()):
+                item = parent.get_item(i)
+                inside = look_in(item) if self.__tree_model_create_func(item, None) else False
+                if inside or not isinstance(item, AakaarPath) and self.__matches(item, words):
+                    self.__found.add(item)
+                    found = True
+            return found
+
+        if self.__project and words:
+            look_in(self.__project)
+            i = 0
+            while row := self.__tree_model.get_row(i):
+                item = row.get_item()
+                if item in self.__found and any(item is not other and self.__is_in(other, item) for other in self.__found):
+                    row.set_expanded(True)
+                i += 1
+        self.__filter.changed(Gtk.FilterChange.DIFFERENT)
+        if self.__project and not words:
+            self.__on_project_selection_changed(self.__project)
+
+    def __on_project_changed(self, project):
+        # Something can be found now, or not anymore
+        if self.search:
+            self.__search_later.queue()
+
+    def __is_in(self, item, ancestor):
+        while item := self.__get_path_parent(item):
+            if item is ancestor:
+                return True
+        return False
+
+    @property
+    def shown_items(self):
+        return [self.__rows.get_item(i).get_item() for i in range(self.__rows.get_n_items())]
 
     def __get_path_parent(self, obj):
         if isinstance(obj, AakaarObject):
@@ -122,7 +185,7 @@ class AakaarListView(Gtk.ListView):
 
         # Iterate over tree model
         # NOTE: only visible/expanded rows are returned
-        list_row = self.__tree_model.get_row(i)
+        list_row = self.__rows.get_item(i)
         while list_row:
             item = list_row.get_item()
 
@@ -134,7 +197,7 @@ class AakaarListView(Gtk.ListView):
                 list_row.set_expanded(True)
 
             i += 1
-            list_row = self.__tree_model.get_row(i)
+            list_row = self.__rows.get_item(i)
 
         return None
 
@@ -163,6 +226,9 @@ class AakaarListView(Gtk.ListView):
         """Something is selected as long as there is something, it is what the canvas shows"""
         if self.__project is None or self.__in_selection_change:
             return
+        # What is selected does not have to be one of what is found
+        if self.search:
+            return
         if not model.get_n_items() or model.get_selection().get_size():
             return
 
@@ -189,6 +255,7 @@ class AakaarListView(Gtk.ListView):
     def _set_project(self, project):
         if self.__project:
             self.__project.disconnect_by_func(self.__on_project_selection_changed)
+            self.__project.disconnect_by_func(self.__on_project_changed)
 
         self.__project = project
 
@@ -200,10 +267,13 @@ class AakaarListView(Gtk.ListView):
                 self.__tree_model_create_func,
                 None
             )
-            self.selection.props.model = self.__tree_model
+            self.__rows.set_model(self.__tree_model)
+            self.selection.props.model = self.__rows
             self.__project.connect("selection-changed", self.__on_project_selection_changed)
+            self.__project.connect("changed", self.__on_project_changed)
         else:
             self.selection.props.model = None
+            self.__rows.set_model(None)
 
     def __tree_model_create_func(self, item, data):
         if isinstance(item, AakaarObject):
@@ -268,7 +338,7 @@ class AakaarListView(Gtk.ListView):
         return None
 
     def __on_activate(self, column_view, position):
-        item = self.__tree_model.get_item(position)
+        item = self.__rows.get_item(position)
         item.set_expanded(not item.get_expanded())
 
     def do_query_tooltip(self, x, y, keyboard_mode, tooltip):

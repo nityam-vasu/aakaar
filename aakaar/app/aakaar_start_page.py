@@ -27,6 +27,8 @@ from gi.repository import Adw, GLib, GObject, Gtk, Pango
 from aakaar import _, constants, utils
 from aakaar.aakaar_starters import get_starters
 
+from .aakaar_template_dialogs import create_starter_card
+
 
 def get_date_text(date):
     """Today, Yesterday or 12 December"""
@@ -65,24 +67,22 @@ class AakaarStartPage(Adw.Bin):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
-        for starter in get_starters():
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=12, margin_bottom=12, width_request=132)
-            box.append(Gtk.Image(icon_name=starter.icon_name, pixel_size=32, margin_bottom=6))
-            box.append(Gtk.Label(label=starter.name, css_classes=["heading"]))
-            box.append(
-                Gtk.Label(
-                    label=starter.description,
-                    wrap=True,
-                    justify=Gtk.Justification.CENTER,
-                    max_width_chars=16,
-                    css_classes=["caption", "dim-label"],
-                )
-            )
-            button = Gtk.Button(child=box, css_classes=["card"])
-            button.starter = starter
-            button.update_property([Gtk.AccessibleProperty.LABEL], [f"{starter.name}, {starter.description}"])
-            button.connect("clicked", lambda b: self.emit("starter-selected", b.starter.id))
-            self.starters.append(button)
+        self.connect("map", lambda page: self.__update_starters())
+        self.__shown = None
+        self.__update_starters()
+
+    def __update_starters(self):
+        """Somebody can have saved another one since then"""
+        starters = get_starters()
+        shown = [(starter.id, sorted(starter.targets)) for starter in starters]
+        if shown == self.__shown:
+            return
+        self.__shown = shown
+        self.starters.remove_all()
+        for starter in starters:
+            self.starters.append(create_starter_card(
+                starter, lambda starter: self.emit("starter-selected", starter.id), self.__update_starters
+            ))
 
     def adopt(self, logo, version_label):
         """Take them from the classic page"""

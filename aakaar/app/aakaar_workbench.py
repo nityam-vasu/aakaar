@@ -38,11 +38,12 @@ from aakaar.aakaar_app_style import get_style_file, replace_color
 from aakaar.aakaar_app_style_editor import AakaarAppStyleEditor
 from aakaar.aakaar_css_colors import AakaarColorPicker
 from aakaar.aakaar_placement import (
-    add_element, drop_element, get_add_problem, history_group, move_elements, resize_element
+    add_element, add_part, drop_element, get_add_problem, history_group, move_elements, resize_element
 )
 from aakaar.aakaar_plain_names import (
     get_element_names, get_elements, get_file_name, get_object_name, get_text_property, get_type_name, has_plain_name
 )
+from aakaar.aakaar_own_templates import AakaarPart, get_parts
 from aakaar.aakaar_starter_code import get_starter_code
 from aakaar.aakaar_text_popover import edit_text
 from aakaar.aakaar_view import AakaarView
@@ -169,12 +170,21 @@ class AakaarWorkbench(Gtk.Box):
         """Take the widgets of the classic layout"""
         self.window = window
         self.elements.connect("element-selected", self.__on_element_selected)
+        self.elements.connect("part-selected", self.__on_part_selected)
         window.list_view.plain_names = True
 
         tree = window.list_view.get_ancestor(Gtk.ScrolledWindow)
         tree.get_parent().remove(tree)
         tree.set_vexpand(True)
-        self.layers.set_child(tree)
+        self.layers_search = Gtk.SearchEntry(
+            placeholder_text=_("Search the layers"), margin_top=6, margin_start=6, margin_end=6, margin_bottom=3
+        )
+        self.layers_search.connect("search-changed", lambda entry: window.list_view.set_property("search", entry.get_text()))
+        self.layers_search.connect("stop-search", lambda entry: entry.set_text(""))
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.append(self.layers_search)
+        box.append(tree)
+        self.layers.set_child(box)
 
         inner = window.workspace_stack.get_parent()
         outer = window.editor_stack.get_parent()
@@ -734,6 +744,8 @@ class AakaarWorkbench(Gtk.Box):
         preview.connect("clicked", lambda b: self.set_property("preview", True))
         save = Gtk.Button(icon_name="document-save-symbolic", tooltip_text=_("Save"), action_name="win.save")
 
+        window.history_button.set_visible(True)
+        window.headerbar.pack_start(window.history_button)
         window.headerbar.pack_start(modes)
         window.headerbar.pack_end(save)
         window.headerbar.pack_end(preview)
@@ -900,6 +912,17 @@ class AakaarWorkbench(Gtk.Box):
             # Let them choose the place, if there is one
             self.window.choose_place(info)
 
+    def __on_part_selected(self, panel, part, target=None, place=None):
+        if add_part(self.__project, part.item, part.name, target, place):
+            self.window._show_message(None)
+        else:
+            self.show_toast(part.get_problem(self.__project) or _("{name} can not be added here").format(name=part.name))
+
+    def __find_part(self, key):
+        if not key.startswith(AakaarPart.PREFIX):
+            return None
+        return next((part for part in get_parts(self.__project.target_tk) if part.key == key), None)
+
     def __is_canvas_empty(self):
         selection = self.__project.get_selection() if self.__project else []
         ui = getattr(selection[0], "ui", selection[0]) if selection else None
@@ -911,6 +934,9 @@ class AakaarWorkbench(Gtk.Box):
         return element, self.__project.type_info[type_id] if type_id else None
 
     def __drop_on_nothing(self, value):
+        if part := self.__find_part(value.removeprefix(DRAG_PREFIX)):
+            self.__on_part_selected(None, part)
+            return True
         element, info = self.__find_element(value.removeprefix(DRAG_PREFIX))
         if info is None:
             return False
@@ -920,6 +946,9 @@ class AakaarWorkbench(Gtk.Box):
     def __on_element_dropped(self, view, key, ui_id, object_id, place):
         element, info = self.__find_element(key)
         target = self.__project.get_object_by_id(ui_id, object_id)
+        if target and (part := self.__find_part(key)):
+            self.__on_part_selected(None, part, target, place)
+            return
         if info is None or target is None:
             return
 
@@ -1212,6 +1241,8 @@ class AakaarWorkbench(Gtk.Box):
             if isinstance(selection[0], AakaarObject) and get_triggers(selection[0]):
                 add(_("Link to another element"), _("connect show hide open page"), self.start_linking)
         add_action(_("Add a screen"), _("new file ui window"), "add_ui")
+        add_action(_("Add a screen from a template"), _("new login chat dashboard settings"), "add_from_template", hidden=True)
+        add_action(_("Save as template"), _("own part reuse screen again"), "save_template", hidden=True)
         add_action(_("Add styles"), _("new file css colors"), "add_css")
         words = _("colors font accent theme style round corners brand")
         add(_("Look of the app"), words, self.open_app_style)
@@ -1251,8 +1282,15 @@ class AakaarWorkbench(Gtk.Box):
         add_action(_("Export UI"), _("zip code download copy"), "export_ui", hidden=True)
         if self.__project.get_ui_list():
             add(_("Python code for your app"), _("starter main.py functions links"), self.show_starter_code, hidden=True)
+        add_action(_("Save as picture"), _("export image png screenshot share"), "export_picture", hidden=True)
+        add_action(_("Hide or show on the canvas"), _("layer eye visible"), "toggle_hidden", hidden=True)
+        if self.__project.has_hidden():
+            add(_("Show everything on the canvas"), _("hidden layers eye"), lambda: self.__project.set_hidden(None, False))
+        if self.__project.history_index_max:
+            add(_("What you did"), _("history undo steps list"), window.history_button.popup, hidden=True)
         add_action(_("Close project"), "", "close", "Ctrl+W", True)
         add_action(_("Project settings"), _("preferences libraries libadwaita"), "settings", hidden=True)
+        add_action(_("Earlier versions"), _("history saved go back restore my"), "my_versions", hidden=True)
         add_action(_("Agent changes"), _("history versions take back revert"), "agent_changes", hidden=True)
         add_action(_("Connect your agent"), _("mcp ai assistant custom api"), "agent_connection", hidden=True)
         add_action(_("Restart the canvas"), _("reload workspace"), "workspace_restart", hidden=True)

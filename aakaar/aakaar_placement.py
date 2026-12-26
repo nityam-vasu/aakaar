@@ -817,6 +817,26 @@ def paste_elements(project):
     )
 
 
+def add_part(project, item, name, target=None, place=None):
+    """
+    Add something which was saved, item is what copy_object() returns. It goes where it was dropped, see drop_element(),
+    or else next to what is selected. Returns None if there is no place for it.
+    """
+    args = {key: value for key, value in (place or {}).items() if key in ("layout", "child_type")}
+    if target:
+        project.set_selection([target])
+
+    def find(item, info):
+        if target and place and project.can_paste(item, target):
+            return target, args, None
+        return _find_copy_place(project, item, info)
+
+    # It is not next to another one of them
+    item.places.clear()
+    objects = _add_copies(project, [item], find, _("Add {name}").format(name=name))
+    return objects[0] if objects else None
+
+
 def duplicate_elements(project):
     """Add a copy of what is selected right after it. Returns the new objects"""
     originals = [obj for obj in project.get_selected_objects() if not obj.internal]

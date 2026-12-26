@@ -26,7 +26,8 @@ from gi.repository import GdkPixbuf
 from . import _
 from .aakaar_app_style import get_contrast, parse_color
 from .aakaar_placement import history_group
-from .aakaar_plain_names import get_object_name
+from .aakaar_look import get_style_classes
+from .aakaar_plain_names import get_object_name, get_object_text
 
 # The guidelines for accessible content (WCAG 2.2)
 TEXT_CONTRAST = 4.5
@@ -41,6 +42,7 @@ MAX_PIXELS = 4000
 BUTTONS = ["GtkButton", "GtkMenuButton"]
 # GTK 3 has it as a button. The box is small everywhere, its text is a part of it
 CHECK = "GtkCheckButton"
+PALE = {"dim-label", "dimmed"}
 # They have no text of their own
 FIELDS = [
     "GtkEntry", "GtkSpinButton", "GtkSwitch", "GtkScale", "GtkDropDown", "GtkComboBox", "GtkTextView", "GtkSearchEntry", CHECK
@@ -232,12 +234,15 @@ def _check_contrast(objects, window, scheme):
         contrast = get_contrast(background, text)
         is_large = element["size"] >= (LARGE_BOLD_TEXT if element["bold"] else LARGE_TEXT)
         # The main buttons of the system have white on blue, which is a bit less than what text needs
-        needed = LARGE_TEXT_CONTRAST if is_large or _is_kind(obj, BUTTONS) else TEXT_CONTRAST
+        # and its style for less important text is pale on purpose
+        is_from_system = _is_kind(obj, BUTTONS) or not PALE.isdisjoint(get_style_classes(obj))
+        needed = LARGE_TEXT_CONTRAST if is_large or is_from_system else TEXT_CONTRAST
         # Pixels on the edge of a letter are a bit paler than its color
         if contrast < needed * 0.95:
-            where = _("in dark colors") if scheme == "dark" else _("in light colors")
+            text = get_object_text(obj) or get_object_name(obj)
+            title = _("{text} is hard to read in dark colors") if scheme == "dark" else _("{text} is hard to read in light colors")
             yield Problem(
-                "contrast", obj, _("The text of {name} is hard to read {where}").format(name=get_object_name(obj), where=where),
+                "contrast", obj, title.format(text=text),
                 _("Its contrast is {contrast} to 1 and should be {needed} to 1. Choose a darker or a lighter color for one of "
                   "the two.").format(contrast=f"{contrast:.1f}", needed=f"{needed:g}")
             )

@@ -32,6 +32,7 @@ import pytest
 from gi.repository import Adw, Gio
 
 from aakaar import AakaarProject
+from aakaar.aakaar_checks import find_problems
 from aakaar.aakaar_links import get_links
 from aakaar.aakaar_plain_names import get_elements, get_file_name, get_new_file_name
 from . import utils
@@ -106,7 +107,9 @@ def test_start_page():
     assert bench.start_page.get_mapped()
     assert bench.start_page.logo_bin.get_child() is window.logo
     buttons = get_children(bench.start_page.starters)
-    assert [b.starter.id for b in buttons] == ["blank", "app-window", "settings", "list-detail", "dialog"]
+    assert [b.starter.id for b in buttons] == [
+        "blank", "app-window", "settings", "list-detail", "dialog", "login", "chat", "music-player", "dashboard", "first-start"
+    ]
 
     buttons[2].emit("clicked")
     utils.process_all_pending_gtk_events()
@@ -173,11 +176,15 @@ def test_new_project_dialog(tmp_path):
 
 
 @pytest.mark.parametrize("target_tk", TOOLKITS)
-@pytest.mark.parametrize("starter", ["app-window", "settings", "list-detail", "dialog"])
+@pytest.mark.parametrize("starter", [
+    "app-window", "settings", "list-detail", "dialog", "login", "chat", "music-player", "dashboard", "first-start"
+])
 def test_starters(tmp_path, target_tk, starter):
     project = create(tmp_path, target_tk, starter)
     ui = project.get_ui_list()[0]
-    assert ui.n_items == 1
+    assert [ui.get_item(i).info.is_a("GtkWindow") for i in range(ui.n_items)].count(True) == 1
+    # Nobody should learn mistakes from them
+    assert [problem.title for problem in find_problems(ui)] == []
     # Nothing to undo, but it has to be saved
     assert not window.actions["undo"].get_enabled()
     assert window.actions["save"].get_enabled()
