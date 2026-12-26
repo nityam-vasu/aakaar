@@ -23,7 +23,7 @@ PAGES = [
     ("getting-started", "docs/getting-started.md", "Your first window"),
     ("how-elements-fit", "docs/how-elements-fit.md", "How elements fit together"),
     ("ui-files", "docs/ui-files.md", "Get the UI code"),
-    ("connect-ai", "docs/connect-ai.md", "Connect an AI"),
+    ("connect-ai", "docs/connect-ai.md", "Connect your agent"),
     ("libraries-and-templates", "docs/libraries-and-templates.md", "Libraries and templates"),
     ("from-cambalache", "docs/from-cambalache.md", "Coming from Cambalache"),
     ("install", "docs/install.md", "Install and update"),
@@ -40,6 +40,7 @@ PICTURES = {
     "data/screenshots/main.png": "images/design.png",
     "data/screenshots/links.png": "images/links.png",
     "data/screenshots/start.png": "images/start.png",
+    "data/screenshots/review.png": "images/review.png",
 }
 
 PAGE = """<!DOCTYPE html>

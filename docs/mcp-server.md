@@ -4,7 +4,7 @@ Feasibility study and design for an MCP (Model Context Protocol) server in Aakaa
 agents can connect and build UIs directly from user specifications.
 
 Status: **server implemented 2026-12-23** (A8-01…A8-10, A8-12, A8-13).
-The app notices when an agent saves the open project and offers to reload it (A8-14).
+The app notices when an agent saves the open project and shows what changed, to keep or reject it (A8-14).
 To use the server see §11; §5 is the
 original design, §12 lists what the implementation does differently.
 
@@ -161,7 +161,7 @@ signal_add → export_ui`, then open the `.ui` in Aakaar.
 
 ## 11. Connecting an agent
 
-The easiest way is **main menu → Agent connection**: copy the command or the settings from there.
+The easiest way is **main menu → Connect your agent**: copy the command or the settings from there.
 
 The server speaks MCP over stdio and needs no display. It only reads and writes inside
 the folder given with `--root`.
@@ -211,22 +211,27 @@ Agents in the terminal usually have a command to add a server, which takes the c
 | CSS | `css_add`, `css_set`, `css_info`, `css_remove` |
 | GResource | `resource_add`, `resource_remove` |
 | Links | `link_add`, `link_remove` (a button opens a window, goes to a page…), `value_follow` (a label shows what is typed) |
+| Looking | `screen_picture` (a PNG of the windows of a screen, light or dark) |
+| Code | `starter_code` (a Python program which shows a screen and does what its links say) |
 | Discovery | `type_list`, `type_info` |
 | History | `undo`, `redo` |
 
 Typical order: `project_create` → `ui_add` → `object_add` … → `signal_add` → `project_save`.
-Changes are only written to disk by `project_save`.
+Changes are only written to disk by `project_save`. It refuses when somebody else changed the files since they were read,
+so that nothing gets lost: call `project_open` again, or save with `overwrite` if the user wants that.
 
 ### The connect screen and the agent panel
 
-**Main menu → Agent connection** asks where your AI is: an agent in a terminal, in an editor or app, or a service with
-a key. Once an agent connects, the same screen shows what it changed. **Allow agents** applies to running connections
-too. **Advanced** has the folder agents can use (`--root`).
+**Main menu → Connect your agent** has a tab for an agent in a terminal, for one in an editor or application, and for a
+service with a key. The line below the title says if something is connected, and once an agent changed something a row
+shows what it did. The switch at the bottom applies to running connections too. The gear button has the folder agents can
+use (`--root`).
 
 The **Agent** button of an open project shows a panel in place of the properties:
 
-- With an AI service (any OpenAI compatible chat completions address, the model has to support tool calls), typing what
-  should change does it on the open project. **Undo request** takes all of it back. Saving stays with you.
+- With a custom API (any OpenAI compatible chat completions address, the model has to support tool calls), typing what
+  should change does it on the open project. **Show changes** compares
+  it with before, **Undo request** takes all of it back. Saving stays with you.
 - With only a connected agent, the text is copied with the project and selected element, to paste into the agent. MCP
   gives Aakaar no way to send it by itself.
 
@@ -245,6 +250,6 @@ Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`aakaar/aakaar_mcp_state
 - **Removing** a CSS or resource entry only removes it from the project, files stay on disk.
 - **Blueprint** is GTK 4 only, so GTK 3 projects use `.ui` files. It needs `blueprintcompiler`,
   which is available in the Flatpak.
-- The app shows a Reload bar when the server saves the project that is open in it, and asks
+- The app shows a bar with **Review changes** when the server saves the project that is open in it, and asks
   before discarding or overwriting. The server does not reload changes made in the app, so
   run `project_open` again after saving there.

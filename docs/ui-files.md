@@ -24,7 +24,11 @@ file. GTK can not load that directly, compile it with
 
 ## Load it in your app (Python, GTK 4)
 
-This expects a screen saved as `main.ui` with a window named `window`, and a button linked to
+Aakaar writes this for you: select an element, open **Actions** and press **Python code for your app**. The program shows
+the screen, does what its links say and has an empty function for each of your actions. Save it as `main.py` next to the
+`.ui` file and run `python3 main.py`.
+
+The short version expects a screen saved as `main.ui` with a window named `window`, and a button linked to
 `on_start_button_clicked`. Use your own names, they are shown in Aakaar.
 
 ```python

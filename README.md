@@ -10,7 +10,7 @@ how it looks, and see the real result right away.
 **[Website](https://nityam-vasu.github.io/aakaar/)** · [Download](https://github.com/nityam-vasu/aakaar/releases/latest)
 
 **Guides:** [Install](docs/install.md) · [Your first window](docs/getting-started.md) ·
-[How elements fit](docs/how-elements-fit.md) · [Get the UI code](docs/ui-files.md) · [Connect an AI](docs/connect-ai.md) ·
+[How elements fit](docs/how-elements-fit.md) · [Get the UI code](docs/ui-files.md) · [Connect your agent](docs/connect-ai.md) ·
 [Libraries and templates](docs/libraries-and-templates.md) · [From Cambalache](docs/from-cambalache.md) · [Problems](docs/troubleshooting.md) ·
 [All guides](docs/README.md)
 
@@ -34,7 +34,8 @@ Aakaar is built on Cambalache and has two aims:
 | **Add with one click** | Aakaar finds the right place for each element |
 | **Link things** | "When clicked → Open this window". Try it in the preview |
 | **See the code** | Design and code are two views of the same screen, and you can edit both |
-| **Undo any change** | Try things, nothing you do in a project is final |
+| **Undo any change** | Try things, nothing you do in a project is final. If your computer stops, Aakaar brings back what was not saved |
+| **Start your app** | Get the Python program which shows your screen and does what its links say |
 | **Use it anywhere** | You get standard `.ui` files, for Python, C, Rust, Vala and every other language with GTK |
 
 It works for GTK 4 and GTK 3, and with libadwaita, libAdapta and libhandy.
@@ -54,17 +55,18 @@ Never used GTK? **Main menu → New to GTK?** explains it in a few lines, with a
 Aakaar has an [MCP](https://modelcontextprotocol.io) server. MCP is the common way for AI assistants to use other tools,
 so any assistant which supports it works: in the terminal, in an editor or as an application.
 
-1. In Aakaar, open **Main menu → Agent connection**.
-2. Say where your AI is: a **Terminal**, an **Editor or app**, or a **Service and key**, and follow the screen.
+1. In Aakaar, open **Main menu → Connect your agent**.
+2. Choose where your AI is: **Terminal CLI**, **Editor / Desktop** or **Custom API**, and copy what it shows.
 3. Ask for what you want:
 
    > Make a settings window with a switch for notifications and a field for my name.
 
-When an agent saves, Aakaar offers to reload the project and shows you the result.
+When an agent saves, Aakaar shows what it changed, before and after next to each other, and you keep or reject it.
+You can also let it keep the changes without asking, and look at them when you like.
 
 Nothing is connected until you set it up yourself. An agent can only open and save files in one folder, which you can
 change, and **Allow agents** turns it off at any time. What you ask, and what the AI reads, go to the service behind it.
-More in [Connect an AI](docs/connect-ai.md) and [privacy](docs/privacy.md).
+More in [Connect your agent](docs/connect-ai.md) and [privacy](docs/privacy.md).
 
 ## Install
 
