@@ -51,6 +51,8 @@ class AakaarObjectPropertyEditor(Gtk.Box):
         super().__init__(**kwargs)
 
         self.props.orientation = Gtk.Orientation.VERTICAL
+        # There are many controls, and most of the time nobody looks at them
+        self.__shown = utils.WhenShown(self, self.__create_view)
 
     def bind_property(self, s, sp, t, tp, flags=GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL):
         binding = GObject.Object.bind_property(s, sp, t, tp, flags)
@@ -156,9 +158,18 @@ class AakaarObjectPropertyEditor(Gtk.Box):
         return box
 
     def __update_view(self):
+        for binding in self.__bindings:
+            binding.unbind()
+
+        self.__bindings = []
+
         for child in utils.widget_get_children(self):
             self.remove(child)
 
+        self.__template_switch = self.__type_label = None
+        self.__shown.queue()
+
+    def __create_view(self):
         if self.__object is None:
             return
 
@@ -312,11 +323,6 @@ It has to be exposed by your application with GtkBuilder expose_object method."
             self.__object.disconnect_by_func(self.__on_object_notify)
             if self.__object.ui:
                 self.__object.ui.disconnect_by_func(self.__on_object_ui_notify)
-
-        for binding in self.__bindings:
-            binding.unbind()
-
-        self.__bindings = []
 
         self.__object = obj
 

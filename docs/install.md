@@ -37,11 +37,12 @@ update by itself.
 
 ```bash
 flatpak install --user https://nityam-vasu.github.io/aakaar/aakaar-nightly.flatpakref
-flatpak run io.github.nityam_vasu.Aakaar//nightly
+flatpak run io.github.nityam_vasu.Aakaar.Nightly
 ```
 
-The channels can be installed side by side. They share your settings and projects, so keep a copy of projects you care
-about before trying experiments.
+Each channel is an application of its own, with its own settings: **Aakaar**, **Aakaar (Nightly)** and
+**Aakaar (Experiments)**. You can have all of them installed and open at the same time, stripes in the title bar tell them
+apart from the released one. All of them open the same project files, so keep a copy of the ones you care about.
 
 ## The newest sources
 

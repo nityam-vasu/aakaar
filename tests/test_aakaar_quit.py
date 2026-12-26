@@ -4,8 +4,6 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 from unittest import mock
 
-from gi.repository import Gtk
-
 from aakaar.app.aakaar_application import AakaarApplication, untitled_project_path
 
 
@@ -47,8 +45,12 @@ def save_all_and_quit(windows):
     app._AakaarApplication__get_windows.return_value = windows
     AakaarApplication.check_can_quit(app)
 
+    # The first window comes to the front to ask, the tests are about what happens after the answer
+    windows[0].present.assert_called_once()
+    windows[0].present.reset_mock()
+
     callback = dialog.connect.call_args.args[1]
-    callback(dialog, Gtk.ResponseType.ACCEPT, None)
+    callback(dialog, "save")
     return app
 
 

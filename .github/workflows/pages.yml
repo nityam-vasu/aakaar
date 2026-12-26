@@ -1,0 +1,55 @@
+# The website and the Flatpak remote, with the latest release and the builds of nightly and experiments.
+# ci.yml starts it after every release.
+name: Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+
+jobs:
+  # Off until the repository variable is set, see docs/releasing.md
+  publish:
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_FLATPAK == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak ostree python3-markdown
+      - name: Get the builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stable=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
+          for tag in $stable nightly-build experiments-build; do
+            if gh release view "$tag" > /dev/null 2>&1; then
+              gh release download "$tag" --pattern '*.flatpak' --dir "bundles/$tag"
+            else
+              echo "::warning::There is no release $tag yet"
+            fi
+          done
+      - name: Build the remote
+        env:
+          FLATPAK_GPG_KEY: ${{ secrets.FLATPAK_GPG_KEY }}
+        run: |
+          mapfile -t bundles < <(find bundles -name '*.flatpak')
+          tools/flatpak_remote.sh site "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" "${bundles[@]}"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

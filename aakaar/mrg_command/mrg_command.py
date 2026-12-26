@@ -90,6 +90,10 @@ class MrgCommand():
             self.close_connection()
             return
 
+        if data.get_size() == 0 and self.__incoming_total:
+            self.close_connection()
+            return
+
         if self.__incoming_data:
             self.__incoming_data = self.__incoming_data + data.get_data()
         else:
@@ -124,6 +128,11 @@ class MrgCommand():
             data = source.read_bytes_finish(res)
         except Exception as e:
             logger.warning(f"Error reading command {e}")
+            self.close_connection()
+            return
+
+        # The other side is gone
+        if data.get_size() == 0:
             self.close_connection()
             return
 

@@ -24,7 +24,7 @@ import re
 
 from gi.repository import Adw, GObject, Gtk
 
-from .aakaar_design_editor import add_style_class, get_style_classes, remove_style_class
+from .aakaar_look import add_style_class, get_style_classes, remove_style_class
 from .aakaar_form import name_controls
 from .aakaar_object import AakaarObject
 from .aakaar_placement import history_group
@@ -195,7 +195,9 @@ class AakaarCodeSnippet(AakaarAdvancedBox):
         self.view.update_property([Gtk.AccessibleProperty.LABEL], [_("Code snippet")])
         self.append(
             Gtk.ScrolledWindow(
-                child=self.view, propagate_natural_height=True, max_content_height=240, css_classes=["card"]
+                child=self.view, propagate_natural_height=True, max_content_height=240, css_classes=["card"],
+                # The corners of the code are square
+                overflow=Gtk.Overflow.HIDDEN,
             )
         )
         button = Gtk.Button(label=_("Open full code"), halign=Gtk.Align.START)

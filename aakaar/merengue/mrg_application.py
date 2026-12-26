@@ -25,6 +25,7 @@
 #
 
 import os
+import sys
 import gi
 import json
 import importlib
@@ -48,6 +49,9 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
     preview = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
 
+    # Lines with the space around what is selected
+    show_distances = GObject.Property(type=bool, default=True, flags=GObject.ParamFlags.READWRITE)
+
     dirname = GObject.Property(type=str, flags=GObject.ParamFlags.READWRITE)
 
     def __init__(self, **kwargs):
@@ -61,6 +65,8 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
         # Dict of controllers
         self.controllers = {}
+        # The ones which are selected. Moving the pointer asks for them all the time
+        self.selected = []
 
         # Dict of CSS providers
         self.css_providers = {}
@@ -72,12 +78,27 @@ class MrgApplication(Gtk.Application, MrgCommand):
         self.links = MrgLinks(self)
 
         self.settings = Gtk.Settings.get_default()
+        # "auto", "light" or "dark"
+        self.color_scheme = "auto"
+
+        # The size of the screen to try the windows on, None to have the size they are made with
+        self.screen_size = None
+        self.__measure_source = 0
+        self.__direction = Gtk.Widget.get_default_direction()
 
         # Keep a reference to the default seat to easily ungrab the pointer
         default_seat = Gdk.Display.get_default().get_default_seat()
         self.default_seat_pointer = default_seat.get_pointer() if default_seat else None
 
         self.connect("notify::dirname", self.__on_dirname_notify)
+        self.connect("notify::show-distances", lambda o, p: self.__draw_guides())
+        # Ids of what should not be in the way while designing, with the value they have in the design
+        self.__hidden = {}
+        self.__hidden_ids = []
+
+        self.connect("notify::preview", lambda o, p: self.__update_double_click())
+        self.connect("notify::preview", lambda o, p: self.__update_hidden())
+        self.__update_double_click()
 
     def handle_command(self, line):
         try:
@@ -114,9 +135,30 @@ class MrgApplication(Gtk.Application, MrgCommand):
             controller = self.controllers[key]
             controller.object = None
             controller.selected = False
+        self.selected = []
 
-    def update_ui(self, ui_id, dirname=None, toplevels=[], selection=[], xml=None):
+    def set_hidden(self, ui_id, hidden):
+        if ui_id == self.ui_id:
+            self.__hidden_ids = hidden
+            self.__update_hidden()
+
+    def __update_hidden(self):
+        """In the preview everything is there"""
+        wanted = [] if self.preview else self.__hidden_ids
+        for object_id in [object_id for object_id in self.__hidden if object_id not in wanted]:
+            visible = self.__hidden.pop(object_id)
+            if controller := self.get_controller(self.ui_id, object_id):
+                controller.object.set_visible(visible)
+        for object_id in wanted:
+            controller = self.get_controller(self.ui_id, object_id)
+            if controller and isinstance(controller.object, Gtk.Widget) and object_id not in self.__hidden:
+                self.__hidden[object_id] = controller.object.get_visible()
+                controller.object.set_visible(False)
+        self.__draw_guides()
+
+    def update_ui(self, ui_id, dirname=None, toplevels=[], selection=[], xml=None, hidden=[]):
         self.clear_all()
+        self.__hidden, self.__hidden_ids = {}, hidden
 
         if xml is None:
             return
@@ -173,9 +215,78 @@ class MrgApplication(Gtk.Application, MrgCommand):
             parent_id = utils.object_get_id(obj.props.parent)
             obj.controller = self.controllers.get(parent_id, None)
 
+        self.__add_menu_actions(objects)
         self.set_selection(ui_id, selection)
 
         self.__update_css_providers()
+        self.__update_hidden()
+        self.__apply_screen_size()
+
+    def try_screen(self, width=0, height=0, text_size=1.0, right_to_left=False):
+        """How it is for somebody with another screen, larger text or another language"""
+        self.settings.reset_property("gtk-xft-dpi")
+        if text_size != 1:
+            dpi = self.settings.get_property("gtk-xft-dpi")
+            self.settings.set_property("gtk-xft-dpi", round((dpi if dpi > 0 else 96 * 1024) * text_size))
+        Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL if right_to_left else self.__direction)
+
+        self.screen_size = (width, height) if width and height else None
+        self.__apply_screen_size()
+
+    def __get_windows(self):
+        return [c for c in self.controllers.values() if c.toplevel and isinstance(c.object, Gtk.Window)]
+
+    def __apply_screen_size(self):
+        if self.screen_size is None:
+            return
+        for controller in self.__get_windows():
+            if Gtk.MAJOR_VERSION == 4:
+                controller.object.set_default_size(*self.screen_size)
+            else:
+                controller.object.resize(*self.screen_size)
+        # Everything has to be in its place first
+        if not self.__measure_source:
+            self.__measure_source = GLib.timeout_add(200, self.__send_smallest_sizes)
+
+    def __send_smallest_sizes(self):
+        self.__measure_source = 0
+        windows = []
+        for controller in self.__get_windows():
+            window = controller.object
+            if Gtk.MAJOR_VERSION == 4:
+                width = window.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+            else:
+                # The shadow is not part of what has to have room
+                parts = [part for part in [window.get_titlebar(), window.get_child()] if part and part.get_visible()]
+                width = max([part.get_preferred_width()[0] for part in parts], default=0)
+            windows.append({"object_id": controller.object_id, "width": width})
+        self.write_command("screen_measured", args={"ui_id": self.ui_id, "windows": windows})
+        return GLib.SOURCE_REMOVE
+
+    def __add_menu_actions(self, objects):
+        """Entries of a menu are greyed out without an action, which only the application has"""
+        groups = {}
+
+        def look_in(menu):
+            for i in range(menu.get_n_items()):
+                value = menu.get_item_attribute_value(i, "action", None)
+                prefix, _dot, name = value.unpack().partition(".") if value else ("", "", "")
+                if prefix and name:
+                    group = groups.setdefault(prefix, Gio.SimpleActionGroup())
+                    group.add_action(Gio.SimpleAction.new(name, None))
+                for link in ["section", "submenu"]:
+                    if child := menu.get_item_link(i, link):
+                        look_in(child)
+
+        for obj in objects:
+            if isinstance(obj, Gio.MenuModel):
+                look_in(obj)
+
+        for obj in objects if groups else []:
+            controller = self.get_controller_from_object(obj)
+            if isinstance(obj, Gtk.Widget) and controller and controller.toplevel:
+                for prefix, group in groups.items():
+                    obj.insert_action_group(prefix, group)
 
     def object_property_changed(self, ui_id, object_id, property_id, is_object, value):
         controller = self.get_controller(ui_id, object_id)
@@ -215,12 +326,35 @@ class MrgApplication(Gtk.Application, MrgCommand):
             obj = controller.object
 
             if obj:
-                controller.selected = True
+                self.select(controller)
+        self.__draw_guides()
+
+    def select(self, controller):
+        controller.selected = True
+        if controller not in self.selected:
+            self.selected.append(controller)
+
+    def __update_double_click(self):
+        """A double click on the title changes the text there. Only in the preview it does what it does in the application"""
+        if self.preview:
+            self.settings.reset_property("gtk-titlebar-double-click")
+        else:
+            self.settings.set_property("gtk-titlebar-double-click", "none")
+
+    def __draw_guides(self):
+        """What is drawn over the windows is about the selection"""
+        for controller in self.controllers.values():
+            selection = getattr(controller, "selection", None)
+            if selection and selection.editing:
+                selection.editing.queue_draw()
 
     def selection_changed(self, ui_id, selection):
         # Clear objects
-        for object_id in self.controllers:
-            self.controllers[object_id].selected = False
+        # What stays selected does not have to be drawn again
+        wanted = [self.get_controller(ui_id, object_id) for object_id in selection]
+        for controller in [controller for controller in self.selected if controller not in wanted]:
+            controller.selected = False
+            self.selected.remove(controller)
 
         self.set_selection(ui_id, selection)
 
@@ -229,6 +363,26 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
     def gtk_settings_get(self, property):
         self.write_command("gtk_settings_get", args={"property": property, "value": self.settings.get_property(property)})
+
+    def set_color_scheme(self, scheme):
+        """Draw the windows light or dark, or as the system does"""
+        self.color_scheme = scheme
+        managed = False
+
+        # Libadwaita and libadapta decide this themselves
+        for name in ["Adw", "Adap"]:
+            if library := sys.modules.get(f"gi.repository.{name}"):
+                library.init()
+                styles = library.ColorScheme
+                values = {"light": styles.FORCE_LIGHT, "dark": styles.FORCE_DARK}
+                library.StyleManager.get_default().set_color_scheme(values.get(scheme, styles.DEFAULT))
+                managed = True
+
+        if not managed:
+            if scheme == "auto":
+                self.settings.reset_property("gtk-application-prefer-dark-theme")
+            else:
+                self.settings.set_property("gtk-application-prefer-dark-theme", scheme == "dark")
 
     def add_placeholder(self, ui_id, object_id, modifier):
         controller = self.get_controller(ui_id, object_id)
@@ -262,6 +416,10 @@ class MrgApplication(Gtk.Application, MrgCommand):
         for type in object_types:
             if hasattr(mod, type):
                 GObject.type_ensure(getattr(mod, type).__gtype__)
+
+        # A library which was just loaded does not know it yet
+        if self.color_scheme != "auto":
+            self.set_color_scheme(self.color_scheme)
 
     def set_app_property(self, property, value):
         self.set_property(property, value)
@@ -322,6 +480,10 @@ class MrgApplication(Gtk.Application, MrgCommand):
             self.object_property_changed(**args)
         elif command == "object_layout_property_changed":
             self.object_layout_property_changed(**args)
+        elif command == "set_hidden":
+            self.set_hidden(**args)
+        elif command == "try_screen":
+            self.try_screen(**args)
         elif command == "gtk_settings_set":
             self.gtk_settings_set(**args)
         elif command == "gtk_settings_get":
@@ -348,6 +510,10 @@ class MrgApplication(Gtk.Application, MrgCommand):
             self.links.run(**args)
         elif command == "get_picture":
             self.links.get_picture(**args)
+        elif command == "set_color_scheme":
+            self.set_color_scheme(**args)
+        elif command == "restore_window":
+            self.links.restore_window(**args)
         elif command == "quit":
             self.quit()
         else:

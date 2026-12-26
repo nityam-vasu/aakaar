@@ -28,10 +28,13 @@ from gi.repository import GLib, GObject, Gio, Gtk
 
 from .aakaar_project import AakaarProject
 from .aakaar_type_info import AakaarTypeInfo
+from .aakaar_plain_names import get_type_name
 from . import constants
 from aakaar import getLogger, _
 
 logger = getLogger(__name__)
+
+SHORT_LIST = 30
 
 
 @Gtk.Template(resource_path="/io/github/nityam_vasu/Aakaar/aakaar_type_chooser_widget.ui")
@@ -56,9 +59,18 @@ class AakaarTypeChooserWidget(Gtk.Box):
         self.__project = None
         self._search_text = ""
         self.__model = None
+        # The groups which show their elements
+        self.__open = set()
+        # The arrows of their titles, for the ones on screen
+        self.__arrows = {}
+        self.__update_id = 0
 
         super().__init__(**kwargs)
 
+        factory = Gtk.SignalListItemFactory()
+        factory.connect("setup", self.__on_factory_setup)
+        factory.connect("bind", self.__on_factory_bind)
+        self.listview.set_factory(factory)
         self.connect("map", self.__on_map)
 
     def __on_map(self, widget):
@@ -71,6 +83,46 @@ class AakaarTypeChooserWidget(Gtk.Box):
 
             self.scrolledwindow.set_max_content_height(height)
         return False
+
+    # Rows
+
+    def __on_factory_setup(self, factory, item):
+        box = Gtk.Box(spacing=6)
+        box.icon = Gtk.Image()
+        box.title = Gtk.Label(xalign=0, ellipsize="end")
+        # What it is called in code
+        box.technical = Gtk.Label(xalign=1, hexpand=True, ellipsize="end", css_classes=["dim-label", "caption"])
+        for child in [box.icon, box.title, box.technical]:
+            box.append(child)
+        item.set_child(box)
+
+    def __on_factory_bind(self, factory, item):
+        info, box = item.get_item(), item.get_child()
+        is_group = info.project is None
+        named = self.show_categories and not is_group
+        box.icon.set_visible(is_group)
+        if is_group:
+            self.__arrows[info.type_id] = box.icon
+            self.__update_arrow(info.type_id)
+        box.title.set_label(get_type_name(info.type_id) if named else info.type_id)
+        box.title.set_margin_start(22 if named else 0)
+        box.title.set_css_classes(["heading"] if is_group else [])
+        box.technical.set_label(info.type_id if named else "")
+
+    def __update_arrow(self, title):
+        self.__arrows[title].set_from_icon_name("pan-down-symbolic" if title in self.__open else "pan-end-symbolic")
+
+    def __get_group(self, info):
+        """Where to look for it. What applications should not use anymore comes last"""
+        if info.type_id in [constants.EXTERNAL_TYPE, constants.CUSTOM_TYPE]:
+            return 6
+        if info.library_id is None:
+            return 0
+        if info.deprecated_version:
+            return 7
+        if info.category in ["toplevel", "layout", "control", "display"]:
+            return ["toplevel", "layout", "control", "display"].index(info.category) + 1
+        return 5 if info.is_a("GtkWidget") else 6
 
     def __type_info_should_append(self, info):
         retval = False
@@ -104,17 +156,6 @@ class AakaarTypeChooserWidget(Gtk.Box):
         if project is None:
             return None
 
-        categories = {
-            "toplevel": _("Toplevel"),
-            "layout": _("Layout"),
-            "control": _("Control"),
-            "display": _("Display"),
-            "model": _("Model"),
-        }
-
-        order = {"toplevel": 0, "layout": 1, "control": 2, "display": 3, "model": 4}
-
-        # type_id, type_id.lower(), AakaarTypeInfo, sensitive
         store = Gio.ListStore()
 
         custom_filter = Gtk.CustomFilter()
@@ -130,26 +171,35 @@ class AakaarTypeChooserWidget(Gtk.Box):
             else:
                 logger.warning("Tried to create a TypeInfo without a name")
 
-        infos = sorted(infos, key=lambda i: (order.get(i.category, 99), i.type_id))
-        show_categories = self.show_categories
-        last_category = None
-
-        for i in infos:
-            if not self.__type_info_should_append(i):
-                continue
-
-            # Append category
-            if show_categories and last_category != i.category:
-                last_category = i.category
-                category = categories.get(i.category, _("Others"))
-                store.append(AakaarTypeInfo(type_id=f"<i><b>▾ {category}</b></i>"))
-
-            store.append(i)
+        infos = sorted((info for info in infos if self.__type_info_should_append(info)), key=lambda i: i.type_id)
 
         # Special case External object type
-        if show_categories or self.uncategorized_only:
-            store.append(project.type_info[constants.EXTERNAL_TYPE])
-            store.append(project.type_info[constants.CUSTOM_TYPE])
+        if self.show_categories or self.uncategorized_only:
+            infos += [project.type_info[constants.EXTERNAL_TYPE], project.type_info[constants.CUSTOM_TYPE]]
+
+        if not self.show_categories:
+            for info in infos:
+                store.append(info)
+            return filter_model
+
+        titles = [
+            _("Your reusable parts"), _("Windows"), _("Layout"), _("Input"), _("Display"), _("More parts"),
+            _("Data and code"), _("Outdated"),
+        ]
+        groups = {}
+        for info in infos:
+            groups.setdefault(self.__get_group(info), []).append(info)
+
+        # Nobody has to look for something in a short list
+        if len(infos) <= SHORT_LIST:
+            self.__open.update(titles)
+
+        for i in sorted(groups):
+            # A type without a project is the title of a group
+            store.append(AakaarTypeInfo(type_id=titles[i]))
+            for info in sorted(groups[i], key=lambda i: (get_type_name(i.type_id).lower(), i.type_id)):
+                info.group = titles[i]
+                store.append(info)
 
         return filter_model
 
@@ -189,14 +239,41 @@ class AakaarTypeChooserWidget(Gtk.Box):
     def __on_listview_activate(self, listview, position):
         info = self.__model.get_item(position)
 
-        if info is not None and info.project:
+        if info is None:
+            return
+
+        if info.project:
             self.emit("type-selected", info)
+            return
+
+        # The title of a group opens and closes it
+        self.__open ^= {info.type_id}
+        self.__update_arrow(info.type_id)
+        self.__model.props.filter.changed(Gtk.FilterChange.DIFFERENT)
 
     def __custom_filter_func(self, info, data):
-        return info.type_id.lower().find(self._search_text) >= 0
+        text = self._search_text
+        if not self.show_categories:
+            return text in info.type_id.lower()
+        if info.project is None:
+            return not text
+        if text:
+            return text in f"{info.type_id} {get_type_name(info.type_id)}".lower()
+        return info.group in self.__open
+
+    def __update_model(self):
+        self.__update_id = 0
+        self.__model = self.__model_from_project(self.__project)
+        self.listview.set_model(Gtk.NoSelection(model=self.__model))
+        return GLib.SOURCE_REMOVE
 
     def __on_type_info_added(self, project, info):
         if self.__model is None:
+            return
+
+        if self.show_categories:
+            # A library has hundreds of them
+            self.__update_id = self.__update_id or GLib.idle_add(self.__update_model)
             return
 
         # Append new type info
@@ -205,6 +282,10 @@ class AakaarTypeChooserWidget(Gtk.Box):
 
     def __on_type_info_removed(self, project, info):
         if self.__model is None:
+            return
+
+        if self.show_categories:
+            self.__update_id = self.__update_id or GLib.idle_add(self.__update_model)
             return
 
         # Find info and remove it from model

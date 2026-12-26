@@ -1,0 +1,30 @@
+# Work goes from experiments to nightly and from there to main, a pull request can not skip one
+name: Branches
+
+on:
+  pull_request:
+    # "edited" is also when the branch it goes to changes
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  order:
+    name: Branch order
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          case "$BASE" in
+            main) from=nightly ;;
+            nightly) from=experiments ;;
+            *) exit 0 ;;
+          esac
+          if [ "$HEAD" != "$from" ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Only $from is merged into $BASE. Change the base of this pull request to experiments."
+            exit 1
+          fi

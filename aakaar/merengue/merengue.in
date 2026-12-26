@@ -39,7 +39,7 @@ from gi.repository import GLib
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        print(f"Usage: {sys.argv[0]} gtkversion command_socket", file=sys.stderr)
+        print(f"Usage: {sys.argv[0]} gtkversion command_socket|picture", file=sys.stderr)
         exit()
 
     version = sys.argv[1]
@@ -47,6 +47,10 @@ if __name__ == "__main__":
 
     gi.require_version("Gdk", version)
     gi.require_version("Gtk", version)
+
+    if command_socket == "picture":
+        from merengue.mrg_picture import main
+        main()
 
     from merengue import MrgApplication
     app = MrgApplication(command_socket=int(command_socket))

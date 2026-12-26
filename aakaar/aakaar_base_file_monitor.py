@@ -49,24 +49,25 @@ class AakaarBaseFileMonitor(AakaarBase):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.saving = False
         self.monitor = None
         self.gfile = None
         self.new_filename = None
 
     def __on_file_changed(self, file_monitor, file, other_file, event_type):
-        if self.saving:
+        # Many applications write a new file and give it the name of the old one, which is no reason to say anything
+        if self.gfile and self.gfile.query_exists(None):
+            if self.file_status in [FileStatus.DELETED, FileStatus.RENAMED]:
+                self.file_status = FileStatus.NONE
+            elif self.file_status == FileStatus.NOT_FOUND:
+                self.file_status = FileStatus.CHANGED
             return
 
         # Content changes are reported for the whole project by AakaarProjectWatch
         if event_type in [Gio.FileMonitorEvent.DELETED, Gio.FileMonitorEvent.MOVED_OUT]:
             # TODO: if moved out but still inside the directory hierarchy we should update the path
             self.file_status = FileStatus.DELETED
-        elif event_type == Gio.FileMonitorEvent.RENAMED:
-            if self.file_status == FileStatus.NOT_FOUND:
-                self.file_status = FileStatus.CHANGED
-                return
-
+        elif event_type == Gio.FileMonitorEvent.RENAMED and file.equal(self.gfile):
+            # Not the other way around, saving gives a new file this name
             filename = other_file.get_path()
             projectdir = os.path.dirname(self.project.filename) if self.project.filename else "."
             self.new_filename = os.path.relpath(filename, projectdir)

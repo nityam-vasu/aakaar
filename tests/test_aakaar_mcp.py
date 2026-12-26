@@ -5,6 +5,8 @@
 # Tests for the MCP server (no display needed)
 #
 
+import base64
+import io
 import os
 import sys
 import json
@@ -544,3 +546,148 @@ def test_templates_come_from_files(tmp_path, monkeypatch):
     blank, login = starters.get_starters()
     assert (login.name, login.description, login.targets) == ("Login screen", "Name & password", {"gtk-4.0"})
     assert starters.get_starter_code("login-screen", "gtk-4.0") == code
+
+
+def test_saving_does_not_overwrite_the_user(session):
+    from aakaar import AakaarProject
+
+    build_window(session)
+    session.call("project_save", {})
+    # Again is fine, nobody else changed it
+    session.call("project_save", {})
+
+    path = os.path.join(session.root, "app", "app.cmb")
+    user = AakaarProject(filename=path)
+    user.add_object(1, "GtkWindow", "mine")
+    assert user.save()
+
+    session.call("object_rename", {"object": "save", "name": "store"})
+    with pytest.raises(ToolError, match="Not saved, the user changed .*main.ui"):
+        session.call("project_save", {})
+    ui_path = os.path.join(session.root, "app", "main.ui")
+    with open(ui_path) as fd:
+        assert "mine" in fd.read()
+
+    # The way out it tells about
+    session.call("project_open", {"path": "app/app.cmb"})
+    assert "mine" in names(session)
+    session.call("object_rename", {"object": "save", "name": "store"})
+    session.call("project_save", {})
+    with open(ui_path) as fd:
+        text = fd.read()
+    assert "mine" in text and "store" in text
+
+    # Or on purpose
+    user = AakaarProject(filename=path)
+    user.add_object(1, "GtkWindow", "other")
+    user.save()
+    session.call("project_save", {"overwrite": True})
+    with open(ui_path) as fd:
+        assert "other" not in fd.read()
+
+
+def test_position_of_new_elements(session):
+    build_window(session)
+    session.call("object_add", {"type": "GtkEntry", "name": "first", "parent": "box", "position": 0})
+    session.call("object_add", {"type": "GtkEntry", "name": "middle", "parent": "box", "position": 2})
+    session.call("object_add", {"type": "GtkEntry", "name": "last", "parent": "box", "position": 4})
+    assert names(session)[2:] == ["first", "title", "middle", "save", "last"]
+    session.call("undo", {})
+    session.call("undo", {})
+    assert names(session)[2:] == ["first", "title", "save"]
+
+    for arguments in [{"parent": "box", "position": 9}, {"parent": "box", "position": -1}, {"position": 0}]:
+        with pytest.raises(ToolError, match="position"):
+            session.call("object_add", {"type": "GtkEntry", **arguments})
+
+
+def test_numbers(session):
+    build_window(session)
+    call = session.call
+    assert call("property_set", {"object": "window", "property": "default-width", "value": 400.0})["value"] == "400"
+    for value in [float("nan"), float("inf"), "nan", 400.5]:
+        with pytest.raises(ToolError, match="needs a number"):
+            call("property_set", {"object": "window", "property": "default-width", "value": value})
+    with pytest.raises(ToolError, match="needs a number"):
+        call("property_set", {"object": "window", "property": "opacity", "value": float("nan")})
+
+
+def test_removed_elements_are_gone(session):
+    build_window(session)
+    object_id = session.call("object_info", {"object": "save"})["object_id"]
+    session.call("object_remove", {"object": "box"})
+    with pytest.raises(ToolError, match="not found"):
+        session.call("object_info", {"object": object_id})
+
+
+def test_missing_resource_is_mentioned(session):
+    result = session.call("resource_add", {"resource": "app.gresource.xml", "file": "missing.png"})
+    assert "does not exist yet" in result["warning"]
+
+
+@pytest.mark.parametrize("target", ["gtk4", "gtk3"])
+def test_screen_picture(session, target):
+    session.call("project_create", {"path": f"{target}.aakaar", "target": target})
+    session.call("ui_add", {"filename": "main.ui"})
+    with pytest.raises(ToolError, match="no window"):
+        session.call("screen_picture", {})
+
+    build_window(session)
+    session.call("property_set", {"object": "window", "property": "default-width", "value": 300})
+    session.call("object_add", {"type": "GtkWindow", "name": "other"})
+    session.call("object_add", {"type": "GtkLabel", "name": "words", "parent": "other"})
+    if target == "gtk3":
+        for name in ["window", "box", "title", "save", "other", "words"]:
+            session.call("property_set", {"object": name, "property": "visible", "value": True})
+
+    parts = session.call("screen_picture", {}).parts
+    assert [part["type"] for part in parts] == ["text", "image"] * 2
+    assert parts[0]["text"].startswith("GtkWindow window, 300 ×")
+    images = [base64.b64decode(part["data"]) for part in parts if part["type"] == "image"]
+    assert all(image.startswith(b"\x89PNG") for image in images)
+
+    dark = session.call("screen_picture", {"object": "window", "dark": True}).parts
+    assert len(dark) == 2 and base64.b64decode(dark[1]["data"]) != images[0]
+    with pytest.raises(ToolError, match="without a parent"):
+        session.call("screen_picture", {"object": "save"})
+
+
+def test_starter_code(session):
+    session.call("project_create", {"path": "code.aakaar", "target": "gtk4"})
+    session.call("ui_add", {"filename": "main.ui"})
+    build_window(session)
+    session.call("object_add", {"type": "GtkWindow", "name": "other"})
+    session.call("link_add", {"source": "save", "target": "other"})
+    code = session.call("starter_code", {})["python"]
+    compile(code, "main.py", "exec")
+    assert 'self.builder.get_object("other").present()' in code
+
+
+def test_bad_requests_do_not_end_the_server(session):
+    server = McpServer(session, TOOLS, ToolError, "1.0")
+    lines = [
+        '{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": [1]}',
+        '{"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": ["a"], "arguments": [1]}}',
+        '{"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "type_info", "arguments": {"type": [1]}}}',
+        "[]",
+        "nonsense",
+        '{"jsonrpc": "2.0", "id": 4, "method": "ping"}',
+    ]
+    output = io.StringIO()
+    server.run(io.StringIO("\n".join(lines)), output)
+    answers = [json.loads(line) for line in output.getvalue().splitlines()]
+    assert len(answers) == len(lines)
+    assert answers[0]["error"]["code"] == -32602
+    assert answers[1]["result"]["isError"] and answers[2]["result"]["isError"]
+    assert answers[-1]["result"] == {}
+
+
+def test_missing_folder(tmp_path, monkeypatch):
+    from aakaar.aakaar_mcp_server import prepare_root
+
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    folder = tmp_path / "home" / "Aakaar"
+    assert prepare_root("~/Aakaar") == str(folder) and folder.is_dir()
+    # Anywhere else it is a mistake
+    prepare_root(str(tmp_path / "elsewhere"))
+    assert not (tmp_path / "elsewhere").exists()

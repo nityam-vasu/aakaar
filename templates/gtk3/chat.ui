@@ -1,0 +1,281 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk+" version="3.24"/>
+  <object class="GtkWindow" id="chat_window">
+    <property name="default-height">560</property>
+    <property name="default-width">420</property>
+    <property name="title" translatable="yes">Chat</property>
+    <child>
+      <object class="GtkBox" id="content">
+        <property name="orientation">vertical</property>
+        <property name="visible">True</property>
+        <child>
+          <object class="GtkBox" id="person">
+            <property name="margin-bottom">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-start">12</property>
+            <property name="margin-top">12</property>
+            <property name="spacing">12</property>
+            <property name="visible">True</property>
+            <child>
+              <object class="GtkImage">
+                <property name="icon-name">avatar-default-symbolic</property>
+                <property name="pixel-size">32</property>
+                <property name="visible">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="person_texts">
+                <property name="orientation">vertical</property>
+                <property name="visible">True</property>
+                <child>
+                  <object class="GtkLabel" id="person_name">
+                    <property name="label" translatable="yes">Maria</property>
+                    <property name="visible">True</property>
+                    <property name="xalign">0.0</property>
+                    <style>
+                      <class name="heading"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="person_state">
+                    <property name="label" translatable="yes">Online</property>
+                    <property name="visible">True</property>
+                    <property name="xalign">0.0</property>
+                    <style>
+                      <class name="caption"/>
+                      <class name="dim-label"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkSeparator" id="line">
+            <property name="visible">True</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkScrolledWindow" id="scroll">
+            <property name="hscrollbar-policy">never</property>
+            <property name="vexpand">True</property>
+            <property name="visible">True</property>
+            <child>
+              <object class="GtkBox" id="messages">
+                <property name="margin-bottom">12</property>
+                <property name="margin-end">12</property>
+                <property name="margin-start">12</property>
+                <property name="margin-top">12</property>
+                <property name="orientation">vertical</property>
+                <property name="spacing">12</property>
+                <property name="valign">end</property>
+                <property name="visible">True</property>
+                <child>
+                  <object class="GtkBox" id="first">
+                    <property name="halign">start</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">3</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkFrame" id="first_bubble">
+                        <property name="shadow-type">in</property>
+                        <property name="visible">True</property>
+                        <child>
+                          <object class="GtkLabel" id="first_text">
+                            <property name="label" translatable="yes">Hi! Do you have time this weekend?</property>
+                            <property name="margin-bottom">9</property>
+                            <property name="margin-end">9</property>
+                            <property name="margin-start">9</property>
+                            <property name="margin-top">9</property>
+                            <property name="max-width-chars">32</property>
+                            <property name="visible">True</property>
+                            <property name="wrap">True</property>
+                            <property name="xalign">0.0</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="first_time">
+                        <property name="halign">start</property>
+                        <property name="label" translatable="yes">10:12</property>
+                        <property name="visible">True</property>
+                        <style>
+                          <class name="caption"/>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="second">
+                    <property name="halign">end</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">3</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkFrame" id="second_bubble">
+                        <property name="shadow-type">in</property>
+                        <property name="visible">True</property>
+                        <child>
+                          <object class="GtkLabel" id="second_text">
+                            <property name="label" translatable="yes">Yes, on Saturday. What do you have in mind?</property>
+                            <property name="margin-bottom">9</property>
+                            <property name="margin-end">9</property>
+                            <property name="margin-start">9</property>
+                            <property name="margin-top">9</property>
+                            <property name="max-width-chars">32</property>
+                            <property name="visible">True</property>
+                            <property name="wrap">True</property>
+                            <property name="xalign">0.0</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="second_time">
+                        <property name="halign">end</property>
+                        <property name="label" translatable="yes">10:14</property>
+                        <property name="visible">True</property>
+                        <style>
+                          <class name="caption"/>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="third">
+                    <property name="halign">start</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">3</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkFrame" id="third_bubble">
+                        <property name="shadow-type">in</property>
+                        <property name="visible">True</property>
+                        <child>
+                          <object class="GtkLabel" id="third_text">
+                            <property name="label" translatable="yes">There is a new park with a lake. We could have lunch there.</property>
+                            <property name="margin-bottom">9</property>
+                            <property name="margin-end">9</property>
+                            <property name="margin-start">9</property>
+                            <property name="margin-top">9</property>
+                            <property name="max-width-chars">32</property>
+                            <property name="visible">True</property>
+                            <property name="wrap">True</property>
+                            <property name="xalign">0.0</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="third_time">
+                        <property name="halign">start</property>
+                        <property name="label" translatable="yes">10:15</property>
+                        <property name="visible">True</property>
+                        <style>
+                          <class name="caption"/>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="fourth">
+                    <property name="halign">end</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">3</property>
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkFrame" id="fourth_bubble">
+                        <property name="shadow-type">in</property>
+                        <property name="visible">True</property>
+                        <child>
+                          <object class="GtkLabel" id="fourth_text">
+                            <property name="label" translatable="yes">That sounds great!</property>
+                            <property name="margin-bottom">9</property>
+                            <property name="margin-end">9</property>
+                            <property name="margin-start">9</property>
+                            <property name="margin-top">9</property>
+                            <property name="max-width-chars">32</property>
+                            <property name="visible">True</property>
+                            <property name="wrap">True</property>
+                            <property name="xalign">0.0</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel" id="fourth_time">
+                        <property name="halign">end</property>
+                        <property name="label" translatable="yes">10:16</property>
+                        <property name="visible">True</property>
+                        <style>
+                          <class name="caption"/>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="write">
+            <property name="margin-bottom">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-start">12</property>
+            <property name="margin-top">12</property>
+            <property name="spacing">6</property>
+            <property name="visible">True</property>
+            <child>
+              <object class="GtkButton" id="attach">
+                <property name="tooltip-text" translatable="yes">Attach a file</property>
+                <property name="visible">True</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">mail-attachment-symbolic</property>
+                    <property name="visible">True</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkEntry" id="message">
+                <property name="can-focus">True</property>
+                <property name="hexpand">True</property>
+                <property name="placeholder-text" translatable="yes">Write a message</property>
+                <property name="tooltip-text" translatable="yes">Your message</property>
+                <property name="visible">True</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="send">
+                <property name="tooltip-text" translatable="yes">Send</property>
+                <property name="visible">True</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">mail-send-symbolic</property>
+                    <property name="visible">True</property>
+                  </object>
+                </child>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

@@ -36,6 +36,7 @@ install_data([
   'mrg_controller_registry.py',
   'mrg_css_provider.py',
   'mrg_links.py',
+  'mrg_picture.py',
   'mrg_placeholder.py',
   'utils.py',
   '__init__.py',
@@ -73,6 +74,7 @@ install_data([
   'mrg_gtk/mrg_gtk_widget.py',
   'mrg_gtk/mrg_gtk_window.py',
   'mrg_gtk/mrg_selection.py',
+  'mrg_gtk/mrg_editing.py',
   ],
   install_dir: join_paths(moduledir, 'mrg_gtk')
 )

@@ -2,14 +2,17 @@
 
 ## Where the files are
 
-There is nothing to download or export. **Save** (**Ctrl+S**, or the save button at the top) writes, in the folder of the
-project:
+**Save** (**Ctrl+S**, or the save button at the top) writes, in the folder of the project:
 
 | File | What it is |
 |---|---|
 | `name.aakaar` | The project, only Aakaar needs it |
 | `name.ui` | One for each screen, this is what your app loads |
 | `.css`, `.gresource.xml` | Only if you added styles or a resource bundle |
+
+To send everything to somebody, choose **Main menu → Export UI…**. It makes one `.zip` with the screens, styles, resource
+bundles and the pictures in them, as they are on screen, saved or not. The `.aakaar` project is not in it. Pictures
+outside of the folder of the project are left out, Aakaar lists them.
 
 To copy the code instead, open **Code** at the top. You can edit there too, design and code are the same screen.
 
@@ -21,7 +24,11 @@ file. GTK can not load that directly, compile it with
 
 ## Load it in your app (Python, GTK 4)
 
-This expects a screen saved as `main.ui` with a window named `window`, and a button linked to
+Aakaar writes this for you: select an element, open **Actions** and press **Python code for your app**. The program shows
+the screen, does what its links say and has an empty function for each of your actions. Save it as `main.py` next to the
+`.ui` file and run `python3 main.py`.
+
+The short version expects a screen saved as `main.ui` with a window named `window`, and a button linked to
 `on_start_button_clicked`. Use your own names, they are shown in Aakaar.
 
 ```python

@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.4
+
+- On the canvas: drag elements to another place, drag an edge to change the size, double-click a text to change it, select
+  several, see the space around them, and put them in a row, column or card with the context menu
+- Real content without code: options of a drop-down, entries of a menu, picture files, and examples in lists
+- The Design page has a search, one control for the space around, and a list of what you changed. A look can be copied
+- “Look of the app” sets the main color, font, text size and round corners, or takes a ready-made look
+- “Screen” shows a window as on a phone, tablet or desktop, with large text, long translations or from right to left
+- “Small screens” hides things or puts them below each other when the window is narrow
+- “Check this screen” finds missing names, weak contrast and buttons which are too small
+- Templates for a login, a chat, a music player, a dashboard and a first start. Save your own screens and parts as well
+- “Earlier versions” has what you saved, and the arrow next to Undo lists your steps
+- “Save as picture…” saves or copies a picture of a screen
+- Layers can be searched, and hidden on the canvas
+- Agents remember the last request, take a sketch or a screenshot, and make three suggestions to choose from
+- “Make it nicer”, “Check for mistakes” and “Fill with examples” are requests with one click
+- Notes on elements, which agents work through
+- The canvas can be light, dark or both next to each other, whatever the system has
+- Boards in the Links view show only some of the windows of a big project. Drag a window there to move it
+- The preview starts in the middle. ✕ ends it, and − puts the window in a dock which brings it back
+- “Review changes” shows what an agent changed, in plain words and with pictures of before and after, to keep or reject it
+- “Keep their changes without asking” takes what an agent saves right away
+- “Agent changes” remembers what agents did, and takes back single changes. Everything else stays as it is
+- After a request in the Agent panel “Show changes” does the same
+- Taking the changes of an agent keeps your place, your selection and your undo history
+- Agents can look at a picture of the screen they made
+- Work which was not saved when Aakaar or the computer stopped can be brought back
+- The canvas can be made smaller and larger, with −, +, 0 or Ctrl and the mouse wheel
+- Duplicate (Ctrl+D). Copy, cut and paste find a place by themselves and keep links and names in order
+- “Python code for your app” is a program which shows the screen and does what its links say
+- 60 elements have a card now, in groups. The ones you use often come first, and the complete list has plain names
+- Elements are shown as cards with a picture, or as a list, and can be dragged onto the canvas
+- “Connect your agent” says at the top if something is connected, has one tab for each kind of AI, and the folder agents
+  can use is behind the gear button
+- “Export UI…” in the main menu makes a .zip with all the UI files, styles and resources
+- Windows of GTK 3 have no frame around their shadow in the Links view
+- No square corners over the round text boxes of the Agent panel and the Advanced page
+- “Save changes before closing?” looks like the other dialogs, and closing it keeps your changes
+- The website is dark, with a button for light colors
+- Nightly and experiments are applications of their own, to have them next to the released one
+- Software centers show which Aakaar is nightly or experiments, and the icon and description of where it comes from
+- Every push to a branch makes a release: main the one of its version, nightly and experiments the latest build
+- Selecting, changing and adding elements in large designs, and moving the pointer on the canvas, take a fraction of the time
+- Fixed: saving, undoing and saving again left the older version in the file
+- Fixed: saving no longer replaces a file which was missing when the project was opened with an empty one
+- Fixed: a project with a resource bundle inside of it can be opened again
+- Fixed: the canvas starts again by itself after something GTK can not draw
+- Fixed: a picture of the canvas is not lost when it starts again
+- Fixed: agents can not overwrite changes you saved in the meantime without saying so
+
 ## 0.3
 
 - A website at <https://nityam-vasu.github.io/aakaar/>, with a page for every guide

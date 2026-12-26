@@ -7,11 +7,13 @@
 #
 #   tools/flatpak_test.sh [pytest arguments]
 #
+# Set AAKAAR_APP_ID to test another one than the released application.
+#
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 set -eu
 
-app=io.github.nityam_vasu.Aakaar
+app=${AAKAAR_APP_ID:-io.github.nityam_vasu.Aakaar}
 source=$(cd "$(dirname "$0")/.." && pwd)
 # Has to be under home, the sandbox has its own /tmp
 work=${XDG_CACHE_HOME:-$HOME/.cache}/aakaar-flatpak-tests

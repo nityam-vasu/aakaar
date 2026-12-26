@@ -68,6 +68,10 @@ class MrgGtkWidget(MrgController):
 
         self.on_selected_changed()
 
+        # Fields take any text, an element dropped there would only be written in it
+        if Gtk.MAJOR_VERSION == 3 and isinstance(self.object, (Gtk.Entry, Gtk.TextView)):
+            self.object.drag_dest_unset()
+
         if self.object is None:
             window_remove_child(self.window)
 
@@ -121,7 +125,8 @@ class MrgGtkWidget(MrgController):
 
             toplevel = self.object.get_toplevel()
 
-        if toplevel and self.selected:
+        # GTK 3 answers with the widget itself when it is not in a window
+        if isinstance(toplevel, Gtk.Window) and self.selected:
             toplevel.present()
 
         # This will make the selected object shown in the workspace
@@ -181,6 +186,13 @@ class MrgGtkWidget(MrgController):
             self.object.remove(child)
         else:
             logger.warning("Not implemented")
+
+    def get_place(self, placeholder):
+        return {
+            "position": self.get_child_position(placeholder),
+            "child_type": self.get_child_type(placeholder),
+            "layout": self.get_child_layout(placeholder, {}),
+        }
 
     def placeholder_selected(self, placeholder):
         position = self.get_child_position(placeholder)

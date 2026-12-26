@@ -129,6 +129,8 @@ class AakaarLinksEditor(Gtk.Box):
     __gsignals__ = {
         # The user wants to choose the target of a new link
         "link-requested": (GObject.SignalFlags.RUN_LAST, None, ()),
+        # And here how an application starts
+        "starter-code-requested": (GObject.SignalFlags.RUN_LAST, None, ()),
     }
 
     def __init__(self, **kwargs):
@@ -150,7 +152,13 @@ class AakaarLinksEditor(Gtk.Box):
 
         self.add_button = Gtk.Button(label=_("Link to another element"), halign=Gtk.Align.START, margin_top=6)
         self.add_button.connect("clicked", lambda button: self.emit("link-requested"))
+        self.code_button = Gtk.Button(
+            label=_("Python code for your app"), halign=Gtk.Align.START,
+            tooltip_text=_("A program which shows this screen and does what the links say"),
+        )
+        self.code_button.connect("clicked", lambda button: self.emit("starter-code-requested"))
         self.append(self.add_button)
+        self.append(self.code_button)
 
     @GObject.Property(type=AakaarObject)
     def object(self):

@@ -166,27 +166,31 @@ class AakaarUI(AakaarBaseUI, Gio.ListModel):
             """
             WITH lib_version(version) AS (
                 SELECT t.version
-                FROM object AS o, type AS t
-                WHERE t.library_id=? AND o.ui_id=? AND o.type_id = t.type_id AND t.version IS NOT NULL
+                FROM type AS t, (SELECT DISTINCT type_id FROM object WHERE ui_id=?) AS o
+                WHERE t.library_id=? AND o.type_id = t.type_id AND t.version IS NOT NULL
                 UNION
                 SELECT p.version
-                FROM object_property AS o, property AS p, type AS t
-                WHERE t.library_id=? AND o.ui_id=? AND o.owner_id = t.type_id AND o.owner_id = p.owner_id
+                FROM property AS p, type AS t, (SELECT DISTINCT owner_id FROM object_property WHERE ui_id=?) AS o
+                WHERE t.library_id=? AND o.owner_id = t.type_id AND o.owner_id = p.owner_id
                   AND p.version IS NOT NULL
                 UNION
                 SELECT s.version
-                FROM object_signal AS o, signal AS s, type AS t
-                WHERE t.library_id=? AND o.ui_id=? AND o.owner_id = t.type_id AND o.owner_id = s.owner_id
+                FROM signal AS s, type AS t, (SELECT DISTINCT owner_id FROM object_signal WHERE ui_id=?) AS o
+                WHERE t.library_id=? AND o.owner_id = t.type_id AND o.owner_id = s.owner_id
                   AND s.version IS NOT NULL
             )
             SELECT MAX_VERSION(version) FROM lib_version;
             """,
-            (library_id, ui_id, library_id, ui_id, library_id, ui_id),
+            (ui_id, library_id, ui_id, library_id, ui_id, library_id),
         ).fetchone()
 
         return row[0] if row is not None else None
 
     def get_target(self, library_id):
+        # Every property of every element asks for it
+        return self.project.db.remember(("target", self.ui_id, library_id), lambda: self.__find_target(library_id))
+
+    def __find_target(self, library_id):
         target = self.get_library(library_id)
         if target is None:
             target = self.__get_infered_target(library_id)

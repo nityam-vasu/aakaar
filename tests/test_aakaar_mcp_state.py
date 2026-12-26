@@ -6,6 +6,8 @@ import io
 import os
 import json
 import shlex
+import subprocess
+import sys
 import pytest
 
 from aakaar import aakaar_mcp_state as state
@@ -48,6 +50,18 @@ def test_status_of_a_dead_server_is_removed():
     assert not os.path.exists(status.path)
 
 
+def test_a_status_which_is_not_ready_is_left_alone(tmp_path):
+    status = state.ServerStatus("/project")
+    folder = os.path.dirname(status.path)
+    assert os.listdir(folder) == [os.path.basename(status.path)]
+    # Another server which is just starting
+    with open(os.path.join(folder, "other.new"), "w"):
+        pass
+    assert len(state.list_servers()) == 1
+    assert os.path.exists(os.path.join(folder, "other.new"))
+    status.close()
+
+
 def test_turning_off_blocks_a_running_server(tmp_path):
     status = state.ServerStatus(str(tmp_path))
     server = McpServer(AakaarAgentSession(str(tmp_path)), TOOLS, ToolError, "1.0", status)
@@ -55,7 +69,7 @@ def test_turning_off_blocks_a_running_server(tmp_path):
     call(server, "initialize", clientInfo={"name": "Tester"})
     state.save_settings(enabled=False)
     result = call(server, "tools/call", name="project_create", arguments={"path": "a.cmb"})
-    assert result["isError"] and "turned off" in result["content"][0]["text"]
+    assert result["isError"] and "turned agents off" in result["content"][0]["text"]
     assert not os.path.exists(tmp_path / "a.cmb")
 
     state.save_settings(enabled=True)
@@ -79,3 +93,18 @@ def test_no_notification_server_by_default(monkeypatch):
     monkeypatch.delenv("AAKAAR_NOTIFICATION_URL")
     center = AakaarNotificationCenter()
     assert center.connection is None
+
+
+def test_channels_have_their_own_id():
+    def get_id(flatpak_id):
+        code = "from aakaar import aakaar_mcp_state as s; print('ID', s.APP_ID, s.RELEASE_ID)"
+        env = {**os.environ, "FLATPAK_ID": flatpak_id}
+        result = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60)
+        return next(line for line in result.stdout.splitlines() if line.startswith("ID ")).split()[1]
+
+    release = "io.github.nityam_vasu.Aakaar"
+    assert get_id(f"{release}.Nightly") == f"{release}.Nightly"
+    assert get_id(release) == release
+    # Not in a Flatpak, or in the one of an editor
+    assert get_id("") == release
+    assert get_id("com.example.Editor") == release

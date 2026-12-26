@@ -1,4 +1,4 @@
-# Build the Flatpak bundles, used by ci.yml and release.yml
+# Build the Flatpak bundles, used by ci.yml
 name: Flatpak
 
 on:
@@ -38,18 +38,13 @@ jobs:
           # The manifest clones this checkout, that does not work with a shallow one
           fetch-depth: 0
       - name: Prepare the manifest
+        id: manifest
         env:
+          CHANNEL: ${{ inputs.branch }}
           STAGE: ${{ inputs.stage }}
         run: |
           git config --global --add safe.directory '*'
-          python3 - <<'PY'
-          import json, os
-          path = "io.github.nityam_vasu.Aakaar.json"
-          manifest = json.load(open(path))
-          app = next(m for m in manifest["modules"] if m["name"] == "aakaar")
-          app["config-opts"].append("-Dstage=" + os.environ["STAGE"])
-          json.dump(manifest, open(path, "w"), indent=4)
-          PY
+          echo "app=$(tools/prepare_manifest.py "$CHANNEL" "$STAGE")" >> "$GITHUB_OUTPUT"
       - uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6.8
         with:
           manifest-path: io.github.nityam_vasu.Aakaar.json
@@ -64,6 +59,8 @@ jobs:
           path: aakaar-${{ matrix.arch }}.flatpak
           if-no-files-found: error
       - name: Test the built application
+        env:
+          AAKAAR_APP_ID: ${{ steps.manifest.outputs.app }}
         run: |
           flatpak install --user --noninteractive ./aakaar-${{ matrix.arch }}.flatpak
           # Images are loaded in a sandbox of their own, which the portal of Flatpak starts. There is no desktop

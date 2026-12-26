@@ -20,17 +20,10 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-import hashlib
 
 from gi.repository import GLib, GObject, Gio
 
-
-def _digest(path):
-    try:
-        with open(path, "rb") as fd:
-            return hashlib.sha256(fd.read()).digest()
-    except OSError:
-        return None
+from .utils import file_digest
 
 
 class AakaarProjectWatch(GObject.Object):
@@ -63,7 +56,7 @@ class AakaarProjectWatch(GObject.Object):
             GLib.source_remove(self.__timeout)
             self.__timeout = None
 
-        self.__digests = {path: _digest(path) for path in paths}
+        self.__digests = {path: file_digest(path) for path in paths}
         self.__monitors = []
 
         for path in paths:
@@ -74,7 +67,7 @@ class AakaarProjectWatch(GObject.Object):
         self.emit("changed", False)
 
     def is_changed(self):
-        return any(_digest(path) != digest for path, digest in self.__digests.items())
+        return any(file_digest(path) != digest for path, digest in self.__digests.items())
 
     def __on_file_changed(self, monitor, file, other_file, event_type):
         if self.__timeout:

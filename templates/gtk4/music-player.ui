@@ -1,0 +1,181 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <object class="GtkWindow" id="player_window">
+    <property name="default-height">560</property>
+    <property name="default-width">380</property>
+    <property name="title" translatable="yes">Music player</property>
+    <child>
+      <object class="GtkBox" id="content">
+        <property name="margin-bottom">24</property>
+        <property name="margin-end">24</property>
+        <property name="margin-start">24</property>
+        <property name="margin-top">24</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">12</property>
+        <property name="valign">center</property>
+        <child>
+          <object class="GtkFrame" id="cover_frame">
+            <property name="halign">center</property>
+            <child>
+              <object class="GtkImage" id="cover">
+                <property name="icon-name">audio-x-generic-symbolic</property>
+                <property name="margin-bottom">24</property>
+                <property name="margin-end">24</property>
+                <property name="margin-start">24</property>
+                <property name="margin-top">24</property>
+                <property name="pixel-size">160</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="song">
+            <property name="justify">center</property>
+            <property name="label" translatable="yes">Morning light</property>
+            <property name="wrap">True</property>
+            <style>
+              <class name="title-2"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="artist">
+            <property name="label" translatable="yes">The Example Band</property>
+            <style>
+              <class name="dim-label"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="time">
+            <property name="orientation">vertical</property>
+            <child>
+              <object class="GtkScale" id="position">
+                <property name="adjustment">
+                  <object class="GtkAdjustment" id="position_range">
+                    <property name="page-increment">10</property>
+                    <property name="step-increment">1</property>
+                    <property name="upper">214</property>
+                    <property name="value">83</property>
+                  </object>
+                </property>
+                <property name="draw-value">False</property>
+                <property name="hexpand">True</property>
+                <property name="tooltip-text" translatable="yes">Position in the song</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="times">
+                <property name="margin-end">12</property>
+                <property name="margin-start">12</property>
+                <child>
+                  <object class="GtkLabel" id="time_gone">
+                    <property name="hexpand">True</property>
+                    <property name="label" translatable="yes">1:23</property>
+                    <property name="xalign">0.0</property>
+                    <style>
+                      <class name="caption"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="time_left">
+                    <property name="label" translatable="yes">3:34</property>
+                    <style>
+                      <class name="caption"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="buttons">
+            <property name="halign">center</property>
+            <property name="spacing">12</property>
+            <child>
+              <object class="GtkButton" id="shuffle">
+                <property name="icon-name">media-playlist-shuffle-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Any order</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="previous">
+                <property name="icon-name">media-skip-backward-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Previous song</property>
+                <property name="valign">center</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="play">
+                <property name="tooltip-text" translatable="yes">Play</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">media-playback-start-symbolic</property>
+                    <property name="pixel-size">32</property>
+                  </object>
+                </child>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="next">
+                <property name="icon-name">media-skip-forward-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Next song</property>
+                <property name="valign">center</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="repeat">
+                <property name="icon-name">media-playlist-repeat-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Repeat</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="flat"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="volume_row">
+            <property name="spacing">6</property>
+            <child>
+              <object class="GtkImage">
+                <property name="icon-name">audio-volume-low-symbolic</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkScale" id="volume">
+                <property name="adjustment">
+                  <object class="GtkAdjustment" id="volume_range">
+                    <property name="page-increment">10</property>
+                    <property name="step-increment">1</property>
+                    <property name="upper">100</property>
+                    <property name="value">70</property>
+                  </object>
+                </property>
+                <property name="draw-value">False</property>
+                <property name="hexpand">True</property>
+                <property name="tooltip-text" translatable="yes">Volume</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkImage">
+                <property name="icon-name">audio-volume-high-symbolic</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

@@ -1,5 +1,5 @@
-# Every pull request and push to a channel: check, test and build. Runs on main update the website and
-# the Flatpak remote, with the latest release and the last good builds of nightly and experiments.
+# Every pull request and push to a channel: check, test and build. A push also makes a release with the build:
+# main the one of its version, nightly and experiments a pre-release which is always the latest one.
 name: CI
 
 on:
@@ -16,68 +16,47 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # What goes to main is released, the version, the changelog and the metainfo have to be ready
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - if: github.ref_name == 'main' || github.base_ref == 'main'
+        run: tools/release_notes.py
+
   checks:
+    needs: version
     uses: ./.github/workflows/checks.yml
 
   flatpak:
+    needs: version
     uses: ./.github/workflows/flatpak.yml
     with:
-      # Builds of main and pull requests are only checked, they are not published
-      branch: ${{ github.ref_name == 'experiments' && 'experiments' || 'nightly' }}
-      stage: ${{ github.ref_name == 'experiments' && 'InDev' || 'Nightly' }}
+      # Pull requests are only checked, they are not published
+      branch: ${{ github.ref_name == 'main' && 'stable' || github.ref_name == 'experiments' && 'experiments' || 'nightly' }}
+      stage: ${{ github.ref_name == 'main' && 'Production' || github.ref_name == 'experiments' && 'InDev' || 'Nightly' }}
 
-  # Off until the repository variable is set, see docs/releasing.md
-  publish:
+  release:
     needs: [checks, flatpak]
-    if: github.ref == 'refs/heads/main' && vars.PUBLISH_FLATPAK == 'true'
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     permissions:
-      actions: read
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    concurrency:
-      group: pages
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-      - name: Install tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak ostree python3-markdown
-      - name: Get the builds of nightly and experiments
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Only what was pushed to the branch and passed, never the build of a pull request
-          for channel in nightly experiments; do
-            id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch "$channel" --event push \
-              --status success --limit 1 --json databaseId --jq '.[0].databaseId // ""')
-            if [ -n "$id" ]; then
-              gh run download "$id" --repo "$GITHUB_REPOSITORY" --dir "bundles/$channel" ||
-                echo "::warning::The builds of $channel are gone, push to it again"
-            fi
-          done
-      - name: Get the latest release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p bundles/stable
-          tag=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
-          if [ -n "$tag" ]; then
-            gh release download "$tag" --pattern '*.flatpak' --dir bundles/stable
-          fi
-      - name: Build the remote
-        env:
-          FLATPAK_GPG_KEY: ${{ secrets.FLATPAK_GPG_KEY }}
-        run: |
-          mapfile -t bundles < <(find bundles -name '*.flatpak')
-          tools/flatpak_remote.sh site "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" "${bundles[@]}"
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v5
+          path: dist
+          # Only the bundles, whatever else the run made stays out of the release
+          pattern: aakaar-*
+          merge-multiple: true
+      - name: Publish the release
+        run: tools/publish_release.sh "$GITHUB_REF_NAME" dist
+      # Pages can only be deployed from main, this adds the build to the remote
+      - name: Update the website and the Flatpak remote
+        run: gh workflow run pages.yml --ref main || echo "::warning::main has no pages.yml yet"

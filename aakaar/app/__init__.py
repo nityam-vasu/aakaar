@@ -56,6 +56,7 @@ gi.require_version('AakaarPrivate', '4.0')
 from ..aakaar_db_inspector import AakaarDBInspector
 from ..aakaar_file_status_bar import AakaarFileStatusBar
 from ..aakaar_graphics_offload import AakaarGraphicsOffload
+from ..aakaar_zoom import AakaarZoom
 from ..aakaar_view import AakaarView
 from ..aakaar_list_view import AakaarListView
 from ..aakaar_notification import notification_center, AakaarNotification, AakaarNotificationCenter

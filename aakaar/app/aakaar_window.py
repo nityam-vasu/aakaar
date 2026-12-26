@@ -31,9 +31,17 @@ import tempfile
 from gi.repository import GLib, GObject, Gio, Gdk, Gtk, Pango, Adw, GtkSource
 from .aakaar_tutor import AakaarTutor, AakaarTutorState
 from .aakaar_agent_dialog import AakaarAgentDialog
+from .aakaar_agent_changes_dialog import AakaarAgentChangesDialog
+from .aakaar_note_dialog import AakaarNoteDialog
+from .aakaar_export_picture_dialog import AakaarExportPictureDialog
+from .aakaar_history_button import AakaarHistoryButton
+from .aakaar_template_dialogs import AakaarAddScreenDialog, AakaarSaveTemplateDialog
+from .aakaar_review_dialog import AakaarReviewDialog
 from .aakaar_error_dialog import AakaarErrorDialog, get_error_text
 from .aakaar_np_dialog import AakaarNewProjectDialog
+from aakaar.aakaar_own_templates import PARTS
 from aakaar.aakaar_starters import DEMO, fill_screen
+from aakaar.aakaar_steps import get_undo_redo_text
 from .aakaar_workbench import AakaarWorkbench
 from . import aakaar_tutorial
 
@@ -59,9 +67,18 @@ from aakaar.app import (
     notification_center,
 )
 
+from aakaar.aakaar_backup import AakaarBackup, list_lost_work
 from aakaar.aakaar_blueprint import AakaarBlueprintError
-from aakaar.aakaar_placement import history_group
-from aakaar.aakaar_plain_names import get_new_file_name, get_object_name, get_type_name
+from aakaar.aakaar_compare import get_changes
+from aakaar.aakaar_export import export_zip
+from aakaar.aakaar_look import can_take_look, give_look, take_look
+from aakaar.aakaar_mcp_state import APP_ID, RELEASE_ID
+from aakaar.aakaar_placement import (
+    can_wrap, duplicate_elements, history_group, paste_elements, step_elements, wrap_elements
+)
+from aakaar.aakaar_plain_names import get_file_name, get_new_file_name, get_object_name, get_type_name
+from aakaar.aakaar_update import update_project
+from aakaar.aakaar_versions import add_version
 
 logger = getLogger(__name__)
 
@@ -149,8 +166,14 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         super().__init__(**kwargs)
 
+        self.history_button = AakaarHistoryButton(visible=False)
+        self.history_button.connect("step-selected", lambda button, index: self.go_to_step(index))
+
+        # What is there if the application stops without asking to save
+        self.__backup = AakaarBackup(self.__needs_saving)
         self.__watch = AakaarProjectWatch()
-        self.__watch.connect("changed", lambda watch, changed: self.disk_banner.set_revealed(changed))
+        self.__watch.connect("changed", self.__on_disk_changed)
+        self.review_dialog = None
 
         self.gtk4_import_filters = Gio.ListStore()
 
@@ -173,6 +196,8 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         for action in [
             "about",
+            "agent_changes",
+            "add_from_template",
             "agent_connection",
             "add_css",
             "add_gresource",
@@ -184,11 +209,16 @@ class AakaarWindow(Adw.ApplicationWindow):
             "clear",
             "close",
             "contact",
+            "copy_look",
+            "paste_look",
+            "move_earlier",
+            "move_later",
             "copy",
             "create_new",
             "cut",
             "debug",
             "delete",
+            "duplicate",
             "import",
             "import_directory",
             "inspect",
@@ -201,9 +231,15 @@ class AakaarWindow(Adw.ApplicationWindow):
             "remove_placeholder",
             "remove_placeholder_row",
             "save",
+            "export_picture",
+            "export_ui",
+            "my_versions",
             "save_as",
+            "save_template",
+            "add_note",
             "settings",
             "show_workspace",
+            "toggle_hidden",
             "undo",
             "workspace_restart",
         ]:
@@ -215,6 +251,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         # Actions with parameters and state
         for action, parameter_type, state_type, state in [
             ("add_parent", "s", None, None),
+            ("put_in", "s", None, None),
             ("open_recent", "s", None, None),
             ("workspace_theme", "s", "s", ""),
         ]:
@@ -239,6 +276,11 @@ class AakaarWindow(Adw.ApplicationWindow):
             ("win.copy", ["<Primary>c"]),
             ("win.paste", ["<Primary>v"]),
             ("win.cut", ["<Primary>x"]),
+            ("win.duplicate", ["<Primary>d"]),
+            ("win.copy_look", ["<Primary><Alt>c"]),
+            ("win.paste_look", ["<Primary><Alt>v"]),
+            ("win.move_earlier", ["<Alt>Up"]),
+            ("win.move_later", ["<Alt>Down"]),
             ("win.delete", ["Delete"]),
             ("win.create_new", ["<Primary>n"]),
             ("win.open", ["<Primary>o"]),
@@ -285,6 +327,9 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.__cambalache_filename = None
 
         self.version_label.props.label = f"version {config.VERSION}"
+        if APP_ID != RELEASE_ID:
+            # Stripes in the title bar, to know it from the released one
+            self.add_css_class("devel")
 
         # Their tooltips say what will be undone, and nothing when there is nothing to undo
         for button, name in [(self.undo_button, _("Undo")), (self.redo_button, _("Redo"))]:
@@ -295,6 +340,8 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.tutor_waiting_for_user_action = False
 
         self.__clipboard_enabled = True
+        # From one element for others, also in another project
+        self.copied_look = None
         self.__message_timeout_id = None
 
         # Create settings object
@@ -307,6 +354,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         # Bind settings
         for prop in settings:
             self.settings.bind(prop, self, prop.replace("-", "_"), Gio.SettingsBindFlags.DEFAULT)
+        self.settings.connect("changed::keep-changes", self.__check_disk)
 
         # The first time there is nothing to load. GTK makes it smaller if it does not fit in the screen
         self.set_default_size(1280, 800)
@@ -332,6 +380,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             self.workbench = AakaarWorkbench()
             self.workbench.adopt(self)
             builder.get_object("workbench_shortcuts").set_visible(True)
+            self.workbench.connect("notify::preview", self.__check_disk)
             self.workbench.code_editor.connect("notify::changed", self.__on_code_changed_notify)
             for prop in ["can-undo", "can-redo"]:
                 self.workbench.code_editor.view.buffer.connect(f"notify::{prop}", self.__on_code_changed_notify)
@@ -382,8 +431,12 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.view.project = project
         self.type_chooser.project = project
         self.list_view.project = project
+        self.__saved_contents = None
         if self.workbench:
             self.workbench.project = project
+            self.history_button.project = project
+            if project:
+                self.__remember_version()
 
         # Clear Editors
         self.ui_editor.object = None
@@ -398,24 +451,107 @@ class AakaarWindow(Adw.ApplicationWindow):
             self.__on_project_selection_changed(project)
 
         self.__watch.watch(project.get_files() if project else [])
+        self.__backup.watch(project)
         self.__update_window_title()
         self.__update_actions()
+
+    def forget_backup(self):
+        """The user said what to do with the changes"""
+        self.__backup.clear()
 
     def __on_project_saved(self, project):
         self.__watch.watch(project.get_files())
 
     @Gtk.Template.Callback("on_disk_banner_button_clicked")
     def __on_disk_banner_button_clicked(self, banner):
-        if not self.actions["save"].get_enabled():
-            self.reload_project()
+        self.review_project()
+
+    def __on_disk_changed(self, watch, changed):
+        self.disk_banner.set_revealed(changed and not self.__keep_changes())
+
+    def __check_disk(self, *args):
+        """Something which decides whether to ask is different now"""
+        if self.disk_banner.get_revealed() and self.__keep_changes():
+            self.disk_banner.set_revealed(False)
+
+    def __keep_changes(self):
+        """
+        Take what another application changed without asking. Returns False if the user has to decide: it was not
+        turned on, it would replace something of theirs, or it could not be undone
+        """
+        if not self.settings.get_boolean("keep-changes") or self.project is None or self.__needs_saving():
+            return False
+        # Not while the user tries the windows or reads what changed
+        if self.workbench and self.workbench.preview or self.review_dialog and self.review_dialog.get_mapped():
+            return False
+        if (loaded := self.__load_again(quiet=True)) is None:
+            return False
+
+        fresh, digests = loaded
+        if any(utils.file_digest(path) != digest for path, digest in digests.items()):
+            # Still being written
+            return False
+
+        changes = get_changes(self.project.get_contents(), fresh.get_contents())
+        if not self.__update_in_place(fresh):
+            return False
+
+        if n := len(changes):
+            text = _("1 new change") if n == 1 else _("{n} new changes").format(n=n)
+            if self.workbench:
+                self.workbench.show_toast(text, action=(_("Show"), self.show_agent_changes))
+            else:
+                self._show_message(text)
+        return True
+
+    def __load_again(self, quiet=False):
+        """The project as it is on disk and the digests of its files, None if it can not be loaded"""
+        filename = self.project.filename
+        try:
+            # Before they are read, so that a change in the meantime is not missed
+            digests = {path: utils.file_digest(path) for path in self.project.get_files()}
+            return AakaarProject(filename=filename, target_tk=self.project.target_tk), digests
+        except Exception as e:
+            logger.warning(f"Error reloading {filename}", exc_info=not quiet)
+            if quiet:
+                return None
+            self.present_error_to_user(_("Error loading {filename}").format(filename=os.path.basename(filename)), e)
+            return None
+
+    def review_project(self):
+        """Show what another application changed, to keep or reject it"""
+        if (loaded := self.__load_again()) is None:
             return
 
-        self.__ask(
-            _("Discard your unsaved changes?"),
-            _("Reloading replaces them with what is on disk."),
-            _("Discard and Reload"),
-            self.reload_project,
-        )
+        fresh, digests = loaded
+        if self.workbench:
+            self.workbench.code_editor.apply()
+        changes = get_changes(self.project.get_contents(), fresh.get_contents())
+        if not changes:
+            self.__take_version(fresh)
+            return
+
+        note = _("Rejecting them writes your version back to the files.")
+        if self.__needs_saving():
+            note = _("You have changes which are not saved. Keeping these replaces yours, Undo brings yours back.")
+
+        def on_decided(dialog, keep):
+            if self.project is not project:
+                return
+            if any(utils.file_digest(path) != digest for path, digest in digests.items()):
+                # It is about something else now
+                self.review_project()
+            elif keep:
+                self.__take_version(fresh)
+                if dialog.always_button.get_active():
+                    self.settings.set_boolean("keep-changes", True)
+            else:
+                self.__save()
+
+        project = self.project
+        self.review_dialog = AakaarReviewDialog(project, fresh, changes, note, can_stop_asking=True)
+        self.review_dialog.connect("decided", on_decided)
+        self.review_dialog.present(self)
 
     def __ask(self, heading, body, label, action):
         dialog = Adw.AlertDialog(heading=heading, body=body)
@@ -426,21 +562,131 @@ class AakaarWindow(Adw.ApplicationWindow):
         dialog.present(self)
 
     def reload_project(self):
-        filename = self.project.filename
+        """Take what is on disk"""
+        if (loaded := self.__load_again()) is not None:
+            self.__take_version(loaded[0])
 
-        try:
-            # Keep the current project if the new content can not be loaded
-            project = AakaarProject(filename=filename, target_tk=self.project.target_tk)
-        except Exception as e:
-            logger.warning(f"Error reloading {filename}", exc_info=True)
-            self.present_error_to_user(_("Error loading {filename}").format(filename=os.path.basename(filename)), e)
-            return
+    def __take_version(self, fresh):
+        """fresh is the same project, loaded again. The open one keeps its place and its history if it can"""
+        if self.workbench:
+            self.workbench.code_editor.discard()
+
+        if not self.__update_in_place(fresh):
+            before, after = self.project.get_contents(), fresh.get_contents()
+            self.__replace_project(fresh)
+            add_version(fresh.filename, before, after, only_unknown=True)
+            self.__on_files_taken()
+
+    def __update_in_place(self, fresh):
+        """As one step which can be undone. Returns False and changes nothing if that is not possible"""
+        message = _("Take the changes of the files")
+        before, after = self.project.get_contents(), fresh.get_contents()
+        if not fresh.is_complete or not update_project(self.project, after, message):
+            return False
+
+        self.project.take_file_state(fresh)
+        # Agents can also write the files by themselves
+        add_version(self.project.filename, before, after, only_unknown=True)
+        self.__saved_contents = after
+        self.__on_files_taken()
+        self.__watch.watch(self.project.get_files())
+        return True
+
+    def __on_files_taken(self):
+        self.__last_saved_index = self.project.history_index
+        self.__last_saved_index_version = self.project.history_index_version
+        self.forget_backup()
+        self.__update_actions()
+
+    def __replace_project(self, project):
+        """Show project instead, with the same things selected"""
+        selection = [
+            (getattr(item, "ui", item).filename, getattr(item, "name", None))
+            for item in self.project.get_selection() if isinstance(item, (AakaarUI, AakaarObject))
+        ]
+        mode = self.workbench.mode if self.workbench else None
 
         self.current_file_object = None
         self.project = project
-        self.__last_saved_index = project.history_index
-        self.__last_saved_index_version = project.history_index_version
+
+        found = []
+        for ui in project.get_ui_list():
+            names = [name for filename, name in selection if filename and filename == ui.filename]
+            objects = [project.get_object_by_name(ui.ui_id, name) for name in names if name]
+            found += [obj for obj in objects if obj] or ([ui] if names else [])
+        if found:
+            project.set_selection(found)
+        if mode:
+            self.workbench.mode = mode
+
+    # What was not saved when the application stopped
+
+    def __offer_lost_work(self, filename):
+        """A project was opened which had changes that were not saved"""
+        if not (found := list_lost_work(filename)):
+            return
+
+        work = found[0]
+        date = GLib.DateTime.new_from_unix_local(int(work.time))
+        dialog = Adw.AlertDialog(
+            heading=_("Bring back your last changes?"),
+            body=_("Aakaar stopped on {date} before they were saved. You can undo it.").format(date=date.format("%-d %B, %H:%M")),
+            default_response="recover",
+            close_response="later",
+        )
+        dialog.add_response("discard", _("Delete Them"))
+        dialog.add_response("recover", _("Bring Back"))
+        dialog.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_response_appearance("recover", Adw.ResponseAppearance.SUGGESTED)
+
+        def on_response(dialog, response):
+            if response == "discard":
+                for work in found:
+                    work.remove()
+            elif response == "recover" and self.project and self.project.filename == filename:
+                self.__recover(found[0])
+
+        dialog.connect("response", on_response)
+        dialog.present(self)
+
+    def __recover(self, work):
+        """Bring work back into the open project, or into a new one if there is none"""
+        try:
+            if self.project is None or not update_project(self.project, work.contents, _("Bring back changes")):
+                self.project = AakaarProject(filename=work.filename, contents=work.contents)
+                self.__last_saved_index = -1
+                if ui := next(iter(self.project.get_ui_list()), None):
+                    self.project.set_selection([ui])
+        except Exception as e:
+            logger.warning("Error recovering a project", exc_info=True)
+            self.present_error_to_user(_("The changes can not be brought back"), e)
+            return
+
+        self.__set_page("workspace")
         self.__update_actions()
+        # There is always one copy of them
+        self.__backup.save()
+        work.remove()
+
+    def recover_project(self, work):
+        """From the start page"""
+        if work.filename and os.path.exists(work.filename):
+            self.open_project(work.filename, None, offer_lost_work=False)
+            if self.project is None:
+                return
+        self.__recover(work)
+
+    def remove_lost_work(self, work):
+        self.__ask(
+            _("Delete these changes?"),
+            _("They were never saved, there is no other copy of them."),
+            _("Delete"),
+            lambda: (work.remove(), self.update_lost_work()),
+        )
+
+    def update_lost_work(self):
+        if self.workbench:
+            self.workbench.start_page.set_lost_work(list_lost_work())
 
     def __on_project_filename_notify(self, obj, pspec):
         self.__update_window_title()
@@ -493,7 +739,7 @@ class AakaarWindow(Adw.ApplicationWindow):
 
     def __on_selected_type_notify(self, chooser, pspec):
         info = chooser.selected_type
-        message = _("Click an empty place in the preview to add {type}").format(type=get_type_name(info.type_id)) if info else None
+        message = _("Click an empty place on the canvas to add {type}").format(type=get_type_name(info.type_id)) if info else None
         self._show_message(message)
 
     @Gtk.Template.Callback("on_type_chooser_chooser_popup")
@@ -560,21 +806,25 @@ class AakaarWindow(Adw.ApplicationWindow):
     def __set_page(self, page):
         self.stack.set_visible_child_name(page)
         self.__update_actions()
+        if page == "aakaar":
+            self.update_lost_work()
 
     def __update_action_undo_redo(self):
         if self.__is_project_visible():
-            undo_msg, redo_msg = self.project.get_undo_redo_msg()
+            undo_msg, redo_msg = get_undo_redo_text(self.project) if self.workbench else self.project.get_undo_redo_msg()
             undo_text = _("Undo: {action}").format(action=undo_msg) if undo_msg is not None else None
             redo_text = _("Redo: {action}").format(action=redo_msg) if redo_msg is not None else None
-            self.undo_button.set_tooltip_markup(undo_text)
-            self.redo_button.set_tooltip_markup(redo_text)
+            self.undo_button.set_tooltip_text(undo_text)
+            self.redo_button.set_tooltip_text(redo_text)
 
             history_index = self.project.history_index
             history_index_max = self.project.history_index_max
             bench = self.workbench
             self.actions["undo"].set_enabled(history_index > 0 or bool(bench and bench.can_undo_code))
             self.actions["redo"].set_enabled(history_index < history_index_max or bool(bench and bench.can_redo_code))
+            self.history_button.set_sensitive(history_index_max > 0)
         else:
+            self.history_button.set_sensitive(False)
             self.actions["undo"].set_enabled(False)
             self.actions["redo"].set_enabled(False)
 
@@ -593,11 +843,17 @@ class AakaarWindow(Adw.ApplicationWindow):
                         break
 
             # FIXME: Should we enable copy for AakaarUI?
-            for action in ["copy", "cut"]:
+            for action in ["copy", "cut", "duplicate"]:
                 self.actions[action].set_enabled(has_selection)
         else:
-            for action in ["copy", "cut", "delete"]:
+            for action in ["copy", "cut", "duplicate", "delete"]:
                 self.actions[action].set_enabled(False)
+
+        looks = [obj for obj in self.project.get_selection() if can_take_look(obj)] if self.__is_project_visible() else []
+        for action in ["copy_look", "move_earlier", "move_later"]:
+            self.actions[action].set_enabled(bool(looks))
+        self.actions["put_in"].set_enabled(bool(looks) and can_wrap(self.project, looks))
+        self.actions["paste_look"].set_enabled(bool(looks) and self.copied_look is not None)
 
         self.__update_action_clipboard_paste()
 
@@ -744,13 +1000,20 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         for action in [
             "add_css",
+            "add_from_template",
             "add_gresource",
             "add_ui",
             "close",
             "debug",
             "delete",
+            "export_picture",
+            "export_ui",
+            "my_versions",
+            "save_template",
+            "add_note",
             "import",
             "import_directory",
+            "agent_changes",
             "save_as",
             "settings",
         ]:
@@ -841,7 +1104,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         dialog.present()
 
     def __check_if_filename_is_in_portal(self, filename):
-        if os.environ.get("FLATPAK_ID", None) != "io.github.nityam_vasu.Aakaar":
+        if os.environ.get("FLATPAK_ID", None) != APP_ID:
             return False
 
         return filename.startswith(f"/run/user/{os.getuid()}/doc/")
@@ -934,24 +1197,23 @@ class AakaarWindow(Adw.ApplicationWindow):
     def ask_gtk_version(self, filename):
         basename = os.path.basename(filename)
 
-        dialog = Gtk.MessageDialog(
-            transient_for=self,
-            message_type=Gtk.MessageType.QUESTION,
-            text=_("Is {filename} for GTK 3 or GTK 4?").format(filename=basename),
-            modal=True,
+        # Closing the dialog is the same as Cancel
+        dialog = Adw.AlertDialog(
+            heading=_("Is {filename} for GTK 3 or GTK 4?").format(filename=basename),
+            body=_("The file does not say it. New applications use GTK 4."),
+            default_response="gtk-4.0",
+            close_response="cancel",
         )
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("gtk+-3.0", "GTK 3")
+        dialog.add_response("gtk-4.0", "GTK 4")
 
-        dialog.add_button("GTK 3", 3)
-        dialog.add_button("GTK 4", 4)
-        dialog.set_default_response(4)
+        def on_response(dialog, response):
+            if response != "cancel":
+                self.import_ui(filename, target_tk=response)
 
-        def on_ask_gtk_version_response(d, r):
-            target_tk = "gtk-4.0" if r == 4 else "gtk+-3.0"
-            self.import_ui(filename, target_tk=target_tk)
-            d.destroy()
-
-        dialog.connect("response", on_ask_gtk_version_response)
-        dialog.present()
+        dialog.connect("response", on_response)
+        dialog.present(self)
 
     def create_project(self, target_tk, filename, uipath, starter="blank"):
         if self.project:
@@ -984,7 +1246,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.__set_page("workspace")
         self.__update_actions()
 
-    def open_project(self, filename, target_tk):
+    def open_project(self, filename, target_tk, offer_lost_work=True):
         try:
             if filename is not None:
                 content_type = utils.content_type_guess(filename)
@@ -1008,6 +1270,8 @@ class AakaarWindow(Adw.ApplicationWindow):
             self.__last_saved_index_version = self.project.history_index_version
             self.__set_page("workspace")
             self.__update_actions()
+            if offer_lost_work and filename and self.project.filename == filename:
+                self.__offer_lost_work(filename)
         except Exception as e:
             filename = os.path.basename(filename)
             logger.warning(f"Error loading {filename}", exc_info=True)
@@ -1207,6 +1471,59 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         self.__choose_file_to_save()
 
+    def _on_export_ui_activate(self, action, data):
+        # It shows what is wrong with the code
+        if self.project is None or (self.workbench and not self.workbench.code_editor.apply()):
+            return
+
+        dialog = self.__file_open_dialog_new(_("Export the code"), accept_label=_("Export"))
+        dialog.set_initial_name(f"{self.__get_export_name()}.zip")
+        dialog.save(self, None, self.__on_export_dialog_done)
+
+    def __get_export_name(self):
+        name = os.path.basename(self.project.filename) if self.project.filename else _("Untitled")
+        return os.path.splitext(name)[0] + "-ui"
+
+    def __on_export_dialog_done(self, dialog, res):
+        try:
+            file = dialog.save_finish(res)
+        except GLib.Error:
+            # They changed their mind
+            return
+        self.export_ui(file)
+
+    def export_ui(self, file):
+        """Write a zip file with the code of the project. Returns True if it worked"""
+        try:
+            content, n_files, missing = export_zip(self.project, self.__get_export_name())
+            file.replace_contents(content, None, False, Gio.FileCreateFlags.NONE, None)
+        except AakaarBlueprintError as e:
+            self.present_message_to_user(
+                _("Error exporting the code"),
+                secondary_text=ngettext("blueprintcompiler found the following error:", "blueprintcompiler found the following errors:", len(e.errors)),
+                details=[str(e)]
+            )
+            return False
+        except Exception as e:
+            logger.warning("Error exporting the code", exc_info=True)
+            self.present_error_to_user(_("Error exporting the code"), e)
+            return False
+
+        if missing:
+            self.present_message_to_user(
+                _("Some files are not in the zip file"),
+                secondary_text=_("The resource bundles have files which are not in the folder of the project."),
+                details=missing,
+            )
+            return True
+
+        message = ngettext("Exported {n} file", "Exported {n} files", n_files).format(n=n_files)
+        if self.workbench:
+            self.workbench.show_toast(message)
+        else:
+            self._show_message(message)
+        return True
+
     def __choose_file_to_save(self, on_saved=None):
         name = os.path.basename(self.project.filename) if self.project.filename else _("Untitled")
         dialog = self.__file_open_dialog_new(_("Choose a file to save the project"))
@@ -1231,37 +1548,90 @@ class AakaarWindow(Adw.ApplicationWindow):
         ui = self.__add_file(_("Add a screen"), self.project.add_ui, "filename", "screen", ".ui")
         self.project.set_selection([ui])
 
-    def _on_add_css_activate(self, action, data):
-        if self.project is None:
-            return
+    def add_screen(self, starter):
+        """With what is in a template, as one step"""
+        def add():
+            ui = self.project.add_ui()
+            fill_screen(ui, starter)
+            return ui
 
+        ui = self.__add_file(_("Add a screen"), add, "filename", "screen", ".ui")
+        # What is in it was made again when it was filled
+        self.project.set_selection([ui.get_item(0) if ui.get_n_items() else ui])
+        return ui
+
+    def _on_add_from_template_activate(self, action, data):
+        self.template_dialog = AakaarAddScreenDialog(self.project)
+        self.template_dialog.connect("starter-selected", lambda dialog, starter: self.add_screen(starter))
+        self.template_dialog.present(self)
+
+    def __get_screen(self):
+        """The one which is shown, and what is selected in it"""
+        selection = self.project.get_selection()
+        item = selection[0] if selection else None
+        if isinstance(item, AakaarObject):
+            return item.ui, item
+        ui_list = self.project.get_ui_list()
+        return item if isinstance(item, AakaarUI) else ui_list[0] if ui_list else None, None
+
+    def _on_save_template_activate(self, action, data):
+        ui, obj = self.__get_screen()
+        if ui is None:
+            return
+        # A window is the whole screen
+        is_part = obj is not None and obj.info.is_a("GtkWidget") and obj.parent is not None and not obj.internal
+        self.template_dialog = AakaarSaveTemplateDialog(ui, obj if is_part else None)
+        self.template_dialog.connect("template-saved", self.__on_template_saved)
+        self.template_dialog.present(self)
+
+    def _on_add_note_activate(self, action, data):
+        if objects := self.project.get_selected_objects():
+            self.note_dialog = AakaarNoteDialog(objects[0])
+            self.note_dialog.present(self)
+
+    def __on_template_saved(self, dialog, kind, name):
+        if self.workbench:
+            if kind == PARTS:
+                self.workbench.elements.update_parts()
+                text = _("“{name}” is with the elements now, under My parts")
+            else:
+                text = _("“{name}” is with the templates now")
+            self.workbench.show_toast(text.format(name=name))
+
+    def _on_export_picture_activate(self, action, data):
+        ui, _obj = self.__get_screen()
+        if ui:
+            self.picture_dialog = AakaarExportPictureDialog(ui)
+            self.picture_dialog.present(self)
+
+    def _on_toggle_hidden_activate(self, action, data):
+        objects = [obj for obj in self.project.get_selected_objects() if obj.info.is_a("GtkWidget")]
+        if objects:
+            self.project.set_hidden(objects, not self.project.is_hidden(objects[0]))
+
+    def _on_add_css_activate(self, action, data):
+        if self.project:
+            self.add_styles()
+
+    def add_styles(self):
         css = self.__add_file(_("Add styles"), self.project.add_css, "filename", "style", ".css")
         self.project.set_selection([css])
 
     def __remove_object_with_confirmation(self, obj):
-        dialog = Gtk.MessageDialog(
-            transient_for=self,
-            modal=True,
-            message_type=Gtk.MessageType.QUESTION,
-            buttons=Gtk.ButtonsType.YES_NO,
-            text=_("Remove {name} from the project?").format(name=obj.display_name),
-            secondary_text=_("The file stays in its folder."),
-            use_markup=True,
+        def remove():
+            if isinstance(obj, AakaarUI):
+                self.project.remove_ui(obj)
+            elif isinstance(obj, AakaarCSS):
+                self.project.remove_css(obj)
+            elif isinstance(obj, AakaarGResource):
+                self.project.remove_gresource(obj)
+
+        self.__ask(
+            _("Remove {name} from the project?").format(name=get_file_name(obj)),
+            _("The file stays in its folder."),
+            _("Remove"),
+            remove,
         )
-
-        def on_dialog_response(dialog, response):
-            if response == Gtk.ResponseType.YES:
-                if isinstance(obj, AakaarUI):
-                    self.project.remove_ui(obj)
-                elif isinstance(obj, AakaarCSS):
-                    self.project.remove_css(obj)
-                elif isinstance(obj, AakaarGResource):
-                    self.project.remove_gresource(obj)
-
-            dialog.destroy()
-
-        dialog.connect("response", on_dialog_response)
-        dialog.present()
 
     def _on_copy_activate(self, action, data):
         if self.project:
@@ -1270,8 +1640,31 @@ class AakaarWindow(Adw.ApplicationWindow):
 
     def _on_paste_activate(self, action, data):
         if self.project:
-            self.project.paste()
+            if not paste_elements(self.project):
+                self._show_message(_("There is no room for it here, select another element"))
             self.__update_action_clipboard_paste()
+
+    def _on_duplicate_activate(self, action, data):
+        if self.project and not duplicate_elements(self.project):
+            self._show_message(_("There is no room for another one here"))
+
+    def _on_copy_look_activate(self, action, data):
+        obj = next(obj for obj in self.project.get_selection() if can_take_look(obj))
+        self.copied_look = take_look(obj)
+        self.__update_action_clipboard()
+        self._show_message(_("Copied the look of {name}. Select others and paste it").format(name=get_object_name(obj)))
+
+    def _on_paste_look_activate(self, action, data):
+        give_look(self.copied_look, self.project.get_selection())
+
+    def _on_put_in_activate(self, action, data):
+        wrap_elements(self.project, self.project.get_selection(), data.get_string())
+
+    def _on_move_earlier_activate(self, action, data):
+        step_elements(self.project, self.project.get_selection(), -1)
+
+    def _on_move_later_activate(self, action, data):
+        step_elements(self.project, self.project.get_selection(), 1)
 
     def _on_cut_activate(self, action, data):
         if self.project:
@@ -1285,12 +1678,15 @@ class AakaarWindow(Adw.ApplicationWindow):
         if self.project is None:
             return
 
-        selection = self.project.get_selection()
-        elements = [obj for obj in selection if isinstance(obj, AakaarObject)]
+        # Removing something takes it out of the selection
+        elements = self.project.get_selected_objects()
+        others = [obj for obj in self.project.get_selection() if not isinstance(obj, AakaarObject)]
         name = get_object_name(elements[0]) if len(elements) == 1 else None
         index = self.project.history_index
 
-        for obj in selection:
+        if len(elements) > 1:
+            self.project.history_push(_("Remove {n} elements").format(n=len(elements)))
+        for obj in elements + others:
             try:
                 if isinstance(obj, AakaarObject):
                     self.project.remove_object(obj)
@@ -1303,6 +1699,8 @@ class AakaarWindow(Adw.ApplicationWindow):
                     self.__remove_object_with_confirmation(obj)
             except Exception as e:
                 self.present_error_to_user(_("Error deleting {name}").format(name=obj.display_name), e)
+        if len(elements) > 1:
+            self.project.history_pop()
 
         if self.workbench and elements and self.project.history_index > index:
             self.workbench.show_toast(_("{name} removed").format(name=name) if name else _("Elements removed"), index)
@@ -1531,6 +1929,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             self.present_error_to_user(_("Error saving project"), e)
         finally:
             if retval:
+                self.__remember_version()
                 self.__last_saved_index = self.project.history_index
                 self.__last_saved_index_version = self.project.history_index_version
                 self.__update_action_save()
@@ -1542,6 +1941,16 @@ class AakaarWindow(Adw.ApplicationWindow):
             on_saved()
 
         return bool(retval)
+
+    def __remember_version(self):
+        """What was saved, to go back to it"""
+        try:
+            before, self.__saved_contents = self.__saved_contents, self.project.get_contents()
+        except Exception:
+            logger.warning("Could not remember this version", exc_info=True)
+            return
+        if before:
+            add_version(self.project.filename, before, self.__saved_contents, is_mine=True)
 
     def save_project(self, on_saved=None):
         """Returns True if there is something to answer first. on_saved is called once it is saved"""
@@ -1605,26 +2014,19 @@ class AakaarWindow(Adw.ApplicationWindow):
         dialog.present(self)
 
     def _close_project_dialog_new(self):
-        text = _("Save changes before closing?")
-        dialog = Gtk.MessageDialog(
-            transient_for=self,
-            message_type=Gtk.MessageType.QUESTION,
-            text=f"<b><big>{text}</big></b>",
-            use_markup=True,
-            modal=True,
+        # Closing the dialog is the same as Cancel, nothing is lost
+        dialog = Adw.AlertDialog(
+            heading=_("Save changes before closing?"),
+            body=_("Your changes are lost if you do not save them."),
+            default_response="save",
+            close_response="cancel",
+            prefer_wide_layout=True,
         )
-
-        # Add buttons
-        dialog.add_buttons(
-            _("Close without Saving"),
-            Gtk.ResponseType.CLOSE,
-            _("Cancel"),
-            Gtk.ResponseType.CANCEL,
-            _("Save"),
-            Gtk.ResponseType.ACCEPT,
-        )
-
-        dialog.set_default_response(Gtk.ResponseType.ACCEPT)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("discard", _("Close without Saving"))
+        dialog.add_response("save", _("Save"))
+        dialog.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_response_appearance("save", Adw.ResponseAppearance.SUGGESTED)
         return dialog
 
     def _on_close_activate(self, action, data):
@@ -1636,16 +2038,14 @@ class AakaarWindow(Adw.ApplicationWindow):
         if self.actions["save"].get_enabled():
             dialog = self._close_project_dialog_new()
 
-            def callback(dialog, response, window):
-                dialog.destroy()
-
-                if response == Gtk.ResponseType.ACCEPT:
+            def callback(dialog, response):
+                if response == "save":
                     self.save_project(close_project)
-                elif response == Gtk.ResponseType.CLOSE:
+                elif response == "discard":
                     close_project()
 
-            dialog.connect("response", callback, self)
-            dialog.present()
+            dialog.connect("response", callback)
+            dialog.present(self)
         else:
             close_project()
 
@@ -1688,6 +2088,29 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         if translator_list:
             about.props.translator_credits = "\n".join(translator_list)
+
+    def go_to_step(self, index):
+        """Several steps back or forth"""
+        try:
+            self.project.go_to_step(index)
+        except Exception as e:
+            logger.warning("Undo/Redo error", exc_info=True)
+            self.present_error_to_user(_("Undo did not work"), e)
+        self.__update_action_undo_redo()
+
+    def _on_my_versions_activate(self, action, data):
+        self.show_agent_changes("mine")
+
+    def show_agent_changes(self, kind="agents"):
+        """What agents did to the project, to take back some of it. kind is "mine" for what the user saved"""
+        if self.workbench:
+            self.workbench.code_editor.apply()
+        self.review_dialog = AakaarAgentChangesDialog(self.project, kind)
+        self.review_dialog.connect("closed", lambda dialog: GLib.idle_add(self.__check_disk))
+        self.review_dialog.present(self)
+
+    def _on_agent_changes_activate(self, action, data):
+        self.show_agent_changes()
 
     def _on_agent_connection_activate(self, action, data):
         folder = None
@@ -1821,6 +2244,8 @@ class AakaarWindow(Adw.ApplicationWindow):
 
     def _on_workspace_restart_activate(self, action, data):
         self.view.restart_workspace()
+        if self.workbench and (view := self.workbench.dark_view) and view.project:
+            view.restart_workspace()
 
     def _on_workspace_theme_activate(self, action, data):
         self.view.props.gtk_theme = data.get_string()
@@ -1858,6 +2283,7 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         if self.workbench:
             self.workbench.start_page.set_recent(projects[:5])
+            self.update_lost_work()
 
         # set menu if there is anything
         self.open_button.props.menu_model = self.recent_menu if self.recent_menu.get_n_items() else None

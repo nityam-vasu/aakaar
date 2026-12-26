@@ -24,6 +24,10 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
+import os
+import uuid
+import errno
+import shutil
 import hashlib
 import datetime
 
@@ -33,13 +37,66 @@ from gi.repository import GLib, Gdk, Gio
 from . import constants
 
 
+class Later:
+    """Runs callback when nothing was changed for a moment, so that typing a word is one step to undo"""
+
+    def __init__(self, callback, time=400):
+        self.__callback = callback
+        self.__time = time
+        self.__source = 0
+
+    @property
+    def is_waiting(self):
+        return self.__source != 0
+
+    def queue(self):
+        self.cancel()
+        self.__source = GLib.timeout_add(self.__time, self.__on_timeout)
+
+    def cancel(self):
+        if self.__source:
+            GLib.source_remove(self.__source)
+            self.__source = 0
+
+    def flush(self):
+        """Do it now if there is something to do"""
+        if self.__source:
+            self.cancel()
+            self.__callback()
+
+    def __on_timeout(self):
+        self.__source = 0
+        self.__callback()
+        return GLib.SOURCE_REMOVE
+
+
+class WhenShown:
+    """Does something for a widget only while it can be seen, or else when it is shown the next time"""
+
+    def __init__(self, widget, callback):
+        self.__widget = widget
+        self.__callback = callback
+        self.__is_waiting = False
+        widget.connect("map", lambda widget: self.__on_map())
+
+    def queue(self):
+        self.__is_waiting = not self.__widget.get_mapped()
+        if not self.__is_waiting:
+            self.__callback()
+
+    def __on_map(self):
+        if self.__is_waiting:
+            self.__is_waiting = False
+            self.__callback()
+
+
 def parse_version(version):
     return tuple([int(x) for x in version.split(".")])
 
 
 def version_cmp(a, b):
     an = len(a)
-    bn = len(a)
+    bn = len(b)
 
     for i in range(0, max(an, bn)):
         val_a = a[i] if i < an else 0
@@ -118,7 +175,83 @@ def utcnow():
 
 def friendly_homedir(path):
     home = GLib.get_home_dir()
-    return "~" + path.removeprefix(home) if path.startswith(home) else path
+    return "~" + path.removeprefix(home) if path == home or path.startswith(home + os.sep) else path
+
+
+# Files
+def file_digest(path):
+    """None if there is no such file"""
+    try:
+        with open(path, "rb") as fd:
+            return hashlib.file_digest(fd, "sha256").hexdigest()
+    except OSError:
+        return None
+
+
+def _write_next_to(path, data):
+    """Write data in a temporary file which can take the place of path, None if there can not be one"""
+    dirname, basename = os.path.split(path)
+    temporary = os.path.join(dirname, f".{basename}.{uuid.uuid4().hex[:8]}.tmp")
+    exists = os.path.exists(path)
+
+    if exists:
+        # Replacing it would work, but it is protected for a reason
+        if not os.access(path, os.W_OK):
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), path)
+
+        # It would belong to somebody else, or not be the same file as its other names anymore
+        info = os.stat(path)
+        if info.st_uid != os.geteuid() or info.st_nlink > 1:
+            return None
+
+    try:
+        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+    except PermissionError:
+        # The file can be written but not its folder
+        if exists:
+            return None
+        raise
+
+    try:
+        with open(fd, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if exists:
+            shutil.copymode(path, temporary)
+    except BaseException:
+        os.unlink(temporary)
+        raise
+
+    return temporary
+
+
+def write_files(files):
+    """
+    Write {path: content}, all of it or nothing. Files are replaced once all the new ones are complete, so that a full
+    disk or a crash leaves what was there before.
+    """
+    pending = []
+
+    try:
+        for path, data in files.items():
+            # A link stays a link
+            path = os.path.realpath(path)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            pending.append((path, data, _write_next_to(path, data)))
+
+        while pending:
+            path, data, temporary = pending[0]
+            if temporary:
+                os.replace(temporary, path)
+            else:
+                with open(path, "wb") as fd:
+                    fd.write(data)
+            pending.pop(0)
+    finally:
+        for path, data, temporary in pending:
+            if temporary and os.path.exists(temporary):
+                os.unlink(temporary)
 
 
 # XML utilities
@@ -178,38 +311,3 @@ def xml_node_get_comment(node):
 def xml_node_set(node, attr, val):
     if val is not None:
         node.set(attr, str(val))
-
-
-# Duck typing Classes
-
-
-class FileHash():
-    def __init__(self, fd=None):
-        self.__fd = fd
-        self.__hash = hashlib.sha256()
-
-    def close(self):
-        if self.__fd:
-            self.__fd.close()
-
-    def peek(self, size):
-        return self.__fd.peek(size) if self.__fd else None
-
-    def read(self, size):
-        if self.__fd:
-            data = self.__fd.read(size)
-            self.__hash.update(data)
-            return data
-        return None
-
-    def flush(self):
-        if self.__fd:
-            self.__fd.flush()
-
-    def write(self, data):
-        self.__hash.update(data)
-        if self.__fd:
-            self.__fd.write(data)
-
-    def hexdigest(self):
-        return self.__hash.hexdigest()

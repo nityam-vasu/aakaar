@@ -31,7 +31,7 @@ variables needed to run the app from the source directory.
 - **[GTK](http://www.gtk.org)** 3 and 4
 - **python-gi** - Python GTK bindings
 - **python3-lxml** - Python libxml2 bindings
-- **[Casilda](https://gitlab.gnome.org/jpu/casilda)** - Workspace custom compositor
+- **[Casilda](https://gitlab.gnome.org/jpu/casilda)** - Compositor of the canvas
 
 ## Flatpak
 
@@ -121,18 +121,6 @@ docker run -v /tmp/.X11-unix:/tmp/.X11-unix aakaar
 ```
 
 > **Note:** There is no official support for Docker, please use Flatpak if possible.
-
-## MS Windows
-
-Instructions to run in **MS Windows** are [here](../README.win.md)
-
-> **Note:** There is no official support for Windows yet, these instructions should be taken with a grain of salt as they might not work on all Windows versions or be obsolete.
-
-## MacOS
-
-Instructions to run in **MacOS** are [here](../README.mac.md)
-
-> **Note:** There is no official support for MacOS yet, these instructions should be taken with a grain of salt as they might not work on all MacOS versions or be obsolete.
 
 ## How it works
 

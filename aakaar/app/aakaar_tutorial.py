@@ -51,7 +51,7 @@ intro = [
     (_("Create a project to continue"), "intro_button", 2, "add-project"),
     (_("Great!"), "intro_button", 2),
     (
-        _("This is the project workspace, where you can see and select the widgets to edit"),
+        _("This is the canvas, where you can see and select the widgets to edit"),
         "view",
         6,
         None,

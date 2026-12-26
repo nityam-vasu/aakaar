@@ -27,6 +27,8 @@ from gi.repository import Adw, GLib, GObject, Gtk, Pango
 from aakaar import _, constants, utils
 from aakaar.aakaar_starters import get_starters
 
+from .aakaar_template_dialogs import create_starter_card
+
 
 def get_date_text(date):
     """Today, Yesterday or 12 December"""
@@ -49,10 +51,15 @@ class AakaarStartPage(Adw.Bin):
         "import-selected": (GObject.SignalFlags.RUN_LAST, None, ()),
         "convert-selected": (GObject.SignalFlags.RUN_LAST, None, ()),
         "project-selected": (GObject.SignalFlags.RUN_LAST, None, (str,)),
+        # An AakaarLostWork to bring back or to delete
+        "lost-work-selected": (GObject.SignalFlags.RUN_LAST, None, (object,)),
+        "lost-work-removed": (GObject.SignalFlags.RUN_LAST, None, (object,)),
     }
 
     logo_bin = Gtk.Template.Child()
     version_bin = Gtk.Template.Child()
+    lost_box = Gtk.Template.Child()
+    lost = Gtk.Template.Child()
     starters = Gtk.Template.Child()
     recent_box = Gtk.Template.Child()
     recent = Gtk.Template.Child()
@@ -60,30 +67,53 @@ class AakaarStartPage(Adw.Bin):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
-        for starter in get_starters():
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=12, margin_bottom=12, width_request=132)
-            box.append(Gtk.Image(icon_name=starter.icon_name, pixel_size=32, margin_bottom=6))
-            box.append(Gtk.Label(label=starter.name, css_classes=["heading"]))
-            box.append(
-                Gtk.Label(
-                    label=starter.description,
-                    wrap=True,
-                    justify=Gtk.Justification.CENTER,
-                    max_width_chars=16,
-                    css_classes=["caption", "dim-label"],
-                )
-            )
-            button = Gtk.Button(child=box, css_classes=["card"])
-            button.starter = starter
-            button.update_property([Gtk.AccessibleProperty.LABEL], [f"{starter.name}, {starter.description}"])
-            button.connect("clicked", lambda b: self.emit("starter-selected", b.starter.id))
-            self.starters.append(button)
+        self.connect("map", lambda page: self.__update_starters())
+        self.__shown = None
+        self.__update_starters()
+
+    def __update_starters(self):
+        """Somebody can have saved another one since then"""
+        starters = get_starters()
+        shown = [(starter.id, sorted(starter.targets)) for starter in starters]
+        if shown == self.__shown:
+            return
+        self.__shown = shown
+        self.starters.remove_all()
+        for starter in starters:
+            self.starters.append(create_starter_card(
+                starter, lambda starter: self.emit("starter-selected", starter.id), self.__update_starters
+            ))
 
     def adopt(self, logo, version_label):
         """Take them from the classic page"""
         for widget, target in [(logo, self.logo_bin), (version_label, self.version_bin)]:
             widget.get_parent().remove(widget)
             target.set_child(widget)
+
+    def set_lost_work(self, items):
+        """Changes which were not saved when the application stopped"""
+        self.lost.remove_all()
+
+        for work in items:
+            name = os.path.basename(work.filename or "").removesuffix(constants.PROJECT_EXTENSION) or _("Without a name")
+            date = GLib.DateTime.new_from_unix_local(int(work.time))
+            row = Adw.ActionRow(
+                title=name, subtitle=f"{get_date_text(date)}, {date.format('%H:%M')}", use_markup=False,
+                tooltip_text=work.filename or "",
+            )
+            row.work = work
+            recover = Gtk.Button(label=_("Bring Back"), valign=Gtk.Align.CENTER)
+            recover.connect("clicked", lambda button, work: self.emit("lost-work-selected", work), work)
+            remove = Gtk.Button(
+                icon_name="user-trash-symbolic", tooltip_text=_("Delete"), valign=Gtk.Align.CENTER, css_classes=["flat"]
+            )
+            remove.update_property([Gtk.AccessibleProperty.LABEL], [_("Delete {name}").format(name=name)])
+            remove.connect("clicked", lambda button, work: self.emit("lost-work-removed", work), work)
+            row.add_suffix(recover)
+            row.add_suffix(remove)
+            self.lost.append(row)
+
+        self.lost_box.set_visible(bool(items))
 
     def set_recent(self, items):
         """List of (path, GLib.DateTime)"""

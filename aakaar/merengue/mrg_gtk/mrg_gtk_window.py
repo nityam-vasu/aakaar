@@ -57,11 +57,11 @@ class MrgGtkWindow(MrgGtkBin):
         if self.object:
             self._update_name()
 
-            # Make sure the user can not close the window
+            # Make sure the user can not close the window, only the preview does something
             if Gtk.MAJOR_VERSION == 4:
-                self.object.connect("close-request", lambda o: True)
+                self.object.connect("close-request", self.__on_close_request)
             else:
-                self.object.connect("delete-event", lambda o, e: True)
+                self.object.connect("delete-event", self.__on_close_request)
 
             # Nothing gives the canvas the focus, GTK 3 would draw every window faded
             if Gtk.MAJOR_VERSION == 3:
@@ -84,6 +84,11 @@ class MrgGtkWindow(MrgGtkBin):
                 self.object.add_css_class("gtk4")
             else:
                 self.object.get_style_context().add_class("gtk3")
+
+    def __on_close_request(self, window, *args):
+        if self.app.preview and self.app.links.running:
+            self.app.links.close_window(window)
+        return True
 
     def __on_state_flags_changed(self, widget, flags):
         if widget.get_state_flags() & Gtk.StateFlags.BACKDROP:

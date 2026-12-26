@@ -29,10 +29,12 @@ import time
 
 import pytest
 
-from gi.repository import Adw
+from gi.repository import Adw, Gio, Gtk
 
 from aakaar import AakaarProject
+from aakaar.aakaar_checks import find_problems
 from aakaar.aakaar_links import get_links
+from aakaar.aakaar_starters import fill_screen, get_starters
 from aakaar.aakaar_plain_names import get_elements, get_file_name, get_new_file_name
 from . import utils
 
@@ -106,7 +108,9 @@ def test_start_page():
     assert bench.start_page.get_mapped()
     assert bench.start_page.logo_bin.get_child() is window.logo
     buttons = get_children(bench.start_page.starters)
-    assert [b.starter.id for b in buttons] == ["blank", "app-window", "settings", "list-detail", "dialog"]
+    assert [b.starter.id for b in buttons] == [
+        "blank", "app-window", "settings", "list-detail", "dialog", "login", "chat", "music-player", "dashboard", "first-start"
+    ]
 
     buttons[2].emit("clicked")
     utils.process_all_pending_gtk_events()
@@ -172,12 +176,26 @@ def test_new_project_dialog(tmp_path):
     assert bench.get_mapped()
 
 
+@pytest.mark.parametrize("name", [starter.id for starter in get_starters() if starter.id != "blank"])
+def test_templates_fit_on_a_phone(name):
+    project = AakaarProject(target_tk="gtk-4.0")
+    ui = project.add_ui("start.ui")
+    fill_screen(ui, name)
+    builder = Gtk.Builder.new_from_string(project.db.tostring(ui.ui_id), -1)
+    shown = builder.get_object(ui.get_item(0).name)
+    assert shown.measure(Gtk.Orientation.HORIZONTAL, -1).minimum <= 360
+
+
 @pytest.mark.parametrize("target_tk", TOOLKITS)
-@pytest.mark.parametrize("starter", ["app-window", "settings", "list-detail", "dialog"])
+@pytest.mark.parametrize("starter", [
+    "app-window", "settings", "list-detail", "dialog", "login", "chat", "music-player", "dashboard", "first-start"
+])
 def test_starters(tmp_path, target_tk, starter):
     project = create(tmp_path, target_tk, starter)
     ui = project.get_ui_list()[0]
-    assert ui.n_items == 1
+    assert [ui.get_item(i).info.is_a("GtkWindow") for i in range(ui.n_items)].count(True) == 1
+    # Nobody should learn mistakes from them
+    assert [problem.title for problem in find_problems(ui)] == []
     # Nothing to undo, but it has to be saved
     assert not window.actions["undo"].get_enabled()
     assert window.actions["save"].get_enabled()
@@ -296,6 +314,10 @@ def test_file_status(tmp_path):
     assert not row.warning.get_visible()
 
     os.remove(tmp_path / "app.ui")
+    # Told late about the last time it was saved
+    new = Gio.File.new_for_path(str(tmp_path / ".app.ui.tmp"))
+    ui._AakaarBaseFileMonitor__on_file_changed(None, new, ui.gfile, Gio.FileMonitorEvent.RENAMED)
+    assert not row.warning.get_visible()
     assert pump(5, row.warning.get_visible)
     assert "deleted" in row.get_tooltip_text()
 
@@ -564,8 +586,6 @@ def test_start_from_a_screen(tmp_path):
 
 
 def test_saving_somewhere_else(tmp_path):
-    from gi.repository import Gio
-
     class Dialog:
         def save_finish(self, res):
             return Gio.File.new_for_path(res)
@@ -690,8 +710,6 @@ def test_switch_format_when_closing(old_project):
 
 
 def test_name_without_extension(tmp_path):
-    from gi.repository import Gio
-
     class Dialog:
         def save_finish(self, res):
             return Gio.File.new_for_path(res)
@@ -751,8 +769,9 @@ def test_elements_have_a_purpose(tmp_path):
         assert element.purpose and not any(word in element.purpose for word in ["Gtk", "Adw", "widget", "container"])
 
     create(tmp_path)
-    # The first row is the title of its group
-    row = bench.elements.listbox.get_row_at_index(1)
+    # Which one is at the top depends on what was used before
+    rows = [row for row in get_children(bench.elements.listbox) if getattr(row, "element", None)]
+    row = next(row for row in rows if row.element.key == "column")
     assert row.get_tooltip_text() == "Puts things below each other\nGtkBox"
 
 

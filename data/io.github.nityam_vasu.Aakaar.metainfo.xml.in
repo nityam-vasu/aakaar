@@ -20,6 +20,7 @@
       <li>Edits CSS and GResource files in the same project</li>
       <li>Links a button to the window or page it opens, and runs it in the preview</li>
       <li>Shows the code next to the design, and both can be edited</li>
+      <li>Shows windows as on a phone or tablet, and checks them for what is hard to read or use</li>
       <li>Undo and redo for every change</li>
       <li>Lets AI assistants you connect build interfaces over MCP, in a folder you choose</li>
     </ul>
@@ -40,8 +41,45 @@
       <caption>Links between elements, such as a button that opens a window</caption>
       <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/links.png</image>
     </screenshot>
+    <screenshot>
+      <caption>A window shown as on a phone</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/screens.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Choosing one of three suggestions of an agent</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/suggestions.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Reviewing what an agent changed, to keep or reject it</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/review.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Taking back single changes of an agent later</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/changes.png</image>
+    </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-26" version="0.4">
+      <description translate="no">
+        <ul>
+          <li>Drag, resize and edit texts right on the canvas</li>
+          <li>Colors, fonts and round corners without writing styles</li>
+          <li>See a window as on a phone, and check it for what is hard to read or use</li>
+          <li>More templates, and your own screens and parts to use again</li>
+          <li>Go back to any step, or to an earlier version you saved</li>
+          <li>Agents take a sketch, make three suggestions and work through your notes</li>
+          <li>Review what an agent changed, or keep it without being asked</li>
+          <li>Take back single changes of an agent later, and keep everything else</li>
+          <li>Work which was not saved can be brought back</li>
+          <li>Make the canvas smaller or larger, and duplicate elements</li>
+          <li>Python code which starts your app with the screen you made</li>
+          <li>Light, dark or both on the canvas</li>
+          <li>Boards for projects with many windows, which can be moved by dragging</li>
+          <li>60 elements as cards, to drag onto the canvas</li>
+          <li>A preview with a dock, and the export of all UI files as one zip</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-25" version="0.3">
       <description translate="no">
         <ul>
