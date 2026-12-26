@@ -83,6 +83,8 @@ install_data([
     'aakaar_links.py',
     'aakaar_links_editor.py',
     'aakaar_design_editor.py',
+    'aakaar_look.py',
+    'aakaar_margin_editor.py',
     'aakaar_placement.py',
     'aakaar_plain_events.py',
     'aakaar_plain_names.py',

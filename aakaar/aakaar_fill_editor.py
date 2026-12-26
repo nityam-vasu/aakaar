@@ -31,6 +31,7 @@ from .aakaar_fill import (
 from .aakaar_form import create_hint, name_controls
 from .control.aakaar_entry import AakaarEntry
 from .control.aakaar_icon_name_entry import AakaarIconNameEntry
+from .utils import Later
 from aakaar import _
 
 # Typing a word is one step to undo, not one for each letter
@@ -70,7 +71,7 @@ class AakaarOptionsEditor(_Editor):
 
     def __init__(self, obj):
         super().__init__(obj)
-        self.__timeout = 0
+        self.__later = Later(self.apply, TYPING_TIME)
         self.__is_changing = False
         self.view = Gtk.TextView(
             top_margin=6, bottom_margin=6, left_margin=6, right_margin=6, accepts_tab=False, wrap_mode=Gtk.WrapMode.WORD_CHAR
@@ -92,7 +93,7 @@ class AakaarOptionsEditor(_Editor):
         return [line.strip() for line in text.splitlines() if line.strip()]
 
     def refresh(self):
-        if self.__timeout or not self._is_there():
+        if self.__later.is_waiting or not self._is_there():
             return
         options = get_options(self.object)
         if options != self.__get_texts():
@@ -101,27 +102,16 @@ class AakaarOptionsEditor(_Editor):
             self.__is_changing = False
 
     def __on_typed(self, buffer):
-        if self.__is_changing:
-            return
-        if self.__timeout:
-            GLib.source_remove(self.__timeout)
-        self.__timeout = GLib.timeout_add(TYPING_TIME, self.__on_timeout)
-
-    def __on_timeout(self):
-        self.__timeout = 0
-        self.apply()
-        return GLib.SOURCE_REMOVE
+        if not self.__is_changing:
+            self.__later.queue()
 
     def apply(self):
-        if self.__timeout:
-            GLib.source_remove(self.__timeout)
-            self.__timeout = 0
+        self.__later.cancel()
         if self._is_there():
             set_options(self.object, self.__get_texts())
 
     def close(self):
-        if self.__timeout:
-            self.apply()
+        self.__later.flush()
         super().close()
 
 

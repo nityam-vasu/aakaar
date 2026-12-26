@@ -269,7 +269,7 @@ def test_place_which_is_gone(project):
 
 def test_styles_signals_and_links(project):
     def change(other):
-        from aakaar.aakaar_design_editor import add_style_class
+        from aakaar.aakaar_look import add_style_class
 
         add_style_class(get(other, "button"), "suggested-action")
         add_link(get(other, "button"), get(other, "label"), "hide")

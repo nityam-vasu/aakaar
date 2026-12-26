@@ -364,7 +364,7 @@ def test_search_elements(project):
 
 
 def test_change_look(project):
-    from aakaar.aakaar_design_editor import get_look, set_look
+    from aakaar.aakaar_look import get_look, set_look
 
     button = get_button(project)
     project.set_selection([button])

@@ -281,6 +281,8 @@ class AakaarWorkbench(Gtk.Box):
         self.design_editor = AakaarDesignEditor(margin_start=6, margin_end=6)
         editor.bind_property("object", self.design_editor, "object", GObject.BindingFlags.SYNC_CREATE)
         self.more_properties = Gtk.Expander(label=_("More properties"), child=everything, margin_top=12, margin_start=6)
+        # What is searched for is shown wherever it is
+        self.design_editor.connect("notify::filtering", lambda o, p: self.__update_more_properties())
         # There is nothing above it for menus, models and the like
         editor.connect("notify::object", self.__on_editor_object_notify)
 
@@ -313,8 +315,33 @@ class AakaarWorkbench(Gtk.Box):
         editor.signal_editor.append(Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
 
     def __on_editor_object_notify(self, editor, pspec):
-        if editor.object and not self.design_editor.get_first_child():
+        # It shows all of its pages for the first element
+        self.__update_several(self.__project.get_selection() if self.__project else [])
+        if editor.object and self.design_editor.is_empty:
             self.more_properties.set_expanded(True)
+
+    def __update_more_properties(self):
+        several = len(self.design_editor.objects) > 1
+        self.more_properties.set_visible(not self.design_editor.filtering and not several)
+
+    def __update_several(self, selection):
+        """What is only about one element is not there for more of them"""
+        objects = [obj for obj in selection if isinstance(obj, AakaarObject)]
+        self.design_editor.show_several(objects)
+        self.__update_more_properties()
+        editor = self.window.object_editor
+        editor.switcher.set_visible(len(objects) < 2)
+        if len(objects) < 2:
+            return False
+
+        # There is only one page left
+        editor.stack.set_visible_child_name("properties")
+        for page in [editor.signals_page, editor.accessible_page]:
+            page.props.visible = False
+        self.inspector_title.set_title(_("{n} elements").format(n=len(objects)))
+        names = list(dict.fromkeys(get_object_name(obj) for obj in objects))
+        self.inspector_title.set_subtitle(", ".join(names))
+        return True
 
     def __add_advanced_rows(self, editor, scrolled):
         box = self.__get_page_box(scrolled)
@@ -805,6 +832,7 @@ class AakaarWorkbench(Gtk.Box):
             self.inspector_title.set_title(get_object_name(item) if has_plain_name(item) else item.type_id)
             self.inspector_title.set_subtitle(item.name or "")
             self.inspector_title.set_tooltip_text(item.type_id)
+        self.__update_several(selection)
 
         if self.__name_binding:
             self.__name_binding.unbind()
@@ -1055,6 +1083,8 @@ class AakaarWorkbench(Gtk.Box):
         add_action(_("Cut"), "", "cut", "Ctrl+X", True)
         add_action(_("Paste"), "", "paste", "Ctrl+V", True)
         add_action(_("Duplicate"), _("copy again"), "duplicate", "Ctrl+D", True)
+        add_action(_("Copy look"), _("style format painter same"), "copy_look", "Ctrl+Alt+C", True)
+        add_action(_("Paste look"), _("style format painter same"), "paste_look", "Ctrl+Alt+V", True)
         add_action(_("Import a file"), _("open ui glade blueprint"), "import", "Ctrl+I", True)
         add_action(_("New project"), _("create"), "create_new", "Ctrl+N", True)
         add_action(_("Open a project"), _("load"), "open", "Ctrl+O", True)

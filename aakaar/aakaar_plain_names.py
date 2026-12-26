@@ -516,5 +516,24 @@ def get_property_names():
     return names
 
 
+def get_property_words(property_id):
+    """Other words people look for a property with"""
+    about = {
+        "halign": _("position center middle"), "valign": _("position center middle"), "xalign": _("position center"),
+        "hexpand": _("size stretch wide grow"), "vexpand": _("size stretch tall grow"),
+        "width-request": _("size wide"), "height-request": _("size tall"),
+        "default-width": _("size wide"), "default-height": _("size tall"),
+        "spacing": _("gap distance"), "row-spacing": _("gap distance"), "column-spacing": _("gap distance"),
+        "opacity": _("transparent see through"), "visible": _("hide show"), "sensitive": _("disable enable gray"),
+        "attributes": _("font bold size color"), "wrap": _("lines long text"), "ellipsize": _("cut long text dots"),
+        "justify": _("center lines"), "placeholder-text": _("example"), "tooltip-text": _("help hover"),
+        "icon-name": _("picture symbol"), "file": _("picture"), "orientation": _("vertical horizontal"),
+        "label": _("name title"), "homogeneous": _("same size equal"),
+    }
+    if property_id.startswith("margin"):
+        return _("space around padding gap distance")
+    return about.get(property_id, "")
+
+
 def get_property_name(property_id):
     return get_property_names().get(property_id, None) or property_id.replace("-", " ").capitalize()
