@@ -111,17 +111,21 @@ def _open(t, start, end):
 
 def _moving_compass(t):
     # The legs of the finished one go from 325, 170 to 53 beside and 86 below it
-    grown, wide = _step(t, 0.35, 0.8), 0.22 + 0.78 * _open(t, 0.8, 1.4)
+    grown, wide = _step(t, 0.45, 0.85), 0.22 + 0.78 * _open(t, 0.8, 1.4)
     length, full = math.hypot(53, 86), math.atan2(53, 86)
     x, y = math.sin(full * wide) * length, math.cos(full * wide) * length
     arc = _step(t, 0.85, 1.3)
+    head = f'  <circle cx="325" cy="150" r="{20 * _step(t, 0.3, 0.55):.2f}" fill="#f6f5f4"/>'
+    if not grown:
+        # Lines without a length would still be dots
+        return head
     return f'''  <g stroke="#f6f5f4" stroke-width="15" stroke-linecap="round" fill="none">
     <path d="M325 170 L{325 - x * grown:.2f} {170 + y * grown:.2f}"/>
     <path d="M325 170 L{325 + x * grown:.2f} {170 + y * grown:.2f}"/>
     <path d="M{325 - x:.2f} {170 + y * 64 / 86:.2f} Q325 {170 + y * 102 / 86:.2f} {325 + x:.2f} {170 + y * 64 / 86:.2f}"
       stroke-width="7.5" opacity="{arc:.3f}"/>
   </g>
-  <circle cx="325" cy="150" r="{20 * _step(t, 0.3, 0.55):.2f}" fill="#f6f5f4"/>'''
+{head}'''
 
 
 def _moving_circles(t):

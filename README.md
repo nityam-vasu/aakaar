@@ -1,9 +1,13 @@
 ![Aakaar](aakaar/app/images/banner.gif)
 
+<div align="center">
+
 [![Version](https://img.shields.io/github/v/release/nityam-vasu/aakaar?label=version)](https://github.com/nityam-vasu/aakaar/releases/latest)
 [![CI](https://github.com/nityam-vasu/aakaar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nityam-vasu/aakaar/actions/workflows/ci.yml)
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fnityam-vasu.github.io%2Faakaar%2F&label=website)](https://nityam-vasu.github.io/aakaar/)
 [![License](https://img.shields.io/github/license/nityam-vasu/aakaar)](COPYING)
+
+</div>
 
 **Draw the windows of your Linux app instead of typing them, alone or together with an AI assistant.**
 
@@ -115,6 +119,10 @@ The application is under the [LGPL 2.1](COPYING), the tools in `tools/` are unde
 
 ---
 
+<div align="center">
+
 *"Good morning, oh and in case I don't see ya, good afternoon, good evening, and good night!"*
 
-— [@nityam-vasu](https://github.com/nityam-vasu)
+~ [@nityam-vasu](https://github.com/nityam-vasu)
+
+</div>
