@@ -40,6 +40,7 @@
 - “Save changes before closing?” looks like the other dialogs, and closing it keeps your changes
 - The website is dark, with a button for light colors
 - Nightly and experiments are applications of their own, to have them next to the released one
+- Software centers show which Aakaar is nightly or experiments, and the icon and description of where it comes from
 - Every push to a branch makes a release: main the one of its version, nightly and experiments the latest build
 - Selecting, changing and adding elements in large designs, and moving the pointer on the canvas, take a fraction of the time
 - Fixed: saving, undoing and saving again left the older version in the file

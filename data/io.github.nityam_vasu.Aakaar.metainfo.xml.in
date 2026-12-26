@@ -41,9 +41,25 @@
       <caption>Links between elements, such as a button that opens a window</caption>
       <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/links.png</image>
     </screenshot>
+    <screenshot>
+      <caption>A window shown as on a phone</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/screens.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Choosing one of three suggestions of an agent</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/suggestions.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Reviewing what an agent changed, to keep or reject it</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/review.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Taking back single changes of an agent later</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/changes.png</image>
+    </screenshot>
   </screenshots>
   <releases>
-    <release date="2026-12-25" version="0.4">
+    <release date="2026-12-26" version="0.4">
       <description translate="no">
         <ul>
           <li>Drag, resize and edit texts right on the canvas</li>
