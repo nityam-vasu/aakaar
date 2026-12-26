@@ -8,6 +8,7 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
+import math
 import os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -82,6 +83,129 @@ def banner():
         "name": _banner_place(BANNER_TEXT["name"], 486, 150, 72, "#f6f5f4"),
         "sub": _banner_place(BANNER_TEXT["sub"], 488, 248, 25, "#b7b5ba"),
     }
+
+
+# ----------------------------------------------------------------------------
+# Animated README banner: the compass opens and draws the circles, the name appears, and the circles grow out of sight.
+# ----------------------------------------------------------------------------
+
+FRAME_MS = 40
+# 4 seconds together
+HOLD_MS = 800
+PLAY_MS = 3200
+# The times in the functions below are parts of this one, which is played in PLAY_MS
+ANIMATION_S = 4.6
+
+
+def _step(t, start, end):
+    """0 before start, 1 after end, and slow at both of them"""
+    x = min(max((t - start) / (end - start), 0), 1)
+    return x * x * (3 - 2 * x)
+
+
+def _open(t, start, end):
+    """Like _step, but goes a little too far and comes back"""
+    x = min(max((t - start) / (end - start), 0), 1) - 1
+    return 1 + 2.4 * x ** 3 + 1.4 * x ** 2
+
+
+def _moving_compass(t):
+    # The legs of the finished one go from 325, 170 to 53 beside and 86 below it
+    grown, wide = _step(t, 0.35, 0.8), 0.22 + 0.78 * _open(t, 0.8, 1.4)
+    length, full = math.hypot(53, 86), math.atan2(53, 86)
+    x, y = math.sin(full * wide) * length, math.cos(full * wide) * length
+    arc = _step(t, 0.85, 1.3)
+    return f'''  <g stroke="#f6f5f4" stroke-width="15" stroke-linecap="round" fill="none">
+    <path d="M325 170 L{325 - x * grown:.2f} {170 + y * grown:.2f}"/>
+    <path d="M325 170 L{325 + x * grown:.2f} {170 + y * grown:.2f}"/>
+    <path d="M{325 - x:.2f} {170 + y * 64 / 86:.2f} Q325 {170 + y * 102 / 86:.2f} {325 + x:.2f} {170 + y * 64 / 86:.2f}"
+      stroke-width="7.5" opacity="{arc:.3f}"/>
+  </g>
+  <circle cx="325" cy="150" r="{20 * _step(t, 0.3, 0.55):.2f}" fill="#f6f5f4"/>'''
+
+
+def _moving_circles(t):
+    out = []
+    for i, r in enumerate((150, 210, 270)):
+        # Every one grows as soon as it is complete, always faster, and never gets to the one before it
+        complete = 1.95 + i * 0.15
+        drawn, growing = _step(t, complete - 0.9, complete), max(t - complete, 0)
+        size = r * math.exp(0.36 * growing ** 2)
+        # Farther away than the corners on the right
+        if not drawn or size > 980:
+            continue
+        light = 0.12 + 0.23 * (1 - _step(growing, 0.2, 1.6))
+        around = 2 * math.pi * size
+        dash = f' stroke-dasharray="{around * drawn:.2f} {around:.2f}"' if drawn < 1 else ""
+        # Starts below the right leg
+        out.append(f'  <g transform="rotate(58 325 200)" opacity="{light:.3f}">'
+                   f'<circle cx="325" cy="200" r="{size:.2f}" fill="none" stroke="#ffffff" stroke-width="2"{dash}/></g>')
+        if drawn < 1:
+            angle = math.radians(58 + 360 * drawn)
+            out.append(f'  <circle cx="{325 + r * math.cos(angle):.2f}" cy="{200 + r * math.sin(angle):.2f}" r="4.5" '
+                       f'fill="#ffffff" opacity="{0.8 * min(1, drawn * 8, (1 - drawn) * 8):.3f}"/>')
+    return "\n".join(out)
+
+
+def banner_frame(t):
+    """The banner at a time of the animation, at 0 and at the end it is the finished one without the circles"""
+    start, rest = banner().split('  <g fill="none" stroke="#ffffff"')
+    rest = rest.split("</g>\n", 1)[1]
+    if t <= 0 or t >= ANIMATION_S:
+        return start + rest
+
+    gone = _step(t, 0, 0.3)
+    if gone < 1:
+        return f'{start}  <g opacity="{1 - gone:.3f}">\n{rest.rsplit("</svg>", 1)[0]}  </g>\n</svg>\n'
+
+    square, line, name, sub = _step(t, 1.35, 1.85), _step(t, 1.5, 1.95), _step(t, 1.55, 2.45), _step(t, 2.2, 2.8)
+    edge = 460 + 500 * name
+    return start + f'''  <defs>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="{edge - 90:.2f}" y1="0" x2="{edge:.2f}" y2="0">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <mask id="appear" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="400">
+      <rect width="1280" height="400" fill="url(#edge)"/>
+    </mask>
+  </defs>
+{_moving_circles(t)}
+  <path d="M244 272 L244 194 L322 272 Z" fill="#ffffff" opacity="{0.14 * square:.3f}"
+    transform="translate({-36 * (1 - square):.2f} 0)"/>
+{_moving_compass(t)}
+  <rect x="438" y="{200 - 80 * line:.2f}" width="2" height="{160 * line:.2f}" fill="#ffffff" opacity="0.12"/>
+  <g mask="url(#appear)">
+{_banner_place(BANNER_TEXT["name"], 486 - 14 * (1 - name), 150, 72, "#f6f5f4")}
+  </g>
+{_banner_place(BANNER_TEXT["sub"], 488, 248 + 10 * (1 - sub), 25, "#b7b5ba", round(sub, 3) if sub < 1 else 1.0)}
+</svg>
+'''
+
+
+def banner_gif(path):
+    """Needs Inkscape and Pillow"""
+    import subprocess
+    import tempfile
+    from PIL import Image
+
+    count = PLAY_MS // FRAME_MS + 1
+    with tempfile.TemporaryDirectory() as folder:
+        files = []
+        for i in range(count):
+            files.append(os.path.join(folder, f"{i:03}.svg"))
+            with open(files[-1], "w") as fd:
+                fd.write(banner_frame(ANIMATION_S * i / count))
+        # All at once, starting Inkscape takes longer than a frame
+        subprocess.run(["inkscape", "--export-type=png", *files], check=True, capture_output=True)
+        frames = [Image.open(f.removesuffix(".svg") + ".png").convert("RGB") for f in files]
+
+    # One palette for all, without dithering, so that what stands still is not stored again. One color stays free for that
+    sheet = Image.new("RGB", (1280, 400 * len(frames[::6])))
+    for i, frame in enumerate(frames[::6]):
+        sheet.paste(frame, (0, 400 * i))
+    palette = sheet.quantize(255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
+    frames[0].save(path, save_all=True, append_images=frames[1:], loop=0, optimize=True, disposal=1,
+                   duration=[HOLD_MS] + [FRAME_MS] * (count - 1))
 
 
 # ----------------------------------------------------------------------------
@@ -242,6 +366,10 @@ def main():
     banner_png = os.path.join(ROOT, "aakaar/app/images/banner.png")
     if rasterize(banner_svg, banner_png, 1280, 400):
         print(os.path.relpath(banner_png, ROOT))
+
+    # The animated one of the README
+    banner_gif(os.path.join(ROOT, "aakaar/app/images/banner.gif"))
+    print("aakaar/app/images/banner.gif")
 
     # Raster sizes for apps + mimetypes
     for size in ICON_SIZES:
