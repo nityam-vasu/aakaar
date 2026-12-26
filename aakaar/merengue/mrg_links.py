@@ -31,8 +31,9 @@ logger = getLogger(__name__)
 
 # Time for new windows to get their size, and how many times to wait for it
 PICTURE_DELAY = 50
-# On a busy computer it takes some seconds until a window is there
-PICTURE_TRIES = 200
+PICTURE_TRIES = 40
+# As long as there is no window at all, which takes some seconds on a busy computer
+FIRST_PICTURE_TRIES = 200
 # Time for the canvas to get its new size when the preview starts
 CENTER_DELAY = 250
 
@@ -234,7 +235,7 @@ class MrgLinks:
         if self.__picture_source:
             GLib.source_remove(self.__picture_source)
 
-        self.__picture_source = GLib.timeout_add(PICTURE_DELAY, self.__on_picture_timeout, ui_id, [PICTURE_TRIES])
+        self.__picture_source = GLib.timeout_add(PICTURE_DELAY, self.__on_picture_timeout, ui_id, [0])
 
     def __on_picture_timeout(self, ui_id, tries):
         if ui_id != self.app.ui_id:
@@ -246,8 +247,11 @@ class MrgLinks:
         windows = {c.object_id: self.__get_window(c.object_id) for c in toplevels}
         windows = {object_id: window for object_id, window in windows.items() if window}
 
-        tries[0] -= 1
-        if tries[0] > 0 and not (all(map(self.__is_ready, windows.values())) and self.__is_laid_out(ui_id)):
+        # A dialog which is not open in the preview has no window to wait for
+        tries[0] += 1
+        ready = list(map(self.__is_ready, windows.values()))
+        can_wait = tries[0] < (PICTURE_TRIES if any(ready) else FIRST_PICTURE_TRIES)
+        if can_wait and not (all(ready) and self.__is_laid_out(ui_id)):
             return GLib.SOURCE_CONTINUE
 
         retval = []
@@ -257,7 +261,7 @@ class MrgLinks:
             try:
                 retval.append(self.__get_window_picture(ui_id, object_id, window))
             except NothingToDraw:
-                if tries[0] > 0:
+                if can_wait or not retval and tries[0] < FIRST_PICTURE_TRIES:
                     return GLib.SOURCE_CONTINUE
             except Exception as e:
                 logger.warning(f"Error getting a picture of {object_id}: {e}")

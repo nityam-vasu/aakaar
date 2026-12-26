@@ -466,8 +466,8 @@ class AakaarView(Gtk.Box):
 
     def request_picture(self):
         """Ask for a picture of the current UI, it comes in the picture signal"""
-        # The process could be starting
-        self.__picture_requested = not self.__merengue_started
+        # The process could be starting, or start again before it answers
+        self.__picture_requested = True
         if self.__ui:
             self.__merengue_command("get_picture", args={"ui_id": self.__ui.ui_id})
 
@@ -936,6 +936,8 @@ class AakaarView(Gtk.Box):
             self.__command_selection_changed(**args)
         elif command == "started":
             self.__merengue_started = True
+            # Everything is drawn below, once the libraries it needs are there
+            self.__pending_ui_id = None
             self.__merengue_command("gtk_settings_get", args={"property": "gtk-theme-name"})
 
             self.__set_icontheme_search_paths()
@@ -983,6 +985,7 @@ class AakaarView(Gtk.Box):
         elif command == "update_ui_error":
             self.__set_error_message(args["error"])
         elif command == "picture":
+            self.__picture_requested = False
             self.emit("picture", args["ui_id"], args["windows"])
         elif command == "exit_preview":
             self.emit("exit-preview")

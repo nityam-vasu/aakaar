@@ -981,6 +981,25 @@ def test_dialog_waits_in_preview(tmp_path):
         window.project = None
 
 
+def test_picture_after_a_restart(project):
+    """The canvas starts again when libraries or resources change, also while it is asked for a picture"""
+    window.project = project
+    project.set_selection([get_button(project)])
+    pictures = []
+    handler = window.view.connect("picture", lambda view, ui_id, windows: pictures.append(windows))
+    try:
+        window.view.request_picture()
+        wait_for(lambda: pictures)
+        pictures.clear()
+        window.view.request_picture()
+        window.view.restart_workspace()
+        wait_for(lambda: pictures)
+        assert pictures[0]
+    finally:
+        window.view.disconnect(handler)
+        window.project = None
+
+
 def get_canvas_windows():
     """What the canvas shows now, None if it does not answer"""
     pictures = []
