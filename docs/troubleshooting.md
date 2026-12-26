@@ -6,13 +6,17 @@ settings** for the current GNOME look.
 **A libadapta project does not use my theme.** The Flatpak can not see the themes of the system. See
 [themes](libraries-and-templates.md).
 
-**The agent does not show up.** Restart it after adding Aakaar. Check that **Allow agents** is on.
+**The agent does not show up.** Restart it after adding Aakaar. Check that the switch at the bottom of
+**Connect your agent** is on.
 
-**The agent can not open my project.** It only reaches the folder after `--root`. Change it under **Agent connection →
-Advanced**, and add the server to your agent again.
+**The agent can not open my project.** It only reaches the folder after `--root`. Change it with the gear button of
+**Connect your agent**, and add the server to your agent again.
 
-**The service does not answer.** **Test and save** says why. The address usually ends in `/v1`, and the model has to
+**The custom API does not answer.** **Test & Save** says why. The address usually ends in `/v1`, and the model has to
 support tool calls.
+
+**Aakaar stopped before I saved.** Start it again. **Not saved when Aakaar stopped** on the start page has your work, and
+opening the project offers it too.
 
 **My change is not in the `.ui` file.** It is written when you save.
 

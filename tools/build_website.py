@@ -3,12 +3,17 @@
 # Make the website: the pages of website/ plus one page for every guide, from the Markdown files of the
 # project. Needs the "markdown" module.
 #
-#   tools/build_website.py DIRECTORY
+#   tools/build_website.py [DIRECTORY]
+#
+# Without a directory it goes in build/website, to look at it before it is published. The files in website/ can not be
+# opened by themselves, the guides are not there.
 #
 # SPDX-License-Identifier: LGPL-2.1-only
 #
+import ast
 import html
 import os
+import pathlib
 import re
 import shutil
 import sys
@@ -17,13 +22,14 @@ import markdown
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GITHUB = "https://github.com/nityam-vasu/aakaar"
+WEBSITE = "https://nityam-vasu.github.io/aakaar"
 
 # Page name, source file and name in the side bar. The ones without a name are only linked from others
 PAGES = [
     ("getting-started", "docs/getting-started.md", "Your first window"),
     ("how-elements-fit", "docs/how-elements-fit.md", "How elements fit together"),
     ("ui-files", "docs/ui-files.md", "Get the UI code"),
-    ("connect-ai", "docs/connect-ai.md", "Connect an AI"),
+    ("connect-ai", "docs/connect-ai.md", "Connect your agent"),
     ("libraries-and-templates", "docs/libraries-and-templates.md", "Libraries and templates"),
     ("from-cambalache", "docs/from-cambalache.md", "Coming from Cambalache"),
     ("install", "docs/install.md", "Install and update"),
@@ -40,6 +46,7 @@ PICTURES = {
     "data/screenshots/main.png": "images/design.png",
     "data/screenshots/links.png": "images/links.png",
     "data/screenshots/start.png": "images/start.png",
+    "data/screenshots/review.png": "images/review.png",
 }
 
 PAGE = """<!DOCTYPE html>
@@ -47,10 +54,11 @@ PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <title>{title} · Aakaar</title>
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -110,15 +118,82 @@ def body(source):
     )
 
 
+def get_elements():
+    """
+    {category: [(name, purpose, picture)]} of the elements panel. Read from the source, the application can not be
+    imported without GTK
+    """
+    with open(os.path.join(ROOT, "aakaar", "aakaar_plain_names.py")) as fd:
+        tree = ast.parse(fd.read())
+    function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "get_elements")
+
+    def get_text(node):
+        # _("Text")
+        return node.args[0].value
+
+    names, groups = {}, {}
+    for node in ast.walk(function):
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Tuple):
+            names.update((name.id, get_text(value)) for name, value in zip(node.targets[0].elts, node.value.elts))
+
+    for node in next(node for node in function.body if isinstance(node, ast.Return)).value.elts:
+        category, name, purpose, types = node.args[:4]
+        name, type_id = get_text(name), types.elts[0].value
+        # The same as AakaarElement.key
+        key = name.lower() if type_id == "GtkBox" else re.sub("^(Gtk|Adw)", "", type_id).lower()
+        groups.setdefault(names[category.id], []).append((name, get_text(purpose), f"{key}.svg"))
+    return groups
+
+
+def get_elements_section(site):
+    groups = get_elements()
+    pictures = os.path.join(site, "images", "elements")
+    os.makedirs(pictures, exist_ok=True)
+
+    parts = []
+    for title, elements in groups.items():
+        items = []
+        for name, purpose, picture in elements:
+            shutil.copy(os.path.join(ROOT, "aakaar", "app", "images", "elements", picture), pictures)
+            items.append(
+                f'<li title="{html.escape(purpose)}"><img src="images/elements/{picture}" width="96" height="56" alt="" '
+                f'loading="lazy">{html.escape(name)}</li>'
+            )
+        parts.append(f'<div class="group"><h3>{html.escape(title)}</h3><ul>\n' + "\n".join(items) + "\n</ul></div>")
+
+    count = sum(len(elements) for elements in groups.values())
+    return (
+        f'<section class="elements" id="elements"><h2>{count} elements, all with plain names</h2>\n'
+        "<p>You add a Button or a Text field, not a GtkButton or a GtkEntry. Aakaar finds the right place for each one, "
+        "and everything else GTK has is one click further.</p>\n"
+        '<div class="groups">\n' + "\n".join(parts) + "\n</div></section>"
+    )
+
+
 def main(site):
     shutil.copytree(os.path.join(ROOT, "website"), site, dirs_exist_ok=True)
 
-    with open(os.path.join(site, "index.html")) as fd:
+    path = os.path.join(site, "index.html")
+    with open(path) as fd:
         home = fd.read()
+    assert "<!-- elements -->" in home
+    home = home.replace("<!-- elements -->", get_elements_section(site))
+    # Made by flatpak_remote.sh, it knows which channels there are. Without it the published one is as good
+    channels = os.path.join(site, "channels.html")
+    if not os.path.exists(channels):
+        home = home.replace('"channels.html"', f'"{WEBSITE}/channels.html"')
+    with open(path, "w") as fd:
+        fd.write(home)
 
     # One header and footer for the whole website
     header = re.search(r'<header class="bar">.*?</header>', home, re.S)[0].replace('href="#', 'href="index.html#')
     footer = re.search(r"<footer>.*?</footer>", home, re.S)[0]
+
+    if os.path.exists(channels):
+        with open(channels) as fd:
+            text = fd.read()
+        with open(channels, "w") as fd:
+            fd.write(text.replace("<!-- header -->", header).replace("<!-- footer -->", footer))
 
     for name, source, title in PAGES:
         side = [
@@ -140,6 +215,11 @@ def main(site):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("Usage: build_website.py DIRECTORY")
-    main(sys.argv[1])
+    if len(sys.argv) > 2:
+        sys.exit("Usage: build_website.py [DIRECTORY]")
+    if len(sys.argv) == 2:
+        main(sys.argv[1])
+    else:
+        directory = os.path.join(ROOT, "build", "website")
+        main(directory)
+        print(f"Open {pathlib.Path(directory, 'index.html').as_uri()}")

@@ -46,8 +46,15 @@ class AakaarElement:
         self.types = types
         # What people may search for
         self.words = words
-        # Values to start with, so it is not empty
+        # Values to start with, so it is not empty. The value is a type for the ones which are an object
         self.properties = properties or {}
+
+    @property
+    def key(self):
+        """What it is called in files and between processes, it does not depend on the language"""
+        if self.types[0] == "GtkBox":
+            return "column" if "orientation" in self.properties else "row"
+        return re.sub("^(Gtk|Adw)", "", self.types[0]).lower()
 
     def get_type_id(self, project):
         return next((t for t in self.types if t in project.type_info), None)
@@ -58,22 +65,23 @@ class AakaarElement:
 
 
 def get_elements():
-    """The elements most screens need. Everything else is in the complete list"""
-    layout, display = _("Layout"), _("Display")
-    controls, ready = _("Input"), _("Windows and bars")
+    """What most applications need. Everything else is in the complete list"""
+    layout, display, controls = _("Layout"), _("Display"), _("Input")
+    actions, settings, bars = _("Actions"), _("Settings"), _("Windows and bars")
     column = {"orientation": "vertical", "spacing": "12"}
 
     return [
         AakaarElement(
-            layout, _("Column"), _("Puts things below each other"), ["GtkBox"], _("box stack vertical container"), column
+            layout, _("Column"), _("Puts things below each other"), ["GtkBox"],
+            _("box stack vertical container"), column
         ),
         AakaarElement(
-            layout, _("Row"), _("Puts things next to each other"), ["GtkBox"], _("box horizontal container"),
-            {"spacing": "12"}
+            layout, _("Row"), _("Puts things next to each other"), ["GtkBox"],
+            _("box horizontal container"), {"spacing": "12"}
         ),
         AakaarElement(
-            layout, _("Grid"), _("Lines things up in rows and columns"), ["GtkGrid"], _("table columns rows"),
-            {"row-spacing": "12", "column-spacing": "12"}
+            layout, _("Grid"), _("Lines things up in rows and columns"), ["GtkGrid"],
+            _("table columns rows"), {"row-spacing": "12", "column-spacing": "12"}
         ),
         AakaarElement(
             layout, _("Split view"), _("Two areas with a line to drag between them"), ["GtkPaned"],
@@ -87,85 +95,246 @@ def get_elements():
             layout, _("Pages"), _("Several pages in the same place, one at a time"), ["GtkStack"],
             _("stack screens switch tabs")
         ),
-        AakaarElement(layout, _("Tabs"), _("Several pages with a tab for each one"), ["GtkNotebook"], _("notebook pages")),
+        AakaarElement(
+            layout, _("Tabs"), _("Several pages with a tab for each one"), ["GtkNotebook"],
+            _("notebook pages")
+        ),
+        AakaarElement(
+            layout, _("Swipe pages"), _("Pages to go through by swiping"), ["AdwCarousel", "HdyCarousel"],
+            _("carousel slides gallery")
+        ),
         AakaarElement(
             layout, _("Centered content"), _("Keeps the content readable in wide windows"), ["AdwClamp", "HdyClamp"],
             _("clamp width")
+        ),
+        AakaarElement(
+            layout, _("Frame"), _("A border around something"), ["GtkFrame"],
+            _("box group border"), {"label": _("Title")}
+        ),
+        AakaarElement(
+            layout, _("Fold-out part"), _("Hides what is in it until it is clicked"), ["GtkExpander"],
+            _("expander collapse accordion details more"), {"label": _("More"), "expanded": "True"}
+        ),
+        AakaarElement(
+            layout, _("Tiles"), _("Things next to each other that continue in the next line"), ["GtkFlowBox"],
+            _("flow wrap gallery cards")
         ),
         AakaarElement(
             display, _("Text"), _("Words to read, such as a title or an explanation"), ["GtkLabel"],
             _("label title heading paragraph"), {"label": _("Text")}
         ),
         AakaarElement(
-            display, _("Image"), _("An icon or a small picture"), ["GtkImage"], _("icon picture"),
-            {"icon-name": "image-x-generic", "pixel-size": "48"}
-        ),
-        AakaarElement(display, _("List"), _("Rows below each other, one can be chosen"), ["GtkListBox"], _("rows items")),
-        AakaarElement(
-            display, _("List row"), _("A row of a list"), ["AdwActionRow", "HdyActionRow", "GtkListBoxRow"], _("item"),
-            {"title": _("Title")}
+            display, _("Image"), _("An icon or a small picture"), ["GtkImage"],
+            _("icon picture"), {"icon-name": "image-x-generic", "pixel-size": "48"}
         ),
         AakaarElement(
-            display, _("Progress bar"), _("Shows how much is done"), ["GtkProgressBar"], _("loading percent"),
-            {"fraction": "0.5"}
-        ),
-        AakaarElement(display, _("Line"), _("A thin line between two parts"), ["GtkSeparator"], _("separator divider")),
-        AakaarElement(
-            controls, _("Button"), _("Does something when it is clicked"), ["GtkButton"], _("click press"),
-            {"label": _("Button")}
+            display, _("Photo"), _("A big picture from a file"), ["GtkPicture"],
+            _("image picture"), {"width-request": "160", "height-request": "120"}
         ),
         AakaarElement(
-            controls, _("Text field"), _("One line to type in"), ["GtkEntry"], _("entry input type write"),
-            {"placeholder-text": _("Type here")}
+            display, _("Video"), _("Plays a video file"), ["GtkVideo"],
+            _("movie player media"), {"width-request": "240", "height-request": "160"}
         ),
         AakaarElement(
-            controls, _("Search field"), _("A field to look for something"), ["GtkSearchEntry"], _("entry input find"),
-            {"placeholder-text": _("Search")}
+            display, _("Person"), _("A round picture of somebody, or the first letters of the name"),
+            ["AdwAvatar", "HdyAvatar"],
+            _("avatar user profile contact"), {"size": "48", "text": _("Ada Lovelace"), "show-initials": "True"}
         ),
         AakaarElement(
-            controls, _("Password field"), _("Hides what is typed in it"), ["GtkPasswordEntry"], _("entry secret login")
+            display, _("List"), _("Rows below each other, one can be chosen"), ["GtkListBox"],
+            _("rows items")
         ),
         AakaarElement(
-            controls, _("Text area"), _("Several lines to type in"), ["GtkTextView"], _("paragraph lines editor write"),
-            {"height-request": "96"}
+            display, _("List row"), _("A row of a list"), ["AdwActionRow", "HdyActionRow", "GtkListBoxRow"],
+            _("item"), {"title": _("Title")}
         ),
         AakaarElement(
-            controls, _("On / off switch"), _("Turns something on or off"), ["GtkSwitch"], _("toggle"),
-            {"halign": "start", "valign": "center"}
+            display, _("Progress bar"), _("Shows how much is done"), ["GtkProgressBar"],
+            _("loading percent"), {"fraction": "0.5"}
         ),
         AakaarElement(
-            controls, _("Check box"), _("Picks an option, or several of them"), ["GtkCheckButton"], _("tick option"),
-            {"label": _("Option")}
+            display, _("Level"), _("Shows how full something is, such as a battery"), ["GtkLevelBar"],
+            _("level bar meter strength percent"), {"value": "0.6"}
         ),
         AakaarElement(
-            controls, _("Number field"), _("A number to type or change in steps"), ["GtkSpinButton"], _("spin count")
+            display, _("Loading"), _("Turns while people have to wait"), ["AdwSpinner", "GtkSpinner"],
+            _("spinner busy wait"), {"spinning": "True", "active": "True"}
         ),
         AakaarElement(
-            controls, _("Slider"), _("Picks a value by dragging"), ["GtkScale"], _("scale range volume"),
-            {"hexpand": "True"}
+            display, _("Line"), _("A thin line between two parts"), ["GtkSeparator"],
+            _("separator divider")
+        ),
+        AakaarElement(
+            display, _("Empty page"), _("Explains why there is nothing to see yet"),
+            ["AdwStatusPage", "HdyStatusPage"],
+            _("status message welcome"), {"title": _("Nothing here yet")}
+        ),
+        AakaarElement(
+            controls, _("Text field"), _("One line to type in"), ["GtkEntry"],
+            _("entry input type write"), {"placeholder-text": _("Type here")}
+        ),
+        AakaarElement(
+            controls, _("Search field"), _("A field to look for something"), ["GtkSearchEntry"],
+            _("entry input find"), {"placeholder-text": _("Search")}
+        ),
+        AakaarElement(
+            controls, _("Password field"), _("Hides what is typed in it"), ["GtkPasswordEntry"],
+            _("entry secret login")
+        ),
+        AakaarElement(
+            controls, _("Text area"), _("Several lines to type in"), ["GtkTextView"],
+            _("paragraph lines editor write"), {"height-request": "96"}
+        ),
+        AakaarElement(
+            controls, _("On / off switch"), _("Turns something on or off"), ["GtkSwitch"],
+            _("toggle"), {"halign": "start", "valign": "center"}
+        ),
+        AakaarElement(
+            controls, _("Check box"), _("Picks an option, or several of them"), ["GtkCheckButton"],
+            _("tick option"), {"label": _("Option")}
+        ),
+        AakaarElement(
+            controls, _("Number field"), _("A number to type or change in steps"), ["GtkSpinButton"],
+            _("spin count")
+        ),
+        AakaarElement(
+            controls, _("Slider"), _("Picks a value by dragging"), ["GtkScale"],
+            _("scale range volume"), {"hexpand": "True"}
         ),
         AakaarElement(
             controls, _("Drop-down"), _("Picks one option from a list"), ["GtkDropDown", "GtkComboBoxText"],
             _("select choose combo menu")
         ),
         AakaarElement(
-            ready, _("Window"), _("Everything else goes in one"), ["GtkWindow"], _("screen app"),
-            {"default-width": "480", "default-height": "360"}
+            controls, _("Calendar"), _("Picks a day"), ["GtkCalendar"],
+            _("date month year")
         ),
-        AakaarElement(ready, _("Dialog"), _("A small window which asks something"), ["AdwDialog", "GtkDialog"], _("popup")),
         AakaarElement(
-            ready, _("Header bar"), _("The bar at the top with the title and buttons"), ["AdwHeaderBar", "GtkHeaderBar"],
+            actions, _("Button"), _("Does something when it is clicked"), ["GtkButton"],
+            _("click press"), {"label": _("Button")}
+        ),
+        AakaarElement(
+            actions, _("Toggle button"), _("A button which stays pressed"), ["GtkToggleButton"],
+            _("on off press"), {"label": _("Option")}
+        ),
+        AakaarElement(
+            actions, _("Menu button"), _("Opens a menu"), ["GtkMenuButton"],
+            _("hamburger more options popover"), {"icon-name": "open-menu-symbolic"}
+        ),
+        AakaarElement(
+            actions, _("Button with menu"), _("A button with more choices next to it"), ["AdwSplitButton"],
+            _("split more options"), {"label": _("Button")}
+        ),
+        AakaarElement(
+            actions, _("Link"), _("Opens a website"), ["GtkLinkButton"],
+            _("url address web page"), {"label": _("Website"), "uri": "https://www.gtk.org"}
+        ),
+        AakaarElement(
+            actions, _("File chooser"), _("Asks which file to open or save"),
+            ["GtkFileChooserButton", "GtkFileChooserDialog"],
+            _("open save folder document browse upload"), {"title": _("Open a file")}
+        ),
+        AakaarElement(
+            actions, _("Color chooser"), _("Asks for a color"), ["GtkColorDialogButton", "GtkColorButton"],
+            _("picker paint"), {"dialog": "GtkColorDialog"}
+        ),
+        AakaarElement(
+            actions, _("Font chooser"), _("Asks for a font"), ["GtkFontDialogButton", "GtkFontButton"],
+            _("picker letters text"), {"dialog": "GtkFontDialog"}
+        ),
+        AakaarElement(
+            settings, _("Settings group"), _("A titled group of rows for settings"),
+            ["AdwPreferencesGroup", "HdyPreferencesGroup"],
+            _("preferences card"), {"title": _("Settings")}
+        ),
+        AakaarElement(
+            settings, _("Switch row"), _("A setting to turn on or off"), ["AdwSwitchRow"],
+            _("toggle option"), {"title": _("Setting")}
+        ),
+        AakaarElement(
+            settings, _("Choice row"), _("A setting with one option from a list"), ["AdwComboRow", "HdyComboRow"],
+            _("combo drop-down select"), {"title": _("Setting")}
+        ),
+        AakaarElement(
+            settings, _("Text row"), _("A setting to type in"), ["AdwEntryRow"],
+            _("entry field input"), {"title": _("Name")}
+        ),
+        AakaarElement(
+            settings, _("Password row"), _("A setting which hides what is typed"), ["AdwPasswordEntryRow"],
+            _("entry secret login"), {"title": _("Password")}
+        ),
+        AakaarElement(
+            settings, _("Number row"), _("A setting with a number"), ["AdwSpinRow"],
+            _("spin count"), {"title": _("Setting")}
+        ),
+        AakaarElement(
+            settings, _("Fold-out row"), _("A setting with more rows in it"), ["AdwExpanderRow", "HdyExpanderRow"],
+            _("expander collapse more details"), {"title": _("More settings")}
+        ),
+        AakaarElement(
+            settings, _("Button row"), _("Does something when it is clicked"), ["AdwButtonRow"],
+            _("click press"), {"title": _("Button")}
+        ),
+        AakaarElement(
+            settings, _("Settings page"), _("Several groups of settings that scroll"),
+            ["AdwPreferencesPage", "HdyPreferencesPage"],
+            _("preferences"), {"title": _("Settings")}
+        ),
+        AakaarElement(
+            settings, _("Settings window"), _("A window with pages of settings"),
+            ["AdwPreferencesDialog", "HdyPreferencesWindow"],
+            _("preferences dialog"), {"title": _("Settings")}
+        ),
+        AakaarElement(
+            bars, _("Window"), _("Everything else goes in one"), ["GtkWindow"],
+            _("screen app"), {"default-width": "480", "default-height": "360"}
+        ),
+        AakaarElement(
+            bars, _("Dialog"), _("A small window which asks something"), ["AdwDialog", "GtkDialog"],
+            _("popup")
+        ),
+        AakaarElement(
+            bars, _("Question"), _("Asks something before going on"), ["AdwAlertDialog", "GtkMessageDialog"],
+            _("alert message confirm warning popup"),
+            {
+                "heading": _("Are you sure?"),
+                "body": _("This can not be undone."),
+                "text": _("Are you sure?"),
+                "secondary-text": _("This can not be undone."),
+                "buttons": "ok-cancel",
+            },
+        ),
+        AakaarElement(
+            bars, _("About window"), _("Tells who made the app"), ["AdwAboutDialog", "GtkAboutDialog"],
+            _("credits version license"),
+            {
+                "application-name": _("My app"),
+                "program-name": _("My app"),
+                "version": "1.0",
+            },
+        ),
+        AakaarElement(
+            bars, _("Header bar"), _("The bar at the top with the title and buttons"),
+            ["AdwHeaderBar", "GtkHeaderBar"],
             _("title top toolbar")
         ),
         AakaarElement(
-            ready, _("Settings group"), _("A titled group of rows for settings"),
-            ["AdwPreferencesGroup", "HdyPreferencesGroup"], _("preferences card"), {"title": _("Settings")}
+            bars, _("Bottom bar"), _("A bar at the bottom with buttons"), ["GtkActionBar"],
+            _("action toolbar footer")
         ),
         AakaarElement(
-            ready, _("Empty page"), _("Explains why there is nothing to see yet"), ["AdwStatusPage", "HdyStatusPage"],
-            _("status message welcome"), {"title": _("Nothing here yet")}
+            bars, _("Message bar"), _("Tells something important at the top"), ["AdwBanner", "GtkInfoBar"],
+            _("banner notice warning"), {"title": _("You are offline"), "revealed": "True"}
+        ),
+        AakaarElement(
+            bars, _("Bars and content"), _("Keeps bars at the top and the bottom of the content"), ["AdwToolbarView"],
+            _("toolbar view header")
         ),
     ]
+
+
+# What to show before anybody has used something, by key
+OFTEN_USED = ["column", "row", "label", "button", "entry", "image"]
 
 
 _names = None
@@ -186,8 +355,7 @@ def get_type_name(type_id):
             GtkApplicationWindow=_("Window"),
             AdwApplicationWindow=_("Window"),
             AdwWindow=_("Window"),
-            AdwToolbarView=_("Bars and content"),
-            GtkPicture=_("Image"),
+            GtkFileChooserButton=_("File button"),
         )
 
     if type_id in _names:
@@ -228,7 +396,8 @@ def get_element_names(project):
         text = name or ""
         for property_id in TEXT_PROPERTIES:
             owner_id, value = props.get(property_id, (None, None))
-            if value and project.type_info[owner_id].properties[property_id].type_id in TEXT_TYPES:
+            prop_info = project.type_info[owner_id].properties[property_id] if value else None
+            if prop_info and prop_info.type_id in TEXT_TYPES and value != prop_info.default_value:
                 text = f"“{value.splitlines()[0]}”"
                 break
 
@@ -248,7 +417,8 @@ def get_object_text(obj):
     """What can be read in the element, or its name in code"""
     for property_id in TEXT_PROPERTIES:
         prop = obj.properties_dict.get(property_id, None)
-        if prop and prop.info.type_id in TEXT_TYPES and prop.value:
+        # GTK has texts of its own, such as "About (null)", which nobody typed
+        if prop and prop.info.type_id in TEXT_TYPES and prop.value and prop.value != prop.info.default_value:
             return f"“{prop.value.splitlines()[0]}”"
 
     return obj.name or ""

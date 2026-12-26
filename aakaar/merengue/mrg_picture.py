@@ -1,0 +1,272 @@
+#
+# Merengue - Pictures of a user interface without showing it
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation;
+# version 2.1 of the License.
+#
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+#
+# SPDX-License-Identifier: LGPL-2.1-only
+#
+
+import base64
+import importlib
+import io
+import json
+import os
+import sys
+import time
+
+import gi
+from gi.repository import GLib, Gdk, Gtk
+
+from .mrg_placeholder import MrgPlaceholder
+
+# Pictures are for looking at, more pixels do not say more
+MAX_SIZE = 1200
+# Steps for the style and size of everything to settle
+STEPS = 20
+
+GTK4 = Gtk.MAJOR_VERSION == 4
+
+
+if GTK4:
+
+    class MrgHiddenWindow(Gtk.Window):
+        """Everything in it works as on screen, but GTK never gets to show it"""
+
+        __gtype_name__ = "MrgHiddenWindow"
+
+        def do_show(self):
+            Gtk.Widget.do_show(self)
+
+        def do_hide(self):
+            Gtk.Widget.do_hide(self)
+
+        def do_map(self):
+            Gtk.Widget.do_map(self)
+
+        def do_unmap(self):
+            Gtk.Widget.do_unmap(self)
+
+
+def _load_libraries(libraries, scheme):
+    managed = False
+    for namespace, version in libraries:
+        try:
+            gi.require_version(namespace, version)
+            library = importlib.import_module(f"gi.repository.{namespace}")
+        except (ValueError, ImportError) as e:
+            print(e, file=sys.stderr)
+            continue
+
+        if namespace in ["Adw", "Adap", "Handy"]:
+            library.init()
+        if namespace in ["Adw", "Adap"]:
+            styles = library.ColorScheme
+            dark = scheme == "dark"
+            library.StyleManager.get_default().set_color_scheme(styles.FORCE_DARK if dark else styles.FORCE_LIGHT)
+            managed = True
+
+    if not managed:
+        Gtk.Settings.get_default().props.gtk_application_prefer_dark_theme = scheme == "dark"
+
+
+def _add_styles(css, icon_paths):
+    display = Gdk.Display.get_default()
+    screen = None if GTK4 else Gdk.Screen.get_default()
+
+    for text, priority in css:
+        provider = Gtk.CssProvider()
+        try:
+            provider.load_from_data(text.encode() if not GTK4 else text, *([-1] if GTK4 else []))
+        except (GLib.Error, TypeError) as e:
+            print(e, file=sys.stderr)
+        if GTK4:
+            Gtk.StyleContext.add_provider_for_display(display, provider, priority)
+        else:
+            Gtk.StyleContext.add_provider_for_screen(screen, provider, priority)
+
+    theme = Gtk.IconTheme.get_for_display(display) if GTK4 else Gtk.IconTheme.get_for_screen(screen)
+    for path in icon_paths:
+        theme.add_search_path(path) if GTK4 else theme.append_search_path(path)
+
+
+def _take_apart(obj):
+    """Title bar and contents of a window, taken out of it. A widget alone is the contents"""
+    if not GTK4:
+        if not isinstance(obj, Gtk.Window):
+            return None, obj
+        bar, child = obj.get_titlebar(), obj.get_child()
+        for widget in [bar, child]:
+            if widget:
+                obj.remove(widget)
+        return bar, child
+
+    # Windows of Libadwaita and libadapta have the title bar in the contents
+    if hasattr(obj, "set_content") and isinstance(obj, Gtk.Window):
+        child = obj.get_content()
+        obj.set_content(None)
+        return None, child
+
+    if not isinstance(obj, Gtk.Window):
+        if hasattr(obj, "force_close"):
+            child = obj.get_child()
+            obj.set_child(None)
+            return None, child
+        return None, obj
+
+    bar, child = obj.get_titlebar(), obj.get_child()
+    obj.set_child(None)
+    if bar:
+        obj.set_titlebar(None)
+    return bar or Gtk.HeaderBar(), child
+
+
+def _get_wanted_size(obj):
+    if isinstance(obj, Gtk.Window):
+        return obj.get_default_size()
+    if hasattr(obj, "get_content_width"):
+        return obj.get_content_width(), obj.get_content_height()
+    return -1, -1
+
+
+def _settle():
+    context = GLib.MainContext.default()
+    for _step in range(STEPS):
+        while context.pending():
+            context.iteration(False)
+        time.sleep(0.005)
+
+
+def _draw_gtk4(obj):
+    from gi.repository import Graphene, Gsk
+
+    wanted = _get_wanted_size(obj)
+    bar, child = _take_apart(obj)
+    if child is None and bar is None:
+        return None
+
+    # An invisible one keeps GTK from adding its own
+    window = MrgHiddenWindow(titlebar=bar or Gtk.Box(visible=False), child=child)
+    if isinstance(obj, Gtk.Window) or hasattr(obj, "force_close"):
+        window.set_title(obj.get_title() or "")
+        for name in obj.get_css_classes():
+            window.add_css_class(name)
+    window.set_visible(True)
+    window.realize()
+    # A border for desktops which do not draw shadows
+    window.remove_css_class("solid-csd")
+    window.map()
+
+    size = []
+    for orientation, value in zip([Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL], wanted):
+        minimum, natural = window.measure(orientation, size[0] if size else -1)[:2]
+        size.append(max(value, minimum) if value > 0 else natural)
+
+    width, height = size
+    for _step in range(3):
+        window.allocate(width, height, -1, None)
+        _settle()
+
+    scale = min(1, MAX_SIZE / max(width, height, 1))
+    snapshot = Gtk.Snapshot()
+    snapshot.scale(scale, scale)
+    snapshot.render_background(window.get_style_context(), 0, 0, width, height)
+    Gtk.Window.do_snapshot(window, snapshot)
+
+    renderer = Gsk.CairoRenderer()
+    renderer.realize_for_display(Gdk.Display.get_default())
+    area = Graphene.Rect().init(0, 0, round(width * scale), round(height * scale))
+    texture = renderer.render_texture(snapshot.to_node(), area)
+    renderer.unrealize()
+    return width, height, texture.save_to_png_bytes().get_data()
+
+
+def _draw_gtk3(obj):
+    import cairo
+
+    wanted = _get_wanted_size(obj)
+    bar, child = _take_apart(obj)
+    if child is None and bar is None:
+        return None
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
+    if bar:
+        box.pack_start(bar, False, False, 0)
+    if child:
+        box.pack_start(child, True, True, 0)
+    window = Gtk.OffscreenWindow()
+    window.add(box)
+    window.set_size_request(*wanted)
+    window.show()
+    _settle()
+
+    surface = window.get_surface()
+    width, height = window.get_allocated_width(), window.get_allocated_height()
+    scale = min(1, MAX_SIZE / max(width, height, 1))
+    copy = cairo.ImageSurface(cairo.FORMAT_ARGB32, round(width * scale), round(height * scale))
+    context = cairo.Context(copy)
+    context.scale(scale, scale)
+    context.set_source_surface(surface, 0, 0)
+    context.paint()
+    data = io.BytesIO()
+    copy.write_to_png(data)
+    return width, height, data.getvalue()
+
+
+def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme="light"):
+    """windows are the names in xml of what to draw. Returns a list of pictures"""
+    if dirname and os.path.isdir(dirname):
+        os.chdir(dirname)
+
+    _load_libraries(libraries, scheme)
+    _add_styles(css, icon_paths)
+
+    builder = Gtk.Builder()
+    builder.add_from_string(xml)
+
+    # They are for the designer
+    for obj in builder.get_objects():
+        if isinstance(obj, MrgPlaceholder):
+            obj.set_visible(False)
+
+    pictures = []
+    for name in windows:
+        obj = builder.get_object(name)
+        if not isinstance(obj, Gtk.Widget):
+            continue
+        picture = _draw_gtk4(obj) if GTK4 else _draw_gtk3(obj)
+        if picture:
+            width, height, png = picture
+            pictures.append({"name": name, "width": width, "height": height, "png": base64.b64encode(png).decode()})
+    return pictures
+
+
+def main():
+    """Reads the arguments of draw() as JSON and writes the pictures the same way"""
+    # Libraries can print anything
+    output = os.fdopen(os.dup(1), "w", encoding="utf-8")
+    os.dup2(2, 1)
+
+    if Gdk.Display.get_default() is None:
+        result = {"error": "no-display"}
+    else:
+        try:
+            result = {"pictures": draw(**json.load(sys.stdin))}
+        except Exception as e:
+            result = {"error": f"{type(e).__name__}: {e}"}
+
+    json.dump(result, output)
+    output.flush()
+    # The windows are half there, closing them properly has no use
+    os._exit(0)

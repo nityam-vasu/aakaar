@@ -3,7 +3,9 @@
 # Print the CHANGELOG.md notes of a release, and fail if the version of the tag, the
 # build files, the metainfo and the changelog do not match.
 #
-#   tools/release_notes.py v0.1
+#   tools/release_notes.py [v0.1]
+#
+# Without a tag it is the version of the build files.
 #
 # Copyright (C) 2026  Aakaar developers
 #
@@ -24,13 +26,13 @@ def read(name):
 
 
 def main():
-    if len(sys.argv) != 2:
-        sys.exit("usage: release_notes.py TAG")
-
-    version = sys.argv[1].removeprefix("v")
-    errors = []
+    if len(sys.argv) > 2:
+        sys.exit("usage: release_notes.py [TAG]")
 
     found = re.search(r"^\s+version: '([^']+)'", read("meson.build"), re.M).group(1)
+    version = sys.argv[1].removeprefix("v") if len(sys.argv) == 2 else found
+    errors = []
+
     if found != version:
         errors.append(f"meson.build has version {found}")
 

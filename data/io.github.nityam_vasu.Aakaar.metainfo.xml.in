@@ -42,6 +42,20 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-25" version="0.4">
+      <description translate="no">
+        <ul>
+          <li>Review what an agent changed, or keep it without being asked</li>
+          <li>Work which was not saved can be brought back</li>
+          <li>Make the canvas smaller or larger, and duplicate elements</li>
+          <li>Python code which starts your app with the screen you made</li>
+          <li>Light, dark or both on the canvas</li>
+          <li>Boards for projects with many windows, which can be moved by dragging</li>
+          <li>60 elements as cards, to drag onto the canvas</li>
+          <li>A preview with a dock, and the export of all UI files as one zip</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-25" version="0.3">
       <description translate="no">
         <ul>

@@ -25,6 +25,7 @@
 #
 
 import os
+import sys
 import gi
 import json
 import importlib
@@ -72,6 +73,8 @@ class MrgApplication(Gtk.Application, MrgCommand):
         self.links = MrgLinks(self)
 
         self.settings = Gtk.Settings.get_default()
+        # "auto", "light" or "dark"
+        self.color_scheme = "auto"
 
         # Keep a reference to the default seat to easily ungrab the pointer
         default_seat = Gdk.Display.get_default().get_default_seat()
@@ -230,6 +233,26 @@ class MrgApplication(Gtk.Application, MrgCommand):
     def gtk_settings_get(self, property):
         self.write_command("gtk_settings_get", args={"property": property, "value": self.settings.get_property(property)})
 
+    def set_color_scheme(self, scheme):
+        """Draw the windows light or dark, or as the system does"""
+        self.color_scheme = scheme
+        managed = False
+
+        # Libadwaita and libadapta decide this themselves
+        for name in ["Adw", "Adap"]:
+            if library := sys.modules.get(f"gi.repository.{name}"):
+                library.init()
+                styles = library.ColorScheme
+                values = {"light": styles.FORCE_LIGHT, "dark": styles.FORCE_DARK}
+                library.StyleManager.get_default().set_color_scheme(values.get(scheme, styles.DEFAULT))
+                managed = True
+
+        if not managed:
+            if scheme == "auto":
+                self.settings.reset_property("gtk-application-prefer-dark-theme")
+            else:
+                self.settings.set_property("gtk-application-prefer-dark-theme", scheme == "dark")
+
     def add_placeholder(self, ui_id, object_id, modifier):
         controller = self.get_controller(ui_id, object_id)
         if controller:
@@ -262,6 +285,10 @@ class MrgApplication(Gtk.Application, MrgCommand):
         for type in object_types:
             if hasattr(mod, type):
                 GObject.type_ensure(getattr(mod, type).__gtype__)
+
+        # A library which was just loaded does not know it yet
+        if self.color_scheme != "auto":
+            self.set_color_scheme(self.color_scheme)
 
     def set_app_property(self, property, value):
         self.set_property(property, value)
@@ -348,6 +375,10 @@ class MrgApplication(Gtk.Application, MrgCommand):
             self.links.run(**args)
         elif command == "get_picture":
             self.links.get_picture(**args)
+        elif command == "set_color_scheme":
+            self.set_color_scheme(**args)
+        elif command == "restore_window":
+            self.links.restore_window(**args)
         elif command == "quit":
             self.quit()
         else:

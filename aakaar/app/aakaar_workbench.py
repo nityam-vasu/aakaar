@@ -34,17 +34,21 @@ from aakaar.aakaar_form import create_field, create_hint, create_section, create
 from aakaar.aakaar_linked_values import AakaarLinkedValuesEditor
 from aakaar.aakaar_links import get_triggers
 from aakaar.aakaar_links_editor import AakaarLinksEditor
-from aakaar.aakaar_placement import add_element
+from aakaar.aakaar_placement import add_element, drop_element, get_add_problem
 from aakaar.aakaar_plain_names import (
     get_element_names, get_elements, get_file_name, get_object_name, get_type_name, has_plain_name
 )
+from aakaar.aakaar_starter_code import get_starter_code
+from aakaar.aakaar_view import AakaarView
+from aakaar.aakaar_zoom import ZOOM_LEVELS, get_next_zoom
 from aakaar.control import AakaarEntry
 from .aakaar_agent_panel import AakaarAgentPanel
 from .aakaar_code_editor import AakaarCodeEditor  # noqa: F401 used in the template
-from .aakaar_elements_panel import AakaarElementsPanel  # noqa: F401 used in the template
+from .aakaar_elements_panel import DRAG_PREFIX, AakaarElementsPanel  # noqa: F401 used in the template
 from .aakaar_links_view import AakaarLinksView  # noqa: F401 used in the template
 from .aakaar_palette import AakaarCommand, AakaarPalette
 from .aakaar_start_page import AakaarStartPage
+from .aakaar_starter_code_dialog import AakaarStarterCodeDialog
 
 SHORTCUTS = {
     Gdk.KEY_1: ("panel", "elements"),
@@ -53,6 +57,17 @@ SHORTCUTS = {
     Gdk.KEY_l: ("mode", "links"),
     Gdk.KEY_c: ("mode", "code"),
     Gdk.KEY_p: ("preview", True),
+}
+
+# The next larger or smaller zoom, or the real size
+ZOOM_KEYS = {
+    Gdk.KEY_plus: "in",
+    Gdk.KEY_equal: "in",
+    Gdk.KEY_KP_Add: "in",
+    Gdk.KEY_minus: "out",
+    Gdk.KEY_KP_Subtract: "out",
+    Gdk.KEY_0: "reset",
+    Gdk.KEY_KP_0: "reset",
 }
 
 
@@ -83,6 +98,10 @@ class AakaarWorkbench(Gtk.Box):
     mode = GObject.Property(type=str, default="design")
     # Only the user interface being designed, nothing around it
     preview = GObject.Property(type=bool, default=False)
+    # How the canvas is drawn: "auto", "light", "dark" or "both", one next to the other
+    color_scheme = GObject.Property(type=str, default="auto")
+    # Of the canvas, the preview always has the real size
+    zoom = GObject.Property(type=float, default=1.0)
     # The first steps were closed, there is no need to see them again
     completed_steps = GObject.Property(type=bool, default=False)
 
@@ -112,6 +131,9 @@ class AakaarWorkbench(Gtk.Box):
         self.__handlers = []
         self.__status_handlers = []
         self.__undo_toast = None
+        self.__action_toast = None
+        # Another canvas with the same project, to see it light and dark at the same time
+        self.dark_view = None
         self.palette = None
 
         super().__init__(**kwargs)
@@ -146,7 +168,10 @@ class AakaarWorkbench(Gtk.Box):
         outer = window.editor_stack.get_parent()
         inner.set_end_child(None)
         outer.set_end_child(None)
-        self.canvas.set_child(window.workspace_stack)
+        self.canvases = Gtk.Box(homogeneous=True, spacing=1)
+        self.canvases.append(window.workspace_stack)
+        self.canvas.set_child(self.canvases)
+        self.__add_canvas_widgets(window)
         self.inspector.append(window.editor_stack)
 
         window.stack.remove(window.stack.get_child_by_name("workspace"))
@@ -171,9 +196,10 @@ class AakaarWorkbench(Gtk.Box):
         self.__add_bundle_editor(window)
         self.__add_start_page(window)
         window.settings.bind("completed-steps", self, "completed-steps", Gio.SettingsBindFlags.DEFAULT)
+        for prop in ["show-cards", "recent-elements"]:
+            window.settings.bind(prop, self.elements, prop, Gio.SettingsBindFlags.DEFAULT)
         self.__add_header_widgets(window)
-        self.bind_property("preview", window.view, "preview", GObject.BindingFlags.DEFAULT)
-        self.bind_property("preview", window.view, "run-links", GObject.BindingFlags.DEFAULT)
+        self.__connect_view(window.view)
         self.links_view.view = window.view
         self.links_view.connect("message", lambda view, text: self.show_toast(text))
         self.links_view.connect("link-added", self.__on_link_added)
@@ -277,6 +303,7 @@ class AakaarWorkbench(Gtk.Box):
         box.append(self.actions_editor)
         self.links_editor = AakaarLinksEditor(margin_start=6, margin_end=6)
         self.links_editor.connect("link-requested", lambda links_editor: self.start_linking())
+        self.links_editor.connect("starter-code-requested", lambda links_editor: self.show_starter_code())
         editor.bind_property("object", self.links_editor, "object", GObject.BindingFlags.SYNC_CREATE)
         box.append(self.links_editor)
         self.linked_values = AakaarLinkedValuesEditor(margin_start=6, margin_end=6)
@@ -438,6 +465,96 @@ class AakaarWorkbench(Gtk.Box):
         editor = window.gresource_editor
         self.__replace_contents(editor, [self.bundle_editor, self.__create_remove_file_button(_("Remove bundle"))])
 
+    def __connect_view(self, view):
+        self.bind_property("preview", view, "preview", GObject.BindingFlags.SYNC_CREATE)
+        self.bind_property("preview", view, "run-links", GObject.BindingFlags.SYNC_CREATE)
+        view.connect("exit-preview", lambda view: self.set_property("preview", False))
+        view.connect("window-minimized", self.__on_window_minimized)
+        view.connect("element-dropped", self.__on_element_dropped)
+
+    def __add_canvas_widgets(self, window):
+        overlay = self.canvas.get_parent()
+
+        self.scheme_group = Adw.ToggleGroup(
+            # Windows start at the top, with their buttons there
+            halign=Gtk.Align.END, valign=Gtk.Align.END, margin_bottom=12, margin_end=12, css_classes=["osd", "canvas-scheme"]
+        )
+        self.scheme_group.update_property([Gtk.AccessibleProperty.LABEL], [_("Colors of the canvas")])
+        for name, label, tooltip in [
+            ("auto", _("Auto"), _("Colors of the system")),
+            ("light", _("Light"), _("Light colors")),
+            ("dark", _("Dark"), _("Dark colors")),
+            ("both", _("Both"), _("Light and dark next to each other")),
+        ]:
+            self.scheme_group.add(Adw.Toggle(name=name, label=label, tooltip=tooltip))
+        self.bind_property(
+            "color-scheme", self.scheme_group, "active-name",
+            GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE
+        )
+        self.connect("notify::color-scheme", self.__on_color_scheme_notify)
+        overlay.add_overlay(self.scheme_group)
+        self.__add_zoom_widgets(overlay)
+
+        # Windows minimized in the preview
+        self.dock = Gtk.Box(
+            spacing=6, halign=Gtk.Align.CENTER, valign=Gtk.Align.END, margin_bottom=88, visible=False,
+            css_classes=["osd", "toolbar"]
+        )
+        self.dock.update_property([Gtk.AccessibleProperty.LABEL], [_("Minimized windows")])
+        self.exit_preview_button.get_parent().add_overlay(self.dock)
+
+        # Dropping something needs a window, the canvas takes care of it as soon as there is one
+        target = Gtk.DropTarget.new(GObject.TYPE_STRING, Gdk.DragAction.COPY)
+        target.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        target.connect("accept", lambda target, drop: self.__is_canvas_empty())
+        target.connect("drop", lambda target, value, x, y: self.__drop_on_nothing(value))
+        self.canvas.add_controller(target)
+
+    def __add_zoom_widgets(self, overlay):
+        self.zoom_group = Gtk.Box(
+            halign=Gtk.Align.START, valign=Gtk.Align.END, margin_bottom=12, margin_start=12, css_classes=["osd", "canvas-zoom"]
+        )
+        self.zoom_out_button = Gtk.Button(icon_name="zoom-out-symbolic", tooltip_text=_("Smaller (-)"), css_classes=["flat"])
+        self.zoom_reset_button = Gtk.Button(tooltip_text=_("Real size (0)"), css_classes=["flat", "numeric"])
+        self.zoom_in_button = Gtk.Button(icon_name="zoom-in-symbolic", tooltip_text=_("Larger (+)"), css_classes=["flat"])
+        for button, step in [
+            (self.zoom_out_button, "out"), (self.zoom_reset_button, "reset"), (self.zoom_in_button, "in")
+        ]:
+            button.connect("clicked", lambda button, step: self.change_zoom(step), step)
+            self.zoom_group.append(button)
+        overlay.add_overlay(self.zoom_group)
+
+        # The canvas would take it as scrolling
+        scroll = Gtk.EventControllerScroll(
+            flags=Gtk.EventControllerScrollFlags.VERTICAL | Gtk.EventControllerScrollFlags.DISCRETE,
+            propagation_phase=Gtk.PropagationPhase.CAPTURE,
+        )
+        scroll.connect("scroll", self.__on_canvas_scroll)
+        self.canvas.add_controller(scroll)
+        for prop in ["zoom", "preview", "mode"]:
+            self.connect(f"notify::{prop}", lambda o, p: self.__update_zoom())
+        self.__update_zoom()
+
+    def __on_canvas_scroll(self, controller, dx, dy):
+        if self.preview or not dy or not controller.get_current_event_state() & Gdk.ModifierType.CONTROL_MASK:
+            return Gdk.EVENT_PROPAGATE
+        self.change_zoom("in" if dy < 0 else "out")
+        return Gdk.EVENT_STOP
+
+    def change_zoom(self, step):
+        self.zoom = 1.0 if step == "reset" else get_next_zoom(self.zoom, step == "in")
+
+    def __update_zoom(self):
+        # The preview is what users see
+        zoom = 1.0 if self.preview else self.zoom
+        for view in filter(None, [self.window.view, self.dark_view]):
+            view.zoom = zoom
+
+        self.zoom_group.set_visible(not self.preview and self.mode == "design")
+        self.zoom_reset_button.set_label(_("{percent} %").format(percent=round(self.zoom * 100)))
+        self.zoom_out_button.set_sensitive(self.zoom > ZOOM_LEVELS[0])
+        self.zoom_in_button.set_sensitive(self.zoom < ZOOM_LEVELS[-1])
+
     def __create_remove_file_button(self, title):
         button = Gtk.Button(label=title, halign=Gtk.Align.START, css_classes=["destructive-action"])
         button.connect("clicked", self.__on_remove_file_clicked)
@@ -458,6 +575,8 @@ class AakaarWorkbench(Gtk.Box):
         page.connect("demo-selected", lambda page: window.open_demo())
         page.connect("import-selected", lambda page: window.import_screen())
         page.connect("convert-selected", lambda page: window.convert_project())
+        page.connect("lost-work-selected", lambda page, work: window.recover_project(work))
+        page.connect("lost-work-removed", lambda page, work: window.remove_lost_work(work))
         page.connect("project-selected", lambda page, path: window.actions["open_recent"].activate(GLib.Variant("s", path)))
 
     def __add_header_widgets(self, window):
@@ -524,6 +643,7 @@ class AakaarWorkbench(Gtk.Box):
         self.elements.project = project
         self.agent_panel.project = project
         self.links_view.project = project
+        self.__update_dark_view()
         self.preview = False
         self.mode = "design"
 
@@ -631,9 +751,40 @@ class AakaarWorkbench(Gtk.Box):
 
         if add_element(self.__project, info, element.properties if element else None, name):
             self.window._show_message(None)
+            if element:
+                self.elements.mark_used(element)
         else:
             # Let them choose the place, if there is one
             self.window.choose_place(info)
+
+    def __is_canvas_empty(self):
+        selection = self.__project.get_selection() if self.__project else []
+        ui = getattr(selection[0], "ui", selection[0]) if selection else None
+        return isinstance(ui, AakaarUI) and ui.get_n_items() == 0
+
+    def __find_element(self, key):
+        element = next((element for element in get_elements() if element.key == key), None)
+        type_id = element.get_type_id(self.__project) if element else None
+        return element, self.__project.type_info[type_id] if type_id else None
+
+    def __drop_on_nothing(self, value):
+        element, info = self.__find_element(value.removeprefix(DRAG_PREFIX))
+        if info is None:
+            return False
+        self.__on_element_selected(None, info, element)
+        return True
+
+    def __on_element_dropped(self, view, key, ui_id, object_id, place):
+        element, info = self.__find_element(key)
+        target = self.__project.get_object_by_id(ui_id, object_id)
+        if info is None or target is None:
+            return
+
+        if drop_element(self.__project, info, element.properties, element.name, target, place) is None:
+            message = get_add_problem(self.__project, info)
+            self.show_toast(message or _("{name} can not be added here").format(name=element.name))
+        else:
+            self.elements.mark_used(element)
 
     # Selection
 
@@ -765,6 +916,8 @@ class AakaarWorkbench(Gtk.Box):
         else:
             self.links_view.stop_linking()
         self.links_view.set_visible(links)
+        # Above the line of text of the links
+        self.scheme_group.set_margin_bottom(52 if links else 12)
         self.canvas.set_can_focus(not links)
         self.window.view.show_selection = not links
 
@@ -777,6 +930,16 @@ class AakaarWorkbench(Gtk.Box):
         self.mode = "links"
         if self.mode == "links":
             self.links_view.start_linking()
+
+    def show_starter_code(self):
+        """For the current screen, or the first one"""
+        current = self.__get_current_file()
+        ui = current if isinstance(current, AakaarUI) else next(iter(self.__project.get_ui_list()), None)
+        if ui is None:
+            return None
+        dialog = AakaarStarterCodeDialog(get_starter_code(self.__project, ui))
+        dialog.present(self.window)
+        return dialog
 
     def __on_link_added(self, view, link):
         # The last step is the only one to undo
@@ -804,9 +967,22 @@ class AakaarWorkbench(Gtk.Box):
 
     # Messages
 
-    def show_toast(self, title, undo_index=None):
-        """Short message, with a button to go back to undo_index in the history if there is one"""
-        toast = Adw.Toast(title=title, use_markup=False, timeout=3 if undo_index is None else 6)
+    def show_toast(self, title, undo_index=None, action=None):
+        """
+        Short message, with a button to go back to undo_index in the history if there is one,
+        or for action, the text of the button and what it does
+        """
+        toast = Adw.Toast(title=title, use_markup=False, timeout=3 if undo_index is None and action is None else 6)
+
+        if action:
+            # Only the last one is right
+            if self.__action_toast:
+                self.__action_toast.dismiss()
+            label, func = action
+            self.__action_toast = toast
+            toast.set_button_label(label)
+            toast.connect("button-clicked", lambda toast: func())
+            toast.connect("dismissed", self.__on_action_toast_dismissed)
 
         if undo_index is not None:
             project = self.__project
@@ -818,6 +994,10 @@ class AakaarWorkbench(Gtk.Box):
 
         self.toasts.add_toast(toast)
         return toast
+
+    def __on_action_toast_dismissed(self, toast):
+        if self.__action_toast is toast:
+            self.__action_toast = None
 
     def __on_undo_toast_dismissed(self, toast):
         if self.__undo_toast is toast:
@@ -874,14 +1054,24 @@ class AakaarWorkbench(Gtk.Box):
         add_action(_("Copy"), "", "copy", "Ctrl+C", True)
         add_action(_("Cut"), "", "cut", "Ctrl+X", True)
         add_action(_("Paste"), "", "paste", "Ctrl+V", True)
+        add_action(_("Duplicate"), _("copy again"), "duplicate", "Ctrl+D", True)
         add_action(_("Import a file"), _("open ui glade blueprint"), "import", "Ctrl+I", True)
         add_action(_("New project"), _("create"), "create_new", "Ctrl+N", True)
         add_action(_("Open a project"), _("load"), "open", "Ctrl+O", True)
         add_action(_("Save as"), _("copy name"), "save_as", "Ctrl+Shift+S", True)
+        add_action(_("Export UI"), _("zip code download copy"), "export_ui", hidden=True)
+        if self.__project.get_ui_list():
+            add(_("Python code for your app"), _("starter main.py functions links"), self.show_starter_code, hidden=True)
         add_action(_("Close project"), "", "close", "Ctrl+W", True)
         add_action(_("Project settings"), _("preferences libraries libadwaita"), "settings", hidden=True)
-        add_action(_("Connect an agent"), _("mcp ai assistant"), "agent_connection", hidden=True)
+        add_action(_("Connect your agent"), _("mcp ai assistant custom api"), "agent_connection", hidden=True)
         add_action(_("Restart the canvas"), _("reload workspace"), "workspace_restart", hidden=True)
+        for title, words, step, key in [
+            (_("Make the canvas larger"), _("zoom in"), "in", "+"),
+            (_("Make the canvas smaller"), _("zoom out"), "out", "-"),
+            (_("Show the canvas in its real size"), _("zoom reset 100"), "reset", "0"),
+        ]:
+            add(title, words, lambda step=step: self.change_zoom(step), key, hidden=True)
         add(_("Inspect the project data"), _("data model database tables"), self.show_data_model, hidden=True)
         shortcuts = _("Keyboard shortcuts")
         add(shortcuts, _("keys help"), lambda: window.activate_action("win.show-help-overlay"), "Ctrl+?", True)
@@ -950,7 +1140,62 @@ class AakaarWorkbench(Gtk.Box):
         self.__show_right_panel(preview)
 
         self.exit_preview_button.set_visible(preview)
+        self.__clear_dock()
         self.__fade_in(self.canvas)
+
+    # Colors of the canvas
+
+    def __on_color_scheme_notify(self, obj, pspec):
+        scheme = self.color_scheme
+        self.window.view.color_scheme = "light" if scheme == "both" else scheme
+        self.__update_dark_view()
+        # The links are drawn on pictures of the canvas
+        self.links_view.queue_update()
+
+    def __update_dark_view(self):
+        """It is another process, only there while somebody looks at it"""
+        both = self.color_scheme == "both"
+
+        if both and self.dark_view is None:
+            self.dark_view = AakaarView()
+            self.dark_view.color_scheme = "dark"
+            self.__connect_view(self.dark_view)
+            for name in ["placeholder-selected", "placeholder-activated"]:
+                self.dark_view.connect(name, lambda view, *args: self.window.view.emit(args[-1], *args[:-1]), name)
+            self.canvases.append(self.dark_view)
+            self.dark_view.zoom = self.window.view.zoom
+
+        if self.dark_view:
+            self.dark_view.set_visible(both)
+            self.dark_view.project = self.__project if both else None
+
+    # Windows minimized in the preview
+
+    def __clear_dock(self):
+        while child := self.dock.get_first_child():
+            self.dock.remove(child)
+        self.dock.set_visible(False)
+
+    def __on_window_minimized(self, view, object_id, title):
+        child = self.dock.get_first_child()
+        while child:
+            following = child.get_next_sibling()
+            if child.window == (view, object_id):
+                self.dock.remove(child)
+            child = following
+
+        # Without a title it is on screen again
+        if title and self.preview:
+            button = Gtk.Button(label=title, tooltip_text=_("Show the window again"))
+            button.window = (view, object_id)
+            button.connect("clicked", self.__on_dock_button_clicked)
+            self.dock.append(button)
+        self.dock.set_visible(self.dock.get_first_child() is not None)
+
+    def __on_dock_button_clicked(self, button):
+        view, object_id = button.window
+        view.restore_window(object_id)
+        self.__on_window_minimized(view, object_id, "")
 
     def __show_right_panel(self, preview):
         """The agent panel takes the place of the properties, there is no room for both"""
@@ -1003,7 +1248,8 @@ class AakaarWorkbench(Gtk.Box):
 
         if keyval != Gdk.KEY_Escape:
             # The canvas takes these too. Nothing typed there is part of the design, only the preview needs it
-            on_canvas = self.window.get_focus() is self.window.view.compositor
+            canvases = [view.compositor for view in (self.window.view, self.dark_view) if view]
+            on_canvas = self.window.get_focus() in canvases
             return on_canvas and self.__on_key_pressed(controller, keyval, keycode, state)
 
         if self.preview:
@@ -1030,6 +1276,10 @@ class AakaarWorkbench(Gtk.Box):
 
         if isinstance(self.window.get_focus(), (Gtk.Text, Gtk.TextView)):
             return False
+
+        if self.mode == "design" and keyval in ZOOM_KEYS:
+            self.change_zoom(ZOOM_KEYS[keyval])
+            return True
 
         prop, value = SHORTCUTS.get(Gdk.keyval_to_lower(keyval), (None, None))
         if prop is None:

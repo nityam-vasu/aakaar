@@ -13,6 +13,18 @@
       <default>false</default>
     </key>
 
+    <key name='show-cards' type='b'>
+      <default>true</default>
+    </key>
+
+    <key name='keep-changes' type='b'>
+      <default>false</default>
+    </key>
+
+    <key name='recent-elements' type='as'>
+      <default>[]</default>
+    </key>
+
     <child name="state" schema="io.github.nityam_vasu.Aakaar.state"/>
 
     <child name="notification" schema="io.github.nityam_vasu.Aakaar.notification"/>

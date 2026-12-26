@@ -1,4 +1,4 @@
-# Lint and tests, used by ci.yml and release.yml
+# Lint and tests, used by ci.yml
 name: Checks
 
 on:

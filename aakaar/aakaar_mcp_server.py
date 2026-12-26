@@ -70,18 +70,23 @@ class McpServer:
             print(f"Could not write status: {e}", file=sys.stderr)
 
     def _call_tool(self, params):
+        name, arguments = params.get("name"), params.get("arguments") or {}
         try:
+            if not isinstance(name, str) or not isinstance(arguments, dict):
+                raise self.tool_error("A tool needs its name, and an object with the arguments")
             if not load_settings()["enabled"]:
-                raise self.tool_error("The user turned off the agent connection in Aakaar")
-            self._update_status(last_tool=str(params.get("name")), last_time=time.time())
-            data = self.session.call(params.get("name"), params.get("arguments") or {})
+                raise self.tool_error("The user turned agents off in Aakaar")
+            self._update_status(last_tool=name, last_time=time.time())
+            data = self.session.call(name, arguments)
             is_error = False
-            self._add_activity(params.get("name"), params.get("arguments") or {})
+            self._add_activity(name, arguments)
         except self.tool_error as e:
             data, is_error = str(e), True
         except Exception as e:
             data, is_error = f"Internal error: {type(e).__name__}: {e}", True
 
+        if parts := getattr(data, "parts", None):
+            return {"content": parts, "isError": False}
         text = data if isinstance(data, str) else json.dumps(data)
         return {"content": [{"type": "text", "text": text}], "isError": is_error}
 
@@ -98,7 +103,9 @@ class McpServer:
         params = message.get("params") or {}
         response = {"jsonrpc": "2.0", "id": message["id"]}
 
-        if method == "initialize":
+        if not isinstance(params, dict):
+            response["error"] = {"code": -32602, "message": "The parameters must be an object"}
+        elif method == "initialize":
             client = params.get("clientInfo")
             if isinstance(client, dict):
                 self._update_status(client=str(client.get("title") or client.get("name")))
@@ -130,13 +137,30 @@ class McpServer:
         for line in input_stream:
             if not line.strip():
                 continue
+            message = None
             try:
-                response = self.handle(json.loads(line))
-            except json.JSONDecodeError:
+                message = json.loads(line)
+                response = self.handle(message)
+            except (json.JSONDecodeError, RecursionError):
                 response = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}
+            except Exception as e:
+                # One bad request must not end the work of the agent
+                error = {"code": -32603, "message": f"Internal error: {type(e).__name__}: {e}"}
+                response = {"jsonrpc": "2.0", "id": message.get("id") if isinstance(message, dict) else None, "error": error}
             if response is not None:
                 output_stream.write(json.dumps(response) + "\n")
                 output_stream.flush()
+
+
+def prepare_root(root):
+    """The folder the agent works in. One in the home folder is made if it is missing, it could have been removed"""
+    root, home = os.path.abspath(os.path.expanduser(root)), os.path.expanduser("~")
+    if not os.path.exists(root) and os.path.commonpath([home, root]) == home:
+        try:
+            os.makedirs(root)
+        except OSError as e:
+            sys.exit(f"Can not create the folder {root}: {e.strerror}")
+    return root
 
 
 def main(output=None):
@@ -150,7 +174,7 @@ def main(output=None):
     from .aakaar_mcp_tools import TOOLS, AakaarAgentSession, ToolError
 
     try:
-        session = AakaarAgentSession(os.path.expanduser(args.root))
+        session = AakaarAgentSession(prepare_root(args.root))
     except ToolError as e:
         sys.exit(str(e))
 

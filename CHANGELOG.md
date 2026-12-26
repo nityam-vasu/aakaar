@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.4
+
+- The canvas can be light, dark or both next to each other, whatever the system has
+- Boards in the Links view show only some of the windows of a big project. Drag a window there to move it
+- The preview starts in the middle. ✕ ends it, and − puts the window in a dock which brings it back
+- “Review changes” shows what an agent changed, in plain words and with pictures of before and after, to keep or reject it
+- “Keep their changes without asking” takes what an agent saves right away. You can still look at it and reject it
+- After a request in the Agent panel “Show changes” does the same
+- Taking the changes of an agent keeps your place, your selection and your undo history
+- Agents can look at a picture of the screen they made
+- Work which was not saved when Aakaar or the computer stopped can be brought back
+- The canvas can be made smaller and larger, with −, +, 0 or Ctrl and the mouse wheel
+- Duplicate (Ctrl+D). Copy, cut and paste find a place by themselves and keep links and names in order
+- “Python code for your app” is a program which shows the screen and does what its links say
+- 60 elements have a card now, in groups. The ones you use often come first, and the complete list has plain names
+- Elements are shown as cards with a picture, or as a list, and can be dragged onto the canvas
+- “Connect your agent” says at the top if something is connected, has one tab for each kind of AI, and the folder agents
+  can use is behind the gear button
+- “Export UI…” in the main menu makes a .zip with all the UI files, styles and resources
+- Windows of GTK 3 have no frame around their shadow in the Links view
+- No square corners over the round text boxes of the Agent panel and the Advanced page
+- “Save changes before closing?” looks like the other dialogs, and closing it keeps your changes
+- The website is dark, with a button for light colors
+- Nightly and experiments are applications of their own, to have them next to the released one
+- Every push to a branch makes a release: main the one of its version, nightly and experiments the latest build
+- Fixed: saving, undoing and saving again left the older version in the file
+- Fixed: saving no longer replaces a file which was missing when the project was opened with an empty one
+- Fixed: a project with a resource bundle inside of it can be opened again
+- Fixed: the canvas starts again by itself after something GTK can not draw
+- Fixed: agents can not overwrite changes you saved in the meantime without saying so
+
 ## 0.3
 
 - A website at <https://nityam-vasu.github.io/aakaar/>, with a page for every guide

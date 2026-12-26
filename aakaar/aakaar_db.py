@@ -30,6 +30,7 @@ import sqlite3
 import ast
 import json
 
+from types import SimpleNamespace
 from lxml import etree
 from lxml.builder import E
 from graphlib import TopologicalSorter, CycleError
@@ -87,9 +88,6 @@ class AakaarDB(GObject.GObject):
 
         self._output_lowercase_boolean = False
         self._output_use_enum_value = False
-
-        self.clipboard = []
-        self.clipboard_ids = []
 
         self.conn = self.__sqlite_connect(":memory:")
 
@@ -971,9 +969,9 @@ class AakaarDB(GObject.GObject):
         object_id = c.execute("SELECT coalesce(MAX(object_id), 0) + 1 FROM object WHERE ui_id=?;", (ui_id,)).fetchone()[0]
 
         # Check if position is already in use and ensure it wont raise an unique constraint error
-        if position is not None and position > 0:
+        if position is not None and position >= 0:
             row = c.execute(
-                "SELECT object_id FROM object WHERE ui_id=? AND parent_id=? AND position=?;",
+                "SELECT object_id FROM object WHERE ui_id=? AND parent_id IS ? AND position=?;",
                 (ui_id, parent_id, position)
             ).fetchone()
 
@@ -1094,39 +1092,18 @@ class AakaarDB(GObject.GObject):
         return retval
 
     def __get_property_info(self, info, property_id):
-        pinfo = None
+        # The type itself first and then its parents, each one with its interfaces
+        for type_id in [info.type_id, *info.hierarchy]:
+            # Some types and interfaces have no properties and are not in the catalog
+            type_info = info if type_id == info.type_id else self.type_info.get(type_id, None)
+            if type_info is None:
+                continue
 
-        # Find owner type for property
-        if property_id in info.properties:
-            pinfo = info.properties[property_id]
-        else:
-            # Search in interfaces properties
-            for iface in info.interfaces:
-                iface_info = self.type_info[iface]
+            for owner in [type_info, *(self.type_info.get(iface, None) for iface in type_info.interfaces)]:
+                if owner and property_id in owner.properties:
+                    return owner.properties[property_id]
 
-                if property_id in iface_info.properties:
-                    pinfo = iface_info.properties[property_id]
-                    break
-
-            for parent in info.hierarchy:
-                type_info = self.type_info[parent]
-
-                # Search in parent properties
-                if property_id in type_info.properties:
-                    pinfo = type_info.properties[property_id]
-
-                # Search in parent interfaces properties
-                for iface in type_info.interfaces:
-                    iface_info = self.type_info[iface]
-
-                    if property_id in iface_info.properties:
-                        pinfo = iface_info.properties[property_id]
-                        break
-
-                if pinfo is not None:
-                    break
-
-        return pinfo
+        return None
 
     def __import_property(self, c, info, ui_id, object_id, prop, object_id_map=None):
         name, translatable, context, comments, bind_source_id, bind_property_id, bind_flags = self.__node_get(
@@ -3452,99 +3429,92 @@ class AakaarDB(GObject.GObject):
 
         return etree.tostring(gresource, pretty_print=True, xml_declaration=True, encoding="UTF-8").decode("UTF-8")
 
-    def clipboard_copy(self, selection):
-        self.clipboard = []
-        self.clipboard_ids = []
-
-        c = self.conn.cursor()
-
-        # Copy data for every object in selection
-        for ui_id, object_id in selection:
-            node = self.__export_object(ui_id, object_id)
-            self.clipboard.append(node)
-
-            c.execute(
+    def copy_object(self, ui_id, object_id):
+        """What is needed to add an object again somewhere else with paste_object()"""
+        type_id, parent_type_id = self.execute(
+            """
+            SELECT o.type_id, parent.type_id
+            FROM object AS o LEFT JOIN object AS parent ON parent.ui_id = o.ui_id AND parent.object_id = o.parent_id
+            WHERE o.ui_id=? AND o.object_id=?;
+            """,
+            (ui_id, object_id),
+        ).fetchone()
+        names = [
+            row[0]
+            for row in self.execute(
                 """
-                WITH RECURSIVE ancestor(object_id, parent_id, name) AS (
-                  SELECT object_id, parent_id, name
-                  FROM object
-                  WHERE ui_id=? AND object_id=?
+                WITH RECURSIVE tree(object_id, name) AS (
+                  SELECT object_id, name FROM object WHERE ui_id=? AND object_id=?
                   UNION
-                  SELECT object.object_id, object.parent_id, object.name
-                  FROM object JOIN ancestor ON object.parent_id=ancestor.object_id
-                  WHERE ui_id=?
+                  SELECT o.object_id, o.name FROM object AS o JOIN tree ON o.parent_id = tree.object_id WHERE o.ui_id=?
                 )
-                SELECT name FROM ancestor WHERE name IS NOT NULL;
+                SELECT name FROM tree WHERE name IS NOT NULL;
                 """,
                 (ui_id, object_id, ui_id),
             )
+        ]
+        return SimpleNamespace(
+            type_id=type_id,
+            parent_type_id=parent_type_id,
+            node=self.__export_object(ui_id, object_id),
+            # Names which have to be different if they are already taken
+            names=names,
+            links=[link for link in self.export_links(ui_id) if link.get("source") in names],
+            # Where it is, and where it was pasted
+            places={(ui_id, object_id)},
+        )
 
-            # Object ids that will need to be remapped
-            self.clipboard_ids += tuple([x[0] for x in c.fetchall()])
+    def get_new_names(self, ui_id, names):
+        """A free name in ui_id for every one of names"""
+        used = {row[0] for row in self.execute("SELECT name FROM object WHERE ui_id=? AND name IS NOT NULL;", (ui_id,))}
+        retval = {}
 
-        c.close()
+        for name in names:
+            new = name
+            if name in used:
+                base, _sep, number = name.rpartition("_")
+                base = base if base and number.isdigit() else name
+                n = 2
+                while (new := f"{base}_{n}") in used or new in names:
+                    n += 1
+            used.add(new)
+            retval[name] = new
 
-    def clipboard_paste(self, ui_id, parent_id):
+        return retval
+
+    def paste_object(self, item, ui_id, parent_id, new_names, child_type=None):
+        """Add a copied object. Returns its id and the ones of everything in it"""
         foreign_keys = self.foreign_keys
         self.foreign_keys = False
 
-        c = self.conn.cursor()
-        object_id_map = {}
-        retval = {}
-
-        # Generate new object_id mapping
-        for object_id in self.clipboard_ids:
-            object_id_base = object_id
-
-            tokens = object_id_base.rsplit("_", 1)
-            if len(tokens) == 2 and tokens[1].isdigit():
-                object_id_base = tokens[0]
-
-            max_index = 0
-            for row in c.execute(
-                "SELECT name FROM object WHERE ui_id=? AND name IS NOT NULL AND name LIKE ?;",
-                (ui_id, f"{object_id_base}%"),
-            ):
-                tokens = row[0].rsplit("_", 1)
-
-                if len(tokens) == 2 and tokens[0] == object_id_base:
-                    try:
-                        max_index = max(max_index, int(tokens[1]))
-                    except Exception:
-                        pass
-                elif row[0] == object_id_base:
-                    max_index = 1
-
-            object_id_map[object_id] = f"{object_id_base}_{max_index+1}" if max_index else object_id
-
-        for node in self.clipboard:
-            object_id = self.__import_object(ui_id, node, parent_id, object_id_map=object_id_map)
-
-            c.execute(
-                """
-                WITH RECURSIVE ancestor(object_id, parent_id) AS (
-                  SELECT object_id, parent_id
-                  FROM object
-                  WHERE ui_id=? AND object_id=?
-                  UNION
-                  SELECT object.object_id, object.parent_id
-                  FROM object JOIN ancestor ON object.parent_id=ancestor.object_id
-                  WHERE ui_id=?
-                )
-                SELECT object_id FROM ancestor;
-                """,
-                (ui_id, object_id, ui_id),
+        object_id = self.__import_object(ui_id, item.node, parent_id, None, child_type, object_id_map=new_names)
+        rows = self.execute(
+            """
+            WITH RECURSIVE tree(object_id) AS (
+              SELECT ?
+              UNION
+              SELECT o.object_id FROM object AS o JOIN tree ON o.parent_id = tree.object_id WHERE o.ui_id=?
             )
-
-            # Object and children ids
-            retval[object_id] = tuple([x[0] for x in c.fetchall()])
+            SELECT object_id FROM tree;
+            """,
+            (object_id, ui_id),
+        ).fetchall()
 
         self.__fix_object_references(ui_id, fix_externals=False)
 
+        # A link to something which is not here has nothing to do
+        links = []
+        for link in item.links:
+            link = E.link(**link.attrib)
+            for key in ["source", "target"]:
+                link.set(key, new_names.get(link.get(key), link.get(key)))
+            if self.execute("SELECT 1 FROM object WHERE ui_id=? AND name=?;", (ui_id, link.get("target"))).fetchone():
+                links.append(link)
+        self.import_links(ui_id, links)
+
         self.foreign_keys = foreign_keys
 
-        c.close()
-        return retval
+        return object_id, [row[0] for row in rows]
 
     def clear_history(self):
         # executescript() would commit the current transaction
