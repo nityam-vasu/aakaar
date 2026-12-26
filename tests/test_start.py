@@ -751,8 +751,9 @@ def test_elements_have_a_purpose(tmp_path):
         assert element.purpose and not any(word in element.purpose for word in ["Gtk", "Adw", "widget", "container"])
 
     create(tmp_path)
-    # The first row is the title of its group
-    row = bench.elements.listbox.get_row_at_index(1)
+    # Which one is at the top depends on what was used before
+    rows = [row for row in get_children(bench.elements.listbox) if getattr(row, "element", None)]
+    row = next(row for row in rows if row.element.key == "column")
     assert row.get_tooltip_text() == "Puts things below each other\nGtkBox"
 
 
