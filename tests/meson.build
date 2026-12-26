@@ -7,6 +7,7 @@ pytests = [
     ['test_backup.py', 60],
     ['test_copy.py', 120],
     ['test_starter_code.py', 120],
+    ['test_fill.py', 120],
     ['test_take_back.py', 240],
     ['test_versions.py', 180],
     ['test_aakaar_object.py', 30],

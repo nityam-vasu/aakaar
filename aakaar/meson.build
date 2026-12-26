@@ -53,6 +53,8 @@ install_data([
     'aakaar_db_inspector.py',
     'aakaar_db_profile.py',
     'aakaar_file_status_bar.py',
+    'aakaar_fill.py',
+    'aakaar_fill_editor.py',
     'aakaar_export.py',
     'aakaar_fragment_editor.py',
     'aakaar_graphics_offload.py',

@@ -22,6 +22,7 @@
 
 from gi.repository import GObject, Gtk
 
+from .aakaar_fill_editor import create_fill_editor
 from .aakaar_form import name_controls
 from .aakaar_object import AakaarObject
 from .aakaar_placement import history_group
@@ -164,6 +165,8 @@ class AakaarDesignEditor(Gtk.Box):
         self.__bindings = []
         self.__look = None
         self.__looks = []
+        # Options, a menu, a picture or example rows
+        self.fill_editor = None
 
         super().__init__(orientation=Gtk.Orientation.VERTICAL, **kwargs)
 
@@ -214,12 +217,22 @@ class AakaarDesignEditor(Gtk.Box):
 
     def __update_view(self):
         self.__look = None
+        if self.fill_editor:
+            self.fill_editor.close()
+            self.fill_editor = None
         for child in utils.widget_get_children(self):
             self.remove(child)
 
         obj = self.__object
         if obj is None or obj.info.is_builtin or not obj.info.is_a("GtkWidget"):
             return
+
+        if editor := create_fill_editor(obj):
+            self.fill_editor = editor
+            title = Gtk.Label(label=editor.title, xalign=0, css_classes=["heading"], margin_top=6, margin_bottom=6)
+            editor.bind_property("visible", title, "visible", GObject.BindingFlags.SYNC_CREATE)
+            self.append(title)
+            self.append(editor)
 
         looks = _get_looks(obj)
         toplevel = obj.info.is_a("GtkWindow")

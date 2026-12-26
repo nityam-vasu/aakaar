@@ -350,6 +350,14 @@ def _set_properties(obj, properties):
                 prop.translatable = True
 
 
+def _add_first_content(obj, properties):
+    # Without properties it is not one of the simple elements, but of the complete list
+    if properties is not None:
+        from .aakaar_fill import add_first_content
+
+        add_first_content(obj)
+
+
 def add_element(project, info, properties=None, name=None):
     """
     Add an element next to what is selected, making room for it if needed.
@@ -397,6 +405,7 @@ def add_element(project, info, properties=None, name=None):
 
         if obj:
             _set_properties(obj, properties or {})
+            _add_first_content(obj, properties)
 
     if obj:
         project.set_selection([obj])
@@ -421,6 +430,7 @@ def drop_element(project, info, properties, name, target, place=None):
             obj = project.add_object(target.ui_id, info.type_id, None, target.object_id, **place)
             if obj:
                 _set_properties(obj, properties or {})
+                _add_first_content(obj, properties)
         if obj:
             project.set_selection([obj])
         return obj

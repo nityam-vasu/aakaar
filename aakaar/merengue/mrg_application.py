@@ -176,9 +176,35 @@ class MrgApplication(Gtk.Application, MrgCommand):
             parent_id = utils.object_get_id(obj.props.parent)
             obj.controller = self.controllers.get(parent_id, None)
 
+        self.__add_menu_actions(objects)
         self.set_selection(ui_id, selection)
 
         self.__update_css_providers()
+
+    def __add_menu_actions(self, objects):
+        """Entries of a menu are greyed out without an action, which only the application has"""
+        groups = {}
+
+        def look_in(menu):
+            for i in range(menu.get_n_items()):
+                value = menu.get_item_attribute_value(i, "action", None)
+                prefix, _dot, name = value.unpack().partition(".") if value else ("", "", "")
+                if prefix and name:
+                    group = groups.setdefault(prefix, Gio.SimpleActionGroup())
+                    group.add_action(Gio.SimpleAction.new(name, None))
+                for link in ["section", "submenu"]:
+                    if child := menu.get_item_link(i, link):
+                        look_in(child)
+
+        for obj in objects:
+            if isinstance(obj, Gio.MenuModel):
+                look_in(obj)
+
+        for obj in objects if groups else []:
+            controller = self.get_controller_from_object(obj)
+            if isinstance(obj, Gtk.Widget) and controller and controller.toplevel:
+                for prefix, group in groups.items():
+                    obj.insert_action_group(prefix, group)
 
     def object_property_changed(self, ui_id, object_id, property_id, is_object, value):
         controller = self.get_controller(ui_id, object_id)

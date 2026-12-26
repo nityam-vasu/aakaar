@@ -232,6 +232,9 @@ class AakaarView(Gtk.Box):
         self.__theme = None
         self.__css_update_timeout = {}
         self.__picture_requested = False
+        # The screen to draw again when everything which is being done is done, and the source which does it
+        self.__pending_ui_id = None
+        self.__pending_source = 0
         self.__color_scheme = "auto"
 
         super().__init__(**kwargs)
@@ -297,7 +300,35 @@ class AakaarView(Gtk.Box):
         if not self.__merengue_started:
             return
 
+        # What comes next is about the new version
+        self.__update_pending_ui()
         self.__merengue.write_command(command, args)
+
+    def __update_pending_ui(self):
+        if self.__pending_source:
+            GLib.source_remove(self.__pending_source)
+            self.__pending_source = 0
+        if (ui_id := self.__pending_ui_id) is not None:
+            self.__pending_ui_id = None
+            # It can be gone by now
+            if self.__project and self.__project.get_object_by_id(ui_id):
+                self.__merengue_update_ui(ui_id)
+
+    def __on_pending_idle(self):
+        self.__pending_source = 0
+        self.__update_pending_ui()
+        return GLib.SOURCE_REMOVE
+
+    def __queue_update_ui(self, ui_id):
+        """
+        Most changes have many steps, and GTK can not draw all of the states in between. They are seen together when the
+        last one is done.
+        """
+        if self.__pending_ui_id not in [None, ui_id]:
+            self.__update_pending_ui()
+        self.__pending_ui_id = ui_id
+        if not self.__pending_source:
+            self.__pending_source = GLib.idle_add(self.__on_pending_idle, priority=GLib.PRIORITY_HIGH_IDLE)
 
     def __get_ui_xml(self, ui_id, merengue=False):
         if self.show_merengue:
@@ -352,6 +383,10 @@ class AakaarView(Gtk.Box):
         return dirname
 
     def __merengue_update_ui(self, ui_id):
+        if ui_id == self.__pending_ui_id:
+            # This is the one it was waiting for
+            self.__pending_ui_id = None
+
         ui = self.__get_ui_xml(ui_id, merengue=True) if ui_id else None
         toplevels = self.__project.db.get_toplevels(ui_id)
         selection = self.__project.get_selection()
@@ -430,17 +465,17 @@ class AakaarView(Gtk.Box):
 
     def __on_ui_changed(self, project, ui, field):
         if field in ["custom-fragment", "filename", "code"]:
-            self.__merengue_update_ui(ui.ui_id)
+            self.__queue_update_ui(ui.ui_id)
 
     def __on_object_added(self, project, obj):
-        self.__merengue_update_ui(obj.ui_id)
+        self.__queue_update_ui(obj.ui_id)
 
     def __on_object_removed(self, project, obj):
-        self.__merengue_update_ui(obj.ui_id)
+        self.__queue_update_ui(obj.ui_id)
 
     def __on_object_changed(self, project, obj, field):
         if field in ["type", "position", "custom-fragment", "parent-id"]:
-            self.__merengue_update_ui(obj.ui_id)
+            self.__queue_update_ui(obj.ui_id)
 
     def __on_object_property_changed(self, project, obj, prop, field):
         if field != "value":
@@ -449,11 +484,11 @@ class AakaarView(Gtk.Box):
         info = prop.info
 
         # FIXME: implement new merengue command for updating a11y props
-        if info.is_a11y:
+        if info.is_a11y or obj.ui_id == self.__pending_ui_id:
             return
 
         if obj.info.workspace_type is None and info.construct_only:
-            self.__merengue_update_ui(obj.ui_id)
+            self.__queue_update_ui(obj.ui_id)
             return
 
         self.__merengue_command(
@@ -468,6 +503,9 @@ class AakaarView(Gtk.Box):
         )
 
     def __on_object_layout_property_changed(self, project, obj, child, prop):
+        if obj.ui_id == self.__pending_ui_id:
+            return
+
         self.__merengue_command(
             "object_layout_property_changed",
             args={
@@ -480,7 +518,7 @@ class AakaarView(Gtk.Box):
         )
 
     def __on_object_property_binding_changed(self, project, obj, prop):
-        self.__merengue_update_ui(obj.ui_id)
+        self.__queue_update_ui(obj.ui_id)
 
     def __get_selection_objects(self, selection, ui_id):
         objects = []
@@ -589,19 +627,19 @@ class AakaarView(Gtk.Box):
             self.restart_workspace()
 
     def __on_object_data_changed(self, project, data):
-        self.__merengue_update_ui(data.ui_id)
+        self.__queue_update_ui(data.ui_id)
 
     def __on_object_data_removed(self, project, obj, data):
-        self.__merengue_update_ui(data.ui_id)
+        self.__queue_update_ui(data.ui_id)
 
     def __on_object_data_data_removed(self, project, parent, data):
-        self.__merengue_update_ui(data.ui_id)
+        self.__queue_update_ui(data.ui_id)
 
     def __on_object_data_arg_changed(self, project, data, value):
-        self.__merengue_update_ui(data.ui_id)
+        self.__queue_update_ui(data.ui_id)
 
     def __on_object_child_reordered(self, project, obj, child, old_position, new_position):
-        self.__merengue_update_ui(obj.ui_id)
+        self.__queue_update_ui(obj.ui_id)
 
     def __set_error_message(self, message):
         if message:
@@ -646,6 +684,7 @@ class AakaarView(Gtk.Box):
                 GLib.source_remove(self.__restart_merenge_timeout_source)
                 self.__restart_merenge_timeout_source = 0
 
+            self.__pending_ui_id = None
             self.__merengue.stop()
             self.__merengue_started = None
             self.__ui = self.__last_ui = None
