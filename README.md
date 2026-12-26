@@ -16,7 +16,11 @@ how it looks, and see the real result right away.
 
 ![Designing a notes application](data/screenshots/main.png)
 
+<div align="center">
+
 **[Website](https://nityam-vasu.github.io/aakaar/)** · [Download](https://github.com/nityam-vasu/aakaar/releases/latest)
+
+</div>
 
 **Guides:** [Install](docs/install.md) · [Your first window](docs/getting-started.md) ·
 [Design faster](docs/designing.md) · [How elements fit](docs/how-elements-fit.md) · [Get the UI code](docs/ui-files.md) · [Connect your agent](docs/connect-ai.md) ·
