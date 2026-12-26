@@ -293,6 +293,8 @@ class Exchange:
         # The elements it was about
         self.names = []
         self.is_undone = False
+        # The service could not do it, or not all of it
+        self.is_failed = False
 
 
 def get_content(text, context="", picture=None):
@@ -309,11 +311,12 @@ def get_content(text, context="", picture=None):
 def get_memory(exchanges):
     """What was asked for until now, as messages for the service"""
     messages = []
-    exchanges = exchanges[-MAX_REMEMBERED:]
+    # Nothing came of the ones which only failed
+    exchanges = [exchange for exchange in exchanges if exchange.names or not exchange.is_failed][-MAX_REMEMBERED:]
     for exchange in exchanges:
         content = exchange.content
-        if isinstance(content, list) and exchange is not exchanges[-1]:
-            # Pictures are large, and only the last one can still be meant
+        if isinstance(content, list) and (exchange is not exchanges[-1] or exchange.is_failed):
+            # Pictures are large, and only the last one can still be meant. It can also be why it failed
             content = content[0]["text"]
         answer = exchange.answer or "Stopped by the user."
         if exchange.names:

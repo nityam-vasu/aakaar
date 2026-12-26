@@ -224,6 +224,22 @@ def test_a_picture_goes_with_the_request(service, project, panel, tmp_path):
     assert panel.picture is None and not panel.picture_row.get_visible()
 
 
+def test_a_service_without_pictures(service, project, panel):
+    # Something else than a message is an error
+    answers.extend(["I can not see pictures", say("Hello.")])
+    panel.set_picture(create_picture(20, 20))
+    ask(panel, "Build this")
+    assert panel.exchanges[-1].is_failed
+    # It is there to try again
+    assert panel.picture is not None and panel._AakaarAgentPanel__get_text() == "Build this"
+
+    # The next one is not about something which never happened, and is not refused as well
+    panel.set_picture(None)
+    ask(panel, "Hi")
+    assert [message["role"] for message in requests[-1]["messages"]] == ["system", "user"]
+    assert panel.answer.get_label() == "Hello."
+
+
 def test_only_pictures_are_taken(project, panel):
     assert not panel.set_picture(b"This is a text")
     assert panel.picture is None and panel.answer.get_visible()
@@ -335,10 +351,16 @@ def test_suggestions_of_an_agent_in_another_application(project, panel, tmp_path
 
     wait(lambda: ready and ready[-1] == 2)
     assert panel.suggestions_button.get_visible() and not window.disk_banner.get_revealed()
+    asked_here = assistant.Exchange("Something else", "Something else")
+    panel.exchanges.append(asked_here)
     dialog = panel.show_suggestions()
     dialog.buttons[0].emit("clicked")
     assert get_named(project, "go").properties_dict["label"].value == "Short"
     assert count_suggestions(project.filename) == 0
+    # Taking it back is not about what was asked here
+    panel.undo_request()
+    assert get_named(project, "go").properties_dict["label"].value != "Short"
+    assert not asked_here.is_undone
 
 
 def test_only_the_last_suggestions_are_kept(project):

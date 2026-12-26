@@ -421,6 +421,7 @@ class AakaarAgentPanel(Gtk.Box):
 
         def finish(error):
             self.assistant = None
+            exchange.is_failed = error is not None
             if error is None and own_words:
                 self.text.get_buffer().set_text("")
             if error is None:
@@ -487,6 +488,7 @@ class AakaarAgentPanel(Gtk.Box):
     def __finish(self, running, exchange):
         """running is what did it, with where it is in the history"""
         self.__request = running
+        running.exchange = exchange
         add_version(
             self.__project.filename, self.__before, self.__project.get_contents(), running.settings["model"], exchange.title
         )
@@ -740,10 +742,9 @@ class AakaarAgentPanel(Gtk.Box):
             if self.__project.history_index == index:
                 break
         text = _("Undone up to your last change.") if self.__request.interrupted else _("Undone.")
+        self.__request.exchange.is_undone = True
         self.__request = None
         self.steps = []
-        if self.exchanges:
-            self.exchanges[-1].is_undone = True
         self.__show_answer(text)
         self.update()
 
