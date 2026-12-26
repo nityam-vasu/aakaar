@@ -67,7 +67,9 @@ from aakaar.aakaar_compare import get_changes
 from aakaar.aakaar_export import export_zip
 from aakaar.aakaar_look import can_take_look, give_look, take_look
 from aakaar.aakaar_mcp_state import APP_ID, RELEASE_ID
-from aakaar.aakaar_placement import duplicate_elements, history_group, paste_elements
+from aakaar.aakaar_placement import (
+    can_wrap, duplicate_elements, history_group, paste_elements, step_elements, wrap_elements
+)
 from aakaar.aakaar_plain_names import get_file_name, get_new_file_name, get_object_name, get_type_name
 from aakaar.aakaar_update import update_project
 from aakaar.aakaar_versions import add_version
@@ -199,6 +201,8 @@ class AakaarWindow(Adw.ApplicationWindow):
             "contact",
             "copy_look",
             "paste_look",
+            "move_earlier",
+            "move_later",
             "copy",
             "create_new",
             "cut",
@@ -232,6 +236,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         # Actions with parameters and state
         for action, parameter_type, state_type, state in [
             ("add_parent", "s", None, None),
+            ("put_in", "s", None, None),
             ("open_recent", "s", None, None),
             ("workspace_theme", "s", "s", ""),
         ]:
@@ -259,6 +264,8 @@ class AakaarWindow(Adw.ApplicationWindow):
             ("win.duplicate", ["<Primary>d"]),
             ("win.copy_look", ["<Primary><Alt>c"]),
             ("win.paste_look", ["<Primary><Alt>v"]),
+            ("win.move_earlier", ["<Alt>Up"]),
+            ("win.move_later", ["<Alt>Down"]),
             ("win.delete", ["Delete"]),
             ("win.create_new", ["<Primary>n"]),
             ("win.open", ["<Primary>o"]),
@@ -821,7 +828,9 @@ class AakaarWindow(Adw.ApplicationWindow):
                 self.actions[action].set_enabled(False)
 
         looks = [obj for obj in self.project.get_selection() if can_take_look(obj)] if self.__is_project_visible() else []
-        self.actions["copy_look"].set_enabled(bool(looks))
+        for action in ["copy_look", "move_earlier", "move_later"]:
+            self.actions[action].set_enabled(bool(looks))
+        self.actions["put_in"].set_enabled(bool(looks) and can_wrap(self.project, looks))
         self.actions["paste_look"].set_enabled(bool(looks) and self.copied_look is not None)
 
         self.__update_action_clipboard_paste()
@@ -1513,9 +1522,10 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.project.set_selection([ui])
 
     def _on_add_css_activate(self, action, data):
-        if self.project is None:
-            return
+        if self.project:
+            self.add_styles()
 
+    def add_styles(self):
         css = self.__add_file(_("Add styles"), self.project.add_css, "filename", "style", ".css")
         self.project.set_selection([css])
 
@@ -1558,6 +1568,15 @@ class AakaarWindow(Adw.ApplicationWindow):
 
     def _on_paste_look_activate(self, action, data):
         give_look(self.copied_look, self.project.get_selection())
+
+    def _on_put_in_activate(self, action, data):
+        wrap_elements(self.project, self.project.get_selection(), data.get_string())
+
+    def _on_move_earlier_activate(self, action, data):
+        step_elements(self.project, self.project.get_selection(), -1)
+
+    def _on_move_later_activate(self, action, data):
+        step_elements(self.project, self.project.get_selection(), 1)
 
     def _on_cut_activate(self, action, data):
         if self.project:

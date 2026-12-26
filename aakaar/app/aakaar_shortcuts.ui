@@ -123,6 +123,12 @@
             </child>
             <child>
               <object class="GtkShortcutsShortcut">
+                <property name="accelerator">&lt;alt&gt;Up &lt;alt&gt;Down</property>
+                <property name="title" translatable="yes">Move an element before or after the next one</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkShortcutsShortcut">
                 <property name="accelerator">Delete</property>
                 <property name="title" translatable="yes">Remove what is selected</property>
               </object>

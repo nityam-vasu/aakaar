@@ -33,6 +33,10 @@ def name_controls(widget, name):
         widget.update_property([Gtk.AccessibleProperty.LABEL], [name])
         if not isinstance(widget, Gtk.ComboBox):
             return
+    elif isinstance(widget, Gtk.ColorDialogButton):
+        # The keyboard goes to the button in it
+        widget.get_first_child().update_property([Gtk.AccessibleProperty.LABEL], [name])
+        return
     elif isinstance(widget, Gtk.ToggleButton) and widget.get_ancestor(Gtk.ComboBox):
         # What has the focus in it
         widget.update_property([Gtk.AccessibleProperty.LABEL], [name])

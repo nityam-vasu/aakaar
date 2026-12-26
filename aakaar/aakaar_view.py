@@ -206,6 +206,13 @@ class AakaarView(Gtk.Box):
         # An element was dragged onto the canvas: key of the AakaarElement, UI id, object id and the place in it for
         # add_object(), which is None if it was not dropped on an empty place
         "element-dropped": (GObject.SignalFlags.RUN_LAST, None, (str, int, int, object)),
+        # Elements were dragged somewhere else: UI id, list of object ids, the object they were dropped on, "before", "after"
+        # or "into" and the place in it like for element-dropped
+        "elements-moved": (GObject.SignalFlags.RUN_LAST, None, (int, object, int, str, object)),
+        # An edge was dragged: UI id, object id and what is different as width, height, halign and valign
+        "element-resized": (GObject.SignalFlags.RUN_LAST, None, (int, int, object)),
+        # Double click: UI id, object id and the area of the element in compositor_box
+        "element-activated": (GObject.SignalFlags.RUN_LAST, None, (int, int, Gdk.Rectangle)),
     }
 
     show_merengue = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
@@ -214,6 +221,8 @@ class AakaarView(Gtk.Box):
     run_links = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
     show_selection = GObject.Property(type=bool, default=True, flags=GObject.ParamFlags.READWRITE)
     zoom = GObject.Property(type=float, default=1.0, flags=GObject.ParamFlags.READWRITE)
+    # Lines with the space around what is selected
+    show_distances = GObject.Property(type=bool, default=True, flags=GObject.ParamFlags.READWRITE)
 
     stack = Gtk.Template.Child()
     compositor = Gtk.Template.Child()
@@ -245,6 +254,12 @@ class AakaarView(Gtk.Box):
         self.__click_gesture.connect("released", self.__on_click_gesture_released)
         self.compositor_box.add_controller(self.__click_gesture)
 
+        # Where something was clicked, the canvas only knows it in its windows
+        self.__press = (0, 0)
+        press = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE, button=1)
+        press.connect("pressed", self.__on_pressed)
+        self.compositor_box.add_controller(press)
+
         self.__modifiers_handler = None
         self.compositor.connect("realize", self.__on_compositor_realize)
         self.compositor.connect("unrealize", self.__on_compositor_unrealize)
@@ -260,6 +275,7 @@ class AakaarView(Gtk.Box):
         self.bind_property("zoom", self.zoom_box, "zoom", GObject.BindingFlags.SYNC_CREATE)
         self.connect("notify::preview", self.__on_preview_notify)
         self.connect("notify::run-links", self.__on_run_links_notify)
+        self.connect("notify::show-distances", lambda o, p: self.__send_show_distances())
         self.connect("notify::show-selection", lambda o, p: self.__send_selection())
 
         # Ensure we delete all socket files when exiting
@@ -798,14 +814,42 @@ class AakaarView(Gtk.Box):
         if self.__project:
             self.__merengue.start()
 
-    def __command_selection_changed(self, selection):
-        objects = []
+    def __on_pressed(self, gesture, n_press, x, y):
+        self.__press = (x, y)
 
-        for key in selection:
-            obj = self.__project.get_object_by_key(key)
-            objects.append(obj)
+    def __send_show_distances(self):
+        args = {"property": "show_distances", "value": self.show_distances}
+        self.__merengue_command("set_app_property", args=args)
 
-        self.__project.set_selection(objects)
+    def __is_adding(self):
+        """With Ctrl or Shift the others stay selected"""
+        keyboard = self.get_display().get_default_seat().get_keyboard()
+        state = keyboard.get_modifier_state() if keyboard else 0
+        return bool(state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK))
+
+    def __command_selection_changed(self, selection, add=False, only=False):
+        """add is if it is about one more, or one less. only is if it never is"""
+        objects = [obj for obj in map(self.__project.get_object_by_key, selection) if obj]
+
+        if not only and (add or self.__is_adding()):
+            selected = [o for o in self.__project.get_selection() if isinstance(o, AakaarObject) and o.ui is self.__ui]
+            rest = [obj for obj in selected if obj not in objects]
+            # The last one stays, there is always something to edit
+            objects = rest + [obj for obj in objects if obj not in selected] or objects
+
+        if objects == self.__project.get_selection():
+            # The canvas marked more than that
+            self.__send_selection()
+        else:
+            self.__project.set_selection(objects)
+
+    def __command_element_activated(self, ui_id, object_id, area):
+        """From the pointer in the element to the place on the canvas"""
+        x, y, width, height = (value * self.zoom for value in area)
+        rectangle = Gdk.Rectangle()
+        rectangle.x, rectangle.y = round(self.__press[0] - x), round(self.__press[1] - y)
+        rectangle.width, rectangle.height = round(width), round(height)
+        self.emit("element-activated", ui_id, object_id, rectangle)
 
     def __load_namespaces(self):
         if self.project is None:
@@ -867,6 +911,9 @@ class AakaarView(Gtk.Box):
 
             self.__load_css_providers()
 
+            if not self.show_distances:
+                self.__send_show_distances()
+
             if self.__color_scheme != "auto":
                 self.__merengue_command("set_color_scheme", args={"scheme": self.__color_scheme})
 
@@ -909,6 +956,12 @@ class AakaarView(Gtk.Box):
             self.emit("window-minimized", args["object_id"], "")
         elif command == "element_dropped":
             self.emit("element-dropped", args["element"], args["ui_id"], args["object_id"], args.get("place", None))
+        elif command == "elements_moved":
+            self.emit("elements-moved", *[args.get(name, None) for name in ["ui_id", "objects", "target", "side", "place"]])
+        elif command == "element_resized":
+            self.emit("element-resized", args["ui_id"], args["object_id"], args["size"])
+        elif command == "element_activated":
+            self.__command_element_activated(**args)
         elif command == "css_parsing_status":
             css = self.project.get_css_by_id(args["css_id"])
             if css:

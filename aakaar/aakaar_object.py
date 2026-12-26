@@ -358,6 +358,18 @@ class AakaarObject(AakaarBaseObject, Gio.ListModel):
                 (ui_id, new_parent_id)
             )
 
+        # A property of the old parent can have it, there it would be in the file a second time
+        if inline_property_id := self.inline_property_id:
+            old_parent = self.parent
+            # Both changes are one step to undo
+            project.history_push(_("Move {name}").format(name=self.name or self.type_id))
+            project.db.execute(
+                "DELETE FROM object_property WHERE ui_id=? AND object_id=? AND inline_object_id=?;",
+                (ui_id, old_parent_id, object_id)
+            )
+            if prop := old_parent.properties_dict.get(inline_property_id, None):
+                prop.notify("inline-object-id")
+
         project.db.execute(
             "UPDATE object SET parent_id=?, position=? WHERE ui_id=? AND object_id=?;",
             (new_parent_id, new_position or 0, ui_id, object_id)
@@ -365,6 +377,9 @@ class AakaarObject(AakaarBaseObject, Gio.ListModel):
 
         # Update children positions in old parent
         project.db.update_children_position(ui_id, old_parent_id)
+
+        if inline_property_id:
+            project.history_pop()
 
         # Update GListModel
         self._remove_from_old_parent()

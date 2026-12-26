@@ -23,6 +23,7 @@
 from contextlib import contextmanager
 
 from .aakaar_object import AakaarObject
+from .aakaar_plain_names import get_object_name
 from aakaar import _
 
 # Containers with room for one child, or None for any number of them. Subclasses count too
@@ -331,12 +332,16 @@ def find_wrappable(obj, info):
 
 @contextmanager
 def history_group(project, message):
-    """One undo step for everything done inside"""
+    """One undo step for everything done inside, and none if that is nothing"""
     project.history_push(message)
+    start = project.history_index_max
     try:
         yield
     finally:
-        project.history_pop()
+        if project.history_enabled and project.history_index_max == start:
+            project.db.execute("DELETE FROM history WHERE history_id=?;", (start,))
+        else:
+            project.history_pop()
 
 
 def _set_properties(obj, properties):
@@ -444,6 +449,251 @@ def drop_element(project, info, properties, name, target, place=None):
         if obj and obj.parent and obj.parent is target.parent and _get_kind(obj.parent.info, ORDERED):
             obj.parent.reorder_child(obj, target.position + 1)
     return obj
+
+
+# Moving
+
+# What is next to what in these is from left to right
+ROW_LIKE = [*HEADER_BARS, "GtkActionBar", "GtkFlowBox"]
+
+
+def is_in_a_row(parent):
+    """If the children of parent are next to each other, and not below"""
+    orientation = parent.properties_dict.get("orientation", None)
+    if _get_kind(parent.info, ROW_LIKE):
+        return True
+    return orientation is not None and (orientation.value or "horizontal") == "horizontal"
+
+
+def _is_inside(obj, others):
+    while obj:
+        if obj in others:
+            return True
+        obj = obj.parent
+    return False
+
+
+def _get_movable(objects):
+    """In the order they have on screen, without what comes along with another one"""
+    objects = [
+        obj for obj in objects
+        if isinstance(obj, AakaarObject) and not obj.internal and obj.info.is_a("GtkWidget") and not is_toplevel(obj.info)
+        and not (obj.parent and _is_inside(obj.parent, objects))
+    ]
+
+    def get_place(obj):
+        place = []
+        while obj:
+            place.insert(0, obj.position)
+            obj = obj.parent
+        return place
+
+    return sorted(objects, key=get_place)
+
+
+def _get_room_for(parent, obj):
+    """Like get_room() for something which can be in parent already"""
+    if _get_kind(obj.info, ROW_TYPES) and not _get_kind(parent.info, ROW_PARENTS):
+        return None
+    return {} if obj.parent is parent else get_room(parent, obj.info)
+
+
+def _swap_cells(one, other):
+    values = [{name: prop.value for name, prop in obj.layout_dict.items()} for obj in [one, other]]
+    for obj, new in zip([one, other], reversed(values)):
+        for name in new:
+            if obj.layout_dict[name].value != new[name]:
+                obj.layout_dict[name].value = new[name]
+
+
+def _put(obj, parent, room, after=None, before=None):
+    """Into parent, next to one of its children or at the end"""
+    in_same_parent = obj.parent is parent
+    if not in_same_parent:
+        obj.parent_id = parent.object_id
+        if (obj.type or None) != room.get("child_type", None):
+            obj.type = room.get("child_type", None)
+        for name, value in (room.get("layout", None) or {}).items():
+            if name in obj.layout_dict:
+                obj.layout_dict[name].value = str(value)
+
+    if _get_kind(parent.info, ROOM) == "GtkGrid":
+        if in_same_parent and (other := after or before):
+            _swap_cells(obj, other)
+        return
+
+    other = after or before
+    if other and other.parent is parent and other is not obj:
+        position = other.position + (1 if after else 0)
+        # It leaves a place behind
+        position -= 1 if obj.position < position else 0
+        if obj.position != position:
+            parent.reorder_child(obj, position)
+
+
+def move_elements(project, objects, target, side="into", place=None):
+    """
+    Move elements before or after target, or into it. Place has the arguments for add_object() when it is an empty place
+    in target. Returns the ones which were moved, none if they can not go there.
+    """
+    objects = _get_movable(objects)
+    if not objects or _is_inside(target, objects) or any(obj.ui_id != target.ui_id for obj in objects):
+        return []
+
+    if place:
+        # The first one takes the place, the others go after it
+        if get_room(target, objects[0].info) is None and objects[0].parent is not target:
+            return []
+        if not project._check_can_add(objects[0].type_id, target.type_id) or _get_room_for(target, objects[0]) is None:
+            return []
+    parent = target if side == "into" or place or target.parent is None else target.parent
+    beside = target if parent is not target else None
+
+    name = get_object_name(objects[0]) if len(objects) == 1 else _("{n} elements").format(n=len(objects))
+    moved = []
+
+    def is_possible(obj):
+        if place or _get_room_for(parent, obj) is not None:
+            return True
+        child = find_wrappable(parent, obj.info) if not _get_kind(obj.info, ROW_TYPES) else None
+        return child is not None and child.parent is parent and not _is_inside(child, objects)
+
+    if not any(is_possible(obj) for obj in objects):
+        return []
+
+    with history_group(project, _("Move {name}").format(name=name)):
+        for obj in objects:
+            info = obj.info
+            room = _get_room_for(parent, obj)
+
+            if place and not moved:
+                # Boxes of GTK 3 tell the position there, too
+                is_grid = _get_kind(parent.info, ROOM) == "GtkGrid"
+                room = {"child_type": place.get("child_type", None), "layout": place.get("layout", None) if is_grid else None}
+                if obj.parent is parent:
+                    # The cell of a grid
+                    for name_, value in (room["layout"] or {}).items():
+                        if name_ in obj.layout_dict:
+                            obj.layout_dict[name_].value = str(value)
+                    if _get_kind(parent.info, ORDERED):
+                        last = min(place.get("position", 0) or 0, parent.n_items - 1)
+                        parent.reorder_child(obj, max(last, 0))
+                else:
+                    _put(obj, parent, room)
+                    position = place.get("position", None)
+                    if _get_kind(parent.info, ORDERED) and position is not None and 0 <= position < obj.position:
+                        parent.reorder_child(obj, position)
+                moved.append(obj)
+                continue
+
+            if room is None:
+                # Something with room for one becomes something with a column
+                child = find_wrappable(parent, info) if not _get_kind(info, ROW_TYPES) else None
+                if child is None or _is_inside(child, objects) or child.parent is not parent:
+                    continue
+                project.add_parent("GtkBox", child)
+                parent = child.parent
+                _set_properties(parent, {"orientation": "vertical", "spacing": "12"})
+                beside, room = child, {}
+
+            if moved:
+                _put(obj, parent, room, after=moved[-1])
+            elif beside and side == "before":
+                _put(obj, parent, room, before=beside)
+            else:
+                _put(obj, parent, room, after=beside)
+            moved.append(obj)
+
+    if moved:
+        project.set_selection(moved)
+    return moved
+
+
+def step_elements(project, objects, step):
+    """Move elements one place to the front or the back in what they are in"""
+    objects = _get_movable(objects)
+    if not objects or any(obj.parent is not objects[0].parent for obj in objects) or objects[0].parent is None:
+        return False
+    parent = objects[0].parent
+    siblings = [child for child in _get_children(parent) if child not in objects]
+    edge = objects[0] if step < 0 else objects[-1]
+    beyond = [child for child in siblings if (child.position < edge.position) == (step < 0) and child.type == edge.type]
+    if not beyond:
+        return False
+    other = beyond[-1] if step < 0 else beyond[0]
+    return bool(move_elements(project, objects, other, "before" if step < 0 else "after"))
+
+
+def resize_element(obj, size):
+    """size has width, height, halign and valign, only what is different"""
+    names = {"width": "width-request", "height": "height-request"}
+    if obj.info.is_a("GtkWindow"):
+        names = {"width": "default-width", "height": "default-height"}
+    elif obj.info.is_a("AdwDialog"):
+        names = {"width": "content-width", "height": "content-height"}
+
+    values = {names.get(name, name): str(value) for name, value in size.items() if value}
+    changes = {
+        name: value for name, value in values.items()
+        if name in obj.properties_dict and obj.properties_dict[name].value != value
+    }
+    if not changes:
+        return False
+    with history_group(obj.project, _("Resize {name}").format(name=get_object_name(obj))):
+        for name, value in changes.items():
+            obj.properties_dict[name].value = value
+    return True
+
+
+# What several elements can be put in at once
+WRAPS = ["row", "column", "card"]
+
+
+def can_wrap(project, objects):
+    objects = _get_movable(objects)
+    if not objects or any(obj.parent is not objects[0].parent for obj in objects):
+        return False
+    # Rows only work in lists, title bars only in their place
+    if any(_get_kind(obj.info, ROW_TYPES) or _get_kind(obj.info, HEADER_BARS) for obj in objects):
+        return False
+    parent = objects[0].parent
+    return parent is None or project._check_can_add("GtkBox", parent.type_id) and _get_kind(parent.info, ONLY) is None
+
+
+def wrap_elements(project, objects, kind):
+    """Put elements which are in the same place in a row, a column or a card. Returns what they are in now"""
+    if not can_wrap(project, objects):
+        return None
+
+    objects = _get_movable(objects)
+    names = {"row": _("Put in a row"), "column": _("Put in a column"), "card": _("Put in a card")}
+    has_cards = "AdwBin" in project.type_info
+
+    def add_parent(type_id, obj, **properties):
+        project.add_parent(type_id, obj)
+        parent = obj.parent
+        _set_properties(parent, {name.replace("_", "-"): value for name, value in properties.items()})
+        return parent
+
+    with history_group(project, names[kind]):
+        first = objects[0]
+        margins = {f"margin_{side}": "12" for side in ["top", "bottom", "start", "end"]} if kind == "card" else {}
+        box = outer = add_parent(
+            "GtkBox", first, orientation="horizontal" if kind == "row" else "vertical", spacing="12", **margins
+        )
+        for obj in objects[1:]:
+            _put(obj, box, {})
+        if kind == "card":
+            if has_cards:
+                from .aakaar_look import add_style_class
+
+                outer = add_parent("GtkBox", box, orientation="vertical")
+                add_style_class(outer, "card")
+            else:
+                outer = add_parent("GtkFrame", box)
+
+    project.set_selection([outer])
+    return outer
 
 
 # Copies

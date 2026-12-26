@@ -30,6 +30,7 @@ from .aakaar_ui import AakaarUI
 from .aakaar_object import AakaarObject
 from .aakaar_css import AakaarCSS
 from .aakaar_path import AakaarPath
+from .aakaar_placement import move_elements
 from .aakaar_plain_names import get_object_name, get_object_text, has_plain_name
 from aakaar import _
 
@@ -203,6 +204,13 @@ class AakaarTreeExpander(Gtk.TreeExpander):
 
         if isinstance(item, AakaarObject):
             drop_before = self.__get_drop_before(row_widget, x, y)
+
+            # The others which are selected come with it
+            selection = self.__project.get_selection()
+            if len(selection) > 1 and origin_item in selection:
+                side = "into" if drop_before is None else "before" if drop_before else "after"
+                move_elements(self.__project, selection, item, side)
+                return
 
             if drop_before is None:
                 # TODO: handle dragging from one UI to another

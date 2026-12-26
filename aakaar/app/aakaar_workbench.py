@@ -34,11 +34,17 @@ from aakaar.aakaar_form import create_field, create_hint, create_section, create
 from aakaar.aakaar_linked_values import AakaarLinkedValuesEditor
 from aakaar.aakaar_links import get_triggers
 from aakaar.aakaar_links_editor import AakaarLinksEditor
-from aakaar.aakaar_placement import add_element, drop_element, get_add_problem
+from aakaar.aakaar_app_style import get_style_file, replace_color
+from aakaar.aakaar_app_style_editor import AakaarAppStyleEditor
+from aakaar.aakaar_css_colors import AakaarColorPicker
+from aakaar.aakaar_placement import (
+    add_element, drop_element, get_add_problem, history_group, move_elements, resize_element
+)
 from aakaar.aakaar_plain_names import (
-    get_element_names, get_elements, get_file_name, get_object_name, get_type_name, has_plain_name
+    get_element_names, get_elements, get_file_name, get_object_name, get_text_property, get_type_name, has_plain_name
 )
 from aakaar.aakaar_starter_code import get_starter_code
+from aakaar.aakaar_text_popover import edit_text
 from aakaar.aakaar_view import AakaarView
 from aakaar.aakaar_zoom import ZOOM_LEVELS, get_next_zoom
 from aakaar.control import AakaarEntry
@@ -104,6 +110,8 @@ class AakaarWorkbench(Gtk.Box):
     zoom = GObject.Property(type=float, default=1.0)
     # The first steps were closed, there is no need to see them again
     completed_steps = GObject.Property(type=bool, default=False)
+    # Lines on the canvas with the space around what is selected
+    show_distances = GObject.Property(type=bool, default=True)
 
     rail = Gtk.Template.Child()
     rail_separator = Gtk.Template.Child()
@@ -195,7 +203,8 @@ class AakaarWorkbench(Gtk.Box):
         self.__arrange_styles_editor(window.css_editor)
         self.__add_bundle_editor(window)
         self.__add_start_page(window)
-        window.settings.bind("completed-steps", self, "completed-steps", Gio.SettingsBindFlags.DEFAULT)
+        for prop in ["completed-steps", "show-distances"]:
+            window.settings.bind(prop, self, prop, Gio.SettingsBindFlags.DEFAULT)
         for prop in ["show-cards", "recent-elements"]:
             window.settings.bind(prop, self.elements, prop, Gio.SettingsBindFlags.DEFAULT)
         self.__add_header_widgets(window)
@@ -436,10 +445,15 @@ class AakaarWorkbench(Gtk.Box):
             create_hint(_("The oldest version your screen has to work with. Leave it empty to use what the elements need.")),
             editor.requires_editor,
         )
+        look = Gtk.Button(
+            label=_("Look of the app"), tooltip_text=_("Colors, font and round corners of every screen"), halign=Gtk.Align.START
+        )
+        look.connect("clicked", lambda button: self.open_app_style())
         self.__replace_contents(
             editor,
             [
                 create_field(_("File name"), filename),
+                look,
                 format_field,
                 create_field(_("Reusable part"), template, _("Other screens can use this element by its name in code")),
                 self.about_screen,
@@ -465,16 +479,27 @@ class AakaarWorkbench(Gtk.Box):
         editor.view.update_property([Gtk.AccessibleProperty.LABEL], [_("Styles")])
         full = Gtk.Button(label=_("Open full code"), halign=Gtk.Align.START)
         full.connect("clicked", lambda button: self.set_property("mode", "code"))
-        code.append(full)
+        self.color_picker = AakaarColorPicker(editor.view, self.__change_color)
+        buttons = Gtk.Box(spacing=6)
+        buttons.append(self.color_picker.button)
+        buttons.append(full)
+        code.append(buttons)
+
+        self.app_style_editor = AakaarAppStyleEditor()
+        editor.bind_property("object", self.app_style_editor, "css", GObject.BindingFlags.SYNC_CREATE)
+        look = create_section(_("Look of the app"), self.app_style_editor, expanded=True)
+        # The others are for some of the screens only
+        is_global.bind_property("active", look, "visible", GObject.BindingFlags.SYNC_CREATE)
 
         self.__replace_contents(
             editor,
             [
                 status,
+                look,
+                code,
                 create_field(_("File name"), filename),
                 create_switch_row(_("Use in every screen"), is_global),
                 screens,
-                code,
                 create_section(
                     _("Priority"),
                     create_field(_("When two styles disagree"), priority, _("The one with the higher number wins")),
@@ -483,6 +508,19 @@ class AakaarWorkbench(Gtk.Box):
                 self.__create_remove_file_button(_("Remove styles")),
             ],
         )
+
+    def __change_color(self, start, end, text):
+        """In the styles at once, taking out the old color would be a step of its own"""
+        css = self.window.css_editor.object
+        with history_group(css.project, _("Change a color")):
+            css.css = replace_color(css.css or "", start, end, text)
+
+    def open_app_style(self):
+        """The colors, font and corners of everything. They are written in styles, there have to be some"""
+        if css := get_style_file(self.__project):
+            self.__project.set_selection([css])
+        else:
+            self.window.add_styles()
 
     def __add_bundle_editor(self, window):
         """Everything in the bundle at once, instead of a page for each part"""
@@ -498,6 +536,10 @@ class AakaarWorkbench(Gtk.Box):
         view.connect("exit-preview", lambda view: self.set_property("preview", False))
         view.connect("window-minimized", self.__on_window_minimized)
         view.connect("element-dropped", self.__on_element_dropped)
+        view.connect("elements-moved", self.__on_elements_moved)
+        view.connect("element-resized", self.__on_element_resized)
+        view.connect("element-activated", self.__on_element_activated)
+        self.bind_property("show-distances", view, "show-distances", GObject.BindingFlags.SYNC_CREATE)
 
     def __add_canvas_widgets(self, window):
         overlay = self.canvas.get_parent()
@@ -549,6 +591,15 @@ class AakaarWorkbench(Gtk.Box):
         ]:
             button.connect("clicked", lambda button, step: self.change_zoom(step), step)
             self.zoom_group.append(button)
+        self.distances_button = Gtk.ToggleButton(
+            icon_name="aakaar-distances-symbolic", css_classes=["flat"],
+            tooltip_text=_("Show the space around what is selected"),
+        )
+        self.bind_property(
+            "show-distances", self.distances_button, "active",
+            GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE
+        )
+        self.zoom_group.append(self.distances_button)
         overlay.add_overlay(self.zoom_group)
 
         # The canvas would take it as scrolling
@@ -813,6 +864,29 @@ class AakaarWorkbench(Gtk.Box):
         else:
             self.elements.mark_used(element)
 
+    def __on_elements_moved(self, view, ui_id, objects, target_id, side, place):
+        objects = [self.__project.get_object_by_id(ui_id, object_id) for object_id in objects]
+        target = self.__project.get_object_by_id(ui_id, target_id)
+        if target is None or not all(objects):
+            return
+        if not move_elements(self.__project, objects, target, side, place):
+            name = get_object_name(objects[0]) if len(objects) == 1 else _("{n} elements").format(n=len(objects))
+            self.show_toast(_("{name} can not go there").format(name=name))
+
+    def __on_element_resized(self, view, ui_id, object_id, size):
+        if obj := self.__project.get_object_by_id(ui_id, object_id):
+            resize_element(obj, size)
+
+    def __on_element_activated(self, view, ui_id, object_id, area):
+        """Double click: change the text there, or what else is in it on the right"""
+        obj = self.__project.get_object_by_id(ui_id, object_id)
+        if obj is None:
+            return
+        if prop := get_text_property(obj):
+            self.text_popover = edit_text(prop, view.compositor_box, area)
+        elif self.design_editor.object is obj and self.design_editor.fill_editor:
+            self.design_editor.fill_editor.child_focus(Gtk.DirectionType.TAB_FORWARD)
+
     # Selection
 
     def __on_selection_changed(self, project):
@@ -1074,6 +1148,8 @@ class AakaarWorkbench(Gtk.Box):
                 add(_("Link to another element"), _("connect show hide open page"), self.start_linking)
         add_action(_("Add a screen"), _("new file ui window"), "add_ui")
         add_action(_("Add styles"), _("new file css colors"), "add_css")
+        words = _("colors font accent theme style round corners brand")
+        add(_("Look of the app"), words, self.open_app_style)
 
         add(_("Show the elements"), _("panel add widgets"), show("panel", "elements"), "1", True)
         add(_("Show the layers"), _("panel tree"), show("panel", "layers"), "2", True)
@@ -1085,6 +1161,17 @@ class AakaarWorkbench(Gtk.Box):
         add_action(_("Duplicate"), _("copy again"), "duplicate", "Ctrl+D", True)
         add_action(_("Copy look"), _("style format painter same"), "copy_look", "Ctrl+Alt+C", True)
         add_action(_("Paste look"), _("style format painter same"), "paste_look", "Ctrl+Alt+V", True)
+        add_action(_("Move before the one next to it"), _("order up left earlier"), "move_earlier", "Alt+Up", True)
+        add_action(_("Move after the one next to it"), _("order down right later"), "move_later", "Alt+Down", True)
+        if window.actions["put_in"].get_enabled():
+            for title, words, kind in [
+                (_("Put in a row"), _("wrap group horizontal"), "row"),
+                (_("Put in a column"), _("wrap group vertical"), "column"),
+                (_("Put in a card"), _("wrap group frame box"), "card"),
+            ]:
+                add(title, words, lambda kind=kind: window.activate_action("win.put_in", GLib.Variant("s", kind)), hidden=True)
+        title = _("Hide the space around elements") if self.show_distances else _("Show the space around elements")
+        add(title, _("distances lines numbers measure"), show("show-distances", not self.show_distances), hidden=True)
         add_action(_("Import a file"), _("open ui glade blueprint"), "import", "Ctrl+I", True)
         add_action(_("New project"), _("create"), "create_new", "Ctrl+N", True)
         add_action(_("Open a project"), _("load"), "open", "Ctrl+O", True)

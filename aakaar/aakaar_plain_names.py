@@ -424,6 +424,25 @@ def get_object_text(obj):
     return obj.name or ""
 
 
+def get_text_property(obj):
+    """What to change in an element to have another text in it, None if there is no text"""
+    if any(obj.info.is_a(name) for name in ["GtkHeaderBar", "AdwHeaderBar"]):
+        while obj.parent:
+            obj = obj.parent
+
+    texts = [obj.properties_dict.get(name, None) for name in TEXT_PROPERTIES]
+    texts = [prop for prop in texts if prop and prop.info.type_id in TEXT_TYPES and not prop.info.disabled]
+    if found := next((prop for prop in texts if prop.value and prop.value != prop.info.default_value), None):
+        return found
+
+    # An icon would go away
+    icon = obj.properties_dict.get("icon-name", None)
+    if icon and icon.value:
+        return None
+    # The hint is what is seen in an empty field
+    return next((prop for prop in texts if prop.property_id == "placeholder-text"), texts[0] if texts else None)
+
+
 def has_plain_name(obj):
     """Menus, expressions and objects from somewhere else explain themselves better"""
     return _has_plain_name(obj.info, obj.type_id)

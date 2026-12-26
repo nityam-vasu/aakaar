@@ -49,6 +49,9 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
     preview = GObject.Property(type=bool, default=False, flags=GObject.ParamFlags.READWRITE)
 
+    # Lines with the space around what is selected
+    show_distances = GObject.Property(type=bool, default=True, flags=GObject.ParamFlags.READWRITE)
+
     dirname = GObject.Property(type=str, flags=GObject.ParamFlags.READWRITE)
 
     def __init__(self, **kwargs):
@@ -81,6 +84,9 @@ class MrgApplication(Gtk.Application, MrgCommand):
         self.default_seat_pointer = default_seat.get_pointer() if default_seat else None
 
         self.connect("notify::dirname", self.__on_dirname_notify)
+        self.connect("notify::show-distances", lambda o, p: self.__draw_guides())
+        self.connect("notify::preview", lambda o, p: self.__update_double_click())
+        self.__update_double_click()
 
     def handle_command(self, line):
         try:
@@ -245,6 +251,21 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
             if obj:
                 controller.selected = True
+        self.__draw_guides()
+
+    def __update_double_click(self):
+        """A double click on the title changes the text there. Only in the preview it does what it does in the application"""
+        if self.preview:
+            self.settings.reset_property("gtk-titlebar-double-click")
+        else:
+            self.settings.set_property("gtk-titlebar-double-click", "none")
+
+    def __draw_guides(self):
+        """What is drawn over the windows is about the selection"""
+        for controller in self.controllers.values():
+            selection = getattr(controller, "selection", None)
+            if selection and selection.editing:
+                selection.editing.queue_draw()
 
     def selection_changed(self, ui_id, selection):
         # Clear objects

@@ -370,3 +370,12 @@ AakaarElementsPanel button.group {
   min-height: 24px;
   padding: 3px 6px;
 }
+
+/* Over the text it changes, so nothing around it */
+popover.aakaar-text-popover > contents {
+  padding: 0;
+}
+
+button.ready-look {
+  padding: 6px 3px;
+}
