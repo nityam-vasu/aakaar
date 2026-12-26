@@ -122,6 +122,7 @@ class AakaarAgentPanel(Gtk.Box):
         self.note_dialog = None
         self.__monitor = None
         self.__notes_later = Later(self.__update_notes, 50)
+        self.__scroll_later = Later(self.__scroll_to_end, 50)
         self.__suggestions_later = Later(self.__on_suggestions_changed, 700)
 
         self.title = Gtk.Label(xalign=0, wrap=True, css_classes=["heading"], hexpand=True)
@@ -149,7 +150,7 @@ class AakaarAgentPanel(Gtk.Box):
         history.add_css_class("conversation")
         self.scrolled = Gtk.ScrolledWindow(child=history, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         # The end is what is new
-        self.scrolled.get_vadjustment().connect("changed", lambda a: a.set_value(a.get_upper() - a.get_page_size()))
+        self.scrolled.get_vadjustment().connect("changed", lambda a: self.__scroll_later.queue())
         self.append(self.scrolled)
 
         self.append(self.__create_notes())
@@ -472,6 +473,10 @@ class AakaarAgentPanel(Gtk.Box):
         self.__show_answer(_("Working…"))
         self.update()
         running.start()
+
+    def __scroll_to_end(self):
+        adjustment = self.scrolled.get_vadjustment()
+        adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size())
 
     def __update_conversation(self):
         while child := self.conversation.get_first_child():
