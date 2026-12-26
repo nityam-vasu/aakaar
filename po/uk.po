@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: aakaar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:59+0530\n"
+"POT-Creation-Date: 2026-12-26 17:17+0530\n"
 "PO-Revision-Date: 2022-02-19 16:40+0200\n"
 "Last-Translator: Volodymyr M. Lisivka <vlisivka@gmail,com>\n"
 "Language-Team: Ukrainian, https://linux.org.ua\n"
@@ -32,8 +32,8 @@ msgstr ""
 msgid "Relations"
 msgstr "Розташування"
 
-#: aakaar/aakaar_accessible_editor.py:112 aakaar/aakaar_plain_names.py:70
-#: aakaar/app/aakaar_workbench.py:269 aakaar/control/icon_naming_spec.py:33
+#: aakaar/aakaar_accessible_editor.py:112 aakaar/aakaar_plain_names.py:74
+#: aakaar/app/aakaar_workbench.py:292 aakaar/control/icon_naming_spec.py:33
 #, fuzzy
 msgid "Actions"
 msgstr "Розташування"
@@ -76,13 +76,13 @@ msgstr ""
 msgid "Style class to use in a styles file, or one of GTK such as pill"
 msgstr ""
 
-#: aakaar/aakaar_advanced_editor.py:121
+#: aakaar/aakaar_advanced_editor.py:121 aakaar/aakaar_steps.py:78
 #, fuzzy, python-brace-format
 msgid "Remove {name}"
 msgstr "Видалити ГІК «{name}»"
 
 #: aakaar/aakaar_advanced_editor.py:138 aakaar/aakaar_advanced_editor.py:149
-#: aakaar/app/aakaar_workbench.py:417
+#: aakaar/app/aakaar_workbench.py:478
 #, fuzzy
 msgid "Reusable part"
 msgstr "Видалити обʼєкт {name}"
@@ -106,48 +106,180 @@ msgstr "Додати обʼєкт {name}"
 msgid "Code snippet"
 msgstr ""
 
-#: aakaar/aakaar_advanced_editor.py:203 aakaar/app/aakaar_workbench.py:439
+#: aakaar/aakaar_advanced_editor.py:203 aakaar/app/aakaar_workbench.py:500
 msgid "Open full code"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:94
+#: aakaar/aakaar_app_style.py:79 aakaar/aakaar_app_style_editor.py:165
+#: aakaar/aakaar_app_style_editor.py:234
+msgid "As the system"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:79
+msgid "The colors and the font people chose for all of their apps"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:80
+msgid "Fresh"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:80
+msgid "Green and light"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:81
+msgid "Friendly"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:81
+msgid "Warm, with very round corners"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:82
+msgid "Bold"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:82
+msgid "A strong blue bar on top"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:83
+msgid "Elegant"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:83
+msgid "Purple, with a book font"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:84
+msgid "Newspaper"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:84
+msgid "Dark red, a book font and sharp corners"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:86
+msgid "Terminal"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:86
+msgid "Every letter is as wide as the others"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:88
+msgid "Easy to read"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:88
+msgid "Larger text and a dark blue"
+msgstr ""
+
+#: aakaar/aakaar_app_style.py:289
+msgid "Change the look of the app"
+msgstr ""
+
+#: aakaar/aakaar_app_style_editor.py:86 aakaar/app/aakaar_help_window.ui:428
+#: aakaar/app/aakaar_template_dialogs.py:173 aakaar/app/aakaar_window.py:2027
+#: aakaar/app/aakaar_window.ui:46 aakaar/app/aakaar_workbench.py:745
+#: aakaar/app/aakaar_workbench.py:1244 aakaar/app/starters/gtk4/notes.ui:252
+msgid "Save"
+msgstr "Зберегти"
+
+#: aakaar/aakaar_app_style_editor.py:124
+msgid "Ready-made looks"
+msgstr ""
+
+#: aakaar/aakaar_app_style_editor.py:126 aakaar/aakaar_app_style_editor.py:129
+msgid "Main color"
+msgstr ""
+
+#: aakaar/aakaar_app_style_editor.py:129
+msgid "Important buttons, switches and what is selected"
+msgstr ""
+
+#: aakaar/aakaar_app_style_editor.py:136
+msgid "Bar on top in the main color"
+msgstr ""
+
+#: aakaar/aakaar_app_style_editor.py:141
+msgid "It has to be on the computers of others, too"
+msgstr ""
+
+#: aakaar/aakaar_app_style_editor.py:142
+msgid "Font"
+msgstr ""
+
+#: aakaar/aakaar_app_style_editor.py:147
+#, fuzzy
+msgid "Text size"
+msgstr "Текст:"
+
+#: aakaar/aakaar_app_style_editor.py:154
+msgid "Round corners"
+msgstr ""
+
+#: aakaar/aakaar_app_style_editor.py:156
+msgid "It is written in the styles below, for every screen which uses them."
+msgstr ""
+
+#: aakaar/aakaar_app_style_editor.py:181
+#, fuzzy
+msgid "Choose a font"
+msgstr "Вибрати файл для імпорту"
+
+#: aakaar/aakaar_app_style_editor.py:239
+#, fuzzy, python-brace-format
+msgid "Font: {name}"
+msgstr "Додати обʼєкт {name}"
+
+#: aakaar/aakaar_assistant.py:114
 msgid "This is not a valid address"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:96
+#: aakaar/aakaar_assistant.py:116
 msgid "The address has to start with https:// or http://"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:98
+#: aakaar/aakaar_assistant.py:118
 msgid "Use an https:// address, a key must not cross the network unprotected"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:183
+#: aakaar/aakaar_assistant.py:203
 #, python-brace-format
 msgid "The service answered {code}: {detail}"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:188
+#: aakaar/aakaar_assistant.py:208
 #, python-brace-format
 msgid "Can not reach the service: {error}"
 msgstr ""
 
 #. Such as a key with characters that can not be sent
-#: aakaar/aakaar_assistant.py:191
+#: aakaar/aakaar_assistant.py:211
 msgid "The address or the key has characters which can not be used"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:249 aakaar/aakaar_assistant.py:252
+#: aakaar/aakaar_assistant.py:269 aakaar/aakaar_assistant.py:272
 msgid "The answer of the service was not understood"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:345
+#: aakaar/aakaar_assistant.py:427
 msgid "Agents were turned off"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:363
+#: aakaar/aakaar_assistant.py:446
 #, python-brace-format
 msgid "Stopped after {n} rounds, the request may be only partly done"
+msgstr ""
+
+#: aakaar/aakaar_assistant.py:501
+#, fuzzy, python-brace-format
+msgid "Suggestion {n}"
+msgstr "Опис:"
+
+#: aakaar/aakaar_assistant.py:508 aakaar/app/aakaar_agent_panel.py:720
+msgid "The design is the same as before."
 msgstr ""
 
 #: aakaar/aakaar_binding_popover.ui:22
@@ -206,12 +338,12 @@ msgstr ""
 msgid "Choose another file"
 msgstr ""
 
-#: aakaar/aakaar_bundle_editor.py:56 aakaar/app/aakaar_workbench.py:1043
+#: aakaar/aakaar_bundle_editor.py:56 aakaar/app/aakaar_workbench.py:1246
 #, fuzzy
 msgid "Remove file"
 msgstr "Видалити рядок"
 
-#: aakaar/aakaar_bundle_editor.py:67
+#: aakaar/aakaar_bundle_editor.py:67 aakaar/aakaar_fill_editor.py:70
 #, fuzzy
 msgid "Options"
 msgstr "Розташування"
@@ -259,8 +391,8 @@ msgstr ""
 msgid "Add files…"
 msgstr "«Додати новий файл інтерфейсу користувача»"
 
-#: aakaar/aakaar_bundle_editor.py:119 aakaar/app/aakaar_workbench.py:415
-#: aakaar/app/aakaar_workbench.py:447
+#: aakaar/aakaar_bundle_editor.py:119 aakaar/app/aakaar_workbench.py:474
+#: aakaar/app/aakaar_workbench.py:520
 #, fuzzy
 msgid "File name"
 msgstr "Назва файлу:"
@@ -291,155 +423,249 @@ msgstr "Вибрати файл для імпорту"
 #: aakaar/aakaar_bundle_editor.py:221 aakaar/aakaar_gresource_editor.ui:41
 #: aakaar/aakaar_gresource_editor.ui:123
 #: aakaar/aakaar_object_property_editor.py:116
+#: aakaar/app/aakaar_note_dialog.py:53
 #, fuzzy
 msgid "Add"
 msgstr "Додати рядок"
 
-#: aakaar/aakaar_compare.py:73 aakaar/aakaar_plain_names.py:445
+#: aakaar/aakaar_checks.py:161
+msgid "Give a button a name"
+msgstr ""
+
+#: aakaar/aakaar_checks.py:163 aakaar/aakaar_checks.py:176
+#, fuzzy, python-brace-format
+msgid "{name} has no name"
+msgstr "Додати обʼєкт {name}"
+
+#: aakaar/aakaar_checks.py:164
+msgid ""
+"Screen readers can only say “button”. A tooltip is its name for everybody."
+msgstr ""
+
+#: aakaar/aakaar_checks.py:165
+#, python-brace-format
+msgid "Name it “{name}”"
+msgstr ""
+
+#: aakaar/aakaar_checks.py:172
+msgid "Connect a text to its field"
+msgstr ""
+
+#: aakaar/aakaar_checks.py:177
+msgid ""
+"Screen readers can not say what it is for. It needs a text which belongs to "
+"it, or a tooltip."
+msgstr ""
+
+#: aakaar/aakaar_checks.py:178
+#, python-brace-format
+msgid "Use the text “{text}”"
+msgstr ""
+
+#: aakaar/aakaar_checks.py:182
+#, python-brace-format
+msgid "{name} has no description"
+msgstr ""
+
+#: aakaar/aakaar_checks.py:183
+msgid ""
+"Write what can be seen in it as the alternative text, for people who can not "
+"see it."
+msgstr ""
+
+#: aakaar/aakaar_checks.py:245
+#, python-brace-format
+msgid "{text} is hard to read in dark colors"
+msgstr ""
+
+#: aakaar/aakaar_checks.py:245
+#, python-brace-format
+msgid "{text} is hard to read in light colors"
+msgstr ""
+
+#: aakaar/aakaar_checks.py:248
+#, python-brace-format
+msgid ""
+"Its contrast is {contrast} to 1 and should be {needed} to 1. Choose a darker "
+"or a lighter color for one of the two."
+msgstr ""
+
+#: aakaar/aakaar_checks.py:265
+#, fuzzy, python-brace-format
+msgid "Make {name} larger"
+msgstr "Додати обʼєкт {name}"
+
+#: aakaar/aakaar_checks.py:267
+#, fuzzy, python-brace-format
+msgid "{name} is very small"
+msgstr "Додати обʼєкт {name}"
+
+#: aakaar/aakaar_checks.py:268
+#, python-brace-format
+msgid ""
+"It is {width} × {height} pixels. With a finger or a shaking hand it needs at "
+"least {size} × {size}."
+msgstr ""
+
+#: aakaar/aakaar_checks.py:270
+msgid "Make it larger"
+msgstr ""
+
+#: aakaar/aakaar_compare.py:74 aakaar/aakaar_plain_names.py:468
 #, python-brace-format
 msgid "Screen {n}, not named yet"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:74 aakaar/aakaar_plain_names.py:447
+#: aakaar/aakaar_compare.py:75 aakaar/aakaar_plain_names.py:470
 #, python-brace-format
 msgid "Styles {n}, not named yet"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:75 aakaar/aakaar_plain_names.py:449
+#: aakaar/aakaar_compare.py:76 aakaar/aakaar_plain_names.py:472
 #, python-brace-format
 msgid "Bundle {n}, not named yet"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:142
+#: aakaar/aakaar_compare.py:143
 #, fuzzy, python-brace-format
 msgid "the value of {name}"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/aakaar_compare.py:156 aakaar/aakaar_plain_names.py:75
-#: aakaar/aakaar_plain_names.py:392 aakaar/aakaar_plain_names.py:411
+#: aakaar/aakaar_compare.py:157 aakaar/aakaar_plain_names.py:79
+#: aakaar/aakaar_plain_names.py:396 aakaar/aakaar_plain_names.py:415
 #: aakaar/app/aakaar_help_window.ui:203
 msgid "Column"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:156 aakaar/aakaar_plain_names.py:79
-#: aakaar/aakaar_plain_names.py:392 aakaar/aakaar_plain_names.py:411
+#: aakaar/aakaar_compare.py:157 aakaar/aakaar_plain_names.py:83
+#: aakaar/aakaar_plain_names.py:396 aakaar/aakaar_plain_names.py:415
 #: aakaar/app/aakaar_help_window.ui:249
 msgid "Row"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:231
+#: aakaar/aakaar_compare.py:232
 #, fuzzy, python-brace-format
 msgid "Place, {property}"
 msgstr "Очистити властивості"
 
-#: aakaar/aakaar_compare.py:239
+#: aakaar/aakaar_compare.py:240
 #, fuzzy, python-brace-format
 msgid "{name}: {property} is {new}"
 msgstr "Очистити властивості"
 
-#: aakaar/aakaar_compare.py:241
+#: aakaar/aakaar_compare.py:242
 #, python-brace-format
 msgid "{name}: {property} is not set anymore, it was {old}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:243
+#: aakaar/aakaar_compare.py:244
 #, python-brace-format
 msgid "{name}: {property} is {new}, it was {old}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:248
+#: aakaar/aakaar_compare.py:249
 #, python-brace-format
 msgid "{name}: has the style {style}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:251
+#: aakaar/aakaar_compare.py:252
 #, python-brace-format
 msgid "{name}: does not have the style {style} anymore"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:255
+#: aakaar/aakaar_compare.py:256
 #, python-brace-format
 msgid "{name}: runs {handler} for {signal}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:257
+#: aakaar/aakaar_compare.py:258
 #, python-brace-format
 msgid "{name}: the options of {signal} changed"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:260
+#: aakaar/aakaar_compare.py:261
 #, python-brace-format
 msgid "{name}: does not run {handler} for {signal} anymore"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:264
+#: aakaar/aakaar_compare.py:265
 #, python-brace-format
 msgid "{name}: details changed"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:317
+#: aakaar/aakaar_compare.py:318
 #, fuzzy, python-brace-format
 msgid "{name} was added to {parent}"
 msgstr "Очистити властивості"
 
-#: aakaar/aakaar_compare.py:317
+#: aakaar/aakaar_compare.py:318
 #, python-brace-format
 msgid "{name} was added"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:323
+#: aakaar/aakaar_compare.py:324
 #, python-brace-format
 msgid "{name} was moved in {parent}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:323
+#: aakaar/aakaar_compare.py:324
 #, fuzzy, python-brace-format
 msgid "{name} was moved"
 msgstr "Додати обʼєкт {name}"
 
-#: aakaar/aakaar_compare.py:334
+#: aakaar/aakaar_compare.py:335
 #, python-brace-format
 msgid "{name} was removed from {parent}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:334
+#: aakaar/aakaar_compare.py:335
 #, fuzzy, python-brace-format
 msgid "{name} was removed"
 msgstr "Додати обʼєкт {name}"
 
-#: aakaar/aakaar_compare.py:356
+#: aakaar/aakaar_compare.py:367
 #, python-brace-format
 msgid "New link: {source} → {action} {target}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:357
+#: aakaar/aakaar_compare.py:368
 #, python-brace-format
 msgid "The link {source} → {action} {target} was removed"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:371
+#: aakaar/aakaar_compare.py:381
+#, python-brace-format
+msgid "New note about {name}: {text}"
+msgstr ""
+
+#: aakaar/aakaar_compare.py:381
+#, python-brace-format
+msgid "Note done: {text}"
+msgstr ""
+
+#: aakaar/aakaar_compare.py:395
 #, python-brace-format
 msgid "{added} lines were added and {removed} removed"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:382
+#: aakaar/aakaar_compare.py:406
 msgid "New screen"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:382
+#: aakaar/aakaar_compare.py:406
 msgid "New styles"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:382
+#: aakaar/aakaar_compare.py:406
 msgid "New resource bundle"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:386
+#: aakaar/aakaar_compare.py:410
 #, fuzzy
 msgid "Not in the project anymore"
 msgstr "Закрити проєкт"
 
-#: aakaar/aakaar_compare.py:397 aakaar/aakaar_compare.py:399
+#: aakaar/aakaar_compare.py:421 aakaar/aakaar_compare.py:423
 msgid "The settings of the file changed"
 msgstr ""
 
@@ -448,54 +674,96 @@ msgid "Theme"
 msgstr ""
 
 #: aakaar/aakaar_context_menu.ui:12 aakaar/app/aakaar_shortcuts.ui:97
-#: aakaar/app/aakaar_workbench.py:1055
+#: aakaar/app/aakaar_workbench.py:1263
 msgid "Cut"
 msgstr "Вирізати"
 
-#: aakaar/aakaar_context_menu.ui:16 aakaar/app/aakaar_shortcuts.ui:91
-#: aakaar/app/aakaar_workbench.py:1054
+#: aakaar/aakaar_context_menu.ui:16
+#: aakaar/app/aakaar_export_picture_dialog.py:64
+#: aakaar/app/aakaar_shortcuts.ui:91 aakaar/app/aakaar_workbench.py:1262
 msgid "Copy"
 msgstr "Копіювати"
 
-#: aakaar/aakaar_context_menu.ui:20 aakaar/aakaar_placement.py:556
-#: aakaar/app/aakaar_shortcuts.ui:103 aakaar/app/aakaar_workbench.py:1056
+#: aakaar/aakaar_context_menu.ui:20 aakaar/aakaar_placement.py:816
+#: aakaar/app/aakaar_shortcuts.ui:103 aakaar/app/aakaar_workbench.py:1264
 msgid "Paste"
 msgstr "Вставити"
 
-#: aakaar/aakaar_context_menu.ui:24 aakaar/aakaar_placement.py:569
-#: aakaar/app/aakaar_shortcuts.ui:109 aakaar/app/aakaar_workbench.py:1057
+#: aakaar/aakaar_context_menu.ui:24 aakaar/aakaar_placement.py:849
+#: aakaar/app/aakaar_shortcuts.ui:109 aakaar/app/aakaar_workbench.py:1265
 msgid "Duplicate"
 msgstr ""
 
 #: aakaar/aakaar_context_menu.ui:28 aakaar/app/aakaar_start_page.py:108
-#: aakaar/app/aakaar_window.py:649 aakaar/app/aakaar_workbench.py:1044
+#: aakaar/app/aakaar_template_dialogs.py:32 aakaar/app/aakaar_window.py:683
+#: aakaar/app/aakaar_workbench.py:1247
 msgid "Delete"
 msgstr "Видалити"
 
-#: aakaar/aakaar_context_menu.ui:34
+#: aakaar/aakaar_context_menu.ui:34 aakaar/app/aakaar_workbench.py:1266
+#, fuzzy
+msgid "Copy look"
+msgstr "Копіювати"
+
+#: aakaar/aakaar_context_menu.ui:38 aakaar/aakaar_look.py:160
+#: aakaar/app/aakaar_workbench.py:1267
+#, fuzzy
+msgid "Paste look"
+msgstr "Вставити"
+
+#: aakaar/aakaar_context_menu.ui:44 aakaar/app/aakaar_workbench.py:1294
+msgid "Hide or show on the canvas"
+msgstr ""
+
+#: aakaar/aakaar_context_menu.ui:48
+#, fuzzy
+msgid "Save as template…"
+msgstr "Зберегти"
+
+#: aakaar/aakaar_context_menu.ui:52
+#, fuzzy
+msgid "Add a note…"
+msgstr "«Додати новий файл інтерфейсу користувача»"
+
+#: aakaar/aakaar_context_menu.ui:59 aakaar/aakaar_placement.py:669
+#: aakaar/app/aakaar_workbench.py:1272
+msgid "Put in a row"
+msgstr ""
+
+#: aakaar/aakaar_context_menu.ui:64 aakaar/aakaar_placement.py:669
+#: aakaar/app/aakaar_workbench.py:1273
+msgid "Put in a column"
+msgstr ""
+
+#: aakaar/aakaar_context_menu.ui:69 aakaar/aakaar_placement.py:669
+#: aakaar/app/aakaar_workbench.py:1274
+msgid "Put in a card"
+msgstr ""
+
+#: aakaar/aakaar_context_menu.ui:75
 #, fuzzy
 msgid "Add object here"
 msgstr "Додати обʼєкт {name}"
 
-#: aakaar/aakaar_context_menu.ui:38
+#: aakaar/aakaar_context_menu.ui:79
 #, fuzzy
 msgid "Add object as toplevel"
 msgstr "Додати обʼєкт {name}"
 
-#: aakaar/aakaar_context_menu.ui:42
+#: aakaar/aakaar_context_menu.ui:83
 #, fuzzy
 msgid "Remove parent"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/aakaar_context_menu.ui:45
+#: aakaar/aakaar_context_menu.ui:86
 msgid "Add parent"
 msgstr ""
 
-#: aakaar/aakaar_context_menu.ui:49
+#: aakaar/aakaar_context_menu.ui:90
 msgid "Clear Properties"
 msgstr "Очистити властивості"
 
-#: aakaar/aakaar_context_menu.ui:53
+#: aakaar/aakaar_context_menu.ui:94
 msgid "Read Documentation"
 msgstr "Прочитати документацію"
 
@@ -503,6 +771,23 @@ msgstr "Прочитати документацію"
 #, fuzzy, python-brace-format
 msgid "Unnamed CSS {css_id}"
 msgstr "<b>Неназваний {ui_id}</b>"
+
+#: aakaar/aakaar_css_colors.py:80
+msgid "Change this color"
+msgstr ""
+
+#: aakaar/aakaar_css_colors.py:143
+msgid "Change this color…"
+msgstr ""
+
+#: aakaar/aakaar_css_colors.py:143
+msgid "Insert a color…"
+msgstr ""
+
+#: aakaar/aakaar_css_colors.py:147
+#, fuzzy
+msgid "Choose a color"
+msgstr "Вибрати файл для імпорту"
 
 #. Translators: GTK_STYLE_PROVIDER_PRIORITY_FALLBACK
 #: aakaar/aakaar_css_editor.py:95
@@ -563,13 +848,13 @@ msgstr ""
 msgid "<small>Note: CSS files need to be loaded at runtime</small>"
 msgstr ""
 
-#: aakaar/aakaar_db.py:2110 aakaar/aakaar_db.py:2345
+#: aakaar/aakaar_db.py:2111 aakaar/aakaar_db.py:2368
 #, fuzzy, python-brace-format
 msgid "Unknown root tag {tag}"
 msgstr "один невідомий тег «{detail}»"
 
 #. Translators: This text will be used in the next two string as {convert}
-#: aakaar/aakaar_db.py:2119
+#: aakaar/aakaar_db.py:2120
 msgid ""
 "\n"
 "Use gtk4-builder-tool first to convert file."
@@ -577,7 +862,7 @@ msgstr ""
 "\n"
 "Спочатку використовуйте gtk4-builder-tool для перетворення файлу."
 
-#: aakaar/aakaar_db.py:2124
+#: aakaar/aakaar_db.py:2125
 #, python-brace-format
 msgid ""
 "Can not import what looks like a {lib}-{ver} file in a {target_tk} project."
@@ -586,94 +871,81 @@ msgstr ""
 "Неможливо імпортувати те, що виглядає як файл {lib}-{ver} в проєкт "
 "{target_tk}.{convert}"
 
-#: aakaar/aakaar_db.py:2131
+#: aakaar/aakaar_db.py:2132
 #, python-brace-format
 msgid "Can not import a {lib}-{ver} file in a {target_tk} project.{convert}"
 msgstr ""
 "Не вдається імпортувати файл {lib}-{ver} у проєкт {target_tk}.{convert}"
 
-#: aakaar/aakaar_design_editor.py:48
-msgid "Highlighted"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:48
-msgid "Dangerous"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:48
-msgid "Flat"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:51
-msgid "Very large title"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:52
-msgid "Large title"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:53
-msgid "Small title"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:54
-msgid "Heading"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:55
-msgid "Small text"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:56
-msgid "Dimmed"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:59 aakaar/aakaar_design_editor.py:61
-msgid "Card"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:61
-msgid "Sidebar"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:89
-msgid "Change look"
-msgstr ""
-
-#: aakaar/aakaar_design_editor.py:121
-#, fuzzy, python-brace-format
-msgid "Add style {name}"
-msgstr "Додати обʼєкт {name}"
-
-#: aakaar/aakaar_design_editor.py:126
-#, fuzzy, python-brace-format
-msgid "Remove style {name}"
-msgstr "Видалити обʼєкт {name}"
-
-#: aakaar/aakaar_design_editor.py:148 aakaar/app/aakaar_workbench.py:484
+#: aakaar/aakaar_design_editor.py:63 aakaar/app/aakaar_workbench.py:579
 msgid "Auto"
 msgstr ""
 
-#: aakaar/aakaar_design_editor.py:210
+#: aakaar/aakaar_design_editor.py:77
+#, fuzzy, python-brace-format
+msgid "{name} (screen reader)"
+msgstr "(шаблон)"
+
+#: aakaar/aakaar_design_editor.py:138 aakaar/aakaar_design_editor.py:139
+#, fuzzy
+msgid "Search properties"
+msgstr "Очистити властивості"
+
+#: aakaar/aakaar_design_editor.py:142
+msgid "Changed"
+msgstr ""
+
+#: aakaar/aakaar_design_editor.py:142
+msgid "Show only what is different from how it starts"
+msgstr ""
+
+#: aakaar/aakaar_design_editor.py:234
 msgid "Normal"
 msgstr ""
 
-#: aakaar/aakaar_design_editor.py:232 aakaar/aakaar_plain_names.py:480
+#: aakaar/aakaar_design_editor.py:312 aakaar/aakaar_design_editor.py:412
+#: aakaar/aakaar_plain_names.py:503
 msgid "Style"
 msgstr ""
 
-#. As far in as the names with room for the binding icon
-#: aakaar/aakaar_design_editor.py:234 aakaar/aakaar_design_editor.py:238
+#: aakaar/aakaar_design_editor.py:313 aakaar/aakaar_design_editor.py:315
+#: aakaar/aakaar_design_editor.py:413 aakaar/aakaar_design_editor.py:415
 msgid "Look"
 msgstr ""
 
 #. Nothing is around a window, and the visible one of GTK 3 is a trap
-#: aakaar/aakaar_design_editor.py:249 aakaar/aakaar_plain_names.py:123
-#: aakaar/aakaar_plain_names.py:124 aakaar/aakaar_plain_names.py:467
-#: aakaar/aakaar_plain_names.py:473 aakaar/app/aakaar_help_window.ui:137
+#: aakaar/aakaar_design_editor.py:326 aakaar/aakaar_look.py:192
+#: aakaar/aakaar_plain_names.py:127 aakaar/aakaar_plain_names.py:128
+#: aakaar/aakaar_plain_names.py:490 aakaar/aakaar_plain_names.py:496
+#: aakaar/app/aakaar_help_window.ui:137
 #, fuzzy
 msgid "Text"
 msgstr "Текст:"
+
+#: aakaar/aakaar_design_editor.py:371
+msgid "Back to how it starts"
+msgstr ""
+
+#: aakaar/aakaar_design_editor.py:384
+#, python-brace-format
+msgid "Nothing is called “{text}” here"
+msgstr ""
+
+#: aakaar/aakaar_design_editor.py:386
+msgid "Nothing is changed"
+msgstr ""
+
+#: aakaar/aakaar_design_editor.py:406
+msgid "What you change here is changed in all of them"
+msgstr ""
+
+#: aakaar/aakaar_design_editor.py:436
+msgid "Differs"
+msgstr ""
+
+#: aakaar/aakaar_design_editor.py:437
+msgid "They are not the same. Click to use this for all of them"
+msgstr ""
 
 #: aakaar/aakaar_file_status_bar.py:99
 msgid ""
@@ -711,6 +983,208 @@ msgstr ""
 
 #: aakaar/aakaar_file_status_bar.py:112
 msgid "Use the new name"
+msgstr ""
+
+#: aakaar/aakaar_fill.py:131
+msgid "Change options"
+msgstr ""
+
+#: aakaar/aakaar_fill.py:230 aakaar/aakaar_look.py:221
+#, fuzzy, python-brace-format
+msgid "Change {name}"
+msgstr "Вставити буфер обміну в {name}"
+
+#: aakaar/aakaar_fill.py:246 aakaar/aakaar_placement.py:376
+#: aakaar/aakaar_placement.py:434 aakaar/aakaar_placement.py:447
+#: aakaar/aakaar_placement.py:836 aakaar/aakaar_steps.py:78
+#: aakaar/app/aakaar_workbench.py:1323
+#, fuzzy, python-brace-format
+msgid "Add {name}"
+msgstr "Додати обʼєкт {name}"
+
+#: aakaar/aakaar_fill.py:251 aakaar/aakaar_fill_editor.py:209
+msgid "Entry"
+msgstr ""
+
+#: aakaar/aakaar_fill.py:258
+#, fuzzy
+msgid "Add a line"
+msgstr "«Додати новий файл інтерфейсу користувача»"
+
+#: aakaar/aakaar_fill.py:274
+#, fuzzy
+msgid "Remove a line"
+msgstr "Видалити рядок"
+
+#. Both changes are one step to undo
+#: aakaar/aakaar_fill.py:309 aakaar/aakaar_object.py:386
+#: aakaar/aakaar_placement.py:564
+#, fuzzy, python-brace-format
+msgid "Move {name}"
+msgstr "Видалити ГІК «{name}»"
+
+#: aakaar/aakaar_fill.py:339
+#, fuzzy
+msgid "Change shortcut"
+msgstr "Комбінації клавіш"
+
+#: aakaar/aakaar_fill.py:434
+msgid "Change picture"
+msgstr ""
+
+#: aakaar/aakaar_fill.py:474 aakaar/aakaar_fill.py:488
+#: aakaar/aakaar_fill.py:495
+#, python-brace-format
+msgid "Item {n}"
+msgstr ""
+
+#: aakaar/aakaar_fill.py:476
+#, fuzzy
+msgid "More about it"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/aakaar_fill.py:515
+#, python-brace-format
+msgid "Column {n}"
+msgstr ""
+
+#: aakaar/aakaar_fill.py:545 aakaar/aakaar_fill_editor.py:389
+#: aakaar/app/aakaar_agent_panel.py:63
+msgid "Fill with examples"
+msgstr ""
+
+#: aakaar/aakaar_fill.py:554
+#, fuzzy, python-brace-format
+msgid "Option {n}"
+msgstr "Розташування"
+
+#: aakaar/aakaar_fill.py:556 aakaar/aakaar_plain_names.py:74
+#: aakaar/aakaar_plain_names.py:252 aakaar/aakaar_plain_names.py:285
+#: aakaar/aakaar_plain_names.py:290
+msgid "Settings"
+msgstr ""
+
+#: aakaar/aakaar_fill.py:556 aakaar/app/aakaar_window.ui:99
+msgid "About"
+msgstr "Про"
+
+#: aakaar/aakaar_fill_editor.py:83
+#, fuzzy
+msgid "One in each line"
+msgstr "Вирізати обʼєкт {name}"
+
+#: aakaar/aakaar_fill_editor.py:124 aakaar/aakaar_plain_names.py:139
+msgid "Video"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:124 aakaar/app/aakaar_agent_panel.py:579
+msgid "Picture"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:133 aakaar/aakaar_fill_editor.py:134
+#, fuzzy
+msgid "Show no file"
+msgstr "Імʼя файлу ГІК"
+
+#: aakaar/aakaar_fill_editor.py:143
+msgid "What is on it, for people who can not see it"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:144
+msgid "What is on it"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:158
+#, fuzzy
+msgid "Choose a file…"
+msgstr "Вибрати файл для імпорту"
+
+#: aakaar/aakaar_fill_editor.py:166
+#, fuzzy
+msgid "Choose a file"
+msgstr "Вибрати файл для імпорту"
+
+#: aakaar/aakaar_fill_editor.py:185
+msgid "Menu"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:198
+#, fuzzy
+msgid "Add entry"
+msgstr "«Додати новий файл інтерфейсу користувача»"
+
+#: aakaar/aakaar_fill_editor.py:199 aakaar/aakaar_plain_names.py:168
+msgid "Line"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:200
+msgid "Submenu"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:209 aakaar/aakaar_plain_names.py:120
+msgid "More"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:251 aakaar/aakaar_fill_editor.py:252
+#, fuzzy
+msgid "Remove the line"
+msgstr "Видалити рядок"
+
+#: aakaar/aakaar_fill_editor.py:282
+msgid "Name of the submenu"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:282
+msgid "Name of the entry"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:288 aakaar/aakaar_fill_editor.py:290
+msgid "What it does"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:312
+msgid "Ctrl+S"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:320
+msgid "Runs"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:320
+msgid "The name of the action in your code"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:321
+msgid "Shortcut"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:322 aakaar/aakaar_plain_names.py:499
+msgid "Icon"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:322
+msgid "Not every desktop shows icons in menus"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:331
+msgid "Move up"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:333
+msgid "Move down"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:336
+#, fuzzy
+msgid "Remove entry"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/aakaar_fill_editor.py:385
+msgid "Rows"
+msgstr ""
+
+#: aakaar/aakaar_fill_editor.py:392
+msgid "Something to see while you design. Change or remove them when you like"
 msgstr ""
 
 #: aakaar/aakaar_fragment_editor.ui:13
@@ -839,7 +1313,7 @@ msgstr ""
 msgid "No other element has a value for it"
 msgstr ""
 
-#: aakaar/aakaar_linked_values.py:94 aakaar/aakaar_plain_names.py:229
+#: aakaar/aakaar_linked_values.py:94 aakaar/aakaar_plain_names.py:233
 #: aakaar/app/aakaar_help_window.ui:501
 msgid "Link"
 msgstr ""
@@ -856,7 +1330,8 @@ msgstr ""
 msgid "Link a value"
 msgstr ""
 
-#: aakaar/aakaar_links.py:47 aakaar/app/aakaar_window.py:469
+#: aakaar/aakaar_links.py:47 aakaar/app/aakaar_window.py:502
+#: aakaar/app/aakaar_workbench.py:1171
 msgid "Show"
 msgstr ""
 
@@ -878,7 +1353,7 @@ msgid "Open"
 msgstr "Відкрити"
 
 #: aakaar/aakaar_links.py:52 aakaar/app/aakaar_error_dialog.py:75
-#: aakaar/app/aakaar_window.py:1022
+#: aakaar/app/aakaar_window.py:1069
 msgid "Close"
 msgstr ""
 
@@ -957,13 +1432,13 @@ msgid ""
 msgstr ""
 
 #: aakaar/aakaar_links_editor.py:153 aakaar/app/aakaar_links_view.py:555
-#: aakaar/app/aakaar_workbench.py:1046
+#: aakaar/app/aakaar_workbench.py:1249
 msgid "Link to another element"
 msgstr ""
 
 #: aakaar/aakaar_links_editor.py:156
 #: aakaar/app/aakaar_starter_code_dialog.py:33
-#: aakaar/app/aakaar_workbench.py:1064
+#: aakaar/app/aakaar_workbench.py:1292
 msgid "Python code for your app"
 msgstr ""
 
@@ -971,46 +1446,183 @@ msgstr ""
 msgid "A program which shows this screen and does what the links say"
 msgstr ""
 
-#: aakaar/aakaar_list_view.py:270
+#: aakaar/aakaar_list_view.py:359
 msgid "File Has Changed on Disk"
 msgstr ""
 
-#: aakaar/aakaar_list_view.py:272
+#: aakaar/aakaar_list_view.py:361
 msgid "File Not Found"
 msgstr ""
 
-#: aakaar/aakaar_list_view.py:274
+#: aakaar/aakaar_list_view.py:363
 #, fuzzy
 msgid "File Deleted"
 msgstr "Видалити"
 
-#: aakaar/aakaar_list_view.py:276
+#: aakaar/aakaar_list_view.py:365
 #, python-brace-format
 msgid "File renamed to {new_filename}"
 msgstr ""
 
-#: aakaar/aakaar_object.py:445
+#: aakaar/aakaar_look.py:43
+msgid "Highlighted"
+msgstr ""
+
+#: aakaar/aakaar_look.py:43
+msgid "Dangerous"
+msgstr ""
+
+#: aakaar/aakaar_look.py:43
+msgid "Flat"
+msgstr ""
+
+#: aakaar/aakaar_look.py:46
+msgid "Very large title"
+msgstr ""
+
+#: aakaar/aakaar_look.py:47
+msgid "Large title"
+msgstr ""
+
+#: aakaar/aakaar_look.py:48
+msgid "Small title"
+msgstr ""
+
+#: aakaar/aakaar_look.py:49
+msgid "Heading"
+msgstr ""
+
+#: aakaar/aakaar_look.py:50
+msgid "Small text"
+msgstr ""
+
+#: aakaar/aakaar_look.py:51
+msgid "Dimmed"
+msgstr ""
+
+#: aakaar/aakaar_look.py:54 aakaar/aakaar_look.py:56
+msgid "Card"
+msgstr ""
+
+#: aakaar/aakaar_look.py:56
+msgid "Sidebar"
+msgstr ""
+
+#: aakaar/aakaar_look.py:84 aakaar/aakaar_look.py:234
+msgid "Change look"
+msgstr ""
+
+#: aakaar/aakaar_look.py:116
+#, fuzzy, python-brace-format
+msgid "Add style {name}"
+msgstr "Додати обʼєкт {name}"
+
+#: aakaar/aakaar_look.py:121
+#, fuzzy, python-brace-format
+msgid "Remove style {name}"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/aakaar_look.py:220
+#, python-brace-format
+msgid "Change {n} elements"
+msgstr ""
+
+#. Between the name of the row and the control
+#: aakaar/aakaar_margin_editor.py:39
+msgid "Space around"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:48
+msgid "Space on all sides"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:55 aakaar/aakaar_margin_editor.py:57
+msgid "Each side on its own"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:66
+msgid "Top"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:66
+msgid "Space at the top"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:66
+msgid "Bottom"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:66
+msgid "Space at the bottom"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:67
+msgid "Left"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:67
+#, fuzzy
+msgid "Space on the left"
+msgstr "Виберіть новий файл для збереження проєкту"
+
+#: aakaar/aakaar_margin_editor.py:67
+msgid "Right"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:67
+msgid "Space on the right"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:96 aakaar/aakaar_margin_editor.py:122
+msgid "Different"
+msgstr ""
+
+#: aakaar/aakaar_margin_editor.py:109
+#, fuzzy
+msgid "Change the space around"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/aakaar_notes.py:48 aakaar/app/aakaar_workbench.py:1253
+#, fuzzy
+msgid "Add a note"
+msgstr "Додати рядок"
+
+#: aakaar/aakaar_notes.py:65
+msgid "Change a note"
+msgstr ""
+
+#: aakaar/aakaar_notes.py:74
+#, fuzzy
+msgid "Remove a note"
+msgstr "Видалити рядок"
+
+#: aakaar/aakaar_object.py:340
+#, fuzzy, python-brace-format
+msgid "Rename {old} to {new}"
+msgstr "Видалити ГІК «{name}»"
+
+#: aakaar/aakaar_object.py:481
 #, fuzzy, python-brace-format
 msgid "Remove link of {name}"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/aakaar_object.py:503 aakaar/aakaar_object_data.py:203
+#: aakaar/aakaar_object.py:539 aakaar/aakaar_object_data.py:203
 #, fuzzy, python-brace-format
 msgid "Remove {key} from {name}"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/aakaar_object.py:535
+#: aakaar/aakaar_object.py:571
 #, python-brace-format
 msgid "Reorder object {name} from position {old} to {new}"
 msgstr ""
 
-#: aakaar/aakaar_object.py:604
+#: aakaar/aakaar_object.py:640
 #, fuzzy, python-brace-format
 msgid "Clear object {name} properties"
 msgstr "Очистити властивості"
 
 #. Translators: This is used for Template classes in the object tree
-#: aakaar/aakaar_object.py:647
+#: aakaar/aakaar_object.py:683
 #, fuzzy, python-brace-format
 msgid "{name} (template)"
 msgstr "(шаблон)"
@@ -1033,8 +1645,8 @@ msgid "Remove {key}"
 msgstr "Видалити ГІК {ui}"
 
 #. Widget group for container widgets like GtkBox grid
-#: aakaar/aakaar_object_editor.ui:50 aakaar/aakaar_plain_names.py:69
-#: aakaar/aakaar_plain_names.py:488 aakaar/aakaar_type_chooser.ui:85
+#: aakaar/aakaar_object_editor.ui:50 aakaar/aakaar_plain_names.py:73
+#: aakaar/aakaar_plain_names.py:511 aakaar/aakaar_type_chooser.ui:85
 #: aakaar/aakaar_type_chooser_widget.py:186
 msgid "Layout"
 msgstr "Макет"
@@ -1083,28 +1695,78 @@ msgstr ""
 msgid "This property is disabled for {type_id}"
 msgstr ""
 
+#: aakaar/aakaar_own_templates.py:57
+#, fuzzy
+msgid "Type a name"
+msgstr "Імʼя"
+
+#: aakaar/aakaar_own_templates.py:59 aakaar/app/aakaar_np_dialog.py:117
+msgid "The name can not have a slash."
+msgstr ""
+
+#: aakaar/aakaar_own_templates.py:61
+msgid "The name can not start with a dot."
+msgstr ""
+
+#: aakaar/aakaar_own_templates.py:63
+#, fuzzy
+msgid "Choose a shorter name."
+msgstr "Вибрати файл для імпорту"
+
+#: aakaar/aakaar_own_templates.py:157
+#, python-brace-format
+msgid "{type} which you saved as a template"
+msgstr ""
+
+#: aakaar/aakaar_own_templates.py:158 aakaar/app/aakaar_elements_panel.py:64
+#, fuzzy
+msgid "My parts"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/aakaar_own_templates.py:158
+msgid "own template saved mine"
+msgstr ""
+
+#: aakaar/aakaar_own_templates.py:170
+msgid "This is for another version of GTK"
+msgstr ""
+
+#: aakaar/aakaar_own_templates.py:176
+msgid "This needs libadwaita. Turn it on in the project settings"
+msgstr ""
+
+#: aakaar/aakaar_own_templates.py:178
+#, python-brace-format
+msgid "The project does not know {names}"
+msgstr ""
+
 #: aakaar/aakaar_path.py:56
 #, python-brace-format
 msgid "{n} unsaved files"
 msgstr ""
 
-#: aakaar/aakaar_placement.py:293
+#: aakaar/aakaar_placement.py:294
 msgid "Add a List or a Settings group first, rows go in one"
 msgstr ""
 
-#: aakaar/aakaar_placement.py:299
+#: aakaar/aakaar_placement.py:300
 msgid "This window already has a header bar"
 msgstr ""
 
-#: aakaar/aakaar_placement.py:302 aakaar/app/aakaar_window.py:1535
+#: aakaar/aakaar_placement.py:303 aakaar/app/aakaar_window.py:1644
 msgid "There is no room for it here, select another element"
 msgstr ""
 
-#: aakaar/aakaar_placement.py:363 aakaar/aakaar_placement.py:420
-#: aakaar/aakaar_placement.py:432 aakaar/app/aakaar_workbench.py:1088
+#: aakaar/aakaar_placement.py:552 aakaar/app/aakaar_workbench.py:364
+#: aakaar/app/aakaar_workbench.py:970
 #, fuzzy, python-brace-format
-msgid "Add {name}"
-msgstr "Додати обʼєкт {name}"
+msgid "{n} elements"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/aakaar_placement.py:642
+#, fuzzy, python-brace-format
+msgid "Resize {name}"
+msgstr "Видалити ГІК «{name}»"
 
 #: aakaar/aakaar_plain_events.py:33 aakaar/aakaar_plain_events.py:42
 #: aakaar/aakaar_plain_events.py:43 aakaar/aakaar_plain_events.py:46
@@ -1315,923 +1977,992 @@ msgid "On “{name}”"
 msgstr ""
 
 #. Widget group for display widgets (label, image)
-#: aakaar/aakaar_plain_names.py:69 aakaar/aakaar_type_chooser.ui:111
+#: aakaar/aakaar_plain_names.py:73 aakaar/aakaar_type_chooser.ui:111
 #: aakaar/aakaar_type_chooser_widget.py:186
 msgid "Display"
 msgstr "Показати"
 
-#: aakaar/aakaar_plain_names.py:69 aakaar/aakaar_type_chooser_widget.py:186
+#: aakaar/aakaar_plain_names.py:73 aakaar/aakaar_type_chooser_widget.py:186
 msgid "Input"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:70 aakaar/aakaar_plain_names.py:248
-#: aakaar/aakaar_plain_names.py:281 aakaar/aakaar_plain_names.py:286
-msgid "Settings"
-msgstr ""
-
-#: aakaar/aakaar_plain_names.py:70
+#: aakaar/aakaar_plain_names.py:74
 msgid "Windows and bars"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:75
+#: aakaar/aakaar_plain_names.py:79
 msgid "Puts things below each other"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:76
+#: aakaar/aakaar_plain_names.py:80
 msgid "box stack vertical container"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:79
+#: aakaar/aakaar_plain_names.py:83
 msgid "Puts things next to each other"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:80
+#: aakaar/aakaar_plain_names.py:84
 msgid "box horizontal container"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:83 aakaar/app/aakaar_help_window.ui:297
+#: aakaar/aakaar_plain_names.py:87 aakaar/app/aakaar_help_window.ui:297
 msgid "Grid"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:83
+#: aakaar/aakaar_plain_names.py:87
 msgid "Lines things up in rows and columns"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:84
+#: aakaar/aakaar_plain_names.py:88
 msgid "table columns rows"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:87
+#: aakaar/aakaar_plain_names.py:91
 msgid "Split view"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:87
+#: aakaar/aakaar_plain_names.py:91
 msgid "Two areas with a line to drag between them"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:88
+#: aakaar/aakaar_plain_names.py:92
 msgid "sidebar panes resize"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:91
+#: aakaar/aakaar_plain_names.py:95
 msgid "Scroll area"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:91
+#: aakaar/aakaar_plain_names.py:95
 msgid "Scrolls when the content does not fit"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:92
+#: aakaar/aakaar_plain_names.py:96
 msgid "scrollbar long"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:95
+#: aakaar/aakaar_plain_names.py:99
 msgid "Pages"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:95
+#: aakaar/aakaar_plain_names.py:99
 msgid "Several pages in the same place, one at a time"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:96
+#: aakaar/aakaar_plain_names.py:100
 msgid "stack screens switch tabs"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:99
+#: aakaar/aakaar_plain_names.py:103
 msgid "Tabs"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:99
+#: aakaar/aakaar_plain_names.py:103
 msgid "Several pages with a tab for each one"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:100
+#: aakaar/aakaar_plain_names.py:104
 msgid "notebook pages"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:103
+#: aakaar/aakaar_plain_names.py:107
 msgid "Swipe pages"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:103
+#: aakaar/aakaar_plain_names.py:107
 msgid "Pages to go through by swiping"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:104
+#: aakaar/aakaar_plain_names.py:108
 msgid "carousel slides gallery"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:107
+#: aakaar/aakaar_plain_names.py:111
 msgid "Centered content"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:107
+#: aakaar/aakaar_plain_names.py:111
 msgid "Keeps the content readable in wide windows"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:108
+#: aakaar/aakaar_plain_names.py:112
 msgid "clamp width"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:111
+#: aakaar/aakaar_plain_names.py:115
 msgid "Frame"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:111
+#: aakaar/aakaar_plain_names.py:115
 msgid "A border around something"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:112
+#: aakaar/aakaar_plain_names.py:116
 msgid "box group border"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:112 aakaar/aakaar_plain_names.py:149
-#: aakaar/aakaar_plain_names.py:470 aakaar/app/starters/gtk4/notes.ui:221
+#: aakaar/aakaar_plain_names.py:116 aakaar/aakaar_plain_names.py:153
+#: aakaar/aakaar_plain_names.py:493 aakaar/app/starters/gtk4/notes.ui:221
 #: aakaar/app/starters/gtk4/notes.ui:223
 msgid "Title"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:115
+#: aakaar/aakaar_plain_names.py:119
 msgid "Fold-out part"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:115
+#: aakaar/aakaar_plain_names.py:119
 msgid "Hides what is in it until it is clicked"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:116
+#: aakaar/aakaar_plain_names.py:120
 msgid "expander collapse accordion details more"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:116
-msgid "More"
-msgstr ""
-
-#: aakaar/aakaar_plain_names.py:119
+#: aakaar/aakaar_plain_names.py:123
 msgid "Tiles"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:119
+#: aakaar/aakaar_plain_names.py:123
 msgid "Things next to each other that continue in the next line"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:120
+#: aakaar/aakaar_plain_names.py:124
 msgid "flow wrap gallery cards"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:123
+#: aakaar/aakaar_plain_names.py:127
 msgid "Words to read, such as a title or an explanation"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:124
+#: aakaar/aakaar_plain_names.py:128
 msgid "label title heading paragraph"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:127
+#: aakaar/aakaar_plain_names.py:131
 msgid "Image"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:127
+#: aakaar/aakaar_plain_names.py:131
 msgid "An icon or a small picture"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:128
+#: aakaar/aakaar_plain_names.py:132
 msgid "icon picture"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:131
+#: aakaar/aakaar_plain_names.py:135
 msgid "Photo"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:131
+#: aakaar/aakaar_plain_names.py:135
 msgid "A big picture from a file"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:132
+#: aakaar/aakaar_plain_names.py:136
 msgid "image picture"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:135
-msgid "Video"
-msgstr ""
-
-#: aakaar/aakaar_plain_names.py:135
+#: aakaar/aakaar_plain_names.py:139
 msgid "Plays a video file"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:136
+#: aakaar/aakaar_plain_names.py:140
 msgid "movie player media"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:139
+#: aakaar/aakaar_plain_names.py:143
 msgid "Person"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:139
+#: aakaar/aakaar_plain_names.py:143
 msgid "A round picture of somebody, or the first letters of the name"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:141
+#: aakaar/aakaar_plain_names.py:145
 msgid "avatar user profile contact"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:141
+#: aakaar/aakaar_plain_names.py:145
 msgid "Ada Lovelace"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:144
+#: aakaar/aakaar_plain_names.py:148
 msgid "List"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:144
+#: aakaar/aakaar_plain_names.py:148
 msgid "Rows below each other, one can be chosen"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:145
+#: aakaar/aakaar_plain_names.py:149
 msgid "rows items"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:148 aakaar/aakaar_plain_names.py:354
+#: aakaar/aakaar_plain_names.py:152 aakaar/aakaar_plain_names.py:358
 msgid "List row"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:148
+#: aakaar/aakaar_plain_names.py:152
 msgid "A row of a list"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:149
+#: aakaar/aakaar_plain_names.py:153
 msgid "item"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:152
+#: aakaar/aakaar_plain_names.py:156
 msgid "Progress bar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:152
+#: aakaar/aakaar_plain_names.py:156
 msgid "Shows how much is done"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:153
+#: aakaar/aakaar_plain_names.py:157
 msgid "loading percent"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:156
+#: aakaar/aakaar_plain_names.py:160
 #, fuzzy
 msgid "Level"
 msgstr "Найвищий рівень"
 
-#: aakaar/aakaar_plain_names.py:156
+#: aakaar/aakaar_plain_names.py:160
 msgid "Shows how full something is, such as a battery"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:157
+#: aakaar/aakaar_plain_names.py:161
 msgid "level bar meter strength percent"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:160
+#: aakaar/aakaar_plain_names.py:164
 msgid "Loading"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:160
+#: aakaar/aakaar_plain_names.py:164
 msgid "Turns while people have to wait"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:161
+#: aakaar/aakaar_plain_names.py:165
 msgid "spinner busy wait"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:164
-msgid "Line"
-msgstr ""
-
-#: aakaar/aakaar_plain_names.py:164
+#: aakaar/aakaar_plain_names.py:168
 msgid "A thin line between two parts"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:165
+#: aakaar/aakaar_plain_names.py:169
 msgid "separator divider"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:168
+#: aakaar/aakaar_plain_names.py:172
 msgid "Empty page"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:168
+#: aakaar/aakaar_plain_names.py:172
 msgid "Explains why there is nothing to see yet"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:170
+#: aakaar/aakaar_plain_names.py:174
 msgid "status message welcome"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:170
+#: aakaar/aakaar_plain_names.py:174
 msgid "Nothing here yet"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:173 aakaar/app/aakaar_help_window.ui:147
+#: aakaar/aakaar_plain_names.py:177 aakaar/app/aakaar_help_window.ui:147
 msgid "Text field"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:173
+#: aakaar/aakaar_plain_names.py:177
 msgid "One line to type in"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:174
+#: aakaar/aakaar_plain_names.py:178
 msgid "entry input type write"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:174
+#: aakaar/aakaar_plain_names.py:178
 #, fuzzy
 msgid "Type here"
 msgstr "Нова панель вибору типу"
 
-#: aakaar/aakaar_plain_names.py:177
+#: aakaar/aakaar_plain_names.py:181
 msgid "Search field"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:177
+#: aakaar/aakaar_plain_names.py:181
 msgid "A field to look for something"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:178
+#: aakaar/aakaar_plain_names.py:182
 msgid "entry input find"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:178 aakaar/app/aakaar_elements_panel.ui:11
+#: aakaar/aakaar_plain_names.py:182 aakaar/app/aakaar_elements_panel.ui:11
 #: aakaar/app/aakaar_palette.py:56 aakaar/app/starters/gtk4/notes.ui:32
 msgid "Search"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:181
+#: aakaar/aakaar_plain_names.py:185
 msgid "Password field"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:181
+#: aakaar/aakaar_plain_names.py:185
 msgid "Hides what is typed in it"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:182 aakaar/aakaar_plain_names.py:264
+#: aakaar/aakaar_plain_names.py:186 aakaar/aakaar_plain_names.py:268
 msgid "entry secret login"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:185
+#: aakaar/aakaar_plain_names.py:189
 msgid "Text area"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:185
+#: aakaar/aakaar_plain_names.py:189
 msgid "Several lines to type in"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:186
+#: aakaar/aakaar_plain_names.py:190
 msgid "paragraph lines editor write"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:189
+#: aakaar/aakaar_plain_names.py:193
 msgid "On / off switch"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:189
+#: aakaar/aakaar_plain_names.py:193
 msgid "Turns something on or off"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:190
+#: aakaar/aakaar_plain_names.py:194
 msgid "toggle"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:193
+#: aakaar/aakaar_plain_names.py:197
 msgid "Check box"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:193
+#: aakaar/aakaar_plain_names.py:197
 msgid "Picks an option, or several of them"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:194
+#: aakaar/aakaar_plain_names.py:198
 msgid "tick option"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:194 aakaar/aakaar_plain_names.py:218
+#: aakaar/aakaar_plain_names.py:198 aakaar/aakaar_plain_names.py:222
 #, fuzzy
 msgid "Option"
 msgstr "Розташування"
 
-#: aakaar/aakaar_plain_names.py:197
+#: aakaar/aakaar_plain_names.py:201
 msgid "Number field"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:197
+#: aakaar/aakaar_plain_names.py:201
 msgid "A number to type or change in steps"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:198 aakaar/aakaar_plain_names.py:268
+#: aakaar/aakaar_plain_names.py:202 aakaar/aakaar_plain_names.py:272
 msgid "spin count"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:201
+#: aakaar/aakaar_plain_names.py:205
 msgid "Slider"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:201
+#: aakaar/aakaar_plain_names.py:205
 msgid "Picks a value by dragging"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:202
+#: aakaar/aakaar_plain_names.py:206
 msgid "scale range volume"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:205
+#: aakaar/aakaar_plain_names.py:209
 msgid "Drop-down"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:205
+#: aakaar/aakaar_plain_names.py:209
 msgid "Picks one option from a list"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:206
+#: aakaar/aakaar_plain_names.py:210
 msgid "select choose combo menu"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:209
+#: aakaar/aakaar_plain_names.py:213
 msgid "Calendar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:209
+#: aakaar/aakaar_plain_names.py:213
 msgid "Picks a day"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:210
+#: aakaar/aakaar_plain_names.py:214
 msgid "date month year"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:213 aakaar/aakaar_plain_names.py:214
-#: aakaar/aakaar_plain_names.py:226 aakaar/aakaar_plain_names.py:276
+#: aakaar/aakaar_plain_names.py:217 aakaar/aakaar_plain_names.py:218
+#: aakaar/aakaar_plain_names.py:230 aakaar/aakaar_plain_names.py:280
 #: aakaar/app/aakaar_help_window.ui:157 aakaar/app/aakaar_links_view.py:286
 msgid "Button"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:213 aakaar/aakaar_plain_names.py:275
+#: aakaar/aakaar_plain_names.py:217 aakaar/aakaar_plain_names.py:279
 msgid "Does something when it is clicked"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:214 aakaar/aakaar_plain_names.py:276
+#: aakaar/aakaar_plain_names.py:218 aakaar/aakaar_plain_names.py:280
 msgid "click press"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:217
+#: aakaar/aakaar_plain_names.py:221
 msgid "Toggle button"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:217
+#: aakaar/aakaar_plain_names.py:221
 msgid "A button which stays pressed"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:218
+#: aakaar/aakaar_plain_names.py:222
 msgid "on off press"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:221
+#: aakaar/aakaar_plain_names.py:225
 #, fuzzy
 msgid "Menu button"
 msgstr "і кнопку"
 
-#: aakaar/aakaar_plain_names.py:221
+#: aakaar/aakaar_plain_names.py:225
 #, fuzzy
 msgid "Opens a menu"
 msgstr "Відкрити проєкт"
 
-#: aakaar/aakaar_plain_names.py:222
+#: aakaar/aakaar_plain_names.py:226
 msgid "hamburger more options popover"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:225
+#: aakaar/aakaar_plain_names.py:229
 msgid "Button with menu"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:225
+#: aakaar/aakaar_plain_names.py:229
 msgid "A button with more choices next to it"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:226
+#: aakaar/aakaar_plain_names.py:230
 msgid "split more options"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:229
+#: aakaar/aakaar_plain_names.py:233
 #, fuzzy
 msgid "Opens a website"
 msgstr "Відкрити проєкт"
 
-#: aakaar/aakaar_plain_names.py:230
+#: aakaar/aakaar_plain_names.py:234
 msgid "url address web page"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:230
+#: aakaar/aakaar_plain_names.py:234
 msgid "Website"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:233
+#: aakaar/aakaar_plain_names.py:237
 #, fuzzy
 msgid "File chooser"
 msgstr "Вибір типу відображення"
 
-#: aakaar/aakaar_plain_names.py:233
+#: aakaar/aakaar_plain_names.py:237
 msgid "Asks which file to open or save"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:235
+#: aakaar/aakaar_plain_names.py:239
 msgid "open save folder document browse upload"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:235
+#: aakaar/aakaar_plain_names.py:239
 #, fuzzy
 msgid "Open a file"
 msgstr "Відкрити проєкт"
 
-#: aakaar/aakaar_plain_names.py:238
+#: aakaar/aakaar_plain_names.py:242
 msgid "Color chooser"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:238
+#: aakaar/aakaar_plain_names.py:242
 msgid "Asks for a color"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:239
+#: aakaar/aakaar_plain_names.py:243
 msgid "picker paint"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:242
+#: aakaar/aakaar_plain_names.py:246
 msgid "Font chooser"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:242
+#: aakaar/aakaar_plain_names.py:246
 msgid "Asks for a font"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:243
+#: aakaar/aakaar_plain_names.py:247
 msgid "picker letters text"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:246
+#: aakaar/aakaar_plain_names.py:250
 msgid "Settings group"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:246
+#: aakaar/aakaar_plain_names.py:250
 msgid "A titled group of rows for settings"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:248
+#: aakaar/aakaar_plain_names.py:252
 msgid "preferences card"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:251
+#: aakaar/aakaar_plain_names.py:255
 msgid "Switch row"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:251
+#: aakaar/aakaar_plain_names.py:255
 msgid "A setting to turn on or off"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:252
+#: aakaar/aakaar_plain_names.py:256
 msgid "toggle option"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:252 aakaar/aakaar_plain_names.py:256
-#: aakaar/aakaar_plain_names.py:268
+#: aakaar/aakaar_plain_names.py:256 aakaar/aakaar_plain_names.py:260
+#: aakaar/aakaar_plain_names.py:272
 #, fuzzy
 msgid "Setting"
 msgstr "Перегляд проєкту"
 
-#: aakaar/aakaar_plain_names.py:255
+#: aakaar/aakaar_plain_names.py:259
 #, fuzzy
 msgid "Choice row"
 msgstr "Видалити рядок"
 
-#: aakaar/aakaar_plain_names.py:255
+#: aakaar/aakaar_plain_names.py:259
 msgid "A setting with one option from a list"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:256
+#: aakaar/aakaar_plain_names.py:260
 msgid "combo drop-down select"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:259
+#: aakaar/aakaar_plain_names.py:263
 #, fuzzy
 msgid "Text row"
 msgstr "Текст:"
 
-#: aakaar/aakaar_plain_names.py:259
+#: aakaar/aakaar_plain_names.py:263
 msgid "A setting to type in"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:260
+#: aakaar/aakaar_plain_names.py:264
 msgid "entry field input"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:260 aakaar/app/aakaar_np_dialog.ui:18
+#: aakaar/aakaar_plain_names.py:264 aakaar/app/aakaar_np_dialog.ui:18
+#: aakaar/app/aakaar_template_dialogs.py:130
 msgid "Name"
 msgstr "Імʼя"
 
-#: aakaar/aakaar_plain_names.py:263
+#: aakaar/aakaar_plain_names.py:267
 msgid "Password row"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:263
+#: aakaar/aakaar_plain_names.py:267
 msgid "A setting which hides what is typed"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:264
+#: aakaar/aakaar_plain_names.py:268
 msgid "Password"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:267
+#: aakaar/aakaar_plain_names.py:271
 #, fuzzy
 msgid "Number row"
 msgstr "Видалити рядок"
 
-#: aakaar/aakaar_plain_names.py:267
+#: aakaar/aakaar_plain_names.py:271
 msgid "A setting with a number"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:271
+#: aakaar/aakaar_plain_names.py:275
 msgid "Fold-out row"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:271
+#: aakaar/aakaar_plain_names.py:275
 msgid "A setting with more rows in it"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:272
+#: aakaar/aakaar_plain_names.py:276
 msgid "expander collapse more details"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:272
+#: aakaar/aakaar_plain_names.py:276
 #, fuzzy
 msgid "More settings"
 msgstr "Перегляд проєкту"
 
-#: aakaar/aakaar_plain_names.py:275
+#: aakaar/aakaar_plain_names.py:279
 msgid "Button row"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:279
+#: aakaar/aakaar_plain_names.py:283
 msgid "Settings page"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:279
+#: aakaar/aakaar_plain_names.py:283
 msgid "Several groups of settings that scroll"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:281
+#: aakaar/aakaar_plain_names.py:285
 msgid "preferences"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:284
+#: aakaar/aakaar_plain_names.py:288
 #, fuzzy
 msgid "Settings window"
 msgstr "Вікно ярликів"
 
-#: aakaar/aakaar_plain_names.py:284
+#: aakaar/aakaar_plain_names.py:288
 msgid "A window with pages of settings"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:286
+#: aakaar/aakaar_plain_names.py:290
 msgid "preferences dialog"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:289 aakaar/aakaar_plain_names.py:355
-#: aakaar/aakaar_plain_names.py:356 aakaar/aakaar_plain_names.py:357
-#: aakaar/app/aakaar_help_window.ui:86 aakaar/app/aakaar_shortcuts.ui:152
+#: aakaar/aakaar_plain_names.py:293 aakaar/aakaar_plain_names.py:359
+#: aakaar/aakaar_plain_names.py:360 aakaar/aakaar_plain_names.py:361
+#: aakaar/app/aakaar_export_picture_dialog.py:52
+#: aakaar/app/aakaar_help_window.ui:86 aakaar/app/aakaar_shortcuts.ui:170
 msgid "Window"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:289
+#: aakaar/aakaar_plain_names.py:293
 msgid "Everything else goes in one"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:290
+#: aakaar/aakaar_plain_names.py:294
 msgid "screen app"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:293 aakaar/aakaar_starters.py:99
+#: aakaar/aakaar_plain_names.py:297 aakaar/aakaar_starters.py:104
 msgid "Dialog"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:293 aakaar/aakaar_starters.py:99
+#: aakaar/aakaar_plain_names.py:297 aakaar/aakaar_starters.py:104
 msgid "A small window which asks something"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:294
+#: aakaar/aakaar_plain_names.py:298
 msgid "popup"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:297
+#: aakaar/aakaar_plain_names.py:301
 #, fuzzy
 msgid "Question"
 msgstr "Опис:"
 
-#: aakaar/aakaar_plain_names.py:297
+#: aakaar/aakaar_plain_names.py:301
 msgid "Asks something before going on"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:298
+#: aakaar/aakaar_plain_names.py:302
 msgid "alert message confirm warning popup"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:300 aakaar/aakaar_plain_names.py:302
+#: aakaar/aakaar_plain_names.py:304 aakaar/aakaar_plain_names.py:306
 msgid "Are you sure?"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:301 aakaar/aakaar_plain_names.py:303
+#: aakaar/aakaar_plain_names.py:305 aakaar/aakaar_plain_names.py:307
 msgid "This can not be undone."
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:308
+#: aakaar/aakaar_plain_names.py:312
 #, fuzzy
 msgid "About window"
 msgstr "Вікно ярликів"
 
-#: aakaar/aakaar_plain_names.py:308
+#: aakaar/aakaar_plain_names.py:312
 msgid "Tells who made the app"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:309
+#: aakaar/aakaar_plain_names.py:313
 #, fuzzy
 msgid "credits version license"
 msgstr "LGPL версія 2.1"
 
-#: aakaar/aakaar_plain_names.py:311 aakaar/aakaar_plain_names.py:312
+#: aakaar/aakaar_plain_names.py:315 aakaar/aakaar_plain_names.py:316
 msgid "My app"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:317
+#: aakaar/aakaar_plain_names.py:321
 msgid "Header bar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:317
+#: aakaar/aakaar_plain_names.py:321
 msgid "The bar at the top with the title and buttons"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:319
+#: aakaar/aakaar_plain_names.py:323
 msgid "title top toolbar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:322
+#: aakaar/aakaar_plain_names.py:326
 msgid "Bottom bar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:322
+#: aakaar/aakaar_plain_names.py:326
 msgid "A bar at the bottom with buttons"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:323
+#: aakaar/aakaar_plain_names.py:327
 msgid "action toolbar footer"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:326
+#: aakaar/aakaar_plain_names.py:330
 msgid "Message bar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:326
+#: aakaar/aakaar_plain_names.py:330
 msgid "Tells something important at the top"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:327
+#: aakaar/aakaar_plain_names.py:331
 msgid "banner notice warning"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:327
+#: aakaar/aakaar_plain_names.py:331
 msgid "You are offline"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:330
+#: aakaar/aakaar_plain_names.py:334
 #, fuzzy
 msgid "Bars and content"
 msgstr "Контекст перекладу:"
 
-#: aakaar/aakaar_plain_names.py:330
+#: aakaar/aakaar_plain_names.py:334
 msgid "Keeps bars at the top and the bottom of the content"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:331
+#: aakaar/aakaar_plain_names.py:335
 msgid "toolbar view header"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:358
+#: aakaar/aakaar_plain_names.py:362
 #, fuzzy
 msgid "File button"
 msgstr "і кнопку"
 
-#: aakaar/aakaar_plain_names.py:469
+#: aakaar/aakaar_plain_names.py:492
 msgid "Text on screen"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:471
+#: aakaar/aakaar_plain_names.py:494
 msgid "Subtitle"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:472 aakaar/app/aakaar_workbench.py:401
+#: aakaar/aakaar_plain_names.py:495 aakaar/app/aakaar_workbench.py:451
 #, fuzzy
 msgid "Description"
 msgstr "Опис:"
 
-#: aakaar/aakaar_plain_names.py:474
+#: aakaar/aakaar_plain_names.py:497
 msgid "Hint text"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:475
+#: aakaar/aakaar_plain_names.py:498
 msgid "Tooltip"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:476
-msgid "Icon"
-msgstr ""
-
-#: aakaar/aakaar_plain_names.py:482
+#: aakaar/aakaar_plain_names.py:505
 msgid "Opacity"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:483
+#: aakaar/aakaar_plain_names.py:506
 msgid "Visible"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:484
+#: aakaar/aakaar_plain_names.py:507
 msgid "Can be used"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:490
+#: aakaar/aakaar_plain_names.py:513
 #, fuzzy
 msgid "Direction"
 msgstr "Опис:"
 
-#: aakaar/aakaar_plain_names.py:491
+#: aakaar/aakaar_plain_names.py:514
 msgid "Space between"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:492
+#: aakaar/aakaar_plain_names.py:515
 msgid "Space between rows"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:493
+#: aakaar/aakaar_plain_names.py:516
 msgid "Space between columns"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:494
+#: aakaar/aakaar_plain_names.py:517
 msgid "Align left / right"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:495
+#: aakaar/aakaar_plain_names.py:518
 msgid "Align top / bottom"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:496
+#: aakaar/aakaar_plain_names.py:519
 msgid "Fill width"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:497
+#: aakaar/aakaar_plain_names.py:520
 msgid "Fill height"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:498
+#: aakaar/aakaar_plain_names.py:521
 msgid "Window width"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:499
+#: aakaar/aakaar_plain_names.py:522
 msgid "Window height"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:500
+#: aakaar/aakaar_plain_names.py:523
 msgid "Minimum width"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:501
+#: aakaar/aakaar_plain_names.py:524
 msgid "Minimum height"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:502
+#: aakaar/aakaar_plain_names.py:525
 msgid "Margin top"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:503
+#: aakaar/aakaar_plain_names.py:526
 msgid "Margin bottom"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:504
+#: aakaar/aakaar_plain_names.py:527
 msgid "Margin start"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:505
+#: aakaar/aakaar_plain_names.py:528
 msgid "Margin end"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:513
+#: aakaar/aakaar_plain_names.py:536
 msgid "On"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:513
+#: aakaar/aakaar_plain_names.py:536
 msgid "Value"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:513
+#: aakaar/aakaar_plain_names.py:536
 msgid "Chosen option"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:545
+msgid "position center middle"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:545
+msgid "position center"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:546
+msgid "size stretch wide grow"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:546
+msgid "size stretch tall grow"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:547 aakaar/aakaar_plain_names.py:548
+msgid "size wide"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:547 aakaar/aakaar_plain_names.py:548
+msgid "size tall"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:549
+msgid "gap distance"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:550
+msgid "transparent see through"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:550
+msgid "hide show"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:550
+msgid "disable enable gray"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:551
+msgid "font bold size color"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:551
+msgid "lines long text"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:551
+msgid "cut long text dots"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:552
+msgid "center lines"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:552
+msgid "example"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:552
+msgid "help hover"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:553
+msgid "picture symbol"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:553
+msgid "picture"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:553
+msgid "vertical horizontal"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:554
+msgid "name title"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:554
+msgid "same size equal"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:557
+msgid "space around padding gap distance"
 msgstr ""
 
 #: aakaar/aakaar_poll_notification_view.py:66
@@ -2249,465 +2980,465 @@ msgstr ""
 msgid "<small>• {total} vote</small>"
 msgstr ""
 
-#: aakaar/aakaar_project.py:68
+#: aakaar/aakaar_project.py:69
 #, python-brace-format
 msgid "Line {line}: {message}"
 msgstr ""
 
-#: aakaar/aakaar_project.py:174
+#: aakaar/aakaar_project.py:180
 msgid "Either target_tk or filename are required"
 msgstr ""
 
-#: aakaar/aakaar_project.py:326
+#: aakaar/aakaar_project.py:332
 #, python-brace-format
 msgid "The project file is damaged, line {line} can not be read"
 msgstr ""
 
-#: aakaar/aakaar_project.py:331
+#: aakaar/aakaar_project.py:337
 msgid "This is not a project of Aakaar or Cambalache"
 msgstr ""
 
-#: aakaar/aakaar_project.py:332
+#: aakaar/aakaar_project.py:338
 msgid ""
 "The project file is damaged, it does not say if it is for GTK 3 or GTK 4"
 msgstr ""
 
-#: aakaar/aakaar_project.py:384 aakaar/aakaar_project.py:462
-#: aakaar/aakaar_project.py:491
+#: aakaar/aakaar_project.py:390 aakaar/aakaar_project.py:469
+#: aakaar/aakaar_project.py:498
 msgid "content tag is missing"
 msgstr ""
 
-#: aakaar/aakaar_project.py:509
+#: aakaar/aakaar_project.py:516
 #, python-brace-format
 msgid "Can not load a {target} target in {project_target} project."
 msgstr ""
 
-#: aakaar/aakaar_project.py:520
+#: aakaar/aakaar_project.py:527
 #, python-brace-format
 msgid ""
 "File format {version} is not supported by this release,\n"
 "please update to a newer version to open this file."
 msgstr ""
 
-#: aakaar/aakaar_project.py:526
+#: aakaar/aakaar_project.py:533
 #, python-brace-format
 msgid ""
 "Project format {version} is not supported, Open/save with Aakaar 0.96.0 to "
 "migrate to the new format."
 msgstr ""
 
-#: aakaar/aakaar_project.py:541
+#: aakaar/aakaar_project.py:548
 #, fuzzy, python-brace-format
 msgid "Error parsing dependency {library}"
 msgstr "Помилка імпорту {filename}"
 
-#: aakaar/aakaar_project.py:553
+#: aakaar/aakaar_project.py:560
 #, python-brace-format
 msgid "Unknown dependencies found {depends}"
 msgstr ""
 
-#: aakaar/aakaar_project.py:587
+#: aakaar/aakaar_project.py:594
 #, fuzzy, python-brace-format
 msgid "Unknown tag {tag} in project file."
 msgstr "один невідомий тег «{detail}»"
 
-#: aakaar/aakaar_project.py:605 aakaar/aakaar_project.py:1303
+#: aakaar/aakaar_project.py:612 aakaar/aakaar_project.py:1317
 msgid "Could not load project because of dependency cycle"
 msgstr ""
 
-#: aakaar/aakaar_project.py:955
+#: aakaar/aakaar_project.py:965
 #, python-brace-format
 msgid "one unknown class '{detail}'"
 msgstr "один невідомий клас «{detail}»"
 
-#: aakaar/aakaar_project.py:955
+#: aakaar/aakaar_project.py:965
 #, python-brace-format
 msgid "{n} unknown classes ({detail})"
 msgstr "{n} невідомі класи ({detail})"
 
-#: aakaar/aakaar_project.py:956
+#: aakaar/aakaar_project.py:966
 #, python-brace-format
 msgid "one unknown property '{detail}'"
 msgstr "одна невідома властивість «{detail}»"
 
-#: aakaar/aakaar_project.py:956
+#: aakaar/aakaar_project.py:966
 #, python-brace-format
 msgid "{n} unknown properties ({detail})"
 msgstr "{n} невідомі властивості ({detail})"
 
-#: aakaar/aakaar_project.py:957
+#: aakaar/aakaar_project.py:967
 #, python-brace-format
 msgid "one unknown signal '{detail}'"
 msgstr "один невідомий сигнал «{detail}»"
 
-#: aakaar/aakaar_project.py:957
+#: aakaar/aakaar_project.py:967
 #, python-brace-format
 msgid "{n} unknown signals ({detail})"
 msgstr "{n} невідомі сигнали ({detail})"
 
-#: aakaar/aakaar_project.py:958
+#: aakaar/aakaar_project.py:968
 #, python-brace-format
 msgid "one unknown tag '{detail}'"
 msgstr "один невідомий тег «{detail}»"
 
-#: aakaar/aakaar_project.py:958
+#: aakaar/aakaar_project.py:968
 #, python-brace-format
 msgid "{n} unknown tags ({detail})"
 msgstr "{n} невідомі теги ({detail})"
 
-#: aakaar/aakaar_project.py:959
+#: aakaar/aakaar_project.py:969
 #, python-brace-format
 msgid "one unknown attribute '{detail}'"
 msgstr "один невідомий атрибут «{detail}»"
 
-#: aakaar/aakaar_project.py:959
+#: aakaar/aakaar_project.py:969
 #, python-brace-format
 msgid "{n} unknown attributes ({detail})"
 msgstr "{n} невідомі атрибути ({detail})"
 
-#: aakaar/aakaar_project.py:960
+#: aakaar/aakaar_project.py:970
 #, python-brace-format
 msgid "one missing attribute '{detail}'"
 msgstr "один відсутній атрибут «{detail}»"
 
-#: aakaar/aakaar_project.py:960
+#: aakaar/aakaar_project.py:970
 #, python-brace-format
 msgid "{n} missing attributes ({detail})"
 msgstr "{n} відсутні атрибути ({detail})"
 
-#: aakaar/aakaar_project.py:961
+#: aakaar/aakaar_project.py:971
 #, fuzzy, python-brace-format
 msgid "one wrong inline object '{detail}'"
 msgstr "одна невідома властивість «{detail}»"
 
-#: aakaar/aakaar_project.py:961
+#: aakaar/aakaar_project.py:971
 #, fuzzy, python-brace-format
 msgid "{n} wrong inline object ({detail})"
 msgstr "{n} невідомі властивості ({detail})"
 
-#: aakaar/aakaar_project.py:963
+#: aakaar/aakaar_project.py:973
 #, fuzzy, python-brace-format
 msgid "a missing parent attribute for template '{detail}'"
 msgstr "один відсутній атрибут «{detail}»"
 
-#: aakaar/aakaar_project.py:964
+#: aakaar/aakaar_project.py:974
 #, fuzzy, python-brace-format
 msgid "{n} missing parent attributes for the following templates ({detail})"
 msgstr "{n} відсутні атрибути ({detail})"
 
-#: aakaar/aakaar_project.py:969
+#: aakaar/aakaar_project.py:979
 #, python-brace-format
 msgid "xml:{line} unknown class '{detail}'"
 msgstr "xml:{line} невідомий клас «{detail}»"
 
-#: aakaar/aakaar_project.py:970
+#: aakaar/aakaar_project.py:980
 #, python-brace-format
 msgid "xml:{line} unknown property '{detail}'"
 msgstr "xml:{line} невідома властивість «{detail}»"
 
-#: aakaar/aakaar_project.py:971
+#: aakaar/aakaar_project.py:981
 #, python-brace-format
 msgid "xml:{line} unknown signal '{detail}'"
 msgstr "xml:{line} невідомий сигнал «{detail}»"
 
-#: aakaar/aakaar_project.py:972
+#: aakaar/aakaar_project.py:982
 #, python-brace-format
 msgid "xml:{line} unknown tag '{detail}'"
 msgstr "xml:{line} невідомий тег «{detail}»"
 
-#: aakaar/aakaar_project.py:973
+#: aakaar/aakaar_project.py:983
 #, python-brace-format
 msgid "xml:{line} unknown attribute '{detail}'"
 msgstr "xml:{line} невідомий атрибут «{detail}»"
 
-#: aakaar/aakaar_project.py:974
+#: aakaar/aakaar_project.py:984
 #, python-brace-format
 msgid "xml:{line} missing attribute '{detail}'"
 msgstr "xml:{line} відсутній атрибут «{detail}»"
 
-#: aakaar/aakaar_project.py:975
+#: aakaar/aakaar_project.py:985
 #, fuzzy, python-brace-format
 msgid "xml:{line} not an inline object '{detail}'"
 msgstr "xml:{line} невідомий сигнал «{detail}»"
 
-#: aakaar/aakaar_project.py:976
+#: aakaar/aakaar_project.py:986
 #, fuzzy, python-brace-format
 msgid "xml:{line} missing template parent attribute '{detail}'"
 msgstr "xml:{line} відсутній атрибут «{detail}»"
 
-#: aakaar/aakaar_project.py:1022
+#: aakaar/aakaar_project.py:1032
 #, python-brace-format
 msgid "Import file \"{filename}\""
 msgstr "Імпортувати файл «{filename}»"
 
-#: aakaar/aakaar_project.py:1076
+#: aakaar/aakaar_project.py:1087
 #, python-brace-format
 msgid "the name “{name}” is used twice"
 msgstr ""
 
-#: aakaar/aakaar_project.py:1088
+#: aakaar/aakaar_project.py:1099
 #, python-brace-format
 msgid ""
 "other files use the class “{name}”, it can not be renamed or removed here"
 msgstr ""
 
-#: aakaar/aakaar_project.py:1147 aakaar/aakaar_project.py:1198
+#: aakaar/aakaar_project.py:1160 aakaar/aakaar_project.py:1212
 #, fuzzy, python-brace-format
 msgid "Edit the code of {name}"
 msgstr "Вставити буфер обміну в {name}"
 
-#: aakaar/aakaar_project.py:1308
+#: aakaar/aakaar_project.py:1322
 #, fuzzy, python-brace-format
 msgid "Import GResource \"{filename}\""
 msgstr "Імпортувати файл «{filename}»"
 
-#: aakaar/aakaar_project.py:1390
+#: aakaar/aakaar_project.py:1404
 #, python-brace-format
 msgid "Add UI {basename}"
 msgstr "Додати ГІК {basename}"
 
-#: aakaar/aakaar_project.py:1406
+#: aakaar/aakaar_project.py:1420
 #, python-brace-format
 msgid "Remove UI \"{name}\""
 msgstr "Видалити ГІК «{name}»"
 
-#: aakaar/aakaar_project.py:1448
+#: aakaar/aakaar_project.py:1462
 #, fuzzy, python-brace-format
 msgid "Add CSS {basename}"
 msgstr "Додати ГІК {basename}"
 
-#: aakaar/aakaar_project.py:1471
+#: aakaar/aakaar_project.py:1485
 #, fuzzy, python-brace-format
 msgid "Remove CSS \"{name}\""
 msgstr "Видалити ГІК «{name}»"
 
-#: aakaar/aakaar_project.py:1514
+#: aakaar/aakaar_project.py:1528
 #, fuzzy, python-brace-format
 msgid "Add GResource {basename}"
 msgstr "Додати ГІК {basename}"
 
-#: aakaar/aakaar_project.py:1516
+#: aakaar/aakaar_project.py:1530
 #, python-brace-format
 msgid "Add GResource prefix {prefix}"
 msgstr ""
 
-#: aakaar/aakaar_project.py:1518
+#: aakaar/aakaar_project.py:1532
 #, fuzzy, python-brace-format
 msgid "Add GResource file {filename}"
 msgstr "Імпортувати файл «{filename}»"
 
-#: aakaar/aakaar_project.py:1555
+#: aakaar/aakaar_project.py:1569
 #, fuzzy, python-brace-format
 msgid "Remove GResource \"{name}\""
 msgstr "Видалити ГІК «{name}»"
 
-#: aakaar/aakaar_project.py:1647
+#: aakaar/aakaar_project.py:1661
 #, python-brace-format
 msgid "Add object {name}"
 msgstr "Додати обʼєкт {name}"
 
-#: aakaar/aakaar_project.py:1714
+#: aakaar/aakaar_project.py:1728
 msgid "Internal objects can not be removed"
 msgstr ""
 
-#: aakaar/aakaar_project.py:1746
+#: aakaar/aakaar_project.py:1760
 #, python-brace-format
 msgid "Remove object {name}"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/aakaar_project.py:1791
+#: aakaar/aakaar_project.py:1812
 #, fuzzy, python-brace-format
 msgid "Remove objects from {library}"
 msgstr "Видалити обʼєкт {obj}"
 
 #. Translators: This refers to "properties" in object property undo/redo messages
-#: aakaar/aakaar_project.py:2287 aakaar/aakaar_property.py:200
+#: aakaar/aakaar_project.py:2330 aakaar/aakaar_property.py:200
 #, fuzzy
 msgid "property"
 msgstr "Очистити властивості"
 
-#: aakaar/aakaar_project.py:2290 aakaar/aakaar_project.py:2334
+#: aakaar/aakaar_project.py:2333 aakaar/aakaar_project.py:2377
 msgid "True"
 msgstr ""
 
-#: aakaar/aakaar_project.py:2290 aakaar/aakaar_project.py:2334
+#: aakaar/aakaar_project.py:2333 aakaar/aakaar_project.py:2377
 msgid "False"
 msgstr ""
 
 #. Translators: This refers to accessibility properties in object property undo/redo messages
-#: aakaar/aakaar_project.py:2307
+#: aakaar/aakaar_project.py:2350
 #, fuzzy
 msgid "a11y property"
 msgstr "Очистити властивості"
 
 #. Translators: This refers to accessibility relations in object property undo/redo messages
-#: aakaar/aakaar_project.py:2309
+#: aakaar/aakaar_project.py:2352
 msgid "a11y relation"
 msgstr ""
 
 #. Translators: This refers to accessibility states in object property undo/redo messages
-#: aakaar/aakaar_project.py:2311
+#: aakaar/aakaar_project.py:2354
 msgid "a11y state"
 msgstr ""
 
 #. Translators: This refers to accessibility actions in object property undo/redo messages
-#: aakaar/aakaar_project.py:2313
+#: aakaar/aakaar_project.py:2356
 msgid "a11y action"
 msgstr ""
 
-#: aakaar/aakaar_project.py:2383
+#: aakaar/aakaar_project.py:2426
 #, python-brace-format
 msgid "Create UI {ui}"
 msgstr "Створити ГІК {ui}"
 
-#: aakaar/aakaar_project.py:2384
+#: aakaar/aakaar_project.py:2427
 #, python-brace-format
 msgid "Remove UI {ui}"
 msgstr "Видалити ГІК {ui}"
 
-#: aakaar/aakaar_project.py:2385
+#: aakaar/aakaar_project.py:2428
 #, fuzzy, python-brace-format
 msgid "Update {field} of UI {ui}"
 msgstr "Оновити ГІК {ui}"
 
-#: aakaar/aakaar_project.py:2388
+#: aakaar/aakaar_project.py:2431
 #, python-brace-format
 msgid "Set {ui} {lib} to {version}"
 msgstr ""
 
-#: aakaar/aakaar_project.py:2389
+#: aakaar/aakaar_project.py:2432
 #, fuzzy, python-brace-format
 msgid "Remove {ui} {lib}"
 msgstr "Видалити ГІК {ui}"
 
-#: aakaar/aakaar_project.py:2390
+#: aakaar/aakaar_project.py:2433
 #, fuzzy, python-brace-format
 msgid "Update {lib} of UI {ui} to {version}"
 msgstr "Оновити ГІК {ui}"
 
-#: aakaar/aakaar_project.py:2393
+#: aakaar/aakaar_project.py:2436
 #, python-brace-format
 msgid "Add CSS provider {css}"
 msgstr ""
 
-#: aakaar/aakaar_project.py:2394
+#: aakaar/aakaar_project.py:2437
 #, python-brace-format
 msgid "Remove CSS provider {css}"
 msgstr ""
 
-#: aakaar/aakaar_project.py:2395
+#: aakaar/aakaar_project.py:2438
 #, python-brace-format
 msgid "Update {field} of CSS provider {css}"
 msgstr ""
 
-#: aakaar/aakaar_project.py:2398
+#: aakaar/aakaar_project.py:2441
 #, python-brace-format
 msgid "Add {ui} to CSS provider {css}"
 msgstr ""
 
-#: aakaar/aakaar_project.py:2399
+#: aakaar/aakaar_project.py:2442
 #, python-brace-format
 msgid "Remove {ui} from CSS provider {css}"
 msgstr ""
 
-#: aakaar/aakaar_project.py:2402
+#: aakaar/aakaar_project.py:2445
 #, python-brace-format
 msgid "Create object {obj}"
 msgstr "Створити обʼєкт {obj}"
 
-#: aakaar/aakaar_project.py:2403
+#: aakaar/aakaar_project.py:2446
 #, python-brace-format
 msgid "Remove object {obj}"
 msgstr "Видалити обʼєкт {obj}"
 
-#: aakaar/aakaar_project.py:2404
+#: aakaar/aakaar_project.py:2447
 #, fuzzy, python-brace-format
 msgid "Update {field} of object {obj}"
 msgstr "Оновити обʼєкт {obj}"
 
 #. Translators: This text is used for object properties undo/redo messages
 #. prop_type could be "property", "a11y property", "a11y relation", "a11y state" or "a11y action"
-#: aakaar/aakaar_project.py:2409
+#: aakaar/aakaar_project.py:2452
 #, fuzzy, python-brace-format
 msgid "Set {obj} {prop} {prop_type} to {value}"
 msgstr "Встановити властивість «{prop}» для {obj} у {value}"
 
-#: aakaar/aakaar_project.py:2410 aakaar/aakaar_property.py:161
+#: aakaar/aakaar_project.py:2453 aakaar/aakaar_property.py:161
 #, fuzzy, python-brace-format
 msgid "Unset {obj} {prop} {prop_type}"
 msgstr "Встановити властивість «{prop}» для {obj} у {value}"
 
-#: aakaar/aakaar_project.py:2411
+#: aakaar/aakaar_project.py:2454
 #, fuzzy, python-brace-format
 msgid "Update {obj} {prop} {prop_type} to {value}"
 msgstr "Оновити властивість «{prop}» для {obj} до {value}"
 
-#: aakaar/aakaar_project.py:2414
+#: aakaar/aakaar_project.py:2457
 #, fuzzy, python-brace-format
 msgid "Set {obj} {prop} layout property to {value}"
 msgstr "Встановити властивість макета «{prop}» для {obj} у {value}"
 
-#: aakaar/aakaar_project.py:2415
+#: aakaar/aakaar_project.py:2458
 #, python-brace-format
 msgid "Unset {obj} {prop} layout property"
 msgstr ""
 
-#: aakaar/aakaar_project.py:2416
+#: aakaar/aakaar_project.py:2459
 #, fuzzy, python-brace-format
 msgid "Update {obj} {prop} layout property to {value}"
 msgstr "Оновити властивість макета «{prop}» для {obj} до {value}"
 
-#: aakaar/aakaar_project.py:2419
+#: aakaar/aakaar_project.py:2462
 #, python-brace-format
 msgid "Add {signal} signal to {obj}"
 msgstr "Додати сигнал {signal} до {obj}"
 
-#: aakaar/aakaar_project.py:2420
+#: aakaar/aakaar_project.py:2463
 #, python-brace-format
 msgid "Remove {signal} signal from {obj}"
 msgstr "Видалити сигнал {signal} з {obj}"
 
-#: aakaar/aakaar_project.py:2421
+#: aakaar/aakaar_project.py:2464
 #, python-brace-format
 msgid "Update {signal} signal of {obj}"
 msgstr "Оновити сигнал {signal} для {obj}"
 
-#: aakaar/aakaar_project.py:2424 aakaar/aakaar_project.py:2429
+#: aakaar/aakaar_project.py:2467 aakaar/aakaar_project.py:2472
 #, fuzzy, python-brace-format
 msgid "Add {data}={value} to {obj}"
 msgstr "Додати сигнал {signal} до {obj}"
 
-#: aakaar/aakaar_project.py:2425 aakaar/aakaar_project.py:2430
+#: aakaar/aakaar_project.py:2468 aakaar/aakaar_project.py:2473
 #, fuzzy, python-brace-format
 msgid "Remove {data}={value} from {obj}"
 msgstr "Видалити сигнал {signal} з {obj}"
 
-#: aakaar/aakaar_project.py:2426 aakaar/aakaar_project.py:2431
+#: aakaar/aakaar_project.py:2469 aakaar/aakaar_project.py:2474
 #, fuzzy, python-brace-format
 msgid "Update {data} of {obj} to {value}"
 msgstr "Оновити властивість «{prop}» для {obj} до {value}"
 
-#: aakaar/aakaar_project.py:2687
+#: aakaar/aakaar_project.py:2747
 #, fuzzy, python-brace-format
 msgid "Paste {name}"
 msgstr "Вставити буфер обміну в {name}"
 
-#: aakaar/aakaar_project.py:2725
+#: aakaar/aakaar_project.py:2785
 #, python-brace-format
 msgid "Cut object {name}"
 msgstr "Вирізати обʼєкт {name}"
 
-#: aakaar/aakaar_project.py:2727
+#: aakaar/aakaar_project.py:2787
 #, python-brace-format
 msgid "Cut {n_objects} object"
 msgstr "Вирізати {n_objects} обʼєктів"
 
-#: aakaar/aakaar_project.py:2744
+#: aakaar/aakaar_project.py:2804
 #, python-brace-format
 msgid "Add {type_id} parent to {name}"
 msgstr ""
 
-#: aakaar/aakaar_project.py:2818
+#: aakaar/aakaar_project.py:2878
 #, fuzzy, python-brace-format
 msgid "Remove parent of {name}"
 msgstr "Видалити обʼєкт {name}"
@@ -2717,7 +3448,7 @@ msgid "Select icon path search directory"
 msgstr ""
 
 #: aakaar/aakaar_project_settings.ui:9 aakaar/app/aakaar_window.ui:40
-#: aakaar/app/aakaar_workbench.py:1066
+#: aakaar/app/aakaar_workbench.py:1300
 #, fuzzy
 msgid "Project settings"
 msgstr "Перегляд проєкту"
@@ -2806,94 +3537,225 @@ msgstr "Поміняти місцями"
 msgid "After"
 msgstr "Після"
 
-#: aakaar/aakaar_starters.py:96
+#: aakaar/aakaar_small_screen_editor.py:37
+#, fuzzy
+msgid "Small screens"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/aakaar_small_screen_editor.py:57
+msgid "This needs libadwaita, the library with the modern GNOME look."
+msgstr ""
+
+#: aakaar/aakaar_small_screen_editor.py:58
+msgid "Use libadwaita"
+msgstr ""
+
+#: aakaar/aakaar_small_screen_editor.py:65
+msgid "When the window is narrow"
+msgstr ""
+
+#: aakaar/aakaar_small_screen_editor.py:68
+msgid ""
+"In pixels, for everything in this window. Choose Phone on the canvas to see "
+"it"
+msgstr ""
+
+#: aakaar/aakaar_small_screen_editor.py:69
+msgid "Narrow is less than"
+msgstr ""
+
+#: aakaar/aakaar_small_screens.py:48
+msgid "Same as always"
+msgstr ""
+
+#: aakaar/aakaar_small_screens.py:49
+msgid "Hide it"
+msgstr ""
+
+#: aakaar/aakaar_small_screens.py:50
+msgid "Put what is in it below each other"
+msgstr ""
+
+#: aakaar/aakaar_small_screens.py:51
+msgid "Show one side at a time"
+msgstr ""
+
+#: aakaar/aakaar_small_screens.py:211
+#, python-brace-format
+msgid "Change {name} on small screens"
+msgstr ""
+
+#: aakaar/aakaar_small_screens.py:239
+msgid "Change what a small screen is"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:101
 msgid "App window"
 msgstr ""
 
-#: aakaar/aakaar_starters.py:96
+#: aakaar/aakaar_starters.py:101
 msgid "A window with a title bar and a button"
 msgstr ""
 
-#: aakaar/aakaar_starters.py:97
+#: aakaar/aakaar_starters.py:102
 msgid "Settings screen"
 msgstr ""
 
-#: aakaar/aakaar_starters.py:97
+#: aakaar/aakaar_starters.py:102
 msgid "Switches and fields with their names"
 msgstr ""
 
-#: aakaar/aakaar_starters.py:98
+#: aakaar/aakaar_starters.py:103
 msgid "List and detail"
 msgstr ""
 
-#: aakaar/aakaar_starters.py:98
+#: aakaar/aakaar_starters.py:103
 msgid "A list on the side, what is chosen next to it"
 msgstr ""
 
-#: aakaar/aakaar_starters.py:102
+#: aakaar/aakaar_starters.py:105
+msgid "Login"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:105
+msgid "Name and password with a button"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:106
+msgid "Chat"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:106
+msgid "Messages and a field to write one"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:107
+msgid "Music player"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:107
+msgid "A cover, the song and its buttons"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:108
+msgid "Dashboard"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:108
+msgid "The important numbers at a glance"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:109
+msgid "First start"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:109
+msgid "Welcomes people and shows what the app does"
+msgstr ""
+
+#: aakaar/aakaar_starters.py:112
 msgid "Blank"
 msgstr ""
 
-#: aakaar/aakaar_starters.py:102
+#: aakaar/aakaar_starters.py:112
 msgid "An empty screen"
 msgstr ""
 
-#: aakaar/aakaar_take_back.py:278
+#: aakaar/aakaar_starters.py:129 aakaar/app/aakaar_agent_changes_dialog.py:73
+msgid "Saved by you"
+msgstr ""
+
+#: aakaar/aakaar_steps.py:51
+#, fuzzy, python-brace-format
+msgid "{name}: {property} is not set anymore"
+msgstr "Очистити властивості"
+
+#: aakaar/aakaar_steps.py:56
+msgid "on"
+msgstr ""
+
+#: aakaar/aakaar_steps.py:56
+msgid "off"
+msgstr ""
+
+#: aakaar/aakaar_steps.py:59
+#, fuzzy, python-brace-format
+msgid "{name}: {property} is {value}"
+msgstr "Очистити властивості"
+
+#: aakaar/aakaar_suggestions.py:62
+#, fuzzy, python-brace-format
+msgid "Suggestion: {title}"
+msgstr "Видалити ГІК {ui}"
+
+#: aakaar/aakaar_take_back.py:282
 #, python-brace-format
 msgid "Take back {n} changes"
 msgstr ""
 
-#: aakaar/aakaar_take_back.py:278
+#: aakaar/aakaar_take_back.py:282
 #, python-brace-format
 msgid "Take back: {change}"
 msgstr ""
 
-#: aakaar/aakaar_take_back.py:284
+#: aakaar/aakaar_take_back.py:288
 msgid "It can not be taken back by itself"
 msgstr ""
 
-#: aakaar/aakaar_take_back.py:340
+#: aakaar/aakaar_take_back.py:347
 msgid "It does not have a file name"
 msgstr ""
 
-#: aakaar/aakaar_take_back.py:352
+#: aakaar/aakaar_take_back.py:359
 msgid "The same lines were changed again since then"
 msgstr ""
 
-#: aakaar/aakaar_take_back.py:364
+#: aakaar/aakaar_take_back.py:371
 msgid "One of the elements of the link is not there anymore"
 msgstr ""
 
-#: aakaar/aakaar_take_back.py:393 aakaar/aakaar_take_back.py:523
+#: aakaar/aakaar_take_back.py:400 aakaar/aakaar_take_back.py:532
 msgid "The place it was in is not there anymore"
 msgstr ""
 
-#: aakaar/aakaar_take_back.py:395
+#: aakaar/aakaar_take_back.py:402
 msgid "The place it was in is inside of it now"
 msgstr ""
 
-#: aakaar/aakaar_take_back.py:398 aakaar/aakaar_take_back.py:558
-#: aakaar/aakaar_take_back.py:566
+#: aakaar/aakaar_take_back.py:405 aakaar/aakaar_take_back.py:567
+#: aakaar/aakaar_take_back.py:575
 #, python-brace-format
 msgid "{name} is in its place now"
 msgstr ""
 
-#: aakaar/aakaar_tree_expander.py:214
+#: aakaar/aakaar_text_popover.py:105
+msgid "Change the text"
+msgstr ""
+
+#: aakaar/aakaar_tree_expander.py:152
+msgid "Show it on the canvas again"
+msgstr ""
+
+#: aakaar/aakaar_tree_expander.py:152
+msgid "Hide it on the canvas. It stays in the design"
+msgstr ""
+
+#: aakaar/aakaar_tree_expander.py:274
 #, python-brace-format
 msgid "Move {name} to {target}"
 msgstr ""
 
-#: aakaar/aakaar_tree_expander.py:223
+#: aakaar/aakaar_tree_expander.py:283
 #, python-brace-format
 msgid "Move {name} before {target}"
 msgstr ""
 
-#: aakaar/aakaar_tree_expander.py:225
+#: aakaar/aakaar_tree_expander.py:285
 #, python-brace-format
 msgid "Move {name} after {target}"
 msgstr ""
 
-#: aakaar/aakaar_tree_expander.py:257
+#: aakaar/aakaar_tree_expander.py:317
 #, fuzzy, python-brace-format
 msgid "Move {name} as toplevel"
 msgstr "Додати обʼєкт {name}"
@@ -3000,33 +3862,33 @@ msgstr ""
 msgid "Get the latest version"
 msgstr ""
 
-#: aakaar/aakaar_view.py:318
+#: aakaar/aakaar_view.py:379
 #, fuzzy
 msgid "Error exporting project"
 msgstr "Помилка імпорту {filename}"
 
-#: aakaar/aakaar_view.py:321 aakaar/app/aakaar_window.py:1456
-#: aakaar/app/aakaar_window.py:1792
+#: aakaar/aakaar_view.py:382 aakaar/app/aakaar_window.py:1503
+#: aakaar/app/aakaar_window.py:1924
 #, fuzzy
 msgid "blueprintcompiler found the following error:"
 msgid_plural "blueprintcompiler found the following errors:"
 msgstr[0] "Aakaar стикнувся з такими проблемами:"
 msgstr[1] "Aakaar стикнувся з такими проблемами:"
 
-#: aakaar/aakaar_view.py:735 aakaar/aakaar_view.ui:62
-#: aakaar/app/aakaar_workbench.py:1069
+#: aakaar/aakaar_view.py:809 aakaar/aakaar_view.ui:62
+#: aakaar/app/aakaar_workbench.py:1304
 msgid "Restart the canvas"
 msgstr ""
 
-#: aakaar/aakaar_view.py:736 aakaar/app/aakaar_workbench.py:1038
+#: aakaar/aakaar_view.py:810 aakaar/app/aakaar_workbench.py:1241
 msgid "Show the code"
 msgstr ""
 
-#: aakaar/aakaar_view.py:737
+#: aakaar/aakaar_view.py:811
 msgid "GTK Inspector"
 msgstr ""
 
-#: aakaar/aakaar_view.py:750
+#: aakaar/aakaar_view.py:824
 msgid ""
 "The canvas stopped, GTK can not draw something in this screen.\n"
 "It starts again after your next change."
@@ -3045,227 +3907,275 @@ msgstr "Визначення ГІК"
 msgid "Data Model"
 msgstr "Модель"
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:34
+#: aakaar/app/aakaar_agent_changes_dialog.py:35
 #, python-brace-format
 msgid "Today, {time}"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:43
-#: aakaar/app/aakaar_agent_changes_dialog.py:171
+#: aakaar/app/aakaar_agent_changes_dialog.py:44
+#: aakaar/app/aakaar_agent_changes_dialog.py:197
 msgid "Take back"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:46
-#: aakaar/app/aakaar_agent_changes_dialog.py:195
+#: aakaar/app/aakaar_agent_changes_dialog.py:47
+#: aakaar/app/aakaar_agent_changes_dialog.py:234
 msgid "Taken back"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:62
-#: aakaar/app/aakaar_agent_panel.py:104 aakaar/app/aakaar_workbench.py:1067
+#: aakaar/app/aakaar_agent_changes_dialog.py:64 aakaar/app/aakaar_window.ui:62
+#: aakaar/app/aakaar_workbench.py:1301
+#, fuzzy
+msgid "Earlier versions"
+msgstr "LGPL версія 2.1"
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:73
+#: aakaar/app/aakaar_agent_panel.py:211 aakaar/app/aakaar_workbench.py:1302
 msgid "Agent changes"
 msgstr ""
 
 #: aakaar/app/aakaar_agent_changes_dialog.py:75
-msgid "What agents change is listed here, and you can take it back"
+msgid "Who made them"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:77
-msgid "Save the project first. What agents change after that is listed here"
-msgstr ""
-
-#: aakaar/app/aakaar_agent_changes_dialog.py:79
-msgid "No changes yet"
-msgstr ""
-
-#: aakaar/app/aakaar_agent_changes_dialog.py:86
+#: aakaar/app/aakaar_agent_changes_dialog.py:82
 msgid "Versions"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:97
+#: aakaar/app/aakaar_agent_changes_dialog.py:89
 msgid ""
 "Everything else stays as it is, also what you did afterwards. Save the "
 "project to have it in the files."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:98
+#: aakaar/app/aakaar_agent_changes_dialog.py:90
 msgid "Take back all"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:110
+#: aakaar/app/aakaar_agent_changes_dialog.py:93
+msgid "Go back to this version"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:93
+msgid "The whole project will be as it was then, as one step to undo"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:101
+msgid "Nothing yet"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:126
+msgid "Save the project first. What changes after that is listed here"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:128
+msgid "Every time you save is listed here, and you can go back to it"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:130
+msgid "What agents change is listed here, and you can take it back"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:134
+#: aakaar/app/aakaar_suggestions_dialog.py:86
 msgid "1 change"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:110
+#: aakaar/app/aakaar_agent_changes_dialog.py:134
+#: aakaar/app/aakaar_suggestions_dialog.py:86
 #, python-brace-format
 msgid "{n} changes"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:113
+#: aakaar/app/aakaar_agent_changes_dialog.py:138
 #, fuzzy
 msgid "Another application"
 msgstr "Розташування"
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:132
+#: aakaar/app/aakaar_agent_changes_dialog.py:157
 msgid "This version can not be read"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:166
+#: aakaar/app/aakaar_agent_changes_dialog.py:192
 msgid "Take it back anyway?"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:167
+#: aakaar/app/aakaar_agent_changes_dialog.py:193
 msgid "This was changed again afterwards, and that would be lost too."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:170
-#: aakaar/app/aakaar_links_view.py:558 aakaar/app/aakaar_window.py:525
-#: aakaar/app/aakaar_window.py:1160 aakaar/app/aakaar_window.py:1866
-#: aakaar/app/aakaar_window.py:1882 aakaar/app/starters/gtk4/notes.ui:247
+#: aakaar/app/aakaar_agent_changes_dialog.py:196
+#: aakaar/app/aakaar_links_view.py:558 aakaar/app/aakaar_note_dialog.py:52
+#: aakaar/app/aakaar_template_dialogs.py:31 aakaar/app/aakaar_window.py:558
+#: aakaar/app/aakaar_window.py:1207 aakaar/app/aakaar_window.py:2009
+#: aakaar/app/aakaar_window.py:2025 aakaar/app/starters/gtk4/notes.ui:247
 msgid "Cancel"
 msgstr "Скасувати"
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:191
+#: aakaar/app/aakaar_agent_changes_dialog.py:205
+#, python-brace-format
+msgid "Go back to {time}"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:207
+msgid "The project can not go back to this version"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:211
+msgid "The project is as it was then"
+msgstr ""
+
+#. Their tooltips say what will be undone, and nothing when there is nothing to undo
+#: aakaar/app/aakaar_agent_changes_dialog.py:212
+#: aakaar/app/aakaar_agent_changes_dialog.py:236
+#: aakaar/app/aakaar_shortcuts.ui:79 aakaar/app/aakaar_window.py:335
+#: aakaar/app/aakaar_workbench.py:1193 aakaar/app/aakaar_workbench.py:1242
+msgid "Undo"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:230
 msgid "These were changed again afterwards, take them back one by one"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_changes_dialog.py:195
+#: aakaar/app/aakaar_agent_changes_dialog.py:234
 #, python-brace-format
 msgid "Taken back, except for {n} which were changed again"
 msgstr ""
 
-#. Their tooltips say what will be undone, and nothing when there is nothing to undo
-#: aakaar/app/aakaar_agent_changes_dialog.py:197
-#: aakaar/app/aakaar_shortcuts.ui:79 aakaar/app/aakaar_window.py:308
-#: aakaar/app/aakaar_workbench.py:990 aakaar/app/aakaar_workbench.py:1039
-msgid "Undo"
-msgstr ""
-
-#: aakaar/app/aakaar_agent_common.py:21
+#: aakaar/app/aakaar_agent_common.py:23
 #, fuzzy, python-brace-format
 msgid "Added {kind} {name}"
 msgstr "Додати обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_common.py:22
+#: aakaar/app/aakaar_agent_common.py:24
 #, fuzzy, python-brace-format
 msgid "Removed {name}"
 msgstr "Видалити ГІК «{name}»"
 
-#: aakaar/app/aakaar_agent_common.py:23
+#: aakaar/app/aakaar_agent_common.py:25
 #, fuzzy, python-brace-format
 msgid "Renamed {name}"
 msgstr "Видалити ГІК «{name}»"
 
-#: aakaar/app/aakaar_agent_common.py:24
+#: aakaar/app/aakaar_agent_common.py:26
 #, fuzzy, python-brace-format
 msgid "Moved {name}"
 msgstr "Видалити ГІК «{name}»"
 
-#: aakaar/app/aakaar_agent_common.py:25
+#: aakaar/app/aakaar_agent_common.py:27
 #, fuzzy, python-brace-format
 msgid "Reordered {name}"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_common.py:26
+#: aakaar/app/aakaar_agent_common.py:28
 #, fuzzy, python-brace-format
 msgid "Changed {property} of {name}"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_common.py:27
+#: aakaar/app/aakaar_agent_common.py:29
 #, fuzzy, python-brace-format
 msgid "Reset {property} of {name}"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_common.py:28
+#: aakaar/app/aakaar_agent_common.py:30
 #, fuzzy, python-brace-format
 msgid "Changed the placement of {name}"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_common.py:29
+#: aakaar/app/aakaar_agent_common.py:31
 #, fuzzy, python-brace-format
 msgid "Added the screen {name}"
 msgstr "Додати обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_common.py:30
+#: aakaar/app/aakaar_agent_common.py:32
 msgid "Added styles"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:31
+#: aakaar/app/aakaar_agent_common.py:33
 msgid "Changed styles"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:32
+#: aakaar/app/aakaar_agent_common.py:34
 #, fuzzy, python-brace-format
 msgid "Added a detail to {name}"
 msgstr "Додати обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_common.py:33
+#: aakaar/app/aakaar_agent_common.py:35
 #, fuzzy, python-brace-format
 msgid "Connected an event of {name}"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_common.py:34
+#: aakaar/app/aakaar_agent_common.py:36
 #, python-brace-format
 msgid "Linked {name}"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:35
+#: aakaar/app/aakaar_agent_common.py:37
 #, python-brace-format
 msgid "Made {name} show a value"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:36
+#: aakaar/app/aakaar_agent_common.py:38
+msgid "Did what a note says"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_common.py:39
+msgid "Made a suggestion"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_common.py:40
 #, fuzzy, python-brace-format
 msgid "Created the project {name}"
 msgstr "Створити новий проєкт"
 
-#: aakaar/app/aakaar_agent_common.py:37
+#: aakaar/app/aakaar_agent_common.py:41
 #, python-brace-format
 msgid "Opened {name}"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:38
+#: aakaar/app/aakaar_agent_common.py:42
 #, fuzzy
 msgid "Saved the project"
 msgstr "Зберегти проєкт"
 
 #. The same agent can have several sessions
-#: aakaar/app/aakaar_agent_common.py:50
+#: aakaar/app/aakaar_agent_common.py:54
 #, fuzzy
 msgid "Unknown agent"
 msgstr "один невідомий тег «{detail}»"
 
-#: aakaar/app/aakaar_agent_common.py:57
+#: aakaar/app/aakaar_agent_common.py:61
 msgid "Agents paused"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:59
+#: aakaar/app/aakaar_agent_common.py:63
 #, fuzzy, python-brace-format
 msgid "Connected to {name}"
 msgstr "Вирізати обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_common.py:61
+#: aakaar/app/aakaar_agent_common.py:65
 #, fuzzy, python-brace-format
 msgid "Can not reach {name}"
 msgstr "Вирізати обʼєкт {name}"
 
 #. Nobody asked it anything until now
-#: aakaar/app/aakaar_agent_common.py:64
+#: aakaar/app/aakaar_agent_common.py:68
 #, python-brace-format
 msgid "{name} is set up"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:66
+#: aakaar/app/aakaar_agent_common.py:70
 msgid "No agent connected"
 msgstr ""
 
 #: aakaar/app/aakaar_agent_dialog.py:63 aakaar/app/aakaar_agent_dialog.py:401
 #: aakaar/app/aakaar_error_dialog.py:106
+#: aakaar/app/aakaar_export_picture_dialog.py:162
 msgid "Copied"
 msgstr ""
 
 #: aakaar/app/aakaar_agent_dialog.py:84 aakaar/app/aakaar_agent_dialog.py:130
-#: aakaar/app/aakaar_agent_panel.py:188 aakaar/app/aakaar_window.ui:71
-#: aakaar/app/aakaar_workbench.py:1068
+#: aakaar/app/aakaar_agent_panel.py:343 aakaar/app/aakaar_window.ui:79
+#: aakaar/app/aakaar_workbench.py:1303
 msgid "Connect your agent"
 msgstr ""
 
@@ -3377,7 +4287,7 @@ msgstr ""
 msgid "API Key (optional for local servers)"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_dialog.py:305 aakaar/app/aakaar_window.py:1523
+#: aakaar/app/aakaar_agent_dialog.py:305 aakaar/app/aakaar_window.py:1632
 #, fuzzy
 msgid "Remove"
 msgstr "Видалити рядок"
@@ -3440,109 +4350,226 @@ msgstr ""
 msgid "Show {name}"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:66 aakaar/app/aakaar_agent_panel.py:71
+#: aakaar/app/aakaar_agent_panel.py:57
+msgid "Make it nicer"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:57
+msgid "Spacing, alignment, text sizes and which button stands out"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:60
+msgid "Check for mistakes"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:60
+msgid "What is hard to read, misspelled or missing"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:63
+msgid "Rows, options and texts, so that it looks like in use"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:82 aakaar/app/aakaar_agent_panel.py:586
+msgid "The picture of the request"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:87 aakaar/app/aakaar_agent_panel.py:742
+msgid "Undone."
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:131
+msgid "Start a new conversation. The design stays as it is"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:158 aakaar/app/aakaar_agent_panel.py:169
 msgid "What should change?"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:81
+#: aakaar/app/aakaar_agent_panel.py:177
+#, python-brace-format
+msgid "Make {n} to choose from"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:178
+msgid "Nothing changes until you choose one"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:188
 msgid "Stop"
 msgstr ""
 
 #. What to do with the request which is done
-#: aakaar/app/aakaar_agent_panel.py:88
+#: aakaar/app/aakaar_agent_panel.py:195
 msgid "Show changes"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:90
+#: aakaar/app/aakaar_agent_panel.py:197
 msgid "Undo request"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:97 aakaar/app/aakaar_agent_panel.py:186
+#: aakaar/app/aakaar_agent_panel.py:204 aakaar/app/aakaar_agent_panel.py:341
 msgid "Copy for my agent"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:105
+#: aakaar/app/aakaar_agent_panel.py:213
 msgid "What agents did to this project, to take back some of it"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:108
+#: aakaar/app/aakaar_agent_panel.py:214
+#, fuzzy
+msgid "Connection"
+msgstr "Перегляд проєкту"
+
+#: aakaar/app/aakaar_agent_panel.py:214
 #, fuzzy
 msgid "Connection settings"
 msgstr "Перегляд проєкту"
 
-#: aakaar/app/aakaar_agent_panel.py:180
+#: aakaar/app/aakaar_agent_panel.py:312
+msgid "Build what is in the picture"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:335
 #, fuzzy, python-brace-format
 msgid "About: {name}"
 msgstr "Додати обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_panel.py:182
+#: aakaar/app/aakaar_agent_panel.py:337
 #, fuzzy
 msgid "About: the whole project"
 msgstr "Закрити проєкт"
 
-#: aakaar/app/aakaar_agent_panel.py:185
+#: aakaar/app/aakaar_agent_panel.py:340
 msgid "Do it"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:187
+#: aakaar/app/aakaar_agent_panel.py:342
 msgid "Turn on…"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:191
+#: aakaar/app/aakaar_agent_panel.py:346
 msgid "The request and parts of the design are sent to your custom API."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:192
+#: aakaar/app/aakaar_agent_panel.py:347
 msgid "Paste it into your agent. Save your own changes first."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:193
+#: aakaar/app/aakaar_agent_panel.py:348
 msgid "Agents can not change anything now."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:194
+#: aakaar/app/aakaar_agent_panel.py:349
 msgid "Use an agent of yours, or a custom API with its key."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:214
+#: aakaar/app/aakaar_agent_panel.py:373
 msgid "Goes back to your last change"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:214
+#: aakaar/app/aakaar_agent_panel.py:373
 msgid "Goes back to before the request"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:234
+#: aakaar/app/aakaar_agent_panel.py:399
 #, fuzzy
 msgid "Save the project first."
 msgstr "Зберегти проєкт"
 
-#: aakaar/app/aakaar_agent_panel.py:241
+#: aakaar/app/aakaar_agent_panel.py:406
 msgid "Copied, now paste it into your agent."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:271
+#: aakaar/app/aakaar_agent_panel.py:441
+#, python-brace-format
+msgid "Making {n} suggestions, {done} are done…"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:450
+#, python-brace-format
+msgid "Made {n} suggestions."
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:473
 msgid "Working…"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:294
+#: aakaar/app/aakaar_agent_panel.py:530
+msgid "Look at the suggestion"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:530
+#, python-brace-format
+msgid "Choose one of {n} suggestions"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:551
+msgid "The design is too different now, ask for new ones."
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:559
+#, python-brace-format
+msgid "You chose “{title}”."
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:565
+msgid "You chose none of them."
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:580
+msgid ""
+"Add a sketch or screenshot of what you want. You can also paste it into the "
+"text, or drop it here"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:588
+#, fuzzy
+msgid "Remove the picture"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/app/aakaar_agent_panel.py:602
+msgid "This is not a picture which can be used."
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:621
+#: aakaar/app/aakaar_export_picture_dialog.py:173
+msgid "Pictures"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:623
+msgid "Add a sketch or screenshot"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:655 aakaar/app/aakaar_agent_panel.py:659
+#: aakaar/app/starters/gtk4/notes.ui:7
+msgid "Notes"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:656 aakaar/app/aakaar_agent_panel.py:657
+msgid "Work on the notes"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:680
+#, fuzzy
+msgid "Change the note"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/app/aakaar_agent_panel.py:682
+#, fuzzy
+msgid "Remove the note"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/app/aakaar_agent_panel.py:705 aakaar/app/aakaar_agent_panel.py:709
 msgid "Stopped."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:305
-msgid "The design is the same as before."
-msgstr ""
-
-#: aakaar/app/aakaar_agent_panel.py:313
+#: aakaar/app/aakaar_agent_panel.py:728
 msgid "Rejecting them goes back to before the request."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:327
+#: aakaar/app/aakaar_agent_panel.py:742
 msgid "Undone up to your last change."
-msgstr ""
-
-#: aakaar/app/aakaar_agent_panel.py:327
-msgid "Undone."
 msgstr ""
 
 #: aakaar/app/aakaar_application.py:70
@@ -3598,6 +4625,8 @@ msgid "There is nothing in this screen"
 msgstr ""
 
 #: aakaar/app/aakaar_changes_view.py:207
+#: aakaar/app/aakaar_suggestions_dialog.py:105
+#: aakaar/app/aakaar_suggestions_dialog.py:135
 msgid "There is no picture of it"
 msgstr ""
 
@@ -3609,16 +4638,53 @@ msgstr ""
 msgid "This window was removed"
 msgstr ""
 
-#: aakaar/app/aakaar_code_editor.py:65 aakaar/app/aakaar_shortcuts.ui:188
-#: aakaar/app/aakaar_workbench.py:586
+#: aakaar/app/aakaar_checks_dialog.py:40 aakaar/app/aakaar_workbench.py:467
+#: aakaar/app/aakaar_workbench.py:1278
+msgid "Check this screen"
+msgstr ""
+
+#: aakaar/app/aakaar_checks_dialog.py:47
+msgid "Looking at the screen…"
+msgstr ""
+
+#: aakaar/app/aakaar_checks_dialog.py:51
+#, fuzzy
+msgid "Nothing found"
+msgstr "Імпортувати файл «{filename}»"
+
+#: aakaar/app/aakaar_checks_dialog.py:52
+msgid ""
+"Everything has a name, can be read and is large enough. People can still "
+"find more than this."
+msgstr ""
+
+#: aakaar/app/aakaar_checks_dialog.py:58
+msgid "What was found"
+msgstr ""
+
+#: aakaar/app/aakaar_checks_dialog.py:93
+msgid "Go to it"
+msgstr ""
+
+#: aakaar/app/aakaar_checks_dialog.py:102
+msgid "Done"
+msgstr ""
+
+#: aakaar/app/aakaar_checks_dialog.py:104
+#, fuzzy
+msgid "Undo takes it back"
+msgstr "Стекове скасування/повторення"
+
+#: aakaar/app/aakaar_code_editor.py:66 aakaar/app/aakaar_shortcuts.ui:206
+#: aakaar/app/aakaar_workbench.py:739
 msgid "Code"
 msgstr ""
 
-#: aakaar/app/aakaar_code_editor.py:110
+#: aakaar/app/aakaar_code_editor.py:113
 msgid "The design changed too. Apply replaces it with this code."
 msgstr ""
 
-#: aakaar/app/aakaar_code_editor.py:231
+#: aakaar/app/aakaar_code_editor.py:243
 msgid "Not part of the design yet"
 msgstr ""
 
@@ -3635,32 +4701,36 @@ msgid "Update the design (Ctrl+Enter)"
 msgstr ""
 
 #. The groups which show their elements
-#: aakaar/app/aakaar_elements_panel.py:58
+#: aakaar/app/aakaar_elements_panel.py:63
 msgid "Often used"
 msgstr ""
 
-#: aakaar/app/aakaar_elements_panel.py:74
+#: aakaar/app/aakaar_elements_panel.py:80
 msgid "Card view"
 msgstr ""
 
-#: aakaar/app/aakaar_elements_panel.py:75
+#: aakaar/app/aakaar_elements_panel.py:81
 msgid "List view"
 msgstr ""
 
-#: aakaar/app/aakaar_elements_panel.py:308
+#: aakaar/app/aakaar_elements_panel.py:176
+msgid "Where it was added it stays as it is."
+msgstr ""
+
+#: aakaar/app/aakaar_elements_panel.py:350
 msgid "Select another element to add more"
 msgstr ""
 
-#: aakaar/app/aakaar_elements_panel.py:312
+#: aakaar/app/aakaar_elements_panel.py:354
 #, fuzzy, python-brace-format
 msgid "Goes into: {name}"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/app/aakaar_elements_panel.py:314
+#: aakaar/app/aakaar_elements_panel.py:356
 msgid "Goes into a new column"
 msgstr ""
 
-#: aakaar/app/aakaar_elements_panel.py:316
+#: aakaar/app/aakaar_elements_panel.py:358
 msgid "Goes into a new window"
 msgstr ""
 
@@ -3721,8 +4791,71 @@ msgstr ""
 msgid "Show details"
 msgstr ""
 
+#: aakaar/app/aakaar_export_picture_dialog.py:39
+#: aakaar/app/aakaar_export_picture_dialog.py:174
+#: aakaar/app/aakaar_workbench.py:1293
+#, fuzzy
+msgid "Save as picture"
+msgstr "Зберегти"
+
+#: aakaar/app/aakaar_export_picture_dialog.py:47
+#: aakaar/app/aakaar_workbench.py:580
+msgid "Light"
+msgstr ""
+
+#: aakaar/app/aakaar_export_picture_dialog.py:47
+#: aakaar/app/aakaar_workbench.py:581
+msgid "Dark"
+msgstr ""
+
+#: aakaar/app/aakaar_export_picture_dialog.py:49
+msgid "Colors"
+msgstr ""
+
+#: aakaar/app/aakaar_export_picture_dialog.py:59
+msgid "There is no picture"
+msgstr ""
+
+#: aakaar/app/aakaar_export_picture_dialog.py:64
+msgid "To paste it in a message or a document"
+msgstr ""
+
+#: aakaar/app/aakaar_export_picture_dialog.py:66
+#, fuzzy
+msgid "Save…"
+msgstr "Зберегти"
+
+#: aakaar/app/aakaar_export_picture_dialog.py:121
+msgid "The screen is empty"
+msgstr ""
+
+#: aakaar/app/aakaar_export_picture_dialog.py:158
+#, fuzzy, python-brace-format
+msgid "Picture of {name}"
+msgstr "Видалити обʼєкт {name}"
+
+#. Nobody should wonder why it looks like this. There is only room for one of them
+#: aakaar/app/aakaar_export_picture_dialog.py:165
+#: aakaar/app/aakaar_help_window.ui:466 aakaar/app/aakaar_screen_button.py:90
+#: aakaar/app/aakaar_window.ui:19 aakaar/app/aakaar_workbench.py:999
+#: aakaar/app/aakaar_workbench.ui:10
+msgid "Screen"
+msgstr ""
+
+#: aakaar/app/aakaar_export_picture_dialog.py:189
+#: aakaar/app/aakaar_template_dialogs.py:193
+#, python-brace-format
+msgid "It could not be saved: {error}"
+msgstr ""
+
+#: aakaar/app/aakaar_export_picture_dialog.py:192
+#: aakaar/app/aakaar_window.py:1938
+#, fuzzy
+msgid "Saved"
+msgstr "Зберегти"
+
 #: aakaar/app/aakaar_help_window.ui:46 aakaar/app/aakaar_help_window.ui:592
-#: aakaar/app/aakaar_window.ui:79 aakaar/app/aakaar_workbench.py:1080
+#: aakaar/app/aakaar_window.ui:87 aakaar/app/aakaar_workbench.py:1315
 msgid "New to GTK?"
 msgstr ""
 
@@ -3780,7 +4913,7 @@ msgstr "Зберегти проєкт"
 msgid "Choose the App window template."
 msgstr ""
 
-#: aakaar/app/aakaar_help_window.ui:374 aakaar/app/aakaar_workbench.py:1083
+#: aakaar/app/aakaar_help_window.ui:374 aakaar/app/aakaar_workbench.py:1318
 msgid "Add an element"
 msgstr ""
 
@@ -3805,23 +4938,12 @@ msgstr ""
 msgid "Press the play button at the top. Escape brings you back."
 msgstr ""
 
-#: aakaar/app/aakaar_help_window.ui:428 aakaar/app/aakaar_window.py:1884
-#: aakaar/app/aakaar_window.ui:46 aakaar/app/aakaar_workbench.py:592
-#: aakaar/app/aakaar_workbench.py:1041 aakaar/app/starters/gtk4/notes.ui:252
-msgid "Save"
-msgstr "Зберегти"
-
 #: aakaar/app/aakaar_help_window.ui:429
 msgid "The .ui file next to your project is what your application loads."
 msgstr ""
 
 #: aakaar/app/aakaar_help_window.ui:454
 msgid "The words used here"
-msgstr ""
-
-#: aakaar/app/aakaar_help_window.ui:466 aakaar/app/aakaar_window.ui:19
-#: aakaar/app/aakaar_workbench.py:801 aakaar/app/aakaar_workbench.ui:10
-msgid "Screen"
 msgstr ""
 
 #: aakaar/app/aakaar_help_window.ui:467
@@ -3845,8 +4967,8 @@ msgstr "Контакт"
 msgid "An element with others inside, such as a column or a grid."
 msgstr ""
 
-#: aakaar/app/aakaar_help_window.ui:487 aakaar/app/aakaar_shortcuts.ui:170
-#: aakaar/app/aakaar_workbench.ui:41
+#: aakaar/app/aakaar_help_window.ui:487 aakaar/app/aakaar_shortcuts.ui:188
+#: aakaar/app/aakaar_workbench.ui:45
 msgid "Layers"
 msgstr ""
 
@@ -4088,7 +5210,7 @@ msgid ""
 "possible types to create."
 msgstr ""
 
-#: aakaar/app/aakaar_help_window.ui:955 aakaar/app/aakaar_window.ui:373
+#: aakaar/app/aakaar_help_window.ui:955 aakaar/app/aakaar_window.ui:381
 msgid "Object Editor"
 msgstr "Редактор обʼєктів"
 
@@ -4231,7 +5353,7 @@ msgid ""
 "they are loaded at runtime using the property editor."
 msgstr ""
 
-#: aakaar/app/aakaar_help_window.ui:1308 aakaar/app/aakaar_workbench.py:452
+#: aakaar/app/aakaar_help_window.ui:1308 aakaar/app/aakaar_workbench.py:524
 msgid "Priority"
 msgstr ""
 
@@ -4290,6 +5412,23 @@ msgstr ""
 msgid "Aakaar User Manual"
 msgstr "Початкове вікно Aakaar"
 
+#: aakaar/app/aakaar_history_button.py:42
+msgid "What you did, to go back several steps"
+msgstr ""
+
+#: aakaar/app/aakaar_history_button.py:46
+#, fuzzy
+msgid "Steps, the last one first"
+msgstr "Зберегти проєкт"
+
+#: aakaar/app/aakaar_history_button.py:74
+msgid "A change"
+msgstr ""
+
+#: aakaar/app/aakaar_history_button.py:79
+msgid "As it was opened"
+msgstr ""
+
 #: aakaar/app/aakaar_links_view.py:287
 #, python-brace-format
 msgid "✕ “{name}” closes this window"
@@ -4328,7 +5467,7 @@ msgstr ""
 msgid "Forget where the windows were moved to"
 msgstr ""
 
-#: aakaar/app/aakaar_links_view.py:558 aakaar/app/aakaar_workbench.ui:246
+#: aakaar/app/aakaar_links_view.py:558 aakaar/app/aakaar_workbench.ui:250
 msgid "Esc"
 msgstr ""
 
@@ -4362,8 +5501,21 @@ msgid ""
 "it."
 msgstr ""
 
-#: aakaar/app/aakaar_np_dialog.py:117
-msgid "The name can not have a slash."
+#: aakaar/app/aakaar_note_dialog.py:40
+#, fuzzy, python-brace-format
+msgid "Note about {name}"
+msgstr "Додати обʼєкт {name}"
+
+#: aakaar/app/aakaar_note_dialog.py:41
+msgid "Say what should change. An agent can work through your notes."
+msgstr ""
+
+#: aakaar/app/aakaar_note_dialog.py:47
+msgid "Note"
+msgstr ""
+
+#: aakaar/app/aakaar_note_dialog.py:53
+msgid "Change"
 msgstr ""
 
 #: aakaar/app/aakaar_np_dialog.py:119
@@ -4428,7 +5580,7 @@ msgid "Create"
 msgstr "Створити"
 
 #: aakaar/app/aakaar_np_dialog.ui:156 aakaar/app/aakaar_shortcuts.ui:19
-#: aakaar/app/aakaar_window.ui:12 aakaar/app/aakaar_workbench.py:1059
+#: aakaar/app/aakaar_window.ui:12 aakaar/app/aakaar_workbench.py:1287
 #, fuzzy
 msgid "New project"
 msgstr "Новий проєкт"
@@ -4441,7 +5593,7 @@ msgstr ""
 msgid "Nothing found, try another word"
 msgstr ""
 
-#: aakaar/app/aakaar_review_dialog.py:40 aakaar/app/aakaar_window.ui:262
+#: aakaar/app/aakaar_review_dialog.py:40 aakaar/app/aakaar_window.ui:270
 msgid "Review changes"
 msgstr ""
 
@@ -4461,11 +5613,66 @@ msgstr ""
 msgid "“Connect your agent” in the main menu changes it again"
 msgstr ""
 
+#: aakaar/app/aakaar_screen_button.py:31
+msgid "Its own size"
+msgstr ""
+
+#: aakaar/app/aakaar_screen_button.py:31
+msgid "Phone"
+msgstr ""
+
+#: aakaar/app/aakaar_screen_button.py:31
+msgid "Tablet"
+msgstr ""
+
+#: aakaar/app/aakaar_screen_button.py:31
+msgid "Desktop"
+msgstr ""
+
+#: aakaar/app/aakaar_screen_button.py:46
+msgid "See it on another screen, with large text or in another language"
+msgstr ""
+
+#: aakaar/app/aakaar_screen_button.py:50
+#, fuzzy
+msgid "Size of the window"
+msgstr "Вікно ярликів"
+
+#: aakaar/app/aakaar_screen_button.py:59
+msgid "For other people"
+msgstr ""
+
+#: aakaar/app/aakaar_screen_button.py:61
+#, fuzzy
+msgid "Large text"
+msgstr "Цільовий інструментарій"
+
+#: aakaar/app/aakaar_screen_button.py:61
+msgid "What people choose who do not see well"
+msgstr ""
+
+#: aakaar/app/aakaar_screen_button.py:62
+#, fuzzy
+msgid "Long translations"
+msgstr "Випуск нових перекладів!"
+
+#: aakaar/app/aakaar_screen_button.py:62
+msgid "In many languages texts are longer. It shows what is translated"
+msgstr ""
+
+#: aakaar/app/aakaar_screen_button.py:63
+msgid "Right to left"
+msgstr ""
+
+#: aakaar/app/aakaar_screen_button.py:63
+msgid "As in Arabic and Hebrew, where everything is the other way around"
+msgstr ""
+
 #: aakaar/app/aakaar_shortcuts.ui:14
 msgid "Project"
 msgstr "Проєкт"
 
-#: aakaar/app/aakaar_shortcuts.ui:25 aakaar/app/aakaar_workbench.py:1060
+#: aakaar/app/aakaar_shortcuts.ui:25 aakaar/app/aakaar_workbench.py:1288
 msgid "Open a project"
 msgstr "Відкрити проєкт"
 
@@ -4491,8 +5698,8 @@ msgstr "Закрити проєкт"
 msgid "General"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:61 aakaar/app/aakaar_window.ui:75
-#: aakaar/app/aakaar_workbench.py:1077
+#: aakaar/app/aakaar_shortcuts.ui:61 aakaar/app/aakaar_window.ui:83
+#: aakaar/app/aakaar_workbench.py:1312
 #, fuzzy
 msgid "Keyboard shortcuts"
 msgstr "Комбінації клавіш"
@@ -4507,89 +5714,102 @@ msgid "Edit"
 msgstr "Редактор ГІК"
 
 #: aakaar/app/aakaar_shortcuts.ui:85 aakaar/app/aakaar_tutorial.py:34
-#: aakaar/app/aakaar_window.py:308 aakaar/app/aakaar_workbench.py:1040
+#: aakaar/app/aakaar_window.py:335 aakaar/app/aakaar_workbench.py:1243
 msgid "Redo"
 msgstr "«Повторити»"
 
 #: aakaar/app/aakaar_shortcuts.ui:115
-msgid "Remove what is selected"
+msgid "Copy the look of an element"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:122 aakaar/app/aakaar_window.ui:508
-msgid "Canvas"
+#: aakaar/app/aakaar_shortcuts.ui:121
+msgid "Paste the look"
 msgstr ""
 
 #: aakaar/app/aakaar_shortcuts.ui:127
 #, fuzzy
+msgid "Move an element before or after the next one"
+msgstr "Виберіть новий файл для збереження проєкту"
+
+#: aakaar/app/aakaar_shortcuts.ui:133
+msgid "Remove what is selected"
+msgstr ""
+
+#: aakaar/app/aakaar_shortcuts.ui:140 aakaar/app/aakaar_window.ui:516
+msgid "Canvas"
+msgstr ""
+
+#: aakaar/app/aakaar_shortcuts.ui:145
+#, fuzzy
 msgid "Add a place or column"
 msgstr "Додати слот/стовпець"
 
-#: aakaar/app/aakaar_shortcuts.ui:133
+#: aakaar/app/aakaar_shortcuts.ui:151
 #, fuzzy
 msgid "Remove a place or column"
 msgstr "Видалити слот/стовпець"
 
-#: aakaar/app/aakaar_shortcuts.ui:139
+#: aakaar/app/aakaar_shortcuts.ui:157
 #, fuzzy
 msgid "Add a row"
 msgstr "Додати рядок"
 
-#: aakaar/app/aakaar_shortcuts.ui:145
+#: aakaar/app/aakaar_shortcuts.ui:163
 #, fuzzy
 msgid "Remove a row"
 msgstr "Видалити рядок"
 
-#: aakaar/app/aakaar_shortcuts.ui:158
+#: aakaar/app/aakaar_shortcuts.ui:176
 msgid "Search for anything"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:164 aakaar/app/aakaar_workbench.ui:31
+#: aakaar/app/aakaar_shortcuts.ui:182 aakaar/app/aakaar_workbench.ui:35
 msgid "Elements"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:176 aakaar/app/aakaar_workbench.ui:51
+#: aakaar/app/aakaar_shortcuts.ui:194 aakaar/app/aakaar_workbench.ui:55
 #, fuzzy
 msgid "Files"
 msgstr "Назва файлу:"
 
-#: aakaar/app/aakaar_shortcuts.ui:182 aakaar/app/aakaar_workbench.py:585
+#: aakaar/app/aakaar_shortcuts.ui:200 aakaar/app/aakaar_workbench.py:738
 msgid "Links"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:194
+#: aakaar/app/aakaar_shortcuts.ui:212
 msgid "Larger canvas"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:200
+#: aakaar/app/aakaar_shortcuts.ui:218
 msgid "Smaller canvas"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:206
+#: aakaar/app/aakaar_shortcuts.ui:224
 msgid "Real size of the canvas"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:212
+#: aakaar/app/aakaar_shortcuts.ui:230
 msgid "Preview"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:218
+#: aakaar/app/aakaar_shortcuts.ui:236
 msgid "Leave the preview, cancel a link"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:224
+#: aakaar/app/aakaar_shortcuts.ui:242
 msgid "Go to the next part of the window"
 msgstr ""
 
-#: aakaar/app/aakaar_start_page.py:35
+#: aakaar/app/aakaar_start_page.py:37
 msgid "Today"
 msgstr ""
 
-#: aakaar/app/aakaar_start_page.py:35
+#: aakaar/app/aakaar_start_page.py:37
 msgid "Yesterday"
 msgstr ""
 
 #. Translators: day and month, see the documentation of strftime()
-#: aakaar/app/aakaar_start_page.py:39
+#: aakaar/app/aakaar_start_page.py:41
 msgid "%-d %B"
 msgstr ""
 
@@ -4597,11 +5817,11 @@ msgstr ""
 msgid "Without a name"
 msgstr ""
 
-#: aakaar/app/aakaar_start_page.py:105 aakaar/app/aakaar_window.py:604
+#: aakaar/app/aakaar_start_page.py:105 aakaar/app/aakaar_window.py:638
 msgid "Bring Back"
 msgstr ""
 
-#: aakaar/app/aakaar_start_page.py:110
+#: aakaar/app/aakaar_start_page.py:110 aakaar/app/aakaar_template_dialogs.py:45
 #, fuzzy, python-brace-format
 msgid "Delete {name}"
 msgstr "Помилка завантаження {filename}"
@@ -4663,6 +5883,89 @@ msgstr ""
 msgid "Copy code"
 msgstr "Копіювати"
 
+#: aakaar/app/aakaar_suggestions_dialog.py:44
+msgid "Choose a suggestion"
+msgstr ""
+
+#: aakaar/app/aakaar_suggestions_dialog.py:55
+msgid "None of them"
+msgstr ""
+
+#: aakaar/app/aakaar_suggestions_dialog.py:58
+msgid "The one you choose is one step, undo takes it back."
+msgstr ""
+
+#: aakaar/app/aakaar_suggestions_dialog.py:81
+#, fuzzy
+msgid "Choose"
+msgstr "Нова панель вибору типу"
+
+#: aakaar/app/aakaar_suggestions_dialog.py:82
+#, fuzzy, python-brace-format
+msgid "Choose {title}"
+msgstr "Вибрати файл для імпорту"
+
+#: aakaar/app/aakaar_template_dialogs.py:30
+#, python-brace-format
+msgid "Delete the template “{name}”?"
+msgstr ""
+
+#: aakaar/app/aakaar_template_dialogs.py:42
+#, fuzzy
+msgid "Delete this template"
+msgstr "Видалити"
+
+#: aakaar/app/aakaar_template_dialogs.py:74
+msgid "What was made from it stays as it is."
+msgstr ""
+
+#: aakaar/app/aakaar_template_dialogs.py:92 aakaar/app/aakaar_window.py:1548
+#: aakaar/app/aakaar_window.py:1558 aakaar/app/aakaar_window.ui:191
+#: aakaar/app/aakaar_workbench.py:1250
+msgid "Add a screen"
+msgstr ""
+
+#: aakaar/app/aakaar_template_dialogs.py:125
+#: aakaar/app/aakaar_workbench.py:1252
+#, fuzzy
+msgid "Save as template"
+msgstr "(шаблон)"
+
+#: aakaar/app/aakaar_template_dialogs.py:134
+msgid "What to save"
+msgstr ""
+
+#: aakaar/app/aakaar_template_dialogs.py:137
+#, fuzzy, python-brace-format
+msgid "Only this: {name}"
+msgstr "Додати обʼєкт {name}"
+
+#: aakaar/app/aakaar_template_dialogs.py:139
+msgid "It is with the elements, under My parts"
+msgstr ""
+
+#: aakaar/app/aakaar_template_dialogs.py:140
+#, fuzzy
+msgid "The whole screen"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/app/aakaar_template_dialogs.py:140
+msgid "New screens and projects can start with it"
+msgstr ""
+
+#: aakaar/app/aakaar_template_dialogs.py:173 aakaar/app/aakaar_window.py:1362
+#: aakaar/app/aakaar_window.py:1458
+msgid "Replace"
+msgstr ""
+
+#: aakaar/app/aakaar_template_dialogs.py:178
+msgid "There is a template with this name, it will be replaced."
+msgstr ""
+
+#: aakaar/app/aakaar_template_dialogs.py:180
+msgid "Styles are not part of it, they belong to the project."
+msgstr ""
+
 #: aakaar/app/aakaar_tutorial.py:31
 msgid "Hi, I will show you around Aakaar"
 msgstr "Привіт, я покажу тобі Камбалаче"
@@ -4700,8 +6003,8 @@ msgstr "Новий проєкт"
 msgid "Import UI files"
 msgstr "Імпортувати файл «{filename}»"
 
-#: aakaar/app/aakaar_tutorial.py:46 aakaar/app/aakaar_window.py:1273
-#: aakaar/app/aakaar_window.py:1656
+#: aakaar/app/aakaar_tutorial.py:46 aakaar/app/aakaar_window.py:1320
+#: aakaar/app/aakaar_window.py:1788
 msgid "Import"
 msgstr "Імпортувати"
 
@@ -4777,7 +6080,7 @@ msgstr "Досить легко! Чи не так?"
 msgid "If you have any question or find a problem, contact us!"
 msgstr ""
 
-#: aakaar/app/aakaar_tutorial.py:78 aakaar/app/aakaar_window.ui:87
+#: aakaar/app/aakaar_tutorial.py:78 aakaar/app/aakaar_window.ui:95
 msgid "Report a problem"
 msgstr ""
 
@@ -4785,139 +6088,139 @@ msgstr ""
 msgid "Have a nice day!"
 msgstr "Гарного дня!"
 
-#: aakaar/app/aakaar_window.py:148
+#: aakaar/app/aakaar_window.py:157
 msgid ""
 "Aakaar will not have access to the file for save because it is outside of "
 "your home directory. Consider using Flatseal or flatpak to give permissions "
 "to the host directory."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:310 aakaar/app/aakaar_window.ui:158
+#: aakaar/app/aakaar_window.py:337 aakaar/app/aakaar_window.ui:166
 #, fuzzy
 msgid "Main menu"
 msgstr "головне меню"
 
 #. Bind preview
-#: aakaar/app/aakaar_window.py:338
+#: aakaar/app/aakaar_window.py:367
 #, fuzzy
 msgid "Hide placeholders"
 msgstr "Підтримка заповнювачів робочого простору"
 
-#: aakaar/app/aakaar_window.py:467
+#: aakaar/app/aakaar_window.py:500
 msgid "1 new change"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:467
+#: aakaar/app/aakaar_window.py:500
 #, python-brace-format
 msgid "{n} new changes"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:485 aakaar/app/aakaar_window.py:1231
+#: aakaar/app/aakaar_window.py:518 aakaar/app/aakaar_window.py:1278
 #, python-brace-format
 msgid "Error loading {filename}"
 msgstr "Помилка завантаження {filename}"
 
-#: aakaar/app/aakaar_window.py:501
+#: aakaar/app/aakaar_window.py:534
 msgid "Rejecting them writes your version back to the files."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:503
+#: aakaar/app/aakaar_window.py:536
 msgid ""
 "You have changes which are not saved. Keeping these replaces yours, Undo "
 "brings yours back."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:549
+#: aakaar/app/aakaar_window.py:582
 msgid "Take the changes of the files"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:598
+#: aakaar/app/aakaar_window.py:632
 msgid "Bring back your last changes?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:599
+#: aakaar/app/aakaar_window.py:633
 #, python-brace-format
 msgid "Aakaar stopped on {date} before they were saved. You can undo it."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:603
+#: aakaar/app/aakaar_window.py:637
 #, fuzzy
 msgid "Delete Them"
 msgstr "Видалити"
 
-#: aakaar/app/aakaar_window.py:621
+#: aakaar/app/aakaar_window.py:655
 msgid "Bring back changes"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:628
+#: aakaar/app/aakaar_window.py:662
 msgid "The changes can not be brought back"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:647
+#: aakaar/app/aakaar_window.py:681
 msgid "Delete these changes?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:648
+#: aakaar/app/aakaar_window.py:682
 msgid "They were never saved, there is no other copy of them."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:669 aakaar/app/aakaar_window.py:1437
-#: aakaar/app/aakaar_window.py:1481
+#: aakaar/app/aakaar_window.py:703 aakaar/app/aakaar_window.py:1484
+#: aakaar/app/aakaar_window.py:1528
 msgid "Untitled"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:708
+#: aakaar/app/aakaar_window.py:742
 #, python-brace-format
 msgid "Click an empty place on the canvas to add {type}"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:713
+#: aakaar/app/aakaar_window.py:747
 msgid "Hold Alt to choose the place"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:781
+#: aakaar/app/aakaar_window.py:815
 #, python-brace-format
 msgid "Undo: {action}"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:782
+#: aakaar/app/aakaar_window.py:816
 #, fuzzy, python-brace-format
 msgid "Redo: {action}"
 msgstr "Розташування"
 
-#: aakaar/app/aakaar_window.py:899 aakaar/app/aakaar_window.ui:195
+#: aakaar/app/aakaar_window.py:941 aakaar/app/aakaar_window.ui:203
 msgid "Start interactive introduction"
 msgstr "Почати інтерактивне введення в інтерфейс"
 
-#: aakaar/app/aakaar_window.py:1021
+#: aakaar/app/aakaar_window.py:1068
 msgid "Copy to clipboard"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1107 aakaar/app/aakaar_window.py:1142
-#: aakaar/app/aakaar_window.py:1612
+#: aakaar/app/aakaar_window.py:1154 aakaar/app/aakaar_window.py:1189
+#: aakaar/app/aakaar_window.py:1744
 #, python-brace-format
 msgid "Error importing {filename}"
 msgstr "Помилка імпорту {filename}"
 
 #. Translators: This is used to create a unordered list of unsupported features to show the user
-#: aakaar/app/aakaar_window.py:1111
+#: aakaar/app/aakaar_window.py:1158
 #, fuzzy, python-brace-format
 msgid "    • {message}"
 msgstr "    • {повідомлення}"
 
 #. Translators: This will be the heading of a list of unsupported features
-#: aakaar/app/aakaar_window.py:1114
+#: aakaar/app/aakaar_window.py:1161
 msgid "Some things in the file are not supported:"
 msgstr ""
 
 #. Translators: this is the last message after the list of unsupported features
-#: aakaar/app/aakaar_window.py:1117
+#: aakaar/app/aakaar_window.py:1164
 #, fuzzy, python-brace-format
 msgid "Your file will be saved as '{name}.aakaar.ui' to avoid data loss."
 msgstr ""
 "Ваш файл буде експортовано як «{name}.aakaar.ui», щоб уникнути втрати даних."
 
-#: aakaar/app/aakaar_window.py:1127
+#: aakaar/app/aakaar_window.py:1174
 #, fuzzy, python-brace-format
 msgid ""
 "Aakaar found {unsupported_feature}\n"
@@ -4926,261 +6229,267 @@ msgstr ""
 "Aakaar стикнувся з {unsupported_feature}\n"
 "Ваш файл буде експортовано як «{name}.aakaar.ui», щоб уникнути втрати даних."
 
-#: aakaar/app/aakaar_window.py:1155
+#: aakaar/app/aakaar_window.py:1202
 #, python-brace-format
 msgid "Is {filename} for GTK 3 or GTK 4?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1156
+#: aakaar/app/aakaar_window.py:1203
 msgid "The file does not say it. New applications use GTK 4."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1217
+#: aakaar/app/aakaar_window.py:1264
 #, python-brace-format
 msgid "Unknown file type {content_type}"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1236
+#: aakaar/app/aakaar_window.py:1283
 #, fuzzy, python-brace-format
 msgid "Error opening {filename}"
 msgstr "Помилка завантаження {filename}"
 
-#: aakaar/app/aakaar_window.py:1251
+#: aakaar/app/aakaar_window.py:1298
 msgid "Choose project to open"
 msgstr "Виберіть проєкт для відкриття"
 
-#: aakaar/app/aakaar_window.py:1272
+#: aakaar/app/aakaar_window.py:1319
 msgid "Screens (.ui, .glade)"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1273
+#: aakaar/app/aakaar_window.py:1320
 msgid "Choose a screen"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1288
+#: aakaar/app/aakaar_window.py:1335
 msgid "Cambalache projects (.cmb)"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1289
+#: aakaar/app/aakaar_window.py:1336
 #, fuzzy
 msgid "Choose a project to convert"
 msgstr "Виберіть проєкт для відкриття"
 
-#: aakaar/app/aakaar_window.py:1289
+#: aakaar/app/aakaar_window.py:1336
 msgid "Convert"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1313
+#: aakaar/app/aakaar_window.py:1360
 msgid "Replace the file?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1314
+#: aakaar/app/aakaar_window.py:1361
 #, python-brace-format
 msgid "There is already a {name} in the folder."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1315 aakaar/app/aakaar_window.py:1411
-msgid "Replace"
-msgstr ""
-
-#: aakaar/app/aakaar_window.py:1352
+#: aakaar/app/aakaar_window.py:1399 aakaar/app/aakaar_window.py:2098
 msgid "Undo did not work"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1352
+#: aakaar/app/aakaar_window.py:1399
 msgid "Redo did not work"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1356
+#: aakaar/app/aakaar_window.py:1403
 #, fuzzy
 msgid "Undo/Redo stack got corrupted"
 msgstr "Стекове скасування/повторення"
 
-#: aakaar/app/aakaar_window.py:1357
+#: aakaar/app/aakaar_window.py:1404
 #, python-brace-format
 msgid ""
 "Please try to reproduce and file an issue\n"
 " Error: {msg}"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1409
+#: aakaar/app/aakaar_window.py:1456
 msgid "Replace files in the folder?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1410
+#: aakaar/app/aakaar_window.py:1457
 #, python-brace-format
 msgid "It already has {names}. Saving here replaces what is in them."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1419
+#: aakaar/app/aakaar_window.py:1466
 #, fuzzy, python-brace-format
 msgid "Error saving {filename}"
 msgstr "Помилка завантаження {filename}"
 
-#: aakaar/app/aakaar_window.py:1432
+#: aakaar/app/aakaar_window.py:1479
 msgid "Export the code"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1432
+#: aakaar/app/aakaar_window.py:1479
 msgid "Export"
 msgstr "Експортувати"
 
-#: aakaar/app/aakaar_window.py:1455 aakaar/app/aakaar_window.py:1462
+#: aakaar/app/aakaar_window.py:1502 aakaar/app/aakaar_window.py:1509
 #, fuzzy
 msgid "Error exporting the code"
 msgstr "Помилка імпорту {filename}"
 
-#: aakaar/app/aakaar_window.py:1467
+#: aakaar/app/aakaar_window.py:1514
 msgid "Some files are not in the zip file"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1468
+#: aakaar/app/aakaar_window.py:1515
 msgid ""
 "The resource bundles have files which are not in the folder of the project."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1473
+#: aakaar/app/aakaar_window.py:1520
 #, fuzzy, python-brace-format
 msgid "Exported {n} file"
 msgid_plural "Exported {n} files"
 msgstr[0] "Імпортувати файл «{filename}»"
 msgstr[1] "Імпортувати файл «{filename}»"
 
-#: aakaar/app/aakaar_window.py:1482
+#: aakaar/app/aakaar_window.py:1529
 #, fuzzy
 msgid "Choose a file to save the project"
 msgstr "Виберіть новий файл для збереження проєкту"
 
-#: aakaar/app/aakaar_window.py:1501 aakaar/app/aakaar_window.ui:183
-#: aakaar/app/aakaar_workbench.py:1047
-msgid "Add a screen"
+#: aakaar/app/aakaar_window.py:1596
+#, python-brace-format
+msgid "“{name}” is with the elements now, under My parts"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1508 aakaar/app/aakaar_workbench.py:1048
+#: aakaar/app/aakaar_window.py:1598
+#, python-brace-format
+msgid "“{name}” is with the templates now"
+msgstr ""
+
+#: aakaar/app/aakaar_window.py:1617 aakaar/app/aakaar_workbench.py:1254
 #, fuzzy
 msgid "Add styles"
 msgstr "«Додати новий файл інтерфейсу користувача»"
 
-#: aakaar/app/aakaar_window.py:1521
+#: aakaar/app/aakaar_window.py:1630
 #, fuzzy, python-brace-format
 msgid "Remove {name} from the project?"
 msgstr "Створити новий проєкт"
 
-#: aakaar/app/aakaar_window.py:1522
+#: aakaar/app/aakaar_window.py:1631
 msgid "The file stays in its folder."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1540
+#: aakaar/app/aakaar_window.py:1649
 msgid "There is no room for another one here"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1571
+#: aakaar/app/aakaar_window.py:1655
+#, python-brace-format
+msgid "Copied the look of {name}. Select others and paste it"
+msgstr ""
+
+#: aakaar/app/aakaar_window.py:1688
+#, fuzzy, python-brace-format
+msgid "Remove {n} elements"
+msgstr "Видалити обʼєкт {name}"
+
+#: aakaar/app/aakaar_window.py:1701
 #, fuzzy, python-brace-format
 msgid "Error deleting {name}"
 msgstr "Помилка завантаження {filename}"
 
-#: aakaar/app/aakaar_window.py:1574
+#: aakaar/app/aakaar_window.py:1706
 #, fuzzy, python-brace-format
 msgid "{name} removed"
 msgstr "(шаблон)"
 
-#: aakaar/app/aakaar_window.py:1574
+#: aakaar/app/aakaar_window.py:1706
 msgid "Elements removed"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1621
+#: aakaar/app/aakaar_window.py:1753
 msgid ""
 "Only screens (.ui), styles (.css) and resource bundles (.gresource.xml) can "
 "be imported."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1654
+#: aakaar/app/aakaar_window.py:1786
 msgid "Choose file to import"
 msgstr "Вибрати файл для імпорту"
 
-#: aakaar/app/aakaar_window.py:1662
+#: aakaar/app/aakaar_window.py:1794
 #, fuzzy
 msgid "Importing folder"
 msgstr "Імпортувати файл «{filename}»"
 
-#: aakaar/app/aakaar_window.py:1664
+#: aakaar/app/aakaar_window.py:1796
 #, fuzzy
 msgid "Looking for files"
 msgstr "«Додати новий файл інтерфейсу користувача»"
 
-#: aakaar/app/aakaar_window.py:1698
+#: aakaar/app/aakaar_window.py:1830
 #, fuzzy, python-brace-format
 msgid "Import {n} files from {name}"
 msgstr "Імпортувати файл «{filename}»"
 
-#: aakaar/app/aakaar_window.py:1708
+#: aakaar/app/aakaar_window.py:1840
 #, fuzzy, python-brace-format
 msgid "Error importing {name}"
 msgstr "Помилка імпорту {filename}"
 
-#: aakaar/app/aakaar_window.py:1715
+#: aakaar/app/aakaar_window.py:1847
 #, python-brace-format
 msgid "Some files of {name} could not be imported completely"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1716
+#: aakaar/app/aakaar_window.py:1848
 #, python-brace-format
 msgid "{errors} of {n} files had problems."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1722
+#: aakaar/app/aakaar_window.py:1854
 #, fuzzy, python-brace-format
 msgid "{n} file imported"
 msgid_plural "{n} files imported"
 msgstr[0] "Експортувати"
 msgstr[1] "Експортувати"
 
-#: aakaar/app/aakaar_window.py:1724
+#: aakaar/app/aakaar_window.py:1856
 msgid "There are no screens, styles or resource bundles in the folder"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1745
+#: aakaar/app/aakaar_window.py:1877
 #, fuzzy
 msgid "Choose a folder to import"
 msgstr "Вибрати файл для імпорту"
 
-#: aakaar/app/aakaar_window.py:1746
+#: aakaar/app/aakaar_window.py:1878
 #, fuzzy
 msgid "Import folder"
 msgstr "Імпортувати файл «{filename}»"
 
-#: aakaar/app/aakaar_window.py:1762 aakaar/app/aakaar_workbench.py:1053
+#: aakaar/app/aakaar_window.py:1894 aakaar/app/aakaar_workbench.py:1261
 #, fuzzy
 msgid "Add a resource bundle"
 msgstr "Додати ГІК {basename}"
 
-#: aakaar/app/aakaar_window.py:1791 aakaar/app/aakaar_window.py:1797
+#: aakaar/app/aakaar_window.py:1923 aakaar/app/aakaar_window.py:1929
 #, fuzzy
 msgid "Error saving project"
 msgstr "Зберегти проєкт"
 
-#: aakaar/app/aakaar_window.py:1805
-#, fuzzy
-msgid "Saved"
-msgstr "Зберегти"
-
-#: aakaar/app/aakaar_window.py:1834
+#: aakaar/app/aakaar_window.py:1977
 msgid "Overwrite changes on disk?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1835
+#: aakaar/app/aakaar_window.py:1978
 msgid "Another application changed the project since you opened it."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1836
+#: aakaar/app/aakaar_window.py:1979
 msgid "Overwrite"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1856
+#: aakaar/app/aakaar_window.py:1999
 msgid "Switch to the .aakaar format?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1858
+#: aakaar/app/aakaar_window.py:2001
 msgid ""
 "This project is a .cmb file, the format of Cambalache. The modern .aakaar "
 "format is made for what Aakaar adds, such as links between elements and AI "
@@ -5190,41 +6499,41 @@ msgid ""
 "links when it saves. Your .cmb file is not deleted if you switch."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1867
+#: aakaar/app/aakaar_window.py:2010
 msgid "Keep .cmb"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1868
+#: aakaar/app/aakaar_window.py:2011
 msgid "Save as .aakaar"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1876
+#: aakaar/app/aakaar_window.py:2019
 msgid "Save changes before closing?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1877
+#: aakaar/app/aakaar_window.py:2020
 msgid "Your changes are lost if you do not save them."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1883
+#: aakaar/app/aakaar_window.py:2026
 msgid "Close without Saving"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2177
+#: aakaar/app/aakaar_window.py:2332
 msgid "<Ctrl>+Ins/Del to add/remove placeholders"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2179
+#: aakaar/app/aakaar_window.py:2334
 msgid ""
 "<Ctrl>+Ins/Del to add/remove columns\n"
 "<Shift>+<Ctrl>+Ins/Del to add/remove rows"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2181
+#: aakaar/app/aakaar_window.py:2336
 msgid "<Ctrl>+Ins/Del to add/remove pages"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2193
+#: aakaar/app/aakaar_window.py:2348
 #, python-brace-format
 msgid "{type} can not be added here"
 msgstr ""
@@ -5234,14 +6543,14 @@ msgstr ""
 msgid "Add file"
 msgstr "«Додати новий файл інтерфейсу користувача»"
 
-#: aakaar/app/aakaar_window.ui:23 aakaar/app/aakaar_workbench.py:437
-#: aakaar/app/aakaar_workbench.py:438 aakaar/app/aakaar_workbench.py:713
-#: aakaar/app/aakaar_workbench.py:801 aakaar/app/aakaar_workbench.ui:14
+#: aakaar/app/aakaar_window.ui:23 aakaar/app/aakaar_workbench.py:498
+#: aakaar/app/aakaar_workbench.py:499 aakaar/app/aakaar_workbench.py:871
+#: aakaar/app/aakaar_workbench.py:999 aakaar/app/aakaar_workbench.ui:18
 msgid "Styles"
 msgstr ""
 
-#: aakaar/app/aakaar_window.ui:27 aakaar/app/aakaar_workbench.py:801
-#: aakaar/app/aakaar_workbench.ui:18
+#: aakaar/app/aakaar_window.ui:27 aakaar/app/aakaar_workbench.py:999
+#: aakaar/app/aakaar_workbench.ui:22
 #, fuzzy
 msgid "Resource bundle"
 msgstr "Випуск виправлення помилок!"
@@ -5266,595 +6575,746 @@ msgstr "Зберегти"
 msgid "Export UI…"
 msgstr "Експортувати все"
 
-#: aakaar/app/aakaar_window.ui:58 aakaar/app/aakaar_workbench.py:1065
+#: aakaar/app/aakaar_window.ui:58
+#, fuzzy
+msgid "Save as picture…"
+msgstr "Зберегти"
+
+#: aakaar/app/aakaar_window.ui:66 aakaar/app/aakaar_workbench.py:1299
 #, fuzzy
 msgid "Close project"
 msgstr "Закрити проєкт"
 
-#: aakaar/app/aakaar_window.ui:65
+#: aakaar/app/aakaar_window.ui:73
 msgid "Tour of the window"
 msgstr ""
 
-#: aakaar/app/aakaar_window.ui:83 aakaar/app/aakaar_workbench.py:1079
+#: aakaar/app/aakaar_window.ui:91 aakaar/app/aakaar_workbench.py:1314
 msgid "Help"
 msgstr ""
 
-#: aakaar/app/aakaar_window.ui:91
-msgid "About"
-msgstr "Про"
-
-#: aakaar/app/aakaar_window.ui:120
+#: aakaar/app/aakaar_window.ui:128
 #, fuzzy
 msgid "Recent projects"
 msgstr "Новий проєкт"
 
-#: aakaar/app/aakaar_window.ui:121
+#: aakaar/app/aakaar_window.ui:129
 msgid "_Open"
 msgstr "Відкрити"
 
-#: aakaar/app/aakaar_window.ui:171
+#: aakaar/app/aakaar_window.ui:179
 msgid "Edit project settings"
 msgstr ""
 
-#: aakaar/app/aakaar_window.ui:219 aakaar/app/aakaar_window.ui:246
+#: aakaar/app/aakaar_window.ui:227 aakaar/app/aakaar_window.ui:254
 #, fuzzy
 msgid "Notifications"
 msgstr "Розташування"
 
-#: aakaar/app/aakaar_window.ui:263
+#: aakaar/app/aakaar_window.ui:271
 msgid "The project was changed by another application"
 msgstr ""
 
-#: aakaar/app/aakaar_window.ui:343
+#: aakaar/app/aakaar_window.ui:351
 #: data/io.github.nityam_vasu.Aakaar.desktop.in:2
 #: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:6
 msgid "Aakaar"
 msgstr "Aakaar"
 
-#: aakaar/app/aakaar_window.ui:385
+#: aakaar/app/aakaar_window.ui:393
 msgid "UI Editor"
 msgstr "Редактор ГІК"
 
-#: aakaar/app/aakaar_window.ui:397
+#: aakaar/app/aakaar_window.ui:405
 #, fuzzy
 msgid "CSS Editor"
 msgstr "Редактор ГІК"
 
-#: aakaar/app/aakaar_workbench.py:186
+#: aakaar/app/aakaar_workbench.py:180
+msgid "Search the layers"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:208
 msgid "Nothing selected"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:187
+#: aakaar/app/aakaar_workbench.py:209
 msgid "Click an element to edit it here, or add one from the left"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:261
+#: aakaar/app/aakaar_workbench.py:284
 msgid "In its container"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:263 aakaar/app/aakaar_workbench.py:343
-#: aakaar/app/aakaar_workbench.py:420
+#: aakaar/app/aakaar_workbench.py:286 aakaar/app/aakaar_workbench.py:393
+#: aakaar/app/aakaar_workbench.py:481
 msgid "Extra code"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:268 aakaar/app/aakaar_workbench.py:584
+#: aakaar/app/aakaar_workbench.py:291 aakaar/app/aakaar_workbench.py:737
 msgid "Design"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:270
+#: aakaar/app/aakaar_workbench.py:293
 msgid "Advanced"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:283
+#: aakaar/app/aakaar_workbench.py:306
 #, fuzzy
 msgid "More properties"
 msgstr "Властивості"
 
-#: aakaar/app/aakaar_workbench.py:300
+#: aakaar/app/aakaar_workbench.py:325
 msgid "All events and options"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:323 aakaar/app/aakaar_workbench.py:326
+#: aakaar/app/aakaar_workbench.py:373 aakaar/app/aakaar_workbench.py:376
 msgid "Name in code"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:342
+#: aakaar/app/aakaar_workbench.py:392
 msgid "Screen reader"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:348 aakaar/app/aakaar_workbench.py:1043
+#: aakaar/app/aakaar_workbench.py:398 aakaar/app/aakaar_workbench.py:1246
 #, fuzzy
 msgid "Remove element"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/app/aakaar_workbench.py:390
+#: aakaar/app/aakaar_workbench.py:440
 msgid "Format"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:390
+#: aakaar/app/aakaar_workbench.py:440
 msgid "Your application loads a .ui file, Blueprint has to be compiled"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:400
+#: aakaar/app/aakaar_workbench.py:450
 msgid "About this file"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:402
+#: aakaar/app/aakaar_workbench.py:452
 #, fuzzy
 msgid "Authors"
 msgstr "Автори:"
 
-#: aakaar/app/aakaar_workbench.py:403
+#: aakaar/app/aakaar_workbench.py:453
 #, fuzzy
 msgid "Copyright"
 msgstr "Авторське право:"
 
-#: aakaar/app/aakaar_workbench.py:404
+#: aakaar/app/aakaar_workbench.py:454
 msgid "Comment"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:405
+#: aakaar/app/aakaar_workbench.py:455
 #, fuzzy
 msgid "Translation domain"
 msgstr "<домен перекладу>"
 
-#: aakaar/app/aakaar_workbench.py:405
+#: aakaar/app/aakaar_workbench.py:455
 msgid "Only if its texts are translated apart from your application"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:408
+#: aakaar/app/aakaar_workbench.py:458
 #, fuzzy
 msgid "Library versions"
 msgstr "LGPL версія 2.1"
 
-#: aakaar/app/aakaar_workbench.py:409
+#: aakaar/app/aakaar_workbench.py:459
 msgid ""
 "The oldest version your screen has to work with. Leave it empty to use what "
 "the elements need."
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:417
+#: aakaar/app/aakaar_workbench.py:463 aakaar/app/aakaar_workbench.py:510
+#: aakaar/app/aakaar_workbench.py:1256
+msgid "Look of the app"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:463
+msgid "Colors, font and round corners of every screen"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:467
+msgid "Names for screen readers, contrast and size of buttons"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:478
 msgid "Other screens can use this element by its name in code"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:421
+#: aakaar/app/aakaar_workbench.py:482
 #, fuzzy
 msgid "Remove screen"
 msgstr "Видалити обʼєкт {name}"
 
-#: aakaar/app/aakaar_workbench.py:432
+#: aakaar/app/aakaar_workbench.py:493
 msgid "Used in"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:437
+#: aakaar/app/aakaar_workbench.py:498
 msgid "The screen changes while you type"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:448
+#: aakaar/app/aakaar_workbench.py:521
 msgid "Use in every screen"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:453
+#: aakaar/app/aakaar_workbench.py:525
 msgid "When two styles disagree"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:453
+#: aakaar/app/aakaar_workbench.py:525
 msgid "The one with the higher number wins"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:455
+#: aakaar/app/aakaar_workbench.py:527
 msgid "Your application has to load this file when it starts."
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:456
+#: aakaar/app/aakaar_workbench.py:528
 #, fuzzy
 msgid "Remove styles"
 msgstr "Видалити слот/стовпець"
 
-#: aakaar/app/aakaar_workbench.py:466
+#: aakaar/app/aakaar_workbench.py:535
+#, fuzzy
+msgid "Change a color"
+msgstr "Вибрати файл для імпорту"
+
+#: aakaar/app/aakaar_workbench.py:551
 #, fuzzy
 msgid "Remove bundle"
 msgstr "Видалити ГІК {ui}"
 
-#: aakaar/app/aakaar_workbench.py:482
+#: aakaar/app/aakaar_workbench.py:577
 msgid "Colors of the canvas"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:484
+#: aakaar/app/aakaar_workbench.py:579
 msgid "Colors of the system"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:485
-msgid "Light"
-msgstr ""
-
-#: aakaar/app/aakaar_workbench.py:485
+#: aakaar/app/aakaar_workbench.py:580
 msgid "Light colors"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:486
-msgid "Dark"
-msgstr ""
-
-#: aakaar/app/aakaar_workbench.py:486
+#: aakaar/app/aakaar_workbench.py:581
 msgid "Dark colors"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:487
+#: aakaar/app/aakaar_workbench.py:582
 msgid "Both"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:487
+#: aakaar/app/aakaar_workbench.py:582
 msgid "Light and dark next to each other"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:503
+#: aakaar/app/aakaar_workbench.py:598
 msgid "Minimized windows"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:517
+#: aakaar/app/aakaar_workbench.py:612
 msgid "Smaller (-)"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:518
+#: aakaar/app/aakaar_workbench.py:613
 msgid "Real size (0)"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:519
+#: aakaar/app/aakaar_workbench.py:614
 msgid "Larger (+)"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:554
+#: aakaar/app/aakaar_workbench.py:622
+msgid "Show the space around what is selected"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:678
+#, python-brace-format
+msgid ""
+"It needs {needed} pixels, but the window has {width} on this screen. Let "
+"long texts wrap, or choose what is different on small screens on the right."
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:707
 #, python-brace-format
 msgid "{percent} %"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:585
+#: aakaar/app/aakaar_workbench.py:738
 msgid "Show what opens or shows what (L)"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:586
+#: aakaar/app/aakaar_workbench.py:739
 msgid "Show the code (C)"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:590
+#: aakaar/app/aakaar_workbench.py:743
 msgid "Preview (P)"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:597
+#: aakaar/app/aakaar_workbench.py:752
 msgid "Search (Ctrl+K)"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:606
+#: aakaar/app/aakaar_workbench.py:764
 msgid "Agent"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:606
+#: aakaar/app/aakaar_workbench.py:764
 msgid "Ask an agent for changes"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:697
+#: aakaar/app/aakaar_workbench.py:855
 #, fuzzy
 msgid "The file was deleted"
 msgstr "Видалити"
 
-#: aakaar/app/aakaar_workbench.py:698
+#: aakaar/app/aakaar_workbench.py:856
 msgid "Another application changed the file"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:699
+#: aakaar/app/aakaar_workbench.py:857
 msgid "The file is missing"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:700
+#: aakaar/app/aakaar_workbench.py:858
 msgid "The file has another name"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:705
+#: aakaar/app/aakaar_workbench.py:863
 msgid "Give it a file name to use it in your application"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:713
+#: aakaar/app/aakaar_workbench.py:871
 msgid "Screens"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:713
+#: aakaar/app/aakaar_workbench.py:871
 #, fuzzy
 msgid "Resource bundles"
 msgstr "Випуск виправлення помилок!"
 
-#: aakaar/app/aakaar_workbench.py:785
+#: aakaar/app/aakaar_workbench.py:922 aakaar/app/aakaar_workbench.py:960
 #, python-brace-format
 msgid "{name} can not be added here"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:835
+#: aakaar/app/aakaar_workbench.py:971
+#, python-brace-format
+msgid "{name} can not go there"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1034
 msgid "This screen is empty. Click an element on the left to add it."
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:837
+#: aakaar/app/aakaar_workbench.py:1036
 msgid "Select anything to change its text and look on the right."
 msgstr ""
 
 #. The last step is the only one to undo
-#: aakaar/app/aakaar_workbench.py:946
+#: aakaar/app/aakaar_workbench.py:1145
 #, python-brace-format
 msgid "Linked: {title}"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1018
+#: aakaar/app/aakaar_workbench.py:1170
+msgid "An agent made a suggestion"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1170
+#, python-brace-format
+msgid "An agent made {n} suggestions"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1221
 msgid "Commands"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1032
+#: aakaar/app/aakaar_workbench.py:1235
 #, fuzzy
 msgid "Try preview"
 msgstr "Робоча область"
 
-#: aakaar/app/aakaar_workbench.py:1032
+#: aakaar/app/aakaar_workbench.py:1235
 msgid "run test play"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1034
+#: aakaar/app/aakaar_workbench.py:1237
 msgid "Show the links"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1034
+#: aakaar/app/aakaar_workbench.py:1237
 msgid "arrows connect prototype"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1036
+#: aakaar/app/aakaar_workbench.py:1239
 msgid "Show the design"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1036
+#: aakaar/app/aakaar_workbench.py:1239
 msgid "canvas"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1038
+#: aakaar/app/aakaar_workbench.py:1241
 msgid "xml source css"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1039
+#: aakaar/app/aakaar_workbench.py:1242
 msgid "back revert"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1040
+#: aakaar/app/aakaar_workbench.py:1243
 msgid "again"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1041
+#: aakaar/app/aakaar_workbench.py:1244
 #, fuzzy
 msgid "export write"
 msgstr "Імпортувати файл «{filename}»"
 
-#: aakaar/app/aakaar_workbench.py:1044
+#: aakaar/app/aakaar_workbench.py:1247
 #, fuzzy
 msgid "delete"
 msgstr "Видалити"
 
-#: aakaar/app/aakaar_workbench.py:1046
+#: aakaar/app/aakaar_workbench.py:1249
 msgid "connect show hide open page"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1047
+#: aakaar/app/aakaar_workbench.py:1250
 msgid "new file ui window"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1048
+#: aakaar/app/aakaar_workbench.py:1251
+#, fuzzy
+msgid "Add a screen from a template"
+msgstr "(шаблон)"
+
+#: aakaar/app/aakaar_workbench.py:1251
+msgid "new login chat dashboard settings"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1252
+msgid "own part reuse screen again"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1253
+msgid "comment todo agent what should change"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1254
 msgid "new file css colors"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1050
+#: aakaar/app/aakaar_workbench.py:1255
+msgid "colors font accent theme style round corners brand"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1258
 msgid "Show the elements"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1050
+#: aakaar/app/aakaar_workbench.py:1258
 msgid "panel add widgets"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1051
+#: aakaar/app/aakaar_workbench.py:1259
 msgid "Show the layers"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1051
+#: aakaar/app/aakaar_workbench.py:1259
 msgid "panel tree"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1052
+#: aakaar/app/aakaar_workbench.py:1260
 msgid "Show the files"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1052
+#: aakaar/app/aakaar_workbench.py:1260
 msgid "panel screens"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1053
+#: aakaar/app/aakaar_workbench.py:1261
 msgid "new file gresource images"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1057
+#: aakaar/app/aakaar_workbench.py:1265
 msgid "copy again"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1058
+#: aakaar/app/aakaar_workbench.py:1266 aakaar/app/aakaar_workbench.py:1267
+msgid "style format painter same"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1268
+msgid "Move before the one next to it"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1268
+msgid "order up left earlier"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1269
+msgid "Move after the one next to it"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1269
+msgid "order down right later"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1272
+msgid "wrap group horizontal"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1273
+msgid "wrap group vertical"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1274
+msgid "wrap group frame box"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1278
+msgid "accessibility contrast screen reader names mistakes size"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1281
+msgid "Show the window in its own size"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1281
+#, python-brace-format
+msgid "Show as on: {screen}"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1282
+msgid "phone tablet desktop mobile responsive small size"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1284
+msgid "Hide the space around elements"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1284
+msgid "Show the space around elements"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1285
+msgid "distances lines numbers measure"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1286
 #, fuzzy
 msgid "Import a file"
 msgstr "Імпортувати файл «{filename}»"
 
-#: aakaar/app/aakaar_workbench.py:1058
+#: aakaar/app/aakaar_workbench.py:1286
 msgid "open ui glade blueprint"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1059
+#: aakaar/app/aakaar_workbench.py:1287
 #, fuzzy
 msgid "create"
 msgstr "Створити"
 
-#: aakaar/app/aakaar_workbench.py:1060
+#: aakaar/app/aakaar_workbench.py:1288
 msgid "load"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1061
+#: aakaar/app/aakaar_workbench.py:1289
 #, fuzzy
 msgid "Save as"
 msgstr "Зберегти"
 
-#: aakaar/app/aakaar_workbench.py:1061
+#: aakaar/app/aakaar_workbench.py:1289
 msgid "copy name"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1062
+#: aakaar/app/aakaar_workbench.py:1290
 #, fuzzy
 msgid "Export UI"
 msgstr "Експортувати все"
 
-#: aakaar/app/aakaar_workbench.py:1062
+#: aakaar/app/aakaar_workbench.py:1290
 msgid "zip code download copy"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1064
+#: aakaar/app/aakaar_workbench.py:1292
 msgid "starter main.py functions links"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1066
+#: aakaar/app/aakaar_workbench.py:1293
+msgid "export image png screenshot share"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1294
+msgid "layer eye visible"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1296
+msgid "Show everything on the canvas"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1296
+msgid "hidden layers eye"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1298
+msgid "What you did"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1298
+msgid "history undo steps list"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1300
 msgid "preferences libraries libadwaita"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1067
+#: aakaar/app/aakaar_workbench.py:1301
+msgid "history saved go back restore my"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1302
 msgid "history versions take back revert"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1068
+#: aakaar/app/aakaar_workbench.py:1303
 msgid "mcp ai assistant custom api"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1069
+#: aakaar/app/aakaar_workbench.py:1304
 #, fuzzy
 msgid "reload workspace"
 msgstr "Перезапустити робочу область"
 
-#: aakaar/app/aakaar_workbench.py:1071
+#: aakaar/app/aakaar_workbench.py:1306
 msgid "Make the canvas larger"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1071
+#: aakaar/app/aakaar_workbench.py:1306
 msgid "zoom in"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1072
+#: aakaar/app/aakaar_workbench.py:1307
 msgid "Make the canvas smaller"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1072
+#: aakaar/app/aakaar_workbench.py:1307
 msgid "zoom out"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1073
+#: aakaar/app/aakaar_workbench.py:1308
 msgid "Show the canvas in its real size"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1073
+#: aakaar/app/aakaar_workbench.py:1308
 msgid "zoom reset 100"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1076
+#: aakaar/app/aakaar_workbench.py:1311
 #, fuzzy
 msgid "Inspect the project data"
 msgstr "Закрити проєкт"
 
-#: aakaar/app/aakaar_workbench.py:1076
+#: aakaar/app/aakaar_workbench.py:1311
 msgid "data model database tables"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1078
+#: aakaar/app/aakaar_workbench.py:1313
 msgid "keys help"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1079
+#: aakaar/app/aakaar_workbench.py:1314
 #, fuzzy
 msgid "manual documentation"
 msgstr "Прочитати документацію"
 
-#: aakaar/app/aakaar_workbench.py:1080
+#: aakaar/app/aakaar_workbench.py:1315
 msgid "guide start learn words"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1081
+#: aakaar/app/aakaar_workbench.py:1316
 #, fuzzy
 msgid "Import a folder"
 msgstr "Імпортувати файл «{filename}»"
 
-#: aakaar/app/aakaar_workbench.py:1081
+#: aakaar/app/aakaar_workbench.py:1316
 msgid "open directory ui css"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1094
+#: aakaar/app/aakaar_workbench.py:1329
 msgid "Go to"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1190
+#: aakaar/app/aakaar_workbench.py:1425
 msgid "Show the window again"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.ui:33
+#: aakaar/app/aakaar_workbench.ui:14
+#, fuzzy
+msgid "Screen from a template…"
+msgstr "(шаблон)"
+
+#: aakaar/app/aakaar_workbench.ui:37
 msgid "Elements (1)"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.ui:43
+#: aakaar/app/aakaar_workbench.ui:47
 msgid "Layers (2)"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.ui:53
+#: aakaar/app/aakaar_workbench.ui:57
 msgid "Files (3)"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.ui:100
+#: aakaar/app/aakaar_workbench.ui:104
 #, fuzzy
 msgid "Add file…"
 msgstr "«Додати новий файл інтерфейсу користувача»"
 
-#: aakaar/app/aakaar_workbench.ui:104
+#: aakaar/app/aakaar_workbench.ui:108
 #, fuzzy
 msgid "Add a file"
 msgstr "«Додати новий файл інтерфейсу користувача»"
 
-#: aakaar/app/aakaar_workbench.ui:176
+#: aakaar/app/aakaar_workbench.ui:180
 msgid "1 Add"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.ui:177
+#: aakaar/app/aakaar_workbench.ui:181
 #, fuzzy
 msgid "Choose an element on the left"
 msgstr "Виберіть новий файл для збереження проєкту"
 
-#: aakaar/app/aakaar_workbench.ui:186
+#: aakaar/app/aakaar_workbench.ui:190
 #, fuzzy
 msgid "2 Edit"
 msgstr "Редактор ГІК"
 
-#: aakaar/app/aakaar_workbench.ui:187
+#: aakaar/app/aakaar_workbench.ui:191
 msgid "Change what is selected on the right"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.ui:196
+#: aakaar/app/aakaar_workbench.ui:200
 msgid "3 Preview"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.ui:197
+#: aakaar/app/aakaar_workbench.ui:201
 msgid "Try it as your users will"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.ui:207
+#: aakaar/app/aakaar_workbench.ui:211
 msgid "Do not show the steps again"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.ui:244
+#: aakaar/app/aakaar_workbench.ui:248
 msgid "Exit preview"
-msgstr ""
-
-#: aakaar/app/starters/gtk4/notes.ui:7
-msgid "Notes"
 msgstr ""
 
 #: aakaar/app/starters/gtk4/notes.ui:12 aakaar/app/starters/gtk4/notes.ui:209
@@ -6030,7 +7490,7 @@ msgid "Status"
 msgstr ""
 
 #: data/io.github.nityam_vasu.Aakaar.desktop.in:3
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:114
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:121
 msgid "UI Maker"
 msgstr "Створювач інтерфейсу користувача"
 
@@ -6078,46 +7538,52 @@ msgid "Shows the code next to the design, and both can be edited"
 msgstr ""
 
 #: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:23
-msgid "Undo and redo for every change"
+msgid ""
+"Shows windows as on a phone or tablet, and checks them for what is hard to "
+"read or use"
 msgstr ""
 
 #: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:24
+msgid "Undo and redo for every change"
+msgstr ""
+
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:25
 msgid ""
 "Lets AI assistants you connect build interfaces over MCP, in a folder you "
 "choose"
 msgstr ""
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:26
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:27
 msgid "Based on Cambalache by Juan Pablo Ugarte."
 msgstr ""
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:32
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:33
 msgid "Designing a window with the live preview"
 msgstr ""
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:36
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:37
 #, fuzzy
 msgid "Starting from a template"
 msgstr "(шаблон)"
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:40
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:41
 msgid "Links between elements, such as a button that opens a window"
 msgstr ""
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:113
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:120
 msgid "GUI Designer"
 msgstr ""
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:115
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:122
 #, fuzzy
 msgid "user interface"
 msgstr "Створювач Графічного Інтерфейсу Користувача"
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:116
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:123
 msgid "UI Builder"
 msgstr ""
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:119
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:126
 msgid "Aakaar developers"
 msgstr ""
 
@@ -6379,9 +7845,6 @@ msgstr ""
 #~ msgid "Better unsupported features report"
 #~ msgstr "Кращий звіт про непідтримувані функції"
 
-#~ msgid "New translations release!"
-#~ msgstr "Випуск нових перекладів!"
-
 #~ msgid "Add Czech translation. Vojtěch Perník"
 #~ msgstr "Додано чеський переклад. Vojtěch Perník"
 
@@ -6399,9 +7862,6 @@ msgstr ""
 
 #~ msgid "Support plain (no custom tags) GtkBuilder features"
 #~ msgstr "Підтримка простих (без спеціальних тегів) функцій GtkBuilder"
-
-#~ msgid "Undo / Redo stack"
-#~ msgstr "Стекове скасування/повторення"
 
 #~ msgid "LGPL version 2.1"
 #~ msgstr "LGPL версія 2.1"
