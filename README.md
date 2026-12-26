@@ -62,7 +62,8 @@ so any assistant which supports it works: in the terminal, in an editor or as an
    > Make a settings window with a switch for notifications and a field for my name.
 
 When an agent saves, Aakaar shows what it changed, before and after next to each other, and you keep or reject it.
-You can also let it keep the changes without asking, and look at them when you like.
+You can also let it keep the changes without asking. **Agent changes** remembers what they did, and takes back only what
+you do not want.
 
 Nothing is connected until you set it up yourself. An agent can only open and save files in one folder, which you can
 change, and **Allow agents** turns it off at any time. What you ask, and what the AI reads, go to the service behind it.

@@ -28,6 +28,9 @@ The Flatpak has network permission, so these limits are a property of the code, 
 - **Custom API:** its address and model name in `ai.json`, in the `aakaar` config folder.
 - **What you did not save:** a copy of the project while it has changes which are not saved, in the `aakaar/backups` data
   folder, which only you can read. It is deleted when you save or close the project.
+- **Agent changes:** the project before and after each time an agent changed it, in the `aakaar/versions` data folder,
+  which only you can read. The last 50 of each project. What is older than 90 days is deleted the next time an agent
+  changes something.
 - **Debugging:** "Inspect database" writes a copy of the project next to it (`.db`).
 
 An agent connected through MCP can read and change files under the folder you choose, and

@@ -47,6 +47,7 @@ PICTURES = {
     "data/screenshots/links.png": "images/links.png",
     "data/screenshots/start.png": "images/start.png",
     "data/screenshots/review.png": "images/review.png",
+    "data/screenshots/changes.png": "images/changes.png",
 }
 
 PAGE = """<!DOCTYPE html>

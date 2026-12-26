@@ -63,8 +63,24 @@ The list on the left says what changed in plain words. Before and after are next
 - Close the window to decide later.
 
 Do you not want to be asked every time? Tick **Keep without asking from now on** there, or turn on **Keep their changes
-without asking** in **Connect your agent**. A short message then says that something is new, and **Show** opens the same
-window, where you can still reject it. Aakaar asks anyway while you have changes which are not saved.
+without asking** in **Connect your agent**. A short message then says that something is new, and **Show** opens **Agent
+changes**. Aakaar asks anyway while you have changes which are not saved.
+
+### Take back some of it later
+
+![Agent changes](../data/screenshots/changes.png)
+
+**Agent changes**, at the bottom of the **Agent** panel, has every time an agent saved the project or did a request.
+Select one to see what it changed, and press **Take back** next to what you do not want.
+
+- Everything else stays, also what the agent and you did afterwards.
+- What the agent moved into something new goes back to where it was. A label in a new box is not lost with the box.
+- If the same thing was changed again since then, Aakaar asks first. If it is not possible anymore, the button is off and
+  says why.
+- It is one step, **Ctrl+Z** brings it back. Save the project to have it in the files.
+
+The last 50 are kept for 90 days, on your computer and not in the project. You do not need version control for it, and it
+does nothing with yours.
 
 Agents can also look at a picture of what they made, to find mistakes by themselves.
 

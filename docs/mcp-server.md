@@ -235,6 +235,11 @@ The **Agent** button of an open project shows a panel in place of the properties
 - With only a connected agent, the text is copied with the project and selected element, to paste into the agent. MCP
   gives Aakaar no way to send it by itself.
 
+**Agent changes** lists what each `project_save` and each request changed, with a **Take back** button for every line.
+`project_save` writes the project before and after to `$XDG_DATA_HOME/aakaar/versions/` (`aakaar/aakaar_versions.py`), the
+application adds what was written to the files in another way. `aakaar/aakaar_take_back.py` looks for a change in the
+project of today and puts only that back.
+
 Settings and status live in `$XDG_CONFIG_HOME/aakaar/` (`aakaar/aakaar_mcp_state.py`, `aakaar/aakaar_assistant.py`).
 
 ## 12. Implementation notes
