@@ -7,6 +7,7 @@
 #
 # SPDX-License-Identifier: LGPL-2.1-only
 #
+import ast
 import html
 import os
 import re
@@ -112,11 +113,68 @@ def body(source):
     )
 
 
+def get_elements():
+    """
+    {category: [(name, purpose, picture)]} of the elements panel. Read from the source, the application can not be
+    imported without GTK
+    """
+    with open(os.path.join(ROOT, "aakaar", "aakaar_plain_names.py")) as fd:
+        tree = ast.parse(fd.read())
+    function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "get_elements")
+
+    def get_text(node):
+        # _("Text")
+        return node.args[0].value
+
+    names, groups = {}, {}
+    for node in ast.walk(function):
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Tuple):
+            names.update((name.id, get_text(value)) for name, value in zip(node.targets[0].elts, node.value.elts))
+
+    for node in next(node for node in function.body if isinstance(node, ast.Return)).value.elts:
+        category, name, purpose, types = node.args[:4]
+        name, type_id = get_text(name), types.elts[0].value
+        # The same as AakaarElement.key
+        key = name.lower() if type_id == "GtkBox" else re.sub("^(Gtk|Adw)", "", type_id).lower()
+        groups.setdefault(names[category.id], []).append((name, get_text(purpose), f"{key}.svg"))
+    return groups
+
+
+def get_elements_section(site):
+    groups = get_elements()
+    pictures = os.path.join(site, "images", "elements")
+    os.makedirs(pictures, exist_ok=True)
+
+    parts = []
+    for title, elements in groups.items():
+        items = []
+        for name, purpose, picture in elements:
+            shutil.copy(os.path.join(ROOT, "aakaar", "app", "images", "elements", picture), pictures)
+            items.append(
+                f'<li title="{html.escape(purpose)}"><img src="images/elements/{picture}" width="96" height="56" alt="" '
+                f'loading="lazy">{html.escape(name)}</li>'
+            )
+        parts.append(f'<div class="group"><h3>{html.escape(title)}</h3><ul>\n' + "\n".join(items) + "\n</ul></div>")
+
+    count = sum(len(elements) for elements in groups.values())
+    return (
+        f'<section class="elements" id="elements"><h2>{count} elements, all with plain names</h2>\n'
+        "<p>You add a Button or a Text field, not a GtkButton or a GtkEntry. Aakaar finds the right place for each one, "
+        "and everything else GTK has is one click further.</p>\n"
+        '<div class="groups">\n' + "\n".join(parts) + "\n</div></section>"
+    )
+
+
 def main(site):
     shutil.copytree(os.path.join(ROOT, "website"), site, dirs_exist_ok=True)
 
-    with open(os.path.join(site, "index.html")) as fd:
+    path = os.path.join(site, "index.html")
+    with open(path) as fd:
         home = fd.read()
+    assert "<!-- elements -->" in home
+    home = home.replace("<!-- elements -->", get_elements_section(site))
+    with open(path, "w") as fd:
+        fd.write(home)
 
     # One header and footer for the whole website
     header = re.search(r'<header class="bar">.*?</header>', home, re.S)[0].replace('href="#', 'href="index.html#')

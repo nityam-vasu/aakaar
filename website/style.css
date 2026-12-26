@@ -69,6 +69,17 @@ nav a:hover, .theme:hover { background: var(--border); }
 .feature p, .feature li { color: var(--dim); }
 .feature ul { padding-left: 1.2rem; }
 
+.elements { padding: 3.5rem 0 1.5rem; }
+.elements > p { max-width: 38rem; margin: 0 auto 2rem; color: var(--dim); }
+.elements > h2, .elements > p { text-align: center; text-wrap: balance; }
+.elements .groups { columns: 2; column-gap: 2.5rem; }
+.elements .group { break-inside: avoid; padding-bottom: 1.75rem; }
+.elements ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.8rem, 1fr)); gap: .5rem; list-style: none;
+  margin: 0; padding: 0; }
+.elements li { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .7rem .3rem .6rem;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; font-size: .82rem; line-height: 1.25;
+  text-align: center; }
+
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; padding: 2rem 0 4rem; }
 .cards article { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 1.4rem; }
 .cards p { margin: 0; color: var(--dim); }
@@ -93,6 +104,7 @@ footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: cente
 @media (max-width: 48rem) {
   .feature, .feature.flip { grid-template-columns: 1fr; gap: 1.5rem; padding: 2.5rem 0; }
   .feature.flip .words { order: 0; }
+  .elements .groups { columns: 1; }
 }
 
 /* Pages of the guides */
