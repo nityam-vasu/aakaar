@@ -29,11 +29,12 @@ import time
 
 import pytest
 
-from gi.repository import Adw, Gio
+from gi.repository import Adw, Gio, Gtk
 
 from aakaar import AakaarProject
 from aakaar.aakaar_checks import find_problems
 from aakaar.aakaar_links import get_links
+from aakaar.aakaar_starters import fill_screen, get_starters
 from aakaar.aakaar_plain_names import get_elements, get_file_name, get_new_file_name
 from . import utils
 
@@ -173,6 +174,16 @@ def test_new_project_dialog(tmp_path):
     assert ui.filename == "mine.ui"
     assert project.get_object_by_name(ui.ui_id, "start_button")
     assert bench.get_mapped()
+
+
+@pytest.mark.parametrize("name", [starter.id for starter in get_starters() if starter.id != "blank"])
+def test_templates_fit_on_a_phone(name):
+    project = AakaarProject(target_tk="gtk-4.0")
+    ui = project.add_ui("start.ui")
+    fill_screen(ui, name)
+    builder = Gtk.Builder.new_from_string(project.db.tostring(ui.ui_id), -1)
+    shown = builder.get_object(ui.get_item(0).name)
+    assert shown.measure(Gtk.Orientation.HORIZONTAL, -1).minimum <= 360
 
 
 @pytest.mark.parametrize("target_tk", TOOLKITS)
