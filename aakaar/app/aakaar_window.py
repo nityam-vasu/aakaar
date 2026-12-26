@@ -32,6 +32,7 @@ from gi.repository import GLib, GObject, Gio, Gdk, Gtk, Pango, Adw, GtkSource
 from .aakaar_tutor import AakaarTutor, AakaarTutorState
 from .aakaar_agent_dialog import AakaarAgentDialog
 from .aakaar_agent_changes_dialog import AakaarAgentChangesDialog
+from .aakaar_note_dialog import AakaarNoteDialog
 from .aakaar_export_picture_dialog import AakaarExportPictureDialog
 from .aakaar_history_button import AakaarHistoryButton
 from .aakaar_template_dialogs import AakaarAddScreenDialog, AakaarSaveTemplateDialog
@@ -235,6 +236,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             "my_versions",
             "save_as",
             "save_template",
+            "add_note",
             "settings",
             "show_workspace",
             "toggle_hidden",
@@ -1008,6 +1010,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             "export_ui",
             "my_versions",
             "save_template",
+            "add_note",
             "import",
             "import_directory",
             "agent_changes",
@@ -1580,6 +1583,11 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.template_dialog = AakaarSaveTemplateDialog(ui, obj if is_part else None)
         self.template_dialog.connect("template-saved", self.__on_template_saved)
         self.template_dialog.present(self)
+
+    def _on_add_note_activate(self, action, data):
+        if objects := self.project.get_selected_objects():
+            self.note_dialog = AakaarNoteDialog(objects[0])
+            self.note_dialog.present(self)
 
     def __on_template_saved(self, dialog, kind, name):
         if self.workbench:

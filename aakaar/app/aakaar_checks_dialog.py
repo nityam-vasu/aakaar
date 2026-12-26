@@ -23,8 +23,7 @@ import threading
 from gi.repository import Adw, GLib, Gtk
 
 from aakaar import _
-from aakaar.aakaar_checks import find_problems
-from aakaar.aakaar_picture import PictureError, prepare_measurements
+from aakaar.aakaar_checks import find_problems, prepare_drawings
 
 ICONS = {
     "name": "preferences-desktop-accessibility-symbolic", "picture": "image-x-generic-symbolic",
@@ -49,7 +48,7 @@ class AakaarChecksDialog(Adw.Dialog):
         waiting.set_paintable(Adw.SpinnerPaintable(widget=waiting))
         self.stack.add_named(waiting, "waiting")
         self.stack.add_named(Adw.StatusPage(
-            icon_name="emblem-ok-symbolic", title=_("Nothing found"),
+            icon_name="object-select-symbolic", title=_("Nothing found"),
             description=_("Everything has a name, can be read and is large enough. People can still find more than this."),
         ), "nothing")
         self.list = Gtk.ListBox(
@@ -69,31 +68,8 @@ class AakaarChecksDialog(Adw.Dialog):
         self.__closed = True
 
     def __start(self):
-        measurements = []
-        for scheme in ["light", "dark"]:
-            try:
-                measurements.append((scheme, prepare_measurements(self.ui.project, self.ui, scheme)))
-            except PictureError:
-                # Without a window there are still names
-                pass
-
-        def measure():
-            results = {}
-
-            def draw(scheme, function):
-                try:
-                    results[scheme] = function()
-                except PictureError:
-                    pass
-
-            threads = [threading.Thread(target=draw, args=item) for item in measurements]
-            for thread in threads:
-                thread.start()
-            for thread in threads:
-                thread.join()
-            GLib.idle_add(self.__show, [(scheme, results[scheme]) for scheme, _f in measurements if scheme in results])
-
-        threading.Thread(target=measure, daemon=True).start()
+        draw = prepare_drawings(self.ui)
+        threading.Thread(target=lambda: GLib.idle_add(self.__show, draw()), daemon=True).start()
 
     def __show(self, drawings):
         if self.__closed:

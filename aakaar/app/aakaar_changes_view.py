@@ -36,7 +36,7 @@ ICONS = {
 }
 
 
-class _Side(Gtk.Box):
+class PicturesSide(Gtk.Box):
     """The windows of a screen in one of the versions"""
 
     def __init__(self, title):
@@ -95,7 +95,7 @@ class AakaarChangesView(Gtk.Box):
         lines.append(self.list)
         lines.append(self.more)
 
-        self.sides = {"before": _Side(_("Before")), "after": _Side(_("After"))}
+        self.sides = {"before": PicturesSide(_("Before")), "after": PicturesSide(_("After"))}
         sides = Gtk.Box(spacing=12, homogeneous=True, margin_start=12, margin_end=12, margin_bottom=12, margin_top=6)
         for side in self.sides.values():
             sides.append(side)

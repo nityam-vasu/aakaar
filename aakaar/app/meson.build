@@ -35,6 +35,8 @@ install_data([
     'aakaar_checks_dialog.py',
     'aakaar_export_picture_dialog.py',
     'aakaar_history_button.py',
+    'aakaar_note_dialog.py',
+    'aakaar_suggestions_dialog.py',
     'aakaar_template_dialogs.py',
     'aakaar_screen_button.py',
     'aakaar_agent_common.py',

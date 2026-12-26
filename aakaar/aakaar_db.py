@@ -79,6 +79,7 @@ class AakaarDB(GObject.GObject):
             "object_layout_property",
             "object_signal",
             "object_link",
+            "object_note",
             "object_data",
             "object_data_arg",
         ]
@@ -2249,7 +2250,8 @@ class AakaarDB(GObject.GObject):
         Children go before their parent so that undo creates them in the right order.
         """
         for table in [
-            "object_data_arg", "object_data", "object_link", "object_signal", "object_layout_property", "object_property"
+            "object_data_arg", "object_data", "object_note", "object_link", "object_signal", "object_layout_property",
+            "object_property"
         ]:
             self.execute(f"DELETE FROM {table} WHERE ui_id=?;", (ui_id, ))
 
@@ -2319,6 +2321,27 @@ class AakaarDB(GObject.GObject):
                 "INSERT INTO object_link (ui_id, signal_pk, target_id, action) VALUES (?, ?, ?, ?);",
                 (ui_id, row[0], row[1], action),
             )
+
+    def export_notes(self, ui_id):
+        """List of <note> nodes for the project file, by name because ids change"""
+        rows = self.execute(
+            """
+            SELECT o.name, n.text FROM object_note AS n, object AS o
+            WHERE n.ui_id=? AND o.ui_id = n.ui_id AND o.object_id = n.object_id AND o.name IS NOT NULL
+            ORDER BY n.note_id;
+            """,
+            (ui_id,),
+        )
+        return [E.note(text, object=name) for name, text in rows]
+
+    def import_notes(self, ui_id, nodes):
+        """Restore notes from <note> nodes. A note goes away with what it is about"""
+        for node in nodes:
+            row = self.execute(
+                "SELECT object_id FROM object WHERE ui_id=? AND name=?;", (ui_id, node.get("object"))
+            ).fetchone()
+            if row and node.text:
+                self.execute("INSERT INTO object_note (ui_id, object_id, text) VALUES (?, ?, ?);", (ui_id, row[0], node.text))
 
     def get_signals_linked_to(self, ui_id, object_id):
         """Signals of other objects linked to this one or anything inside, as (object_id, signal_pk)"""

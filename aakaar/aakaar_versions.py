@@ -49,7 +49,7 @@ def _get_directory():
     return os.path.join(base, "aakaar", "versions")
 
 
-def _get_project_directory(filename):
+def get_project_directory(filename):
     name = hashlib.sha256(os.path.realpath(filename).encode()).hexdigest()[:32]
     return os.path.join(_get_directory(), name)
 
@@ -88,7 +88,7 @@ class AakaarVersion:
 
 def _get_paths(filename):
     """The newest first"""
-    return sorted(glob.glob(os.path.join(glob.escape(_get_project_directory(filename)), "*.json.gz")), reverse=True)
+    return sorted(glob.glob(os.path.join(glob.escape(get_project_directory(filename)), "*.json.gz")), reverse=True)
 
 
 def list_versions(filename):
@@ -139,7 +139,7 @@ def add_version(filename, before, after, author=None, request=None, only_unknown
         if not (changes := get_changes(before, after)):
             return False
 
-        directory = _get_project_directory(filename)
+        directory = get_project_directory(filename)
         os.makedirs(directory, mode=0o700, exist_ok=True)
         os.chmod(_get_directory(), 0o700)
         head = {"time": time.time(), "author": author, "request": request, "changes": len(changes)}

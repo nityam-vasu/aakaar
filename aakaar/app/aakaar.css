@@ -201,8 +201,21 @@ AakaarElementsPanel list > row.group {
   margin: 0;
 }
 
-.agent-panel .history {
+.agent-panel .conversation {
   padding: 3px 12px 6px 12px;
+}
+
+.agent-panel .request {
+  border-radius: 12px;
+  padding: 6px 12px;
+  margin-left: 24px;
+  background: alpha(var(--accent-bg-color), 0.18);
+}
+
+.agent-panel button.idea {
+  min-height: 24px;
+  padding: 3px 9px;
+  font-weight: normal;
 }
 
 /* Connect your agent */
@@ -410,6 +423,10 @@ button.corner {
 .element-card:hover button.corner,
 .element-card:focus-within button.corner {
   opacity: 1;
+}
+
+.layer-note {
+  color: var(--accent-color);
 }
 
 .layer-eye {

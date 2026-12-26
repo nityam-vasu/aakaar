@@ -26,8 +26,11 @@ import copy
 import difflib
 
 from lxml import etree
+from lxml.builder import E
 
-from .aakaar_compare import Screen, get_changes, get_links, get_moved, get_rest, match, parse_screen
+from .aakaar_compare import (
+    Screen, get_changes, get_links, get_moved, get_notes, get_rest, is_rest, match, parse_screen
+)
 from .aakaar_contents import AakaarContents
 from .aakaar_placement import has_room_for_one
 from .aakaar_project import AakaarProject
@@ -221,7 +224,8 @@ class _Draft:
 # What has to be there for the others is first
 ORDER = [
     ("file", "removed"), ("element", "removed"), ("element", "moved"), ("value", None), ("layout", None), ("style", None),
-    ("signal", None), ("other", None), ("rest", None), ("data", None), ("link", None), ("element", "added"),
+    ("signal", None), ("other", None), ("rest", None), ("data", None), ("link", None), ("note", None),
+    ("element", "added"),
     ("file", "added"),
 ]
 
@@ -248,7 +252,7 @@ class AakaarTakeBack:
         """One of the states above, and the reason if it is not possible"""
         return self.__get_state(self.__draft, change)
 
-    def take_back(self, changes, force=False):
+    def take_back(self, changes, force=False, message=None):
         """
         One undo step for all of them. The ones which are not there are left out, and without force the ones somebody
         changed again too. Returns how many it were, the only one raises CanNotTakeBack if it is not possible.
@@ -275,8 +279,8 @@ class AakaarTakeBack:
 
         if done:
             n = len(done)
-            message = _("Take back {n} changes").format(n=n) if n > 1 else _("Take back: {change}").format(change=done[0].text)
-            self.__update(draft.get_contents(), message)
+            text = _("Take back {n} changes").format(n=n) if n > 1 else _("Take back: {change}").format(change=done[0].text)
+            self.__update(draft.get_contents(), message or text)
             self.refresh()
         return len(done)
 
@@ -308,6 +312,9 @@ class AakaarTakeBack:
 
         if change.what == "link":
             return self.__get_link_state(draft, change)
+        if change.what == "note":
+            is_there = change.detail in get_notes(draft.nodes[key])
+            return (THERE if is_there == (change.kind == "added") else GONE), None
         now = draft.get_now(change)
         if change.what == "element":
             return getattr(self, f"_get_{change.kind}_state")(now, change)
@@ -446,6 +453,8 @@ class AakaarTakeBack:
             names = set(Screen(root).names)
             if change.what == "link":
                 self.__apply_link(draft, change)
+            elif change.what == "note":
+                self.__apply_note(draft.nodes[key], change)
             elif change.what == "element":
                 getattr(self, f"_apply_{change.kind}")(draft, draft.get_now(change), change)
             else:
@@ -455,11 +464,11 @@ class AakaarTakeBack:
             draft.touch(key)
 
     def __set_rest(self, node, old):
-        for child in [child for child in node if child.tag not in ("content", "link")]:
+        for child in [child for child in node if is_rest(child)]:
             node.remove(child)
         node.attrib.clear()
         node.attrib.update(old.attrib)
-        for i, child in enumerate(child for child in old if child.tag not in ("content", "link")):
+        for i, child in enumerate(child for child in old if is_rest(child)):
             node.insert(i, copy.deepcopy(child))
 
     def _apply_added(self, draft, now, change):
@@ -623,6 +632,14 @@ class AakaarTakeBack:
             element.node.remove(child)
         element.node.extend(copy.deepcopy(child) for child in change.old.other_nodes)
 
+    def __apply_note(self, node, change):
+        name, text = change.detail
+        if change.kind == "removed":
+            node.append(E.note(text, object=name))
+            return
+        for note in [note for note in node.findall("note") if (note.get("object"), note.text) == change.detail]:
+            node.remove(note)
+
     def __apply_link(self, draft, change):
         link = change.detail
         if change.kind == "removed":
@@ -676,6 +693,9 @@ class AakaarTakeBack:
             if source and not any(other.get("source") == source.name and other.get("handler") == signal[1]
                                   for other in node.findall("link")):
                 self.__remove_signal(source.node, signal)
+
+        for note in [note for note in node.findall("note") if note.get("object") not in elements]:
+            node.remove(note)
 
         lost = names - set(elements)
         if not lost:

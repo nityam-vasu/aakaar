@@ -23,6 +23,7 @@ keeps file access inside one folder, validates values before they are stored,
 and makes every call a single undo step which is rolled back if it fails.
 """
 
+import base64
 import math
 import os
 import re
@@ -32,16 +33,20 @@ from types import SimpleNamespace
 from lxml import etree
 from gi.repository import Gdk
 
-from . import constants
+from . import aakaar_attachment, constants
 from .aakaar_blueprint import aakaar_blueprint_compile, aakaar_blueprint_decompile
+from .aakaar_checks import find_problems, prepare_drawings
+from .aakaar_compare import get_changes
 from .aakaar_db import AakaarDB
 from .aakaar_links import add_link, get_actions, get_links, get_link_problem, get_targets, get_triggers, remove_link
 from .aakaar_links import resolve_target
+from .aakaar_notes import get_notes, remove_note
 from .aakaar_picture import PictureError, get_pictures
 from .aakaar_plain_events import get_signal_name
 from .aakaar_project import AakaarProject
 from .aakaar_starters import fill_screen, get_starters
 from .aakaar_starter_code import get_starter_code
+from .aakaar_suggestions import AakaarSuggestion, add_suggestion
 from .aakaar_value_links import get_linked_properties, get_sources, link_value
 from .aakaar_versions import add_version
 from .utils import file_digest
@@ -61,6 +66,17 @@ class ToolContent:
 
     def __init__(self, parts):
         self.parts = parts
+
+
+class ToolWork:
+    """
+    An answer which takes a moment. work does not touch the project, so that it can be done in a thread, finish
+    makes the answer of what it returns.
+    """
+
+    def __init__(self, work, finish):
+        self.work = work
+        self.finish = finish
 
 
 TOOLS = {}
@@ -99,6 +115,8 @@ class AakaarAgentSession:
         self.digests = {}
         # The same as an AakaarContents, to remember what changed
         self.saved = None
+        # Who calls it does what a ToolWork is about
+        self.returns_work = False
 
     def call(self, name, arguments):
         if name not in TOOLS:
@@ -113,9 +131,12 @@ class AakaarAgentSession:
             raise ToolError(f"Unknown arguments: {', '.join(unknown)}")
 
         try:
-            return function(self, **arguments)
+            data = function(self, **arguments)
         finally:
             self._remember_files()
+        if isinstance(data, ToolWork) and not self.returns_work:
+            return data.finish(data.work())
+        return data
 
     # Helpers
 
@@ -418,6 +439,11 @@ class AakaarAgentSession:
         retval = {"ui": self._ui_name(ui), "objects": self._tree(ui, None)}
         if links := get_links(self.project, ui.ui_id):
             retval["links"] = [self._describe_link(link) for link in links]
+        if notes := get_notes(self.project, ui.ui_id):
+            retval["notes_of_the_user"] = [
+                {"note_id": note.note_id, "object": note.object.name or note.object.object_id, "text": note.text}
+                for note in notes
+            ]
         if ui.template_id:
             retval["template"] = self.project.get_object_by_id(ui.ui_id, ui.template_id).name
         return retval
@@ -522,6 +548,50 @@ class AakaarAgentSession:
             text = f"{obj.type_id} {obj.name or object_id}, {width} × {height} pixels"
             parts += [{"type": "text", "text": text}, {"type": "image", "data": png, "mimeType": "image/png"}]
         return ToolContent(parts)
+
+    @tool("Look for what makes a screen hard to use: missing names for screen readers, weak contrast in light and dark "
+          "colors, buttons which are too small, pictures which are not there", ui=UI)
+    def check_screen(self, ui=None):
+        ui_obj = self._ui(ui)
+
+        def finish(drawings):
+            problems = find_problems(ui_obj, drawings)
+            return {"problems": [
+                {**self._describe(problem.object), "problem": problem.title, "detail": problem.detail} for problem in problems
+            ]}
+
+        return ToolWork(prepare_drawings(ui_obj), finish)
+
+    @tool("The sketch or screenshot the user gave with a request, which says its id", required=["id"], id=STR)
+    def attached_picture(self, id):
+        if (png := aakaar_attachment.load(id)) is None:
+            raise ToolError("This picture is not there anymore, ask the user for it")
+        return ToolContent([{"type": "image", "data": base64.b64encode(png).decode(), "mimeType": "image/png"}])
+
+    @tool("A note of the user is done, after what it says about its element was changed. project_tree lists the notes",
+          required=["note_id"], note_id=INT)
+    def note_done(self, note_id):
+        note = next((note for note in get_notes(self._project()) if note.note_id == note_id), None)
+        if note is None:
+            raise ToolError(f"There is no note {note_id}")
+        with self._step(f"Note done: {note.text}"):
+            remove_note(self.project, note_id)
+        return {"done": note.text}
+
+    @tool("Offer the project as it is now as a suggestion and start again from the one on disk, which stays as it is. "
+          "Use it when the user wants several to choose from: make up to three which are clearly different, one after "
+          "the other. The user sees them next to each other in Aakaar", required=["title"],
+          title={"type": "string", "description": "Two to four words which say what is different about it"})
+    def suggestion_add(self, title):
+        project = self._project()
+        after = project.get_contents()
+        if not title.strip():
+            raise ToolError("It needs a title")
+        if not get_changes(self.saved, after):
+            raise ToolError("Nothing is different from the project on disk, make the change first")
+        add_suggestion(project.filename, AakaarSuggestion(title, self.saved, after, self.client))
+        self._open(project.filename)
+        return {"suggestion": title, "next": "The project is as it was before. Make the next one, or tell the user to look"}
 
     @tool("A complete Python program which shows the screen and does what its links say, to start an application from. "
           "Nothing is written, save it next to the .ui file", ui=UI)

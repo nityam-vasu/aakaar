@@ -18,18 +18,75 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-from gi.repository import GLib, GObject, Gtk
+from types import SimpleNamespace
+
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 
 from aakaar import _
 from aakaar import aakaar_assistant as assistant
+from aakaar import aakaar_attachment as attachment
 from aakaar import aakaar_mcp_state as state
 from aakaar.aakaar_compare import get_changes
+from aakaar.aakaar_notes import get_notes, remove_note
 from aakaar.aakaar_object import AakaarObject
 from aakaar.aakaar_project import AakaarProject
+from aakaar.aakaar_suggestions import MAX_SUGGESTIONS, clear_suggestions, get_directory, list_suggestions
+from aakaar.aakaar_ui import AakaarUI
 from aakaar.aakaar_versions import add_version
+from aakaar.utils import Later
 
 from .aakaar_agent_common import Activity, AgentStatus
+from .aakaar_note_dialog import AakaarNoteDialog, get_title
 from .aakaar_review_dialog import AakaarReviewDialog
+from .aakaar_suggestions_dialog import AakaarSuggestionsDialog
+
+WORK_ON_NOTES = (
+    "Work through the notes of the user, project_tree lists them. One after the other, do what the note says about its "
+    "element and call note_done for it. If one is not clear, leave it and say why."
+)
+ASK_FOR_SUGGESTIONS = (
+    f"Do not change the project itself, make {MAX_SUGGESTIONS} suggestions to choose from: open the project, make the "
+    "change in one way, call suggestion_add, and do the same for the next one in a clearly different way. Do not save. "
+    "Then tell me to look at them in Aakaar."
+)
+
+
+def get_ideas():
+    """What the button says, what it is for, and what the agent is asked. {it} is what is selected"""
+    return (
+        (_("Make it nicer"), _("Spacing, alignment, text sizes and which button stands out"),
+         "Make {it} look nicer: spacing, alignment, text styles, and which button stands out. Keep what it does, and all "
+         "texts, names, links and events."),
+        (_("Check for mistakes"), _("What is hard to read, misspelled or missing"),
+         "Look for mistakes in {it} and fix them. Call check_screen first, then look at spelling, missing labels, and "
+         "elements which do nothing or do not fit together. Say what you fixed, and what the user has to decide."),
+        (_("Fill with examples"), _("Rows, options and texts, so that it looks like in use"),
+         "Fill {it} with realistic examples, so that it looks like it is in use: rows in lists, options, and texts. "
+         "Do not add anything else."),
+    )
+
+
+def _get_thumbnail(png):
+    return Gdk.Texture.new_from_bytes(GLib.Bytes.new(attachment.read_picture(png, 110)))
+
+
+class _Bubble(Gtk.Box):
+    """A request of the user, and what the answer was if it is not the last one"""
+
+    def __init__(self, exchange, with_answer=False):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        request = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["request"], halign=Gtk.Align.END)
+        if exchange.picture:
+            request.append(Gtk.Picture(
+                paintable=_get_thumbnail(exchange.picture), content_fit=Gtk.ContentFit.CONTAIN, halign=Gtk.Align.START,
+                alternative_text=_("The picture of the request"),
+            ))
+        request.append(Gtk.Label(label=exchange.title, xalign=0, wrap=True, wrap_mode=2, selectable=True))
+        self.append(request)
+        if with_answer:
+            answer = _("Undone.") if exchange.is_undone else exchange.answer
+            self.append(Gtk.Label(label=answer, xalign=0, wrap=True, wrap_mode=2, selectable=True, visible=bool(answer),
+                                  css_classes=["dim-label"]))
 
 
 class AakaarAgentPanel(Gtk.Box):
@@ -37,12 +94,18 @@ class AakaarAgentPanel(Gtk.Box):
 
     __gtype_name__ = "AakaarAgentPanel"
 
+    __gsignals__ = {
+        # An agent in another application made some
+        "suggestions-ready": (GObject.SignalFlags.RUN_LAST, None, (int,)),
+    }
+
     def __init__(self, **kwargs):
         super().__init__(
-            orientation=Gtk.Orientation.VERTICAL, spacing=10, width_request=300, css_classes=["agent-panel"], **kwargs
+            orientation=Gtk.Orientation.VERTICAL, spacing=10, width_request=300, hexpand=False,
+            css_classes=["agent-panel"], **kwargs
         )
         self.__project = None
-        self.__handler = None
+        self.__handlers = []
         self.__timeout = None
         self.assistant = None
         self.steps = []
@@ -50,22 +113,56 @@ class AakaarAgentPanel(Gtk.Box):
         self.__request = None
         # The project when the last request was made, to compare with
         self.__before = None
+        # What was asked for since the project was opened, so that the next request can be about it
+        self.exchanges = []
+        # PNG of what goes with the next request
+        self.picture = None
+        self.suggestions = []
+        self.suggestions_dialog = None
+        self.note_dialog = None
+        self.__monitor = None
+        self.__notes_later = Later(self.__update_notes, 50)
+        self.__suggestions_later = Later(self.__on_suggestions_changed, 700)
 
-        self.title = Gtk.Label(xalign=0, wrap=True, css_classes=["heading"])
-        self.append(self.title)
+        self.title = Gtk.Label(xalign=0, wrap=True, css_classes=["heading"], hexpand=True)
+        self.forget_button = Gtk.Button(
+            icon_name="edit-clear-all-symbolic", css_classes=["flat"], valign=Gtk.Align.START, visible=False,
+            tooltip_text=_("Start a new conversation. The design stays as it is"),
+        )
+        self.forget_button.connect("clicked", lambda b: self.forget())
+        top = Gtk.Box(spacing=6)
+        top.append(self.title)
+        top.append(self.forget_button)
+        self.append(top)
 
         self.activity = Activity()
-        self.answer = Gtk.Label(xalign=0, wrap=True, selectable=True, visible=False)
+        self.answer = Gtk.Label(xalign=0, wrap=True, wrap_mode=2, selectable=True, visible=False)
+        self.conversation = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         history = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, valign=Gtk.Align.START)
+        history.append(self.conversation)
         history.append(self.activity)
         history.append(self.answer)
+        self.suggestions_button = Gtk.Button(css_classes=["suggested-action"], visible=False)
+        self.suggestions_button.connect("clicked", lambda b: self.show_suggestions())
+        history.append(self.suggestions_button)
         # It reaches the sides of the panel, or it would cut the shadows of what is in it
-        history.add_css_class("history")
-        self.append(Gtk.ScrolledWindow(child=history, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
+        history.add_css_class("conversation")
+        self.scrolled = Gtk.ScrolledWindow(child=history, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        # The end is what is new
+        self.scrolled.get_vadjustment().connect("changed", lambda a: a.set_value(a.get_upper() - a.get_page_size()))
+        self.append(self.scrolled)
+
+        self.append(self.__create_notes())
 
         self.append(Gtk.Label(label=_("What should change?"), xalign=0, css_classes=["heading"]))
         self.about = Gtk.Label(xalign=0, ellipsize=3, css_classes=["dim-label", "caption"])
         self.append(self.about)
+        self.ideas = Adw.WrapBox(child_spacing=6, line_spacing=6, natural_line_length=276)
+        for title, tooltip, text in get_ideas():
+            button = Gtk.Button(label=title, tooltip_text=tooltip, css_classes=["idea"])
+            button.connect("clicked", lambda b, title, text: self.ask(text.format(it=self.__get_it()), title), title, text)
+            self.ideas.append(button)
+        self.append(self.ideas)
         self.text = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=8, bottom_margin=8,
                                  left_margin=8, right_margin=8, height_request=80)
         self.text.update_property([Gtk.AccessibleProperty.LABEL], [_("What should change?")])
@@ -74,6 +171,15 @@ class AakaarAgentPanel(Gtk.Box):
                                    # The corners of the text are square
                                    overflow=Gtk.Overflow.HIDDEN)
         self.append(frame)
+        self.append(self.__create_picture_row())
+        self.suggestions_check = Gtk.CheckButton(
+            label=_("Make {n} to choose from").format(n=MAX_SUGGESTIONS), hexpand=True,
+            tooltip_text=_("Nothing changes until you choose one"),
+        )
+        options = Gtk.Box(spacing=6)
+        options.append(self.suggestions_check)
+        options.append(self.add_picture_button)
+        self.append(options)
 
         buttons = Gtk.Box(spacing=6)
         self.send_button = Gtk.Button(css_classes=["suggested-action"], hexpand=True)
@@ -101,13 +207,25 @@ class AakaarAgentPanel(Gtk.Box):
         self.hint = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label", "caption"])
         self.append(self.hint)
 
-        self.changes_button = Gtk.Button(label=_("Agent changes"), action_name="win.agent_changes", css_classes=["flat"],
+        self.changes_button = Gtk.Button(label=_("Agent changes"), action_name="win.agent_changes",
+                                         css_classes=["flat", "idea"],
                                          tooltip_text=_("What agents did to this project, to take back some of it"))
-        self.append(self.changes_button)
-
-        settings = Gtk.Button(label=_("Connection settings"), css_classes=["flat"])
+        settings = Gtk.Button(label=_("Connection"), css_classes=["flat", "idea"], tooltip_text=_("Connection settings"))
         settings.connect("clicked", lambda b: self.activate_action("win.agent_connection", None))
-        self.append(settings)
+        more = Gtk.Box(spacing=6, homogeneous=True)
+        more.append(self.changes_button)
+        more.append(settings)
+        self.append(more)
+
+        paste = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        paste.connect("key-pressed", self.__on_key_pressed)
+        self.text.add_controller(paste)
+        drop = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
+        drop.set_gtypes([Gio.File, Gdk.Texture])
+        drop.connect("drop", lambda target, value, x, y: self.__take_picture(value))
+        # Before the text, which would take the address of the file
+        drop.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        self.add_controller(drop)
 
         self.connect("map", self.__on_map)
         self.connect("unmap", self.__on_unmap)
@@ -121,17 +239,35 @@ class AakaarAgentPanel(Gtk.Box):
     def _set_project(self, project):
         # A request is about the project it was made in
         self.__abandon()
-        if self.__handler:
-            self.__project.disconnect(self.__handler)
-            self.__handler = None
+        for handler in self.__handlers:
+            self.__project.disconnect(handler)
+        self.__handlers = []
 
         self.__project = project
-        self.__request = None
-        self.steps = []
-        self.answer.set_visible(False)
+        self.__watch_suggestions()
+        self.forget()
+        self.set_picture(None)
+        self.suggestions_check.set_active(False)
         self.text.get_buffer().set_text("")
         if project:
-            self.__handler = project.connect("selection-changed", lambda p: self.update())
+            self.__handlers = [
+                project.connect("selection-changed", lambda p: self.update()),
+                project.connect("notes-changed", lambda p: self.__notes_later.queue()),
+                project.connect("changed", lambda p: self.__notes_later.queue()),
+                project.connect("notify::filename", lambda p, pspec: self.__watch_suggestions()),
+            ]
+        self.__update_notes()
+        self.update()
+
+    def forget(self):
+        """The next request has nothing to do with the ones before"""
+        if self.assistant:
+            return
+        self.exchanges = []
+        self.__request = None
+        self.steps = []
+        self.__show_answer("")
+        self.__update_conversation()
         self.update()
 
     def __selected(self):
@@ -152,9 +288,27 @@ class AakaarAgentPanel(Gtk.Box):
             context += f" in {row[0]}." if row and row[0] else "."
         return context
 
-    def get_agent_message(self):
-        text = self.__get_text()
-        return f"In Aakaar: {self.get_context()}\n\n{text}\n\nOpen the project, make the change and save it."
+    def __get_it(self):
+        """What a request without words of the user is about"""
+        selection = self.__project.get_selection() if self.__project else []
+        item = selection[0] if selection else None
+        if self.__selected():
+            return "the selected element and what is in it"
+        return f"the screen {item.filename}" if isinstance(item, AakaarUI) and item.filename else "the whole project"
+
+    def get_agent_message(self, text=None):
+        """What to say to an agent in another application"""
+        parts = [f"In Aakaar: {self.get_context()}", text or self.__get_request_text()]
+        if self.picture:
+            parts.append(f"Look at my picture first, call attached_picture with the id {attachment.store(self.picture)}. "
+                         f"{assistant.ABOUT_PICTURE}")
+        parts.append(
+            ASK_FOR_SUGGESTIONS if self.suggestions_check.get_active() else "Open the project, make the change and save it."
+        )
+        return "\n\n".join(parts)
+
+    def __get_request_text(self):
+        return self.__get_text() or (_("Build what is in the picture") if self.picture else "")
 
     def __get_text(self):
         buffer = self.text.get_buffer()
@@ -199,11 +353,15 @@ class AakaarAgentPanel(Gtk.Box):
         self.__update_buttons(mode)
 
     def __update_buttons(self, mode=None):
-        running, has_text = self.assistant is not None, bool(self.__get_text())
+        running, has_text = self.assistant is not None, bool(self.__get_request_text())
         self.stop_button.set_visible(running)
         self.send_button.set_visible(not running)
-        self.send_button.set_sensitive(has_text or (mode or self.__mode()) in ["none", "paused"])
+        mode = mode or self.__mode()
+        self.send_button.set_sensitive(has_text or mode in ["none", "paused"])
         self.copy_button.set_sensitive(has_text)
+        for widget in [self.ideas, self.notes_button, self.suggestions_check]:
+            widget.set_sensitive(not running)
+        self.forget_button.set_visible(bool(self.exchanges) and not running)
 
         project, request = self.__project, self.__request
         self.done_buttons.set_visible(bool(
@@ -219,47 +377,88 @@ class AakaarAgentPanel(Gtk.Box):
         self.answer.set_visible(bool(text))
 
     def send(self):
+        self.ask(self.__get_request_text())
+
+    def ask(self, text, title=None):
+        """title is what the user reads instead of text, for a request which is not in their words"""
         mode = self.__mode()
         if mode in ["none", "paused"]:
             self.activate_action("win.agent_connection", None)
+        elif self.assistant or not self.__check_request(text):
+            return
         elif mode == "agent":
-            self.copy_request()
-        elif self.__check_request():
-            self.__start(self.__get_text())
+            self.copy_request(text)
+        else:
+            self.__start(text, title)
 
-    def __check_request(self):
-        if not self.__get_text():
+    def __check_request(self, text):
+        if not text:
             return False
         if not self.__project.filename:
             self.__show_answer(_("Save the project first."))
             return False
         return True
 
-    def copy_request(self):
-        if self.__check_request():
-            self.get_clipboard().set(self.get_agent_message())
+    def copy_request(self, text=None):
+        if self.__check_request(text or self.__get_request_text()):
+            self.get_clipboard().set(self.get_agent_message(text))
             self.__show_answer(_("Copied, now paste it into your agent."))
 
-    def __start(self, text):
+    def __start(self, text, title=None):
         project = self.__project
+        exchange = assistant.Exchange(text, assistant.get_content(text, self.get_context(), self.picture), title)
+        exchange.picture = self.picture
+        own_words = title is None
 
         def on_step(name, arguments):
             if running is self.assistant and (step := state.summarize(name, arguments)):
                 self.steps.append(step)
+                name = step.get("name") or step.get("object")
+                if name and name not in exchange.names:
+                    exchange.names.append(name)
                 self.update()
+
+        def finish(error):
+            self.assistant = None
+            if error is None and own_words:
+                self.text.get_buffer().set_text("")
+            if error is None:
+                self.set_picture(None)
 
         def on_done(answer, error):
             if running is not self.assistant:
                 return
-            self.assistant = None
-            self.__finish(running, text)
-            if error is None:
-                self.text.get_buffer().set_text("")
-            self.__show_answer(error or answer)
+            finish(error)
+            exchange.answer = error or answer
+            self.__finish(running, exchange)
+            self.__show_answer(exchange.answer)
             self.update()
 
+        def on_suggestion_step(name, arguments):
+            # They are about copies, nothing changed yet
+            if running is self.assistant:
+                self.__show_answer(_("Making {n} suggestions, {done} are done…").format(n=MAX_SUGGESTIONS, done=running.n_done))
+
+        def on_suggestions(suggestions, error):
+            if running is not self.assistant:
+                return
+            finish(error)
+            self.suggestions = suggestions
+            for suggestion in suggestions:
+                suggestion.exchange = exchange
+            exchange.answer = error or _("Made {n} suggestions.").format(n=len(suggestions))
+            self.__show_answer(exchange.answer)
+            self.__update_suggestions()
+            self.update()
+            self.show_suggestions()
+
         try:
-            running = assistant.AakaarAssistant(project, text, self.get_context(), on_step, on_done)
+            if self.suggestions_check.get_active():
+                running = assistant.AakaarSuggestionRun(
+                    project, exchange.content, on_suggestion_step, on_suggestions, self.exchanges
+                )
+            else:
+                running = assistant.AakaarAssistant(project, exchange.content, on_step, on_done, self.exchanges)
         except Exception as e:
             self.__show_answer(str(e))
             return
@@ -268,15 +467,224 @@ class AakaarAgentPanel(Gtk.Box):
         self.steps = []
         self.__request = None
         self.__before = project.get_contents()
+        self.exchanges.append(exchange)
+        self.__update_conversation()
         self.__show_answer(_("Working…"))
         self.update()
         running.start()
 
-    def __finish(self, running, text):
+    def __update_conversation(self):
+        while child := self.conversation.get_first_child():
+            self.conversation.remove(child)
+        for exchange in self.exchanges:
+            self.conversation.append(_Bubble(exchange, with_answer=exchange is not self.exchanges[-1]))
+
+    def __finish(self, running, exchange):
+        """running is what did it, with where it is in the history"""
         self.__request = running
         add_version(
-            self.__project.filename, self.__before, self.__project.get_contents(), running.settings["model"], text
+            self.__project.filename, self.__before, self.__project.get_contents(), running.settings["model"], exchange.title
         )
+
+    # Suggestions
+
+    def __watch_suggestions(self):
+        """Agents in other applications make them too"""
+        if self.__monitor:
+            self.__monitor.cancel()
+            self.__monitor = None
+        self.__suggestions_later.cancel()
+        self.suggestions = []
+        if self.__project and self.__project.filename:
+            directory = Gio.File.new_for_path(get_directory(self.__project.filename))
+            try:
+                self.__monitor = directory.monitor_directory(Gio.FileMonitorFlags.NONE, None)
+                self.__monitor.connect("changed", lambda *args: self.__suggestions_later.queue())
+            except GLib.Error:
+                # They are still found when the project is opened again
+                pass
+            self.suggestions = list_suggestions(self.__project.filename)
+        self.__update_suggestions()
+
+    def __on_suggestions_changed(self):
+        if not self.__project or not self.__project.filename:
+            return
+        # The ones of the custom API are only here
+        mine = [suggestion for suggestion in self.suggestions if suggestion.path is None]
+        known = {suggestion.path for suggestion in self.suggestions}
+        found = list_suggestions(self.__project.filename)
+        self.suggestions = found or mine
+        self.__update_suggestions()
+        if any(suggestion.path not in known for suggestion in found):
+            self.emit("suggestions-ready", len(found))
+
+    def __update_suggestions(self):
+        n = len(self.suggestions)
+        self.suggestions_button.set_visible(n > 0)
+        self.suggestions_button.set_label(
+            _("Look at the suggestion") if n == 1 else _("Choose one of {n} suggestions").format(n=n)
+        )
+
+    def show_suggestions(self):
+        if not self.suggestions:
+            return None
+        project = self.__project
+        self.suggestions_dialog = AakaarSuggestionsDialog(project, self.suggestions)
+        self.suggestions_dialog.connect("decided", self.__on_suggestion_decided, project)
+        self.suggestions_dialog.present(self.get_root())
+        return self.suggestions_dialog
+
+    def __on_suggestion_decided(self, dialog, suggestion, project):
+        if project is not self.__project:
+            return
+
+        exchange = getattr(suggestion or self.suggestions[0], "exchange", None)
+        if suggestion:
+            start = project.history_index, project.history_index_version
+            before = project.get_contents()
+            if not suggestion.choose(project):
+                self.__show_answer(_("The design is too different now, ask for new ones."))
+                return
+
+            self.__before = before
+            done = SimpleNamespace(
+                history_start=start, history_end=(project.history_index, project.history_index_version),
+                interrupted=False, settings={"model": suggestion.author},
+            )
+            answer = _("You chose “{title}”.").format(title=suggestion.title)
+            if exchange is None:
+                exchange = assistant.Exchange(answer, answer)
+            exchange.answer = answer
+            self.__finish(done, exchange)
+        else:
+            answer = _("You chose none of them.")
+            if exchange:
+                exchange.answer = answer
+
+        clear_suggestions(project.filename)
+        self.suggestions = []
+        self.__update_suggestions()
+        self.__show_answer(answer)
+        self.update()
+
+    # Pictures
+
+    def __create_picture_row(self):
+        self.add_picture_button = Gtk.Button(
+            child=Adw.ButtonContent(icon_name="image-x-generic-symbolic", label=_("Picture")), css_classes=["idea"],
+            tooltip_text=_("Add a sketch or screenshot of what you want. You can also paste it into the text, or drop it here"),
+            valign=Gtk.Align.CENTER,
+        )
+        self.add_picture_button.connect("clicked", lambda b: self.choose_picture())
+        self.preview = Gtk.Picture(
+            content_fit=Gtk.ContentFit.CONTAIN, halign=Gtk.Align.START,
+            alternative_text=_("The picture of the request"),
+        )
+        remove = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Remove the picture"), css_classes=["flat"],
+                            valign=Gtk.Align.CENTER)
+        remove.connect("clicked", lambda b: self.set_picture(None))
+        self.picture_row = Gtk.Box(spacing=6, visible=False)
+        self.picture_row.append(self.preview)
+        self.picture_row.append(remove)
+        return self.picture_row
+
+    def set_picture(self, data):
+        """data is what is in a file with a picture, or None"""
+        if data is not None:
+            try:
+                data = attachment.read_picture(data)
+            except attachment.AttachmentError:
+                self.__show_answer(_("This is not a picture which can be used."))
+                return False
+        self.picture = data
+        self.preview.set_paintable(_get_thumbnail(data) if data else None)
+        self.picture_row.set_visible(data is not None)
+        self.add_picture_button.set_visible(data is None)
+        self.__update_buttons()
+        return True
+
+    def __take_picture(self, value):
+        if isinstance(value, Gdk.Texture):
+            return self.set_picture(value.save_to_png_bytes().get_data())
+        try:
+            return self.set_picture(value.load_contents(None)[1])
+        except GLib.Error as e:
+            self.__show_answer(e.message)
+            return False
+
+    def choose_picture(self):
+        pictures = Gtk.FileFilter(name=_("Pictures"))
+        pictures.add_pixbuf_formats()
+        dialog = Gtk.FileDialog(title=_("Add a sketch or screenshot"), default_filter=pictures)
+
+        def on_open(dialog, result):
+            try:
+                file = dialog.open_finish(result)
+            except GLib.Error:
+                # The user changed their mind
+                return
+            self.__take_picture(file)
+
+        dialog.open(self.get_root(), None, on_open)
+
+    def __on_key_pressed(self, controller, keyval, keycode, modifiers):
+        is_paste = keyval in (Gdk.KEY_v, Gdk.KEY_V) and modifiers & Gdk.ModifierType.CONTROL_MASK
+        clipboard = self.get_clipboard()
+        formats = clipboard.get_formats()
+        if not is_paste or not formats.contain_gtype(Gdk.Texture) or formats.contain_gtype(str):
+            return False
+
+        def on_read(clipboard, result):
+            try:
+                self.__take_picture(clipboard.read_texture_finish(result))
+            except GLib.Error as e:
+                self.__show_answer(e.message)
+
+        clipboard.read_texture_async(None, on_read)
+        return True
+
+    # Notes
+
+    def __create_notes(self):
+        self.notes_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
+        self.notes_list.update_property([Gtk.AccessibleProperty.LABEL], [_("Notes")])
+        self.notes_button = Gtk.Button(label=_("Work on the notes"), css_classes=["idea"], valign=Gtk.Align.CENTER)
+        self.notes_button.connect("clicked", lambda b: self.ask(WORK_ON_NOTES, _("Work on the notes")))
+        top = Gtk.Box(spacing=6)
+        top.append(Gtk.Label(label=_("Notes"), xalign=0, hexpand=True, css_classes=["heading"]))
+        top.append(self.notes_button)
+        self.notes_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, visible=False)
+        self.notes_box.append(top)
+        self.notes_box.append(Gtk.ScrolledWindow(
+            child=self.notes_list, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
+            max_content_height=116,
+        ))
+        self.notes = []
+        return self.notes_box
+
+    def __update_notes(self):
+        notes = get_notes(self.__project) if self.__project else []
+        lines = [(note.note_id, get_title(note.object), note.text) for note in notes if note.object]
+        if lines == self.notes:
+            return
+
+        self.notes = lines
+        self.notes_list.remove_all()
+        for note, (note_id, title, text) in zip([note for note in notes if note.object], lines):
+            row = Adw.ActionRow(title=text, subtitle=title, use_markup=False, activatable=True,
+                                tooltip_text=_("Change the note"))
+            row.connect("activated", self.__on_note_activated, note)
+            row.remove_button = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Remove the note"),
+                                           css_classes=["flat"], valign=Gtk.Align.CENTER)
+            row.remove_button.connect("clicked", lambda b, note_id: remove_note(self.__project, note_id), note_id)
+            row.add_suffix(row.remove_button)
+            self.notes_list.append(row)
+        self.notes_box.set_visible(bool(lines))
+
+    def __on_note_activated(self, row, note):
+        self.__project.set_selection([note.object])
+        self.note_dialog = AakaarNoteDialog(note.object, note)
+        self.note_dialog.present(self.get_root())
 
     def __abandon(self):
         if self.assistant:
@@ -289,8 +697,10 @@ class AakaarAgentPanel(Gtk.Box):
             return
         running.cancel()
         self.assistant = None
-        # What was done until now can be taken back
-        self.__finish(running, self.__get_text())
+        self.exchanges[-1].answer = _("Stopped.")
+        if isinstance(running, assistant.AakaarAssistant):
+            # What was done until now can be taken back
+            self.__finish(running, self.exchanges[-1])
         self.__show_answer(_("Stopped."))
         self.update()
 
@@ -327,6 +737,8 @@ class AakaarAgentPanel(Gtk.Box):
         text = _("Undone up to your last change.") if self.__request.interrupted else _("Undone.")
         self.__request = None
         self.steps = []
+        if self.exchanges:
+            self.exchanges[-1].is_undone = True
         self.__show_answer(text)
         self.update()
 

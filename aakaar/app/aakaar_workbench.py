@@ -754,8 +754,11 @@ class AakaarWorkbench(Gtk.Box):
         window.headerbar.pack_end(search)
 
         self.agent_panel = AakaarAgentPanel()
+        self.agent_panel.connect("suggestions-ready", self.__on_suggestions_ready)
         revealer = self.agent_revealer = Gtk.Revealer(
-            child=self.agent_panel, transition_type=Gtk.RevealerTransitionType.SLIDE_LEFT
+            # Long texts would make it as wide as the canvas
+            child=Adw.Clamp(child=self.agent_panel, maximum_size=330, tightening_threshold=330),
+            transition_type=Gtk.RevealerTransitionType.SLIDE_LEFT
         )
         self.append(revealer)
         agent = self.agent_button = Gtk.ToggleButton(label=_("Agent"), tooltip_text=_("Ask an agent for changes"))
@@ -1163,6 +1166,10 @@ class AakaarWorkbench(Gtk.Box):
 
     # Messages
 
+    def __on_suggestions_ready(self, panel, n):
+        text = _("An agent made a suggestion") if n == 1 else _("An agent made {n} suggestions").format(n=n)
+        self.show_toast(text, action=(_("Show"), panel.show_suggestions))
+
     def show_toast(self, title, undo_index=None, action=None):
         """
         Short message, with a button to go back to undo_index in the history if there is one,
@@ -1243,6 +1250,7 @@ class AakaarWorkbench(Gtk.Box):
         add_action(_("Add a screen"), _("new file ui window"), "add_ui")
         add_action(_("Add a screen from a template"), _("new login chat dashboard settings"), "add_from_template", hidden=True)
         add_action(_("Save as template"), _("own part reuse screen again"), "save_template", hidden=True)
+        add_action(_("Add a note"), _("comment todo agent what should change"), "add_note", hidden=True)
         add_action(_("Add styles"), _("new file css colors"), "add_css")
         words = _("colors font accent theme style round corners brand")
         add(_("Look of the app"), words, self.open_app_style)

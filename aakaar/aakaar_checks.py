@@ -20,6 +20,7 @@
 
 import base64
 import re
+import threading
 
 from gi.repository import GdkPixbuf
 
@@ -27,6 +28,7 @@ from . import _
 from .aakaar_app_style import get_contrast, parse_color
 from .aakaar_placement import history_group
 from .aakaar_look import get_style_classes
+from .aakaar_picture import PictureError, prepare_measurements
 from .aakaar_plain_names import get_object_name, get_object_text
 
 # The guidelines for accessible content (WCAG 2.2)
@@ -267,6 +269,35 @@ def _check_sizes(objects, window):
                 width=round(width), height=round(height), size=SMALLEST_TARGET),
             _create_setter(obj, title, values), _("Make it larger")
         )
+
+
+def prepare_drawings(ui):
+    """A function which returns the drawings for find_problems(). It takes a moment and can be called in a thread"""
+    prepared = []
+    for scheme in ["light", "dark"]:
+        try:
+            prepared.append((scheme, prepare_measurements(ui.project, ui, scheme)))
+        except PictureError:
+            # Without a window there are still names
+            pass
+
+    def draw_all():
+        results = {}
+
+        def draw(scheme, function):
+            try:
+                results[scheme] = function()
+            except PictureError:
+                pass
+
+        threads = [threading.Thread(target=draw, args=item) for item in prepared]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        return [(scheme, results[scheme]) for scheme, _function in prepared if scheme in results]
+
+    return draw_all
 
 
 def find_problems(ui, drawings=()):

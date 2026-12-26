@@ -45,6 +45,7 @@ class AakaarChange:
       "signal"     detail is (name, handler)
       "other"      everything else in the element
       "link"       detail is the node of the project file
+      "note"       detail is the name of the element and the text
     """
 
     def __init__(self, text, key, name=None, kind="changed", what="file", detail=None, old=None, new=None, comparison=None):
@@ -342,10 +343,20 @@ def get_links(node):
     return {(link.get("source"), link.get("target"), link.get("action")): link for link in node.findall("link")}
 
 
+def get_notes(node):
+    """The notes in the node of a screen in the project file"""
+    return [(note.get("object"), note.text) for note in node.findall("note")]
+
+
+def is_rest(child):
+    """What is in the node of a file and nothing of its own for the user"""
+    return child.tag not in ("content", "link", "note")
+
+
 def get_rest(node):
     """Priority of styles, the styles of a screen and the like"""
     return sorted(node.attrib.items()), sorted(
-        etree.tostring(child, with_tail=False) for child in node if child.tag not in ("content", "link")
+        etree.tostring(child, with_tail=False) for child in node if is_rest(child)
     )
 
 
@@ -360,6 +371,19 @@ def _compare_links(key, before, after):
             if (source, target, action) not in other:
                 line = text.format(source=source, action=get_action_title(action).lower(), target=target)
                 changes.append(AakaarChange(line, key, source, kind, "link", node))
+    return changes
+
+
+def _compare_notes(key, before, after):
+    before, after = get_notes(before), get_notes(after)
+    changes = []
+    for notes, other, kind, text in (
+        (after, before, "added", _("New note about {name}: {text}")), (before, after, "removed", _("Note done: {text}")),
+    ):
+        for name, note in dict.fromkeys(notes):
+            if (name, note) not in other:
+                line = text.format(name=name, text=" ".join(note.split()))
+                changes.append(AakaarChange(line, key, name, kind, "note", (name, note)))
     return changes
 
 
@@ -391,7 +415,7 @@ def get_changes(before, after):
         if old_data != new_data:
             found = (_compare_screen if key[0] == "ui" else _compare_lines)(key, old_data, new_data)
         if key[0] == "ui":
-            found += _compare_links(key, old_node, new_node)
+            found += _compare_links(key, old_node, new_node) + _compare_notes(key, old_node, new_node)
 
         if get_rest(old_node) != get_rest(new_node):
             found.append(AakaarChange(_("The settings of the file changed"), key, what="rest"))

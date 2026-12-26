@@ -47,6 +47,10 @@
         <attribute name="action">win.save_template</attribute>
         <attribute name="label" translatable="yes">Save as template…</attribute>
       </item>
+      <item>
+        <attribute name="action">win.add_note</attribute>
+        <attribute name="label" translatable="yes">Add a note…</attribute>
+      </item>
     </section>
     <section>
       <item>
