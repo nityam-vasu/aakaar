@@ -50,6 +50,11 @@ PICTURES = {
     "data/screenshots/changes.png": "images/changes.png",
 }
 
+# In website/index.html, for whoever opens that one instead of the built website
+SOURCE_SCRIPT = re.compile(r'<!-- The guides are only .*?-->\n<script src="\.\./build/website/source\.js"></script>\n')
+SOURCE_JS = """location.replace(new URL("index.html", document.currentScript.src).href + location.hash);
+"""
+
 PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -179,6 +184,8 @@ def main(site):
         home = fd.read()
     assert "<!-- elements -->" in home
     home = home.replace("<!-- elements -->", get_elements_section(site))
+    home, n = SOURCE_SCRIPT.subn("", home)
+    assert n == 1
     # Made by flatpak_remote.sh, it knows which channels there are. Without it the published one is as good
     channels = os.path.join(site, "channels.html")
     if not os.path.exists(channels):
@@ -223,4 +230,6 @@ if __name__ == "__main__":
     else:
         directory = os.path.join(ROOT, "build", "website")
         main(directory)
+        with open(os.path.join(directory, "source.js"), "w") as fd:
+            fd.write(SOURCE_JS)
         print(f"Open {pathlib.Path(directory, 'index.html').as_uri()}")
