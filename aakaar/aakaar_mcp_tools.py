@@ -43,6 +43,7 @@ from .aakaar_project import AakaarProject
 from .aakaar_starters import fill_screen, get_starters
 from .aakaar_starter_code import get_starter_code
 from .aakaar_value_links import get_linked_properties, get_sources, link_value
+from .aakaar_versions import add_version
 from .utils import file_digest
 
 TARGETS = {"gtk4": "gtk-4.0", "gtk-4.0": "gtk-4.0", "gtk3": "gtk+-3.0", "gtk+-3.0": "gtk+-3.0"}
@@ -92,8 +93,12 @@ class AakaarAgentSession:
         if not os.path.isdir(self.root):
             raise ToolError(f"Root folder {root} does not exist")
         self.project = None
+        # The name the agent has for itself
+        self.client = None
         # What the files of the project had in them the last time they were read or written here
         self.digests = {}
+        # The same as an AakaarContents, to remember what changed
+        self.saved = None
 
     def call(self, name, arguments):
         if name not in TOOLS:
@@ -126,6 +131,13 @@ class AakaarAgentSession:
         """Files somebody else wrote after they were read here"""
         files = self.project.get_files()
         return [p for p in files if p in self.digests and file_digest(p) not in [None, self.digests[p]]]
+
+    def _get_contents_on_disk(self):
+        try:
+            return AakaarProject(filename=self.project.filename).get_contents()
+        except Exception:
+            # The user can have left it broken
+            return self.saved
 
     def _path(self, path):
         full = os.path.realpath(os.path.join(self.root, os.path.expanduser(path)))
@@ -333,6 +345,7 @@ class AakaarAgentSession:
             raise
 
         project.history_enabled = True
+        self.saved = project.get_contents()
         self._remember_files(again=True)
 
     def _check_blueprint(self):
@@ -355,6 +368,7 @@ class AakaarAgentSession:
         self._open(full, TARGETS[target])
         self.project.use_modern_look()
         self.project.save()
+        self.saved = self.project.get_contents()
         self._remember_files(again=True)
         return {"project": full, "target": TARGETS[target]}
 
@@ -377,12 +391,16 @@ class AakaarAgentSession:
                 f"Not saved, the user changed {names} after you opened the project. Use project_open to get that version "
                 "and make your changes again. Or ask the user, and use overwrite if that version is not needed"
             )
+        # What is replaced is the one of the user then
+        before = self._get_contents_on_disk() if changed else self.saved
         files = [self._project_path(self._ui_name(ui)) for ui in project.get_ui_list()]
         for filename in files:
             os.makedirs(os.path.dirname(filename), exist_ok=True)
         if not project.save():
             raise ToolError("The project could not be saved")
         self._remember_files(again=True)
+        self.saved = project.get_contents()
+        add_version(project.filename, before, self.saved, author=self.client)
         return {"saved": [project.filename] + files}
 
     @tool("Show every UI file and its object tree")

@@ -31,6 +31,7 @@ import tempfile
 from gi.repository import GLib, GObject, Gio, Gdk, Gtk, Pango, Adw, GtkSource
 from .aakaar_tutor import AakaarTutor, AakaarTutorState
 from .aakaar_agent_dialog import AakaarAgentDialog
+from .aakaar_agent_changes_dialog import AakaarAgentChangesDialog
 from .aakaar_review_dialog import AakaarReviewDialog
 from .aakaar_error_dialog import AakaarErrorDialog, get_error_text
 from .aakaar_np_dialog import AakaarNewProjectDialog
@@ -68,6 +69,7 @@ from aakaar.aakaar_mcp_state import APP_ID, RELEASE_ID
 from aakaar.aakaar_placement import duplicate_elements, history_group, paste_elements
 from aakaar.aakaar_plain_names import get_file_name, get_new_file_name, get_object_name, get_type_name
 from aakaar.aakaar_update import update_project
+from aakaar.aakaar_versions import add_version
 
 logger = getLogger(__name__)
 
@@ -160,8 +162,6 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.__watch = AakaarProjectWatch()
         self.__watch.connect("changed", self.__on_disk_changed)
         self.review_dialog = None
-        # What was kept without asking: project, contents before, history index before and after
-        self.__kept = None
 
         self.gtk4_import_filters = Gio.ListStore()
 
@@ -184,6 +184,7 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         for action in [
             "about",
+            "agent_changes",
             "agent_connection",
             "add_css",
             "add_gresource",
@@ -458,56 +459,17 @@ class AakaarWindow(Adw.ApplicationWindow):
             # Still being written
             return False
 
-        project, before, index = self.project, self.project.get_contents(), self.project.history_index
-        changes = get_changes(before, fresh.get_contents())
+        changes = get_changes(self.project.get_contents(), fresh.get_contents())
         if not self.__update_in_place(fresh):
             return False
 
-        if changes:
-            # An agent saves often, all of it since the user did something is one thing to look at
-            if self.__kept and self.__kept[0] is project and self.__kept[3] == index:
-                before, index = self.__kept[1:3]
-                changes = get_changes(before, project.get_contents())
-            self.__kept = (project, before, index, project.history_index)
-            self.__say_kept(len(changes))
+        if n := len(changes):
+            text = _("1 new change") if n == 1 else _("{n} new changes").format(n=n)
+            if self.workbench:
+                self.workbench.show_toast(text, action=(_("Show"), self.show_agent_changes))
+            else:
+                self._show_message(text)
         return True
-
-    def __say_kept(self, n):
-        text = _("1 new change") if n == 1 else _("{n} new changes").format(n=n)
-        if self.workbench:
-            self.workbench.show_toast(text, action=(_("Show"), self.show_kept_changes))
-        else:
-            self._show_message(text)
-
-    def show_kept_changes(self):
-        """What was kept without asking, it can still be rejected"""
-        if not self.__kept or self.__kept[0] is not self.project:
-            return
-
-        project, contents, start, end = self.__kept
-        if not (changes := get_changes(contents, project.get_contents())):
-            return
-
-        def on_decided(dialog, keep):
-            if keep or self.project is not project:
-                return
-            if project.history_index != end:
-                self._show_message(_("You changed something since then. Undo goes back step by step."))
-                return
-            while project.history_index > start:
-                index = project.history_index
-                project.undo()
-                if project.history_index == index:
-                    break
-            self.__kept = None
-            self.__save_over(self.__save)
-
-        before = AakaarProject(filename=project.filename, contents=contents)
-        note = _("Rejecting them writes the version before them back to the files.")
-        self.review_dialog = AakaarReviewDialog(before, project, changes, note)
-        self.review_dialog.connect("decided", on_decided)
-        self.review_dialog.connect("closed", lambda dialog: GLib.idle_add(self.__check_disk))
-        self.review_dialog.present(self)
 
     def __load_again(self, quiet=False):
         """The project as it is on disk and the digests of its files, None if it can not be loaded"""
@@ -577,16 +539,21 @@ class AakaarWindow(Adw.ApplicationWindow):
             self.workbench.code_editor.discard()
 
         if not self.__update_in_place(fresh):
+            before, after = self.project.get_contents(), fresh.get_contents()
             self.__replace_project(fresh)
+            add_version(fresh.filename, before, after, only_unknown=True)
             self.__on_files_taken()
 
     def __update_in_place(self, fresh):
         """As one step which can be undone. Returns False and changes nothing if that is not possible"""
         message = _("Take the changes of the files")
-        if not fresh.is_complete or not update_project(self.project, fresh.get_contents(), message):
+        before, after = self.project.get_contents(), fresh.get_contents()
+        if not fresh.is_complete or not update_project(self.project, after, message):
             return False
 
         self.project.take_file_state(fresh)
+        # Agents can also write the files by themselves
+        add_version(self.project.filename, before, after, only_unknown=True)
         self.__on_files_taken()
         self.__watch.watch(self.project.get_files())
         return True
@@ -999,6 +966,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             "export_ui",
             "import",
             "import_directory",
+            "agent_changes",
             "save_as",
             "settings",
         ]:
@@ -1977,6 +1945,17 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         if translator_list:
             about.props.translator_credits = "\n".join(translator_list)
+
+    def show_agent_changes(self):
+        """What agents did to the project, to take back some of it"""
+        if self.workbench:
+            self.workbench.code_editor.apply()
+        self.review_dialog = AakaarAgentChangesDialog(self.project)
+        self.review_dialog.connect("closed", lambda dialog: GLib.idle_add(self.__check_disk))
+        self.review_dialog.present(self)
+
+    def _on_agent_changes_activate(self, action, data):
+        self.show_agent_changes()
 
     def _on_agent_connection_activate(self, action, data):
         folder = None

@@ -126,6 +126,12 @@ def _get_kind(info, types):
     return next((name for name in [info.type_id, *info.hierarchy] if name in types), None)
 
 
+def has_room_for_one(info):
+    """A container which can not have a second child"""
+    kind = _get_kind(info, ROOM)
+    return kind is not None and ROOM[kind] == 1
+
+
 def _get_grid_cell(obj, children):
     """Next free cell, from left to right in at least two columns"""
     gtk3 = obj.project.target_tk == "gtk+-3.0"

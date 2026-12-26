@@ -31,10 +31,12 @@ configure_file(
 
 install_data([
     '__init__.py',
+    'aakaar_agent_changes_dialog.py',
     'aakaar_agent_common.py',
     'aakaar_agent_dialog.py',
     'aakaar_agent_panel.py',
     'aakaar_application.py',
+    'aakaar_changes_view.py',
     'aakaar_code_editor.py',
     'aakaar_elements_panel.py',
     'aakaar_help_window.py',

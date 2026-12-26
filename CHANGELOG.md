@@ -6,7 +6,8 @@
 - Boards in the Links view show only some of the windows of a big project. Drag a window there to move it
 - The preview starts in the middle. ✕ ends it, and − puts the window in a dock which brings it back
 - “Review changes” shows what an agent changed, in plain words and with pictures of before and after, to keep or reject it
-- “Keep their changes without asking” takes what an agent saves right away. You can still look at it and reject it
+- “Keep their changes without asking” takes what an agent saves right away
+- “Agent changes” remembers what agents did, and takes back single changes. Everything else stays as it is
 - After a request in the Agent panel “Show changes” does the same
 - Taking the changes of an agent keeps your place, your selection and your undo history
 - Agents can look at a picture of the screen they made

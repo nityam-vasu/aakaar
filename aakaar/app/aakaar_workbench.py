@@ -1064,6 +1064,7 @@ class AakaarWorkbench(Gtk.Box):
             add(_("Python code for your app"), _("starter main.py functions links"), self.show_starter_code, hidden=True)
         add_action(_("Close project"), "", "close", "Ctrl+W", True)
         add_action(_("Project settings"), _("preferences libraries libadwaita"), "settings", hidden=True)
+        add_action(_("Agent changes"), _("history versions take back revert"), "agent_changes", hidden=True)
         add_action(_("Connect your agent"), _("mcp ai assistant custom api"), "agent_connection", hidden=True)
         add_action(_("Restart the canvas"), _("reload workspace"), "workspace_restart", hidden=True)
         for title, words, step, key in [

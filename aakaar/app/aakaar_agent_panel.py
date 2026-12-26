@@ -26,6 +26,7 @@ from aakaar import aakaar_mcp_state as state
 from aakaar.aakaar_compare import get_changes
 from aakaar.aakaar_object import AakaarObject
 from aakaar.aakaar_project import AakaarProject
+from aakaar.aakaar_versions import add_version
 
 from .aakaar_agent_common import Activity, AgentStatus
 from .aakaar_review_dialog import AakaarReviewDialog
@@ -99,6 +100,10 @@ class AakaarAgentPanel(Gtk.Box):
 
         self.hint = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label", "caption"])
         self.append(self.hint)
+
+        self.changes_button = Gtk.Button(label=_("Agent changes"), action_name="win.agent_changes", css_classes=["flat"],
+                                         tooltip_text=_("What agents did to this project, to take back some of it"))
+        self.append(self.changes_button)
 
         settings = Gtk.Button(label=_("Connection settings"), css_classes=["flat"])
         settings.connect("clicked", lambda b: self.activate_action("win.agent_connection", None))
@@ -247,7 +252,7 @@ class AakaarAgentPanel(Gtk.Box):
             if running is not self.assistant:
                 return
             self.assistant = None
-            self.__request = running
+            self.__finish(running, text)
             if error is None:
                 self.text.get_buffer().set_text("")
             self.__show_answer(error or answer)
@@ -267,6 +272,12 @@ class AakaarAgentPanel(Gtk.Box):
         self.update()
         running.start()
 
+    def __finish(self, running, text):
+        self.__request = running
+        add_version(
+            self.__project.filename, self.__before, self.__project.get_contents(), running.settings["model"], text
+        )
+
     def __abandon(self):
         if self.assistant:
             self.assistant.cancel()
@@ -279,7 +290,7 @@ class AakaarAgentPanel(Gtk.Box):
         running.cancel()
         self.assistant = None
         # What was done until now can be taken back
-        self.__request = running
+        self.__finish(running, self.__get_text())
         self.__show_answer(_("Stopped."))
         self.update()
 

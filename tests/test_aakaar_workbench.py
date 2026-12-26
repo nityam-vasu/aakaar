@@ -238,7 +238,8 @@ def test_changes_kept_without_asking(project):
         assert toast.get_title() == "1 new change"
         toast.emit("button-clicked")
         assert window.review_dialog.get_mapped()
-        window.review_dialog.keep_button.emit("clicked")
+        assert [version.n_changes for version in window.review_dialog.versions] == [1]
+        window.review_dialog.force_close()
 
         # The preview is not changed under the fingers of who tries it
         assert press("p")

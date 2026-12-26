@@ -46,6 +46,7 @@
       <description translate="no">
         <ul>
           <li>Review what an agent changed, or keep it without being asked</li>
+          <li>Take back single changes of an agent later, and keep everything else</li>
           <li>Work which was not saved can be brought back</li>
           <li>Make the canvas smaller or larger, and duplicate elements</li>
           <li>Python code which starts your app with the screen you made</li>
