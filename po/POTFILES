@@ -41,6 +41,7 @@ aakaar/aakaar_property.py
 aakaar/aakaar_property_label.ui
 aakaar/aakaar_signal_editor.ui
 aakaar/aakaar_starters.py
+aakaar/aakaar_take_back.py
 aakaar/aakaar_tree_expander.py
 aakaar/aakaar_type_chooser.ui
 aakaar/aakaar_type_chooser_widget.py
@@ -53,10 +54,12 @@ aakaar/aakaar_version_notification_view.py
 aakaar/aakaar_version_notification_view.ui
 aakaar/aakaar_view.py
 aakaar/aakaar_view.ui
+aakaar/app/aakaar_agent_changes_dialog.py
 aakaar/app/aakaar_agent_common.py
 aakaar/app/aakaar_agent_dialog.py
 aakaar/app/aakaar_agent_panel.py
 aakaar/app/aakaar_application.py
+aakaar/app/aakaar_changes_view.py
 aakaar/app/aakaar_code_editor.py
 aakaar/app/aakaar_code_editor.ui
 aakaar/app/aakaar_elements_panel.py

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: aakaar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:33+0530\n"
+"POT-Creation-Date: 2026-12-26 14:59+0530\n"
 "PO-Revision-Date: 2026-10-14 15:19-0400\n"
 "Last-Translator: Juan Pablo Ugarte <juanpablougarte@gmail.com>\n"
 "Language-Team: Spanish; Castilian\n"
@@ -292,151 +292,151 @@ msgstr "Elija un archivo para importar"
 msgid "Add"
 msgstr "Agregar"
 
-#: aakaar/aakaar_compare.py:54 aakaar/aakaar_plain_names.py:445
+#: aakaar/aakaar_compare.py:73 aakaar/aakaar_plain_names.py:445
 #, python-brace-format
 msgid "Screen {n}, not named yet"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:55 aakaar/aakaar_plain_names.py:447
+#: aakaar/aakaar_compare.py:74 aakaar/aakaar_plain_names.py:447
 #, python-brace-format
 msgid "Styles {n}, not named yet"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:56 aakaar/aakaar_plain_names.py:449
+#: aakaar/aakaar_compare.py:75 aakaar/aakaar_plain_names.py:449
 #, python-brace-format
 msgid "Bundle {n}, not named yet"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:119
+#: aakaar/aakaar_compare.py:142
 #, fuzzy, python-brace-format
 msgid "the value of {name}"
 msgstr "Borrar padre de {name}"
 
-#: aakaar/aakaar_compare.py:133 aakaar/aakaar_plain_names.py:75
+#: aakaar/aakaar_compare.py:156 aakaar/aakaar_plain_names.py:75
 #: aakaar/aakaar_plain_names.py:392 aakaar/aakaar_plain_names.py:411
 #: aakaar/app/aakaar_help_window.ui:203
 msgid "Column"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:133 aakaar/aakaar_plain_names.py:79
+#: aakaar/aakaar_compare.py:156 aakaar/aakaar_plain_names.py:79
 #: aakaar/aakaar_plain_names.py:392 aakaar/aakaar_plain_names.py:411
 #: aakaar/app/aakaar_help_window.ui:249
 msgid "Row"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:199
+#: aakaar/aakaar_compare.py:231
 #, fuzzy, python-brace-format
 msgid "Place, {property}"
 msgstr "Inicializar Propiedades"
 
-#: aakaar/aakaar_compare.py:207
+#: aakaar/aakaar_compare.py:239
 #, fuzzy, python-brace-format
 msgid "{name}: {property} is {new}"
 msgstr "Mover {name} a {property}"
 
-#: aakaar/aakaar_compare.py:209
+#: aakaar/aakaar_compare.py:241
 #, python-brace-format
 msgid "{name}: {property} is not set anymore, it was {old}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:211
+#: aakaar/aakaar_compare.py:243
 #, python-brace-format
 msgid "{name}: {property} is {new}, it was {old}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:215
+#: aakaar/aakaar_compare.py:248
 #, python-brace-format
 msgid "{name}: has the style {style}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:218
+#: aakaar/aakaar_compare.py:251
 #, python-brace-format
 msgid "{name}: does not have the style {style} anymore"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:222
+#: aakaar/aakaar_compare.py:255
 #, python-brace-format
 msgid "{name}: runs {handler} for {signal}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:224
+#: aakaar/aakaar_compare.py:257
 #, python-brace-format
 msgid "{name}: the options of {signal} changed"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:227
+#: aakaar/aakaar_compare.py:260
 #, python-brace-format
 msgid "{name}: does not run {handler} for {signal} anymore"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:230
+#: aakaar/aakaar_compare.py:264
 #, python-brace-format
 msgid "{name}: details changed"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:275
+#: aakaar/aakaar_compare.py:317
 #, fuzzy, python-brace-format
 msgid "{name} was added to {parent}"
 msgstr "Mover {name} a {target}"
 
-#: aakaar/aakaar_compare.py:275
+#: aakaar/aakaar_compare.py:317
 #, python-brace-format
 msgid "{name} was added"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:280
+#: aakaar/aakaar_compare.py:323
 #, python-brace-format
 msgid "{name} was moved in {parent}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:280
+#: aakaar/aakaar_compare.py:323
 #, fuzzy, python-brace-format
 msgid "{name} was moved"
 msgstr "Mover {name} al nivel superior"
 
-#: aakaar/aakaar_compare.py:287
+#: aakaar/aakaar_compare.py:334
 #, python-brace-format
 msgid "{name} was removed from {parent}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:287
+#: aakaar/aakaar_compare.py:334
 #, fuzzy, python-brace-format
 msgid "{name} was removed"
 msgstr "Mover {name} al nivel superior"
 
-#: aakaar/aakaar_compare.py:300
+#: aakaar/aakaar_compare.py:356
 #, python-brace-format
 msgid "New link: {source} → {action} {target}"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:301
+#: aakaar/aakaar_compare.py:357
 #, python-brace-format
 msgid "The link {source} → {action} {target} was removed"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:314
+#: aakaar/aakaar_compare.py:371
 #, python-brace-format
 msgid "{added} lines were added and {removed} removed"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:325
+#: aakaar/aakaar_compare.py:382
 msgid "New screen"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:325
+#: aakaar/aakaar_compare.py:382
 msgid "New styles"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:325
+#: aakaar/aakaar_compare.py:382
 msgid "New resource bundle"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:329
+#: aakaar/aakaar_compare.py:386
 #, fuzzy
 msgid "Not in the project anymore"
 msgstr "Cerrar proyecto"
 
-#: aakaar/aakaar_compare.py:346
+#: aakaar/aakaar_compare.py:397 aakaar/aakaar_compare.py:399
 msgid "The settings of the file changed"
 msgstr ""
 
@@ -455,18 +455,18 @@ msgstr "Cortar"
 msgid "Copy"
 msgstr "Copiar"
 
-#: aakaar/aakaar_context_menu.ui:20 aakaar/aakaar_placement.py:550
+#: aakaar/aakaar_context_menu.ui:20 aakaar/aakaar_placement.py:556
 #: aakaar/app/aakaar_shortcuts.ui:103 aakaar/app/aakaar_workbench.py:1056
 msgid "Paste"
 msgstr "Pegar"
 
-#: aakaar/aakaar_context_menu.ui:24 aakaar/aakaar_placement.py:563
+#: aakaar/aakaar_context_menu.ui:24 aakaar/aakaar_placement.py:569
 #: aakaar/app/aakaar_shortcuts.ui:109 aakaar/app/aakaar_workbench.py:1057
 msgid "Duplicate"
 msgstr ""
 
 #: aakaar/aakaar_context_menu.ui:28 aakaar/app/aakaar_start_page.py:108
-#: aakaar/app/aakaar_window.py:682 aakaar/app/aakaar_workbench.py:1044
+#: aakaar/app/aakaar_window.py:649 aakaar/app/aakaar_workbench.py:1044
 msgid "Delete"
 msgstr "Borrar"
 
@@ -863,7 +863,7 @@ msgstr ""
 msgid "Link a value"
 msgstr ""
 
-#: aakaar/aakaar_links.py:47 aakaar/app/aakaar_window.py:478
+#: aakaar/aakaar_links.py:47 aakaar/app/aakaar_window.py:469
 msgid "Show"
 msgstr ""
 
@@ -885,7 +885,7 @@ msgid "Open"
 msgstr "_Abrir"
 
 #: aakaar/aakaar_links.py:52 aakaar/app/aakaar_error_dialog.py:75
-#: aakaar/app/aakaar_window.py:1054
+#: aakaar/app/aakaar_window.py:1022
 msgid "Close"
 msgstr "Cerrar"
 
@@ -1095,20 +1095,20 @@ msgstr "Esta propiedad esta deshabilitada para {type_id}"
 msgid "{n} unsaved files"
 msgstr "{n} archivos sin guardar"
 
-#: aakaar/aakaar_placement.py:287
+#: aakaar/aakaar_placement.py:293
 msgid "Add a List or a Settings group first, rows go in one"
 msgstr ""
 
-#: aakaar/aakaar_placement.py:293
+#: aakaar/aakaar_placement.py:299
 msgid "This window already has a header bar"
 msgstr ""
 
-#: aakaar/aakaar_placement.py:296 aakaar/app/aakaar_window.py:1567
+#: aakaar/aakaar_placement.py:302 aakaar/app/aakaar_window.py:1535
 msgid "There is no room for it here, select another element"
 msgstr ""
 
-#: aakaar/aakaar_placement.py:357 aakaar/aakaar_placement.py:414
-#: aakaar/aakaar_placement.py:426 aakaar/app/aakaar_workbench.py:1087
+#: aakaar/aakaar_placement.py:363 aakaar/aakaar_placement.py:420
+#: aakaar/aakaar_placement.py:432 aakaar/app/aakaar_workbench.py:1088
 #, fuzzy, python-brace-format
 msgid "Add {name}"
 msgstr "Agregar object {name}"
@@ -2817,7 +2817,7 @@ msgstr "Datos"
 msgid "Swap"
 msgstr "Intercambiar"
 
-#: aakaar/aakaar_signal_editor.ui:107 aakaar/app/aakaar_review_dialog.py:104
+#: aakaar/aakaar_signal_editor.ui:107 aakaar/app/aakaar_changes_view.py:98
 msgid "After"
 msgstr "Después"
 
@@ -2852,6 +2852,46 @@ msgstr ""
 
 #: aakaar/aakaar_starters.py:102
 msgid "An empty screen"
+msgstr ""
+
+#: aakaar/aakaar_take_back.py:278
+#, fuzzy, python-brace-format
+msgid "Take back {n} changes"
+msgstr "Seleccione Imagen"
+
+#: aakaar/aakaar_take_back.py:278
+#, python-brace-format
+msgid "Take back: {change}"
+msgstr ""
+
+#: aakaar/aakaar_take_back.py:284
+msgid "It can not be taken back by itself"
+msgstr ""
+
+#: aakaar/aakaar_take_back.py:340
+msgid "It does not have a file name"
+msgstr ""
+
+#: aakaar/aakaar_take_back.py:352
+msgid "The same lines were changed again since then"
+msgstr ""
+
+#: aakaar/aakaar_take_back.py:364
+msgid "One of the elements of the link is not there anymore"
+msgstr ""
+
+#: aakaar/aakaar_take_back.py:393 aakaar/aakaar_take_back.py:523
+msgid "The place it was in is not there anymore"
+msgstr ""
+
+#: aakaar/aakaar_take_back.py:395
+msgid "The place it was in is inside of it now"
+msgstr ""
+
+#: aakaar/aakaar_take_back.py:398 aakaar/aakaar_take_back.py:558
+#: aakaar/aakaar_take_back.py:566
+#, python-brace-format
+msgid "{name} is in its place now"
 msgstr ""
 
 #: aakaar/aakaar_tree_expander.py:214
@@ -2980,8 +3020,8 @@ msgstr "Versión estable vieja"
 msgid "Error exporting project"
 msgstr "Error exportando proyecto"
 
-#: aakaar/aakaar_view.py:321 aakaar/app/aakaar_window.py:1488
-#: aakaar/app/aakaar_window.py:1824
+#: aakaar/aakaar_view.py:321 aakaar/app/aakaar_window.py:1456
+#: aakaar/app/aakaar_window.py:1792
 #, fuzzy
 msgid "blueprintcompiler found the following error:"
 msgid_plural "blueprintcompiler found the following errors:"
@@ -2989,7 +3029,7 @@ msgstr[0] "blueprintcompiler encontró el siguiente error:"
 msgstr[1] "blueprintcompiler encontró los siguientes errores:"
 
 #: aakaar/aakaar_view.py:735 aakaar/aakaar_view.ui:62
-#: aakaar/app/aakaar_workbench.py:1068
+#: aakaar/app/aakaar_workbench.py:1069
 msgid "Restart the canvas"
 msgstr ""
 
@@ -3019,6 +3059,103 @@ msgstr "Definición del UI"
 #: aakaar/aakaar_view.ui:130
 msgid "Data Model"
 msgstr "Modelo de datos"
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:34
+#, python-brace-format
+msgid "Today, {time}"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:43
+#: aakaar/app/aakaar_agent_changes_dialog.py:171
+msgid "Take back"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:46
+#: aakaar/app/aakaar_agent_changes_dialog.py:195
+msgid "Taken back"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:62
+#: aakaar/app/aakaar_agent_panel.py:104 aakaar/app/aakaar_workbench.py:1067
+#, fuzzy
+msgid "Agent changes"
+msgstr "Seleccione Imagen"
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:75
+msgid "What agents change is listed here, and you can take it back"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:77
+msgid "Save the project first. What agents change after that is listed here"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:79
+msgid "No changes yet"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:86
+msgid "Versions"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:97
+msgid ""
+"Everything else stays as it is, also what you did afterwards. Save the "
+"project to have it in the files."
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:98
+msgid "Take back all"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:110
+#, fuzzy
+msgid "1 change"
+msgstr "Seleccione Imagen"
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:110
+#, fuzzy, python-brace-format
+msgid "{n} changes"
+msgstr "Seleccione Imagen"
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:113
+#, fuzzy
+msgid "Another application"
+msgstr "Salir de la aplicacion"
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:132
+msgid "This version can not be read"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:166
+msgid "Take it back anyway?"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:167
+msgid "This was changed again afterwards, and that would be lost too."
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:170
+#: aakaar/app/aakaar_links_view.py:558 aakaar/app/aakaar_window.py:525
+#: aakaar/app/aakaar_window.py:1160 aakaar/app/aakaar_window.py:1866
+#: aakaar/app/aakaar_window.py:1882 aakaar/app/starters/gtk4/notes.ui:247
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:191
+msgid "These were changed again afterwards, take them back one by one"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_changes_dialog.py:195
+#, python-brace-format
+msgid "Taken back, except for {n} which were changed again"
+msgstr ""
+
+#. Their tooltips say what will be undone, and nothing when there is nothing to undo
+#: aakaar/app/aakaar_agent_changes_dialog.py:197
+#: aakaar/app/aakaar_shortcuts.ui:79 aakaar/app/aakaar_window.py:308
+#: aakaar/app/aakaar_workbench.py:990 aakaar/app/aakaar_workbench.py:1039
+msgid "Undo"
+msgstr ""
 
 #: aakaar/app/aakaar_agent_common.py:21
 #, fuzzy, python-brace-format
@@ -3144,8 +3281,8 @@ msgid "Copied"
 msgstr ""
 
 #: aakaar/app/aakaar_agent_dialog.py:84 aakaar/app/aakaar_agent_dialog.py:130
-#: aakaar/app/aakaar_agent_panel.py:183 aakaar/app/aakaar_window.ui:71
-#: aakaar/app/aakaar_workbench.py:1067
+#: aakaar/app/aakaar_agent_panel.py:188 aakaar/app/aakaar_window.ui:71
+#: aakaar/app/aakaar_workbench.py:1068
 msgid "Connect your agent"
 msgstr ""
 
@@ -3259,7 +3396,7 @@ msgstr ""
 msgid "API Key (optional for local servers)"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_dialog.py:305 aakaar/app/aakaar_window.py:1555
+#: aakaar/app/aakaar_agent_dialog.py:305 aakaar/app/aakaar_window.py:1523
 msgid "Remove"
 msgstr "Borrar"
 
@@ -3321,104 +3458,108 @@ msgstr ""
 msgid "Show {name}"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:65 aakaar/app/aakaar_agent_panel.py:70
+#: aakaar/app/aakaar_agent_panel.py:66 aakaar/app/aakaar_agent_panel.py:71
 msgid "What should change?"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:80
+#: aakaar/app/aakaar_agent_panel.py:81
 msgid "Stop"
 msgstr ""
 
 #. What to do with the request which is done
-#: aakaar/app/aakaar_agent_panel.py:87
+#: aakaar/app/aakaar_agent_panel.py:88
 msgid "Show changes"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:89
+#: aakaar/app/aakaar_agent_panel.py:90
 msgid "Undo request"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:96 aakaar/app/aakaar_agent_panel.py:181
+#: aakaar/app/aakaar_agent_panel.py:97 aakaar/app/aakaar_agent_panel.py:186
 msgid "Copy for my agent"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:103
+#: aakaar/app/aakaar_agent_panel.py:105
+msgid "What agents did to this project, to take back some of it"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:108
 #, fuzzy
 msgid "Connection settings"
 msgstr "Configuración de proyecto"
 
-#: aakaar/app/aakaar_agent_panel.py:175
+#: aakaar/app/aakaar_agent_panel.py:180
 #, fuzzy, python-brace-format
 msgid "About: {name}"
 msgstr "Agregar object {name}"
 
-#: aakaar/app/aakaar_agent_panel.py:177
+#: aakaar/app/aakaar_agent_panel.py:182
 #, fuzzy
 msgid "About: the whole project"
 msgstr "Cerrar proyecto"
 
-#: aakaar/app/aakaar_agent_panel.py:180
+#: aakaar/app/aakaar_agent_panel.py:185
 msgid "Do it"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:182
+#: aakaar/app/aakaar_agent_panel.py:187
 msgid "Turn on…"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:186
+#: aakaar/app/aakaar_agent_panel.py:191
 msgid "The request and parts of the design are sent to your custom API."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:187
+#: aakaar/app/aakaar_agent_panel.py:192
 msgid "Paste it into your agent. Save your own changes first."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:188
+#: aakaar/app/aakaar_agent_panel.py:193
 msgid "Agents can not change anything now."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:189
+#: aakaar/app/aakaar_agent_panel.py:194
 msgid "Use an agent of yours, or a custom API with its key."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:209
+#: aakaar/app/aakaar_agent_panel.py:214
 msgid "Goes back to your last change"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:209
+#: aakaar/app/aakaar_agent_panel.py:214
 msgid "Goes back to before the request"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:229
+#: aakaar/app/aakaar_agent_panel.py:234
 #, fuzzy
 msgid "Save the project first."
 msgstr "Guardar proyecto"
 
-#: aakaar/app/aakaar_agent_panel.py:236
+#: aakaar/app/aakaar_agent_panel.py:241
 msgid "Copied, now paste it into your agent."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:266
+#: aakaar/app/aakaar_agent_panel.py:271
 msgid "Working…"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:283
+#: aakaar/app/aakaar_agent_panel.py:294
 msgid "Stopped."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:294
+#: aakaar/app/aakaar_agent_panel.py:305
 msgid "The design is the same as before."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:302
+#: aakaar/app/aakaar_agent_panel.py:313
 msgid "Rejecting them goes back to before the request."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:316
+#: aakaar/app/aakaar_agent_panel.py:327
 msgid "Undone up to your last change."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:316
+#: aakaar/app/aakaar_agent_panel.py:327
 msgid "Undone."
 msgstr ""
 
@@ -3442,6 +3583,47 @@ msgstr ""
 #, fuzzy
 msgid "Save this project"
 msgstr "Guardar proyecto"
+
+#: aakaar/app/aakaar_changes_view.py:91
+msgid "Changes"
+msgstr ""
+
+#: aakaar/app/aakaar_changes_view.py:98
+msgid "Before"
+msgstr ""
+
+#: aakaar/app/aakaar_changes_view.py:121
+#, python-brace-format
+msgid "and {n} more"
+msgstr ""
+
+#: aakaar/app/aakaar_changes_view.py:192
+msgid "This screen is new"
+msgstr ""
+
+#: aakaar/app/aakaar_changes_view.py:192
+msgid "This screen was removed"
+msgstr ""
+
+#: aakaar/app/aakaar_changes_view.py:193
+msgid "There is no screen to show"
+msgstr ""
+
+#: aakaar/app/aakaar_changes_view.py:200
+msgid "There is nothing in this screen"
+msgstr ""
+
+#: aakaar/app/aakaar_changes_view.py:207
+msgid "There is no picture of it"
+msgstr ""
+
+#: aakaar/app/aakaar_changes_view.py:240
+msgid "This window is new"
+msgstr ""
+
+#: aakaar/app/aakaar_changes_view.py:240
+msgid "This window was removed"
+msgstr ""
 
 #: aakaar/app/aakaar_code_editor.py:65 aakaar/app/aakaar_shortcuts.ui:188
 #: aakaar/app/aakaar_workbench.py:586
@@ -3556,7 +3738,7 @@ msgid "Show details"
 msgstr ""
 
 #: aakaar/app/aakaar_help_window.ui:46 aakaar/app/aakaar_help_window.ui:592
-#: aakaar/app/aakaar_window.ui:79 aakaar/app/aakaar_workbench.py:1079
+#: aakaar/app/aakaar_window.ui:79 aakaar/app/aakaar_workbench.py:1080
 msgid "New to GTK?"
 msgstr ""
 
@@ -3614,7 +3796,7 @@ msgstr "Guardar proyecto"
 msgid "Choose the App window template."
 msgstr ""
 
-#: aakaar/app/aakaar_help_window.ui:374 aakaar/app/aakaar_workbench.py:1082
+#: aakaar/app/aakaar_help_window.ui:374 aakaar/app/aakaar_workbench.py:1083
 #, fuzzy
 msgid "Add an element"
 msgstr "Agregar padre"
@@ -3640,7 +3822,7 @@ msgstr ""
 msgid "Press the play button at the top. Escape brings you back."
 msgstr ""
 
-#: aakaar/app/aakaar_help_window.ui:428 aakaar/app/aakaar_window.py:1916
+#: aakaar/app/aakaar_help_window.ui:428 aakaar/app/aakaar_window.py:1884
 #: aakaar/app/aakaar_window.ui:46 aakaar/app/aakaar_workbench.py:592
 #: aakaar/app/aakaar_workbench.py:1041 aakaar/app/starters/gtk4/notes.ui:252
 msgid "Save"
@@ -4306,12 +4488,6 @@ msgstr ""
 msgid "Forget where the windows were moved to"
 msgstr ""
 
-#: aakaar/app/aakaar_links_view.py:558 aakaar/app/aakaar_window.py:563
-#: aakaar/app/aakaar_window.py:1192 aakaar/app/aakaar_window.py:1898
-#: aakaar/app/aakaar_window.py:1914 aakaar/app/starters/gtk4/notes.ui:247
-msgid "Cancel"
-msgstr "Cancelar"
-
 #: aakaar/app/aakaar_links_view.py:558 aakaar/app/aakaar_workbench.ui:246
 msgid "Esc"
 msgstr ""
@@ -4424,66 +4600,25 @@ msgstr ""
 msgid "Nothing found, try another word"
 msgstr ""
 
-#: aakaar/app/aakaar_review_dialog.py:86 aakaar/app/aakaar_window.ui:262
+#: aakaar/app/aakaar_review_dialog.py:40 aakaar/app/aakaar_window.ui:262
 msgid "Review changes"
 msgstr ""
 
-#: aakaar/app/aakaar_review_dialog.py:94
-msgid "Changes"
-msgstr ""
-
-#: aakaar/app/aakaar_review_dialog.py:101
-#, python-brace-format
-msgid "and {n} more"
-msgstr ""
-
-#: aakaar/app/aakaar_review_dialog.py:104
-msgid "Before"
-msgstr ""
-
-#: aakaar/app/aakaar_review_dialog.py:114
+#: aakaar/app/aakaar_review_dialog.py:44
 #, fuzzy
 msgid "Reject changes"
 msgstr "Seleccione Imagen"
 
-#: aakaar/app/aakaar_review_dialog.py:116
+#: aakaar/app/aakaar_review_dialog.py:46
 msgid "Keep changes"
 msgstr ""
 
-#: aakaar/app/aakaar_review_dialog.py:120
+#: aakaar/app/aakaar_review_dialog.py:50
 msgid "Keep without asking from now on"
 msgstr ""
 
-#: aakaar/app/aakaar_review_dialog.py:121
+#: aakaar/app/aakaar_review_dialog.py:51
 msgid "“Connect your agent” in the main menu changes it again"
-msgstr ""
-
-#: aakaar/app/aakaar_review_dialog.py:187
-msgid "This screen is new"
-msgstr ""
-
-#: aakaar/app/aakaar_review_dialog.py:187
-msgid "This screen was removed"
-msgstr ""
-
-#: aakaar/app/aakaar_review_dialog.py:188
-msgid "There is no screen to show"
-msgstr ""
-
-#: aakaar/app/aakaar_review_dialog.py:196
-msgid "There is nothing in this screen"
-msgstr ""
-
-#: aakaar/app/aakaar_review_dialog.py:203
-msgid "There is no picture of it"
-msgstr ""
-
-#: aakaar/app/aakaar_review_dialog.py:235
-msgid "This window is new"
-msgstr ""
-
-#: aakaar/app/aakaar_review_dialog.py:235
-msgid "This window was removed"
 msgstr ""
 
 #: aakaar/app/aakaar_shortcuts.ui:14
@@ -4515,7 +4650,7 @@ msgid "General"
 msgstr "General"
 
 #: aakaar/app/aakaar_shortcuts.ui:61 aakaar/app/aakaar_window.ui:75
-#: aakaar/app/aakaar_workbench.py:1076
+#: aakaar/app/aakaar_workbench.py:1077
 #, fuzzy
 msgid "Keyboard shortcuts"
 msgstr "Atajos de teclado"
@@ -4529,14 +4664,8 @@ msgstr "Salir"
 msgid "Edit"
 msgstr "Interfaz del Editor"
 
-#. Their tooltips say what will be undone, and nothing when there is nothing to undo
-#: aakaar/app/aakaar_shortcuts.ui:79 aakaar/app/aakaar_window.py:307
-#: aakaar/app/aakaar_workbench.py:990 aakaar/app/aakaar_workbench.py:1039
-msgid "Undo"
-msgstr ""
-
 #: aakaar/app/aakaar_shortcuts.ui:85 aakaar/app/aakaar_tutorial.py:34
-#: aakaar/app/aakaar_window.py:307 aakaar/app/aakaar_workbench.py:1040
+#: aakaar/app/aakaar_window.py:308 aakaar/app/aakaar_workbench.py:1040
 msgid "Redo"
 msgstr "Reahacer"
 
@@ -4627,7 +4756,7 @@ msgstr ""
 msgid "Without a name"
 msgstr ""
 
-#: aakaar/app/aakaar_start_page.py:105 aakaar/app/aakaar_window.py:637
+#: aakaar/app/aakaar_start_page.py:105 aakaar/app/aakaar_window.py:604
 msgid "Bring Back"
 msgstr ""
 
@@ -4725,8 +4854,8 @@ msgstr "Proyecto Nuevo"
 msgid "Import UI files"
 msgstr "Importar archivos de UI"
 
-#: aakaar/app/aakaar_tutorial.py:46 aakaar/app/aakaar_window.py:1305
-#: aakaar/app/aakaar_window.py:1688
+#: aakaar/app/aakaar_tutorial.py:46 aakaar/app/aakaar_window.py:1273
+#: aakaar/app/aakaar_window.py:1656
 msgid "Import"
 msgstr "Importar"
 
@@ -4809,7 +4938,7 @@ msgstr ""
 msgid "Have a nice day!"
 msgstr "Que tenga un buen día!"
 
-#: aakaar/app/aakaar_window.py:146
+#: aakaar/app/aakaar_window.py:148
 msgid ""
 "Aakaar will not have access to the file for save because it is outside of "
 "your home directory. Consider using Flatseal or flatpak to give permissions "
@@ -4819,141 +4948,133 @@ msgstr ""
 "directorio hogar. Considere usar Flatseal o flatpak para dar los permisos "
 "necesarios al directorio del anfitrión."
 
-#: aakaar/app/aakaar_window.py:309 aakaar/app/aakaar_window.ui:158
+#: aakaar/app/aakaar_window.py:310 aakaar/app/aakaar_window.ui:158
 #, fuzzy
 msgid "Main menu"
 msgstr "Menú principal"
 
 #. Bind preview
-#: aakaar/app/aakaar_window.py:337
+#: aakaar/app/aakaar_window.py:338
 msgid "Hide placeholders"
 msgstr "Ocultar marcadores de posición"
 
-#: aakaar/app/aakaar_window.py:476
+#: aakaar/app/aakaar_window.py:467
 #, fuzzy
 msgid "1 new change"
 msgstr "Seleccione Imagen"
 
-#: aakaar/app/aakaar_window.py:476
+#: aakaar/app/aakaar_window.py:467
 #, fuzzy, python-brace-format
 msgid "{n} new changes"
 msgstr "Seleccione Imagen"
 
-#: aakaar/app/aakaar_window.py:495
-msgid "You changed something since then. Undo goes back step by step."
-msgstr ""
-
-#: aakaar/app/aakaar_window.py:506
-msgid "Rejecting them writes the version before them back to the files."
-msgstr ""
-
-#: aakaar/app/aakaar_window.py:523 aakaar/app/aakaar_window.py:1263
+#: aakaar/app/aakaar_window.py:485 aakaar/app/aakaar_window.py:1231
 #, python-brace-format
 msgid "Error loading {filename}"
 msgstr "Error cargando {filename}"
 
-#: aakaar/app/aakaar_window.py:539
+#: aakaar/app/aakaar_window.py:501
 msgid "Rejecting them writes your version back to the files."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:541
+#: aakaar/app/aakaar_window.py:503
 msgid ""
 "You have changes which are not saved. Keeping these replaces yours, Undo "
 "brings yours back."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:585
+#: aakaar/app/aakaar_window.py:549
 msgid "Take the changes of the files"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:631
+#: aakaar/app/aakaar_window.py:598
 msgid "Bring back your last changes?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:632
+#: aakaar/app/aakaar_window.py:599
 #, python-brace-format
 msgid "Aakaar stopped on {date} before they were saved. You can undo it."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:636
+#: aakaar/app/aakaar_window.py:603
 #, fuzzy
 msgid "Delete Them"
 msgstr "Borrar"
 
-#: aakaar/app/aakaar_window.py:654
+#: aakaar/app/aakaar_window.py:621
 msgid "Bring back changes"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:661
+#: aakaar/app/aakaar_window.py:628
 msgid "The changes can not be brought back"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:680
+#: aakaar/app/aakaar_window.py:647
 msgid "Delete these changes?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:681
+#: aakaar/app/aakaar_window.py:648
 msgid "They were never saved, there is no other copy of them."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:702 aakaar/app/aakaar_window.py:1469
-#: aakaar/app/aakaar_window.py:1513
+#: aakaar/app/aakaar_window.py:669 aakaar/app/aakaar_window.py:1437
+#: aakaar/app/aakaar_window.py:1481
 msgid "Untitled"
 msgstr "Sin titulo"
 
-#: aakaar/app/aakaar_window.py:741
+#: aakaar/app/aakaar_window.py:708
 #, python-brace-format
 msgid "Click an empty place on the canvas to add {type}"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:746
+#: aakaar/app/aakaar_window.py:713
 #, fuzzy
 msgid "Hold Alt to choose the place"
 msgstr "Presiona <alt> para crear objeto en lugar"
 
-#: aakaar/app/aakaar_window.py:814
+#: aakaar/app/aakaar_window.py:781
 #, python-brace-format
 msgid "Undo: {action}"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:815
+#: aakaar/app/aakaar_window.py:782
 #, fuzzy, python-brace-format
 msgid "Redo: {action}"
 msgstr "Relaciones"
 
-#: aakaar/app/aakaar_window.py:932 aakaar/app/aakaar_window.ui:195
+#: aakaar/app/aakaar_window.py:899 aakaar/app/aakaar_window.ui:195
 msgid "Start interactive introduction"
 msgstr "Comenzar introducción interactiva"
 
-#: aakaar/app/aakaar_window.py:1053
+#: aakaar/app/aakaar_window.py:1021
 msgid "Copy to clipboard"
 msgstr "Copiar al portapapeles"
 
-#: aakaar/app/aakaar_window.py:1139 aakaar/app/aakaar_window.py:1174
-#: aakaar/app/aakaar_window.py:1644
+#: aakaar/app/aakaar_window.py:1107 aakaar/app/aakaar_window.py:1142
+#: aakaar/app/aakaar_window.py:1612
 #, python-brace-format
 msgid "Error importing {filename}"
 msgstr "Error importando {filename}"
 
 #. Translators: This is used to create a unordered list of unsupported features to show the user
-#: aakaar/app/aakaar_window.py:1143
+#: aakaar/app/aakaar_window.py:1111
 #, python-brace-format
 msgid "    • {message}"
 msgstr "    • {message}"
 
 #. Translators: This will be the heading of a list of unsupported features
-#: aakaar/app/aakaar_window.py:1146
+#: aakaar/app/aakaar_window.py:1114
 msgid "Some things in the file are not supported:"
 msgstr ""
 
 #. Translators: this is the last message after the list of unsupported features
-#: aakaar/app/aakaar_window.py:1149
+#: aakaar/app/aakaar_window.py:1117
 #, python-brace-format
 msgid "Your file will be saved as '{name}.aakaar.ui' to avoid data loss."
 msgstr ""
 "El archivo sera guardado como '{name}.aakaar.ui' para evitar perder datos."
 
-#: aakaar/app/aakaar_window.py:1159
+#: aakaar/app/aakaar_window.py:1127
 #, fuzzy, python-brace-format
 msgid ""
 "Aakaar found {unsupported_feature}\n"
@@ -4962,77 +5083,77 @@ msgstr ""
 "Aakaar encontró {unsupported_feature}\n"
 "El archivo sera giuardado como '{name}.aakaar.ui' para evitar perder datos."
 
-#: aakaar/app/aakaar_window.py:1187
+#: aakaar/app/aakaar_window.py:1155
 #, python-brace-format
 msgid "Is {filename} for GTK 3 or GTK 4?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1188
+#: aakaar/app/aakaar_window.py:1156
 msgid "The file does not say it. New applications use GTK 4."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1249
+#: aakaar/app/aakaar_window.py:1217
 #, python-brace-format
 msgid "Unknown file type {content_type}"
 msgstr "Tipo de archivo {content_type} desconocido"
 
-#: aakaar/app/aakaar_window.py:1268
+#: aakaar/app/aakaar_window.py:1236
 #, python-brace-format
 msgid "Error opening {filename}"
 msgstr "Error abriendo {filename}"
 
-#: aakaar/app/aakaar_window.py:1283
+#: aakaar/app/aakaar_window.py:1251
 msgid "Choose project to open"
 msgstr "Elija un proyecto para abrir"
 
-#: aakaar/app/aakaar_window.py:1304
+#: aakaar/app/aakaar_window.py:1272
 msgid "Screens (.ui, .glade)"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1305
+#: aakaar/app/aakaar_window.py:1273
 msgid "Choose a screen"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1320
+#: aakaar/app/aakaar_window.py:1288
 msgid "Cambalache projects (.cmb)"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1321
+#: aakaar/app/aakaar_window.py:1289
 #, fuzzy
 msgid "Choose a project to convert"
 msgstr "Elija un proyecto para abrir"
 
-#: aakaar/app/aakaar_window.py:1321
+#: aakaar/app/aakaar_window.py:1289
 msgid "Convert"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1345
+#: aakaar/app/aakaar_window.py:1313
 msgid "Replace the file?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1346
+#: aakaar/app/aakaar_window.py:1314
 #, python-brace-format
 msgid "There is already a {name} in the folder."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1347 aakaar/app/aakaar_window.py:1443
+#: aakaar/app/aakaar_window.py:1315 aakaar/app/aakaar_window.py:1411
 #, fuzzy
 msgid "Replace"
 msgstr "Lugares"
 
-#: aakaar/app/aakaar_window.py:1384
+#: aakaar/app/aakaar_window.py:1352
 msgid "Undo did not work"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1384
+#: aakaar/app/aakaar_window.py:1352
 msgid "Redo did not work"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1388
+#: aakaar/app/aakaar_window.py:1356
 msgid "Undo/Redo stack got corrupted"
 msgstr "La pila deshacer/rehacer se rompió"
 
-#: aakaar/app/aakaar_window.py:1389
+#: aakaar/app/aakaar_window.py:1357
 #, python-brace-format
 msgid ""
 "Please try to reproduce and file an issue\n"
@@ -5041,184 +5162,184 @@ msgstr ""
 "Por favor intente reproducir y cree un asunto en Gitlab\n"
 "Error: {msg}"
 
-#: aakaar/app/aakaar_window.py:1441
+#: aakaar/app/aakaar_window.py:1409
 msgid "Replace files in the folder?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1442
+#: aakaar/app/aakaar_window.py:1410
 #, python-brace-format
 msgid "It already has {names}. Saving here replaces what is in them."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1451
+#: aakaar/app/aakaar_window.py:1419
 #, fuzzy, python-brace-format
 msgid "Error saving {filename}"
 msgstr "Error cargando {filename}"
 
-#: aakaar/app/aakaar_window.py:1464
+#: aakaar/app/aakaar_window.py:1432
 msgid "Export the code"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1464
+#: aakaar/app/aakaar_window.py:1432
 msgid "Export"
 msgstr "Exportar"
 
-#: aakaar/app/aakaar_window.py:1487 aakaar/app/aakaar_window.py:1494
+#: aakaar/app/aakaar_window.py:1455 aakaar/app/aakaar_window.py:1462
 #, fuzzy
 msgid "Error exporting the code"
 msgstr "Error exportando proyecto"
 
-#: aakaar/app/aakaar_window.py:1499
+#: aakaar/app/aakaar_window.py:1467
 msgid "Some files are not in the zip file"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1500
+#: aakaar/app/aakaar_window.py:1468
 msgid ""
 "The resource bundles have files which are not in the folder of the project."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1505
+#: aakaar/app/aakaar_window.py:1473
 #, fuzzy, python-brace-format
 msgid "Exported {n} file"
 msgid_plural "Exported {n} files"
 msgstr[0] "{n} archivos importados"
 msgstr[1] "{n} archivos importados"
 
-#: aakaar/app/aakaar_window.py:1514
+#: aakaar/app/aakaar_window.py:1482
 msgid "Choose a file to save the project"
 msgstr "Elija un archivo para guardar el proyecto"
 
-#: aakaar/app/aakaar_window.py:1533 aakaar/app/aakaar_window.ui:183
+#: aakaar/app/aakaar_window.py:1501 aakaar/app/aakaar_window.ui:183
 #: aakaar/app/aakaar_workbench.py:1047
 #, fuzzy
 msgid "Add a screen"
 msgstr "Agregar padre"
 
-#: aakaar/app/aakaar_window.py:1540 aakaar/app/aakaar_workbench.py:1048
+#: aakaar/app/aakaar_window.py:1508 aakaar/app/aakaar_workbench.py:1048
 #, fuzzy
 msgid "Add styles"
 msgstr "Agregar archivo"
 
-#: aakaar/app/aakaar_window.py:1553
+#: aakaar/app/aakaar_window.py:1521
 #, fuzzy, python-brace-format
 msgid "Remove {name} from the project?"
 msgstr "Remueve hash del archivo de proyecto"
 
-#: aakaar/app/aakaar_window.py:1554
+#: aakaar/app/aakaar_window.py:1522
 msgid "The file stays in its folder."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1572
+#: aakaar/app/aakaar_window.py:1540
 msgid "There is no room for another one here"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1603
+#: aakaar/app/aakaar_window.py:1571
 #, python-brace-format
 msgid "Error deleting {name}"
 msgstr "Error borrando {name}"
 
-#: aakaar/app/aakaar_window.py:1606
+#: aakaar/app/aakaar_window.py:1574
 #, fuzzy, python-brace-format
 msgid "{name} removed"
 msgstr "{name} (plantilla)"
 
-#: aakaar/app/aakaar_window.py:1606
+#: aakaar/app/aakaar_window.py:1574
 msgid "Elements removed"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1653
+#: aakaar/app/aakaar_window.py:1621
 msgid ""
 "Only screens (.ui), styles (.css) and resource bundles (.gresource.xml) can "
 "be imported."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1686
+#: aakaar/app/aakaar_window.py:1654
 msgid "Choose file to import"
 msgstr "Elija un archivo para importar"
 
-#: aakaar/app/aakaar_window.py:1694
+#: aakaar/app/aakaar_window.py:1662
 #, fuzzy
 msgid "Importing folder"
 msgstr "Importar archivo"
 
-#: aakaar/app/aakaar_window.py:1696
+#: aakaar/app/aakaar_window.py:1664
 #, fuzzy
 msgid "Looking for files"
 msgstr "C archivos"
 
-#: aakaar/app/aakaar_window.py:1730
+#: aakaar/app/aakaar_window.py:1698
 #, fuzzy, python-brace-format
 msgid "Import {n} files from {name}"
 msgstr "{n} archivos importados"
 
-#: aakaar/app/aakaar_window.py:1740
+#: aakaar/app/aakaar_window.py:1708
 #, fuzzy, python-brace-format
 msgid "Error importing {name}"
 msgstr "Error importando {filename}"
 
-#: aakaar/app/aakaar_window.py:1747
+#: aakaar/app/aakaar_window.py:1715
 #, python-brace-format
 msgid "Some files of {name} could not be imported completely"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1748
+#: aakaar/app/aakaar_window.py:1716
 #, python-brace-format
 msgid "{errors} of {n} files had problems."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1754
+#: aakaar/app/aakaar_window.py:1722
 #, fuzzy, python-brace-format
 msgid "{n} file imported"
 msgid_plural "{n} files imported"
 msgstr[0] "{n} archivos exportados"
 msgstr[1] "{n} archivos exportados"
 
-#: aakaar/app/aakaar_window.py:1756
+#: aakaar/app/aakaar_window.py:1724
 msgid "There are no screens, styles or resource bundles in the folder"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1777
+#: aakaar/app/aakaar_window.py:1745
 #, fuzzy
 msgid "Choose a folder to import"
 msgstr "Elija un archivo para importar"
 
-#: aakaar/app/aakaar_window.py:1778
+#: aakaar/app/aakaar_window.py:1746
 #, fuzzy
 msgid "Import folder"
 msgstr "Importar archivo"
 
-#: aakaar/app/aakaar_window.py:1794 aakaar/app/aakaar_workbench.py:1053
+#: aakaar/app/aakaar_window.py:1762 aakaar/app/aakaar_workbench.py:1053
 #, fuzzy
 msgid "Add a resource bundle"
 msgstr "Agregar GResource {basename}"
 
-#: aakaar/app/aakaar_window.py:1823 aakaar/app/aakaar_window.py:1829
+#: aakaar/app/aakaar_window.py:1791 aakaar/app/aakaar_window.py:1797
 msgid "Error saving project"
 msgstr "Error guardando proyecto"
 
-#: aakaar/app/aakaar_window.py:1837
+#: aakaar/app/aakaar_window.py:1805
 #, fuzzy
 msgid "Saved"
 msgstr "Guardar"
 
-#: aakaar/app/aakaar_window.py:1866
+#: aakaar/app/aakaar_window.py:1834
 #, fuzzy
 msgid "Overwrite changes on disk?"
 msgstr "El archivo cambio en disco"
 
-#: aakaar/app/aakaar_window.py:1867
+#: aakaar/app/aakaar_window.py:1835
 msgid "Another application changed the project since you opened it."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1868
+#: aakaar/app/aakaar_window.py:1836
 msgid "Overwrite"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1888
+#: aakaar/app/aakaar_window.py:1856
 msgid "Switch to the .aakaar format?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1890
+#: aakaar/app/aakaar_window.py:1858
 msgid ""
 "This project is a .cmb file, the format of Cambalache. The modern .aakaar "
 "format is made for what Aakaar adds, such as links between elements and AI "
@@ -5228,31 +5349,31 @@ msgid ""
 "links when it saves. Your .cmb file is not deleted if you switch."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1899
+#: aakaar/app/aakaar_window.py:1867
 msgid "Keep .cmb"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1900
+#: aakaar/app/aakaar_window.py:1868
 msgid "Save as .aakaar"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1908
+#: aakaar/app/aakaar_window.py:1876
 msgid "Save changes before closing?"
 msgstr "Guardar cambios antes de cerrar?"
 
-#: aakaar/app/aakaar_window.py:1909
+#: aakaar/app/aakaar_window.py:1877
 msgid "Your changes are lost if you do not save them."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1915
+#: aakaar/app/aakaar_window.py:1883
 msgid "Close without Saving"
 msgstr "Cerrar sin guardar"
 
-#: aakaar/app/aakaar_window.py:2198
+#: aakaar/app/aakaar_window.py:2177
 msgid "<Ctrl>+Ins/Del to add/remove placeholders"
 msgstr "<Ctrl>+Ins/Del para agregar/borrar marcadores de posición "
 
-#: aakaar/app/aakaar_window.py:2200
+#: aakaar/app/aakaar_window.py:2179
 msgid ""
 "<Ctrl>+Ins/Del to add/remove columns\n"
 "<Shift>+<Ctrl>+Ins/Del to add/remove rows"
@@ -5260,11 +5381,11 @@ msgstr ""
 "<Ctrl>+Ins/Del para agregar/borrar columnas\n"
 "<Shift>+<Ctrl>+Ins/Del para agregar/borrar/ filas"
 
-#: aakaar/app/aakaar_window.py:2202
+#: aakaar/app/aakaar_window.py:2181
 msgid "<Ctrl>+Ins/Del to add/remove pages"
 msgstr "<Ctrl>+Ins/Del para agregar/borrar paginas"
 
-#: aakaar/app/aakaar_window.py:2214
+#: aakaar/app/aakaar_window.py:2193
 #, fuzzy, python-brace-format
 msgid "{type} can not be added here"
 msgstr "{type} no es derivable"
@@ -5314,7 +5435,7 @@ msgstr "Cerrar Proyecto"
 msgid "Tour of the window"
 msgstr ""
 
-#: aakaar/app/aakaar_window.ui:83 aakaar/app/aakaar_workbench.py:1078
+#: aakaar/app/aakaar_window.ui:83 aakaar/app/aakaar_workbench.py:1079
 msgid "Help"
 msgstr "Ayuda"
 
@@ -5768,75 +5889,79 @@ msgid "preferences libraries libadwaita"
 msgstr ""
 
 #: aakaar/app/aakaar_workbench.py:1067
-msgid "mcp ai assistant custom api"
+msgid "history versions take back revert"
 msgstr ""
 
 #: aakaar/app/aakaar_workbench.py:1068
+msgid "mcp ai assistant custom api"
+msgstr ""
+
+#: aakaar/app/aakaar_workbench.py:1069
 #, fuzzy
 msgid "reload workspace"
 msgstr "Reiniciar área de trabajo"
 
-#: aakaar/app/aakaar_workbench.py:1070
+#: aakaar/app/aakaar_workbench.py:1071
 msgid "Make the canvas larger"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1070
+#: aakaar/app/aakaar_workbench.py:1071
 msgid "zoom in"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1071
+#: aakaar/app/aakaar_workbench.py:1072
 msgid "Make the canvas smaller"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1071
+#: aakaar/app/aakaar_workbench.py:1072
 msgid "zoom out"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1072
+#: aakaar/app/aakaar_workbench.py:1073
 msgid "Show the canvas in its real size"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1072
+#: aakaar/app/aakaar_workbench.py:1073
 msgid "zoom reset 100"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1075
+#: aakaar/app/aakaar_workbench.py:1076
 #, fuzzy
 msgid "Inspect the project data"
 msgstr "Cerrar proyecto"
 
-#: aakaar/app/aakaar_workbench.py:1075
+#: aakaar/app/aakaar_workbench.py:1076
 msgid "data model database tables"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1077
+#: aakaar/app/aakaar_workbench.py:1078
 msgid "keys help"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1078
+#: aakaar/app/aakaar_workbench.py:1079
 #, fuzzy
 msgid "manual documentation"
 msgstr "Leer Documentación"
 
-#: aakaar/app/aakaar_workbench.py:1079
+#: aakaar/app/aakaar_workbench.py:1080
 msgid "guide start learn words"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1080
+#: aakaar/app/aakaar_workbench.py:1081
 #, fuzzy
 msgid "Import a folder"
 msgstr "Importar archivo"
 
-#: aakaar/app/aakaar_workbench.py:1080
+#: aakaar/app/aakaar_workbench.py:1081
 #, fuzzy
 msgid "open directory ui css"
 msgstr "Cargando contenidos del directorio"
 
-#: aakaar/app/aakaar_workbench.py:1093
+#: aakaar/app/aakaar_workbench.py:1094
 msgid "Go to"
 msgstr ""
 
-#: aakaar/app/aakaar_workbench.py:1189
+#: aakaar/app/aakaar_workbench.py:1190
 msgid "Show the window again"
 msgstr ""
 
@@ -6071,7 +6196,7 @@ msgid "Status"
 msgstr "Estado"
 
 #: data/io.github.nityam_vasu.Aakaar.desktop.in:3
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:113
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:114
 msgid "UI Maker"
 msgstr "Constructor de UI"
 
@@ -6146,19 +6271,19 @@ msgstr "Creando una nueva plantilla"
 msgid "Links between elements, such as a button that opens a window"
 msgstr ""
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:112
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:113
 msgid "GUI Designer"
 msgstr "Diseñador de interfaces gráficas"
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:114
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:115
 msgid "user interface"
 msgstr "interfaces gráficas"
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:115
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:116
 msgid "UI Builder"
 msgstr "Creador de Interfaces"
 
-#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:118
+#: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:119
 msgid "Aakaar developers"
 msgstr ""
 
