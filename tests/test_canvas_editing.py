@@ -200,7 +200,11 @@ def test_change_text_in_place(project):
         popover.editor.props.buffer.props.text = text
     assert value(one, "label") == "Save" and 'translatable="yes">Save' in project.db.tostring(1)
     popover.popdown()
-    process()
+    # It fades out first, which takes longer on a busy computer
+    for _i in range(20):
+        if popover.get_parent() is None:
+            break
+        process()
     assert popover.get_parent() is None
 
     # Escape brings the old text back
