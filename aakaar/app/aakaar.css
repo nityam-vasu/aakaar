@@ -201,8 +201,21 @@ AakaarElementsPanel list > row.group {
   margin: 0;
 }
 
-.agent-panel .history {
+.agent-panel .conversation {
   padding: 3px 12px 6px 12px;
+}
+
+.agent-panel .request {
+  border-radius: 12px;
+  padding: 6px 12px;
+  margin-left: 24px;
+  background: alpha(var(--accent-bg-color), 0.18);
+}
+
+.agent-panel button.idea {
+  min-height: 24px;
+  padding: 3px 9px;
+  font-weight: normal;
 }
 
 /* Connect your agent */
@@ -369,4 +382,72 @@ AakaarElementsPanel button.group {
 .canvas-zoom button {
   min-height: 24px;
   padding: 3px 6px;
+}
+
+/* Over the text it changes, so nothing around it */
+popover.aakaar-text-popover > contents {
+  padding: 0;
+}
+
+button.ready-look {
+  padding: 6px 3px;
+}
+
+.canvas-zoom menubutton > button {
+  min-height: 24px;
+  padding: 3px 6px;
+}
+
+.canvas-zoom menubutton.changed > button {
+  background: @accent_bg_color;
+  color: @accent_fg_color;
+}
+
+.canvas-note {
+  border-radius: 9px;
+  padding: 6px 12px;
+}
+
+button.corner {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  margin: 3px;
+}
+
+/* It would hide the picture of the card */
+.element-card button.corner {
+  opacity: 0;
+}
+
+.element-card:hover button.corner,
+.element-card:focus-within button.corner {
+  opacity: 1;
+}
+
+.layer-note {
+  color: var(--accent-color);
+}
+
+.layer-eye {
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
+  opacity: 0;
+}
+
+row:hover .layer-eye,
+row:selected .layer-eye,
+.hidden-layer .layer-eye {
+  opacity: 1;
+}
+
+.hidden-layer inscription {
+  opacity: 0.5;
+}
+
+.history > button {
+  min-width: 16px;
+  padding-left: 3px;
+  padding-right: 3px;
 }

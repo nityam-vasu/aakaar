@@ -9,6 +9,7 @@ from gi.repository import Gtk
 from aakaar import _
 from aakaar import aakaar_assistant as assistant
 from aakaar import aakaar_mcp_state as state
+from aakaar.aakaar_plain_names import get_property_name
 
 
 def describe(step):
@@ -17,14 +18,15 @@ def describe(step):
     name = step.get("name") or step.get("object") or ""
     kind = (step.get("type") or "").removeprefix("Gtk").removeprefix("Adw")
 
+    property_name = get_property_name(step.get("property", "")).lower()
     text = {
         "object_add": _("Added {kind} {name}").format(kind=kind, name=name),
         "object_remove": _("Removed {name}").format(name=name),
         "object_rename": _("Renamed {name}").format(name=name),
         "object_reparent": _("Moved {name}").format(name=name),
         "object_reorder": _("Reordered {name}").format(name=name),
-        "property_set": _("Changed {property} of {name}").format(property=step.get("property", ""), name=name),
-        "property_unset": _("Reset {property} of {name}").format(property=step.get("property", ""), name=name),
+        "property_set": _("Changed {property} of {name}").format(property=property_name, name=name),
+        "property_unset": _("Reset {property} of {name}").format(property=property_name, name=name),
         "layout_property_set": _("Changed the placement of {name}").format(name=name),
         "ui_add": _("Added the screen {name}").format(name=step.get("filename", "")),
         "css_add": _("Added styles"),
@@ -33,6 +35,8 @@ def describe(step):
         "signal_add": _("Connected an event of {name}").format(name=name),
         "link_add": _("Linked {name}").format(name=name),
         "value_follow": _("Made {name} show a value").format(name=name),
+        "note_done": _("Did what a note says"),
+        "suggestion_add": _("Made a suggestion"),
         "project_create": _("Created the project {name}").format(name=step.get("path", "")),
         "project_open": _("Opened {name}").format(name=step.get("path", "")),
         "project_save": _("Saved the project"),

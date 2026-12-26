@@ -59,17 +59,14 @@ class AakaarColorEntry(Gtk.Box):
         self.entry.connect("activate", self.__on_entry_activate)
 
     def __on_entry_icon_pressed(self, widget, icon_pos):
-        print("__on_entry_icon_pressed")
         self.aakaar_value = None
 
     def __on_entry_activate(self, entry):
-        print("__on_entry_activate")
         self.aakaar_value = self.aakaar_value
 
     def __on_color_set(self, obj, pspec):
         if self.__in_sync:
             return
-        print("__on_color_set")
         rgba = self.button.props.rgba
         color = None
 

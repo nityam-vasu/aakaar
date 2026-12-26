@@ -59,6 +59,10 @@ class AakaarElement:
     def get_type_id(self, project):
         return next((t for t in self.types if t in project.type_info), None)
 
+    def get_problem(self, project):
+        """Why it can not be added anywhere in the project"""
+        return None
+
     def matches(self, text, type_id):
         haystack = f"{self.name} {self.words} {type_id}".lower()
         return all(word in haystack for word in text.lower().split())
@@ -424,6 +428,25 @@ def get_object_text(obj):
     return obj.name or ""
 
 
+def get_text_property(obj):
+    """What to change in an element to have another text in it, None if there is no text"""
+    if any(obj.info.is_a(name) for name in ["GtkHeaderBar", "AdwHeaderBar"]):
+        while obj.parent:
+            obj = obj.parent
+
+    texts = [obj.properties_dict.get(name, None) for name in TEXT_PROPERTIES]
+    texts = [prop for prop in texts if prop and prop.info.type_id in TEXT_TYPES and not prop.info.disabled]
+    if found := next((prop for prop in texts if prop.value and prop.value != prop.info.default_value), None):
+        return found
+
+    # An icon would go away
+    icon = obj.properties_dict.get("icon-name", None)
+    if icon and icon.value:
+        return None
+    # The hint is what is seen in an empty field
+    return next((prop for prop in texts if prop.property_id == "placeholder-text"), texts[0] if texts else None)
+
+
 def has_plain_name(obj):
     """Menus, expressions and objects from somewhere else explain themselves better"""
     return _has_plain_name(obj.info, obj.type_id)
@@ -514,6 +537,25 @@ def get_property_names():
     for group, properties in get_property_groups():
         names.update(properties)
     return names
+
+
+def get_property_words(property_id):
+    """Other words people look for a property with"""
+    about = {
+        "halign": _("position center middle"), "valign": _("position center middle"), "xalign": _("position center"),
+        "hexpand": _("size stretch wide grow"), "vexpand": _("size stretch tall grow"),
+        "width-request": _("size wide"), "height-request": _("size tall"),
+        "default-width": _("size wide"), "default-height": _("size tall"),
+        "spacing": _("gap distance"), "row-spacing": _("gap distance"), "column-spacing": _("gap distance"),
+        "opacity": _("transparent see through"), "visible": _("hide show"), "sensitive": _("disable enable gray"),
+        "attributes": _("font bold size color"), "wrap": _("lines long text"), "ellipsize": _("cut long text dots"),
+        "justify": _("center lines"), "placeholder-text": _("example"), "tooltip-text": _("help hover"),
+        "icon-name": _("picture symbol"), "file": _("picture"), "orientation": _("vertical horizontal"),
+        "label": _("name title"), "homogeneous": _("same size equal"),
+    }
+    if property_id.startswith("margin"):
+        return _("space around padding gap distance")
+    return about.get(property_id, "")
 
 
 def get_property_name(property_id):

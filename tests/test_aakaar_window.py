@@ -511,34 +511,102 @@ def test_changes_are_kept_without_asking(without_asking):
     assert window.project is old and objects() == ["from_agent"]
     assert not window.disk_banner.get_revealed() and not window.actions["save"].get_enabled()
 
-    # An agent saves often, together it is one thing to look at
-    other = AakaarProject(filename=without_asking)
-    other.add_object(other.get_ui_list()[0].ui_id, "GtkWindow", "later")
-    other.save()
-    settle()
-    assert objects() == ["from_agent", "later"]
-    window.show_kept_changes()
-    dialog = window.review_dialog
-    assert [row.change.text for row in dialog.list if hasattr(row, "change")] == [
-        "Window from_agent was added", "Window later was added",
-    ]
-    assert not dialog.always_button.get_visible()
-
-    # They can still be rejected, also in the files
-    dialog.reject_button.emit("clicked")
-    settle()
-    assert window.project is old and objects() == []
-    assert AakaarProject(filename=without_asking).get_ui_list()[0].get_n_items() == 0
-    assert not window.disk_banner.get_revealed()
+    # It is one step like any other
+    window.project.undo()
+    assert objects() == []
 
 
-def test_rejecting_kept_changes_leaves_later_ones(without_asking):
+def get_changes_of(dialog):
+    return {row.change.text: row.end for row in dialog.view.get_rows()}
+
+
+def test_take_back_what_an_agent_did(without_asking):
     agent_adds_a_window(without_asking)
     settle()
-    window.show_kept_changes()
+    other = AakaarProject(filename=without_asking)
+    other.add_object(other.get_ui_list()[0].ui_id, "GtkWindow", "later")
+    other.add_object(other.get_ui_list()[0].ui_id, "GtkWindow", "last")
+    other.save()
+    settle()
     window.project.add_object(window.project.get_ui_list()[0].ui_id, "GtkWindow", "mine")
-    window.review_dialog.reject_button.emit("clicked")
-    assert objects() == ["from_agent", "mine"]
+    assert objects() == ["from_agent", "later", "last", "mine"]
+
+    # Everything there is, the agent wrote the first one down and the application the second
+    window.actions["agent_changes"].activate(None)
+    dialog = window.review_dialog
+    assert [version.n_changes for version in dialog.versions] == [2, 1]
+    lines = get_changes_of(dialog)
+    assert list(lines) == ["Window later was added", "Window last was added"]
+
+    # Only one of them
+    lines["Window later was added"].button.emit("clicked")
+    assert objects() == ["from_agent", "last", "mine"]
+    assert lines["Window later was added"].get_visible_child_name() == "gone"
+    assert lines["Window last was added"].get_visible_child_name() == "button"
+    assert window.actions["save"].get_enabled()
+
+    # An older version, whatever happened after it
+    dialog.list.select_row(dialog.list.get_row_at_index(1))
+    lines = get_changes_of(dialog)
+    assert list(lines) == ["Window from_agent was added"]
+    window.project.get_object_by_name(1, "from_agent").properties_dict["title"].value = "Mine"
+    dialog.list.select_row(dialog.list.get_row_at_index(0))
+    dialog.list.select_row(dialog.list.get_row_at_index(1))
+    get_changes_of(dialog)["Window from_agent was added"].button.emit("clicked")
+    assert "from_agent" in objects()
+    question = window.get_visible_dialog()
+    assert question.get_heading() == "Take it back anyway?"
+    question.emit("response", "accept")
+    question.force_close()
+    assert objects() == ["last", "mine"]
+    assert not dialog.all_button.get_sensitive()
+
+    dialog.force_close()
+    for names in (["from_agent", "last", "mine"], ["from_agent", "last", "mine"], ["from_agent", "later", "last", "mine"]):
+        window.project.undo()
+        assert objects() == names
+
+
+def test_take_back_all(project):
+    agent_adds_a_window(project)
+    window.reload_project()
+    window.show_agent_changes()
+    dialog = window.review_dialog
+    assert dialog.all_button.get_sensitive()
+    dialog.all_button.emit("clicked")
+    assert objects() == [] and not dialog.all_button.get_sensitive()
+
+    # The message has a way back
+    dialog.toast.emit("button-clicked")
+    assert objects() == ["from_agent"] and dialog.all_button.get_sensitive()
+    dialog.force_close()
+
+
+def test_undo_is_for_the_last_one_taken_back(project):
+    other = AakaarProject(filename=project)
+    for name in ("one", "two"):
+        other.add_object(other.get_ui_list()[0].ui_id, "GtkWindow", name)
+    other.save()
+    window.reload_project()
+    window.show_agent_changes()
+    dialog = window.review_dialog
+
+    dismissed, lines = [], get_changes_of(dialog)
+    lines["Window one was added"].button.emit("clicked")
+    dialog.toast.connect("dismissed", lambda toast: dismissed.append(toast))
+    lines["Window two was added"].button.emit("clicked")
+    assert objects() == [] and len(dismissed) == 1
+    dialog.toast.emit("button-clicked")
+    assert objects() == ["two"]
+    assert lines["Window one was added"].get_visible_child_name() == "gone"
+    assert lines["Window two was added"].get_visible_child_name() == "button"
+    dialog.force_close()
+
+
+def test_no_agent_changes(project):
+    window.show_agent_changes()
+    assert window.review_dialog.versions == []
+    window.review_dialog.force_close()
 
 
 def test_own_changes_are_not_replaced_without_asking(without_asking):

@@ -10,7 +10,7 @@ how it looks, and see the real result right away.
 **[Website](https://nityam-vasu.github.io/aakaar/)** · [Download](https://github.com/nityam-vasu/aakaar/releases/latest)
 
 **Guides:** [Install](docs/install.md) · [Your first window](docs/getting-started.md) ·
-[How elements fit](docs/how-elements-fit.md) · [Get the UI code](docs/ui-files.md) · [Connect your agent](docs/connect-ai.md) ·
+[Design faster](docs/designing.md) · [How elements fit](docs/how-elements-fit.md) · [Get the UI code](docs/ui-files.md) · [Connect your agent](docs/connect-ai.md) ·
 [Libraries and templates](docs/libraries-and-templates.md) · [From Cambalache](docs/from-cambalache.md) · [Problems](docs/troubleshooting.md) ·
 [All guides](docs/README.md)
 
@@ -33,6 +33,8 @@ Aakaar is built on Cambalache and has two aims:
 | **Start quickly** | Choose a template, open the Notes demo, or bring a `.ui` file you already have |
 | **Add with one click** | Aakaar finds the right place for each element |
 | **Link things** | "When clicked → Open this window". Try it in the preview |
+| **Fit every screen** | See your window as on a phone, with large text or from right to left, and check it for mistakes |
+| **Make it yours** | Choose colors, a font and round corners, and save your own templates |
 | **See the code** | Design and code are two views of the same screen, and you can edit both |
 | **Undo any change** | Try things, nothing you do in a project is final. If your computer stops, Aakaar brings back what was not saved |
 | **Start your app** | Get the Python program which shows your screen and does what its links say |
@@ -61,8 +63,11 @@ so any assistant which supports it works: in the terminal, in an editor or as an
 
    > Make a settings window with a switch for notifications and a field for my name.
 
+Or give it a sketch, let it make three suggestions to choose from, or leave notes on elements for it to work through.
+
 When an agent saves, Aakaar shows what it changed, before and after next to each other, and you keep or reject it.
-You can also let it keep the changes without asking, and look at them when you like.
+You can also let it keep the changes without asking. **Agent changes** remembers what they did, and takes back only what
+you do not want.
 
 Nothing is connected until you set it up yourself. An agent can only open and save files in one folder, which you can
 change, and **Allow agents** turns it off at any time. What you ask, and what the AI reads, go to the service behind it.

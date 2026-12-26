@@ -71,7 +71,8 @@ def save_settings(**changes):
 RECENT = 20
 # These only look, the user does not need to know
 LOOKING = (
-    "project_tree", "object_info", "css_info", "type_list", "type_info", "screen_picture", "starter_code"
+    "project_tree", "object_info", "css_info", "type_list", "type_info", "screen_picture", "starter_code",
+    "check_screen", "attached_picture",
 )
 
 

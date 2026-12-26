@@ -41,6 +41,7 @@ from lxml.builder import E
 from .aakaar_db import AakaarDB
 from .aakaar_ui import AakaarUI
 from .aakaar_css import AakaarCSS
+from .aakaar_small_screens import rename_in_rules
 from .aakaar_gresource import AakaarGResource
 from .aakaar_base import AakaarBase
 from .aakaar_base_file_monitor import FileStatus
@@ -74,6 +75,9 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
     __gsignals__ = {
         "changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
+        # Something is hidden on the canvas or shown again, the design is the same
+        "hidden-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
+        "notes-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "saved": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "ui-added": (GObject.SignalFlags.RUN_FIRST, None, (AakaarUI,)),
         "ui-removed": (GObject.SignalFlags.RUN_FIRST, None, (AakaarUI,)),
@@ -150,6 +154,8 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         # What was copied, see AakaarDB.copy_object()
         self.clipboard = []
+        # Only on the canvas, to see what is behind it. Not in the files
+        self.__hidden = set()
 
         # Icon theme search paths
         self.icontheme_search_paths = Gtk.StringList()
@@ -443,6 +449,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
                 self.db.execute("INSERT INTO css_ui VALUES (?, ?)", (css_id, ui_id))
 
         self.db.import_links(ui_id, node.findall("link"))
+        self.db.import_notes(ui_id, node.findall("note"))
 
         self.__populate_ui(ui_id)
 
@@ -739,7 +746,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
                 utils.xml_node_set(ui, "template-class", owner_id)
 
         # The UI file only has their signals
-        for node in self.db.export_links(ui_id):
+        for node in [*self.db.export_links(ui_id), *self.db.export_notes(ui_id)]:
             ui.append(node)
 
         # Save UI file
@@ -785,13 +792,16 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         return gresources
 
     def __name_linked_objects(self):
-        """Links are saved by name, somebody could have cleared it"""
+        """Links and notes are saved by name, somebody could have cleared it"""
         rows = self.db.execute(
             """
             SELECT o.ui_id, o.object_id
             FROM object AS o, object_link AS l, object_signal AS s
             WHERE l.signal_pk = s.signal_pk AND o.ui_id = l.ui_id AND o.object_id IN (l.target_id, s.object_id) AND
-                  o.name IS NULL;
+                  o.name IS NULL
+            UNION
+            SELECT o.ui_id, o.object_id FROM object AS o, object_note AS n
+            WHERE o.ui_id = n.ui_id AND o.object_id = n.object_id AND o.name IS NULL;
             """
         ).fetchall()
         for ui_id, object_id in rows:
@@ -1025,10 +1035,10 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         # Remove old UI
         old_ui = None
-        links = []
+        links, notes = [], []
         if overwrite:
             row = self.db.execute("SELECT ui_id FROM ui WHERE filename=?;", (filename,)).fetchone()
-            links = self.db.export_links(row[0]) if row else []
+            links, notes = (self.db.export_links(row[0]), self.db.export_notes(row[0])) if row else ([], [])
             row = self.db.execute("DELETE FROM ui WHERE filename=? RETURNING ui_id;", (filename,)).fetchone()
             ui_id, = row if row else (None, )
             old_ui = self.get_object_by_id(ui_id)
@@ -1044,6 +1054,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         self.__enable_used_libraries(root)
         ui_id = self.db.import_from_node(root, relpath)
         self.db.import_links(ui_id, links)
+        self.db.import_notes(ui_id, notes)
         self.foreign_keys = True
 
         import_end = time.monotonic()
@@ -1113,9 +1124,11 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             self.db.commit()
         except AakaarCodeError:
             self.db.conn.rollback()
+            self.db.forget()
             raise
         except Exception as e:
             self.db.conn.rollback()
+            self.db.forget()
             # The import does not always survive a missing attribute, which is reported before
             msgs, detail_msg = self.__get_import_errors() if self.db.errors else (None, None)
             logger.debug("Error loading code", exc_info=True)
@@ -1124,10 +1137,10 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             self.db.errors = None
             self.db.foreign_keys = True
 
-    def set_ui_code(self, ui, text, links=None):
+    def set_ui_code(self, ui, text, links=None, notes=None):
         """
         Replace the contents of ui with a GtkBuilder XML string.
-        The file, styles and templates that use it are kept, and the links if there are no others for it.
+        The file, styles and templates that use it are kept, and the links and notes if there are no others for it.
         """
         root = self.__parse_code(text)
         self.__check_code(ui, root)
@@ -1138,10 +1151,12 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         n_items = ui.n_items
         # Taken before the names they had are gone
         links = self.db.export_links(ui_id) if links is None else links
+        notes = self.db.export_notes(ui_id) if notes is None else notes
 
         def load():
             self.db.import_from_node(root, None, ui_id=ui_id)
             self.db.import_links(ui_id, links)
+            self.db.import_notes(ui_id, notes)
 
         self.__replace_from_code(
             _("Edit the code of {name}").format(name=ui.display_name),
@@ -1161,6 +1176,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         ui.items_changed(0, n_items, ui.n_items)
         ui.notify("n-items")
         self.emit("ui-changed", ui, "code")
+        self.emit("notes-changed")
         # The tree selects something else when its row goes away
         self.set_selection(kept or self.__find_selection(selection))
         self.emit("changed")
@@ -1660,6 +1676,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             self.history_pop()
         except Exception as e:
             self.db.execute("ROLLBACK TO add_object;")
+            self.db.forget()
             self.db.execute("RELEASE add_object;")
             logger.warning(f"Error adding object {obj_name}: {e}")
             return None
@@ -1749,6 +1766,13 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             for source_id, signal_pk in self.db.get_signals_linked_to(ui_id, object_id):
                 source = self.get_object_by_id(ui_id, source_id)
                 source.remove_signal(source.signals_dict[signal_pk])
+
+            # Something else can get the same id
+            self.set_hidden([obj, *children], False)
+
+            # Nor what is different about it on small screens
+            for gone in [obj, *children]:
+                rename_in_rules(self, ui_id, gone.name, None)
 
             # Clear inline references to this object if any
             for row in self.db.execute(
@@ -2228,6 +2252,28 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         return names
 
     def get_undo_redo_msg(self):
+        """What undo and redo would do"""
+        return self.__get_step_messages([self.history_index, self.history_index + 1])
+
+    def get_history(self):
+        """Every step as (history_index after it, message), the oldest first"""
+        ends, index = [], 1
+        ranges = dict(self.db.execute("SELECT history_id, range_id FROM history WHERE command='PUSH';").fetchall())
+        while index <= self.history_index_max:
+            # What is in a group belongs to its step
+            end = ranges.get(index, None) or index
+            ends.append(end)
+            index = end + 1
+        return list(zip(ends, self.__get_step_messages(ends)))
+
+    def go_to_step(self, index):
+        """Undo or redo until history_index is index, one of get_history() or 0"""
+        while self.history_index > index:
+            self.undo()
+        while self.history_index < min(index, self.history_index_max):
+            self.redo()
+
+    def __get_step_messages(self, indexes):
         c = self.db.cursor()
 
         def get_type_data_name(owner_id, data_id):
@@ -2447,12 +2493,10 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             else:
                 return msg.format(**get_msg_vars(table, None, values))
 
-        undo_msg = get_msg(self.history_index)
-        redo_msg = get_msg(self.history_index + 1)
-
+        messages = tuple(get_msg(index) for index in indexes)
         c.close()
 
-        return (undo_msg, redo_msg)
+        return messages
 
     def undo(self):
         if self.history_index == 0:
@@ -2461,6 +2505,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         self.__undo_redo(True)
         self.history_index -= 1
         self.emit("changed")
+        self.emit("notes-changed")
 
     def redo(self):
         if self.history_index >= self.history_index_max:
@@ -2469,6 +2514,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         self.history_index += 1
         self.__undo_redo(False)
         self.emit("changed")
+        self.emit("notes-changed")
 
     def get_type_properties(self, name):
         info = self.type_info.get(name, None)
@@ -2662,6 +2708,23 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             return False
 
         return [o for o in self.__selection if isinstance(o, AakaarObject) and not is_inside_selection(o)]
+
+    def is_hidden(self, obj):
+        return (obj.ui_id, obj.object_id) in self.__hidden
+
+    def has_hidden(self):
+        return bool(self.__hidden)
+
+    def get_hidden_ids(self, ui_id):
+        return sorted(object_id for hidden_ui_id, object_id in self.__hidden if hidden_ui_id == ui_id)
+
+    def set_hidden(self, objects, hidden):
+        """For everything if objects is None"""
+        keys = self.__hidden if objects is None else {(obj.ui_id, obj.object_id) for obj in objects}
+        changed = self.__hidden | keys if hidden else self.__hidden - keys
+        if changed != self.__hidden:
+            self.__hidden = changed
+            self.emit("hidden-changed")
 
     def copy(self):
         self.clipboard = [self.db.copy_object(o.ui_id, o.object_id) for o in self.get_selected_objects()]

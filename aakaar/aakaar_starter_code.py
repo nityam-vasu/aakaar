@@ -22,6 +22,7 @@ import keyword
 import os
 import re
 
+from .aakaar_fill import get_menu_actions, get_picture_files
 from .aakaar_links import get_links, is_window
 from .aakaar_plain_events import get_signal_name
 
@@ -134,6 +135,33 @@ class _Code:
             lines += [INDENT + line for line in body]
         return lines
 
+    def __get_menu_functions(self):
+        """(name of the action, name of the function, text of the entry) for the menus"""
+        functions, used = [], set()
+        for action, label in get_menu_actions(self.project, self.ui.ui_id):
+            name = base = re.sub(r"\W", "_", f"on_{action.split('.', 1)[1]}")
+            n = 2
+            while name in used:
+                name, n = f"{base}_{n}", n + 1
+            used.add(name)
+            functions.append((action, name, label))
+        return functions
+
+    def __get_menu_lines(self, functions):
+        """An entry can only be chosen if there is an action with its name"""
+        lines, groups = ["", "# What the entries of the menus run"], {}
+        for action, function, _label in functions:
+            prefix, name = action.split(".", 1)
+            groups.setdefault(prefix, []).append((name, function))
+        for prefix, actions in groups.items():
+            lines.append("actions = Gio.SimpleActionGroup()")
+            for name, function in actions:
+                lines.append(f'action = Gio.SimpleAction.new("{name}", None)')
+                lines.append(f'action.connect("activate", {function})')
+                lines.append("actions.add_action(action)")
+            lines.append(f'window.insert_action_group("{prefix}", actions)')
+        return lines
+
     def __get_windows_to_keep(self):
         """The ones a link opens, which should be there a second time"""
         targets = [link.target for links in self.links.values() for link in links if link.action == "open"]
@@ -162,6 +190,7 @@ class _Code:
         functions = self.__get_functions()
         keep = [(obj, self.__get_element(obj)) for obj in self.__get_windows_to_keep()]
         styles, libraries = self.__get_styles(), self.__get_libraries()
+        menus = self.__get_menu_functions()
         gtk_version = "4.0" if self.gtk4 else "3.0"
         # The library has to be ready before the file is loaded
         namespaces = [name for name, _version in libraries]
@@ -174,7 +203,7 @@ class _Code:
             lines.append(f"# Compile it first: blueprint-compiler compile --output {filename} {source}")
         lines += ["import os", "", "import gi", "", f'gi.require_version("Gtk", "{gtk_version}")']
         lines += [f'gi.require_version("{name}", "{version}")' for name, version in libraries]
-        names = sorted({"Gtk", *namespaces, *(["Gdk"] if styles else [])})
+        names = sorted({"Gtk", *namespaces, *(["Gdk"] if styles else []), *(["Gio"] if menus else [])})
         lines += [f"from gi.repository import {', '.join(names)}", "", "FOLDER = os.path.dirname(os.path.abspath(__file__))"]
         lines += ["", ""]
 
@@ -193,8 +222,17 @@ class _Code:
             lines += ["class Functions:", f'{INDENT}"""What the elements of the screen run"""']
             lines += [f"{INDENT}{line}" if line else "" for line in functions]
 
+        for action, function, label in menus:
+            lines += ["", "", f"def {function}(action, value):", f"{INDENT}# {' '.join(label.split())}"]
+            lines.append(f'{INDENT}print("{action}")')
+
+        activate = self.__get_activate_lines(filename, bool(functions), keep, styles)
+        if menus and self.window is not None:
+            activate += self.__get_menu_lines(menus)
+        if any(not os.path.isabs(name) for name in get_picture_files(self.project, self.ui.ui_id)):
+            activate = ["# The pictures are found from here", "os.chdir(FOLDER)", *activate]
         lines += ["", "", "def on_activate(app):"]
-        lines += [INDENT + line if line else "" for line in self.__get_activate_lines(filename, bool(functions), keep, styles)]
+        lines += [INDENT + line if line else "" for line in activate]
         lines += ["", "", f'app = {application}.Application(application_id="org.example.App")']
         lines += ['app.connect("activate", on_activate)', "app.run()", ""]
         return re.sub(r"\n{4,}", "\n\n\n", "\n".join(lines))

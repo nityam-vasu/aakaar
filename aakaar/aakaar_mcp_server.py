@@ -108,7 +108,9 @@ class McpServer:
         elif method == "initialize":
             client = params.get("clientInfo")
             if isinstance(client, dict):
-                self._update_status(client=str(client.get("title") or client.get("name")))
+                name = str(client.get("title") or client.get("name"))
+                self.session.client = name
+                self._update_status(client=name)
             requested = params.get("protocolVersion")
             response["result"] = {
                 "protocolVersion": requested if requested in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0],

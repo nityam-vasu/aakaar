@@ -78,7 +78,7 @@ class AakaarPropertyLabel(Gtk.Button):
             self.serialize_check.props.active = self.prop.serialize_default_value
         elif self.layout_prop:
             self.bind_icon.props.visible = False
-            self.label.props.label = self.layout_prop.property_id
+            self.label.props.label = self.title or self.layout_prop.property_id
             self.__update_layout_property_label()
             self.layout_prop.connect("notify::value", lambda o, p: self.__update_layout_property_label())
 

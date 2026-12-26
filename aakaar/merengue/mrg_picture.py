@@ -27,7 +27,7 @@ import sys
 import time
 
 import gi
-from gi.repository import GLib, Gdk, Gtk
+from gi.repository import GLib, Gdk, Gtk, Pango
 
 from .mrg_placeholder import MrgPlaceholder
 
@@ -189,7 +189,7 @@ def _draw_gtk4(obj):
     area = Graphene.Rect().init(0, 0, round(width * scale), round(height * scale))
     texture = renderer.render_texture(snapshot.to_node(), area)
     renderer.unrealize()
-    return width, height, texture.save_to_png_bytes().get_data()
+    return width, height, texture.save_to_png_bytes().get_data(), window
 
 
 def _draw_gtk3(obj):
@@ -221,10 +221,37 @@ def _draw_gtk3(obj):
     context.paint()
     data = io.BytesIO()
     copy.write_to_png(data)
-    return width, height, data.getvalue()
+    return width, height, data.getvalue(), window
 
 
-def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme="light"):
+def _measure(builder, window):
+    """Where everything is in a window, and how large its text is"""
+    elements = {}
+    for obj in builder.get_objects():
+        name = Gtk.Buildable.get_buildable_id(obj) if GTK4 and isinstance(obj, Gtk.Buildable) else None
+        name = name or (Gtk.Buildable.get_name(obj) if not GTK4 and isinstance(obj, Gtk.Buildable) else None)
+        if not name or not isinstance(obj, Gtk.Widget) or not obj.get_mapped():
+            continue
+        if GTK4:
+            valid, rect = obj.compute_bounds(window)
+            area = [rect.origin.x, rect.origin.y, rect.size.width, rect.size.height] if valid else None
+        else:
+            position = obj.translate_coordinates(window, 0, 0)
+            area = [*position, obj.get_allocated_width(), obj.get_allocated_height()] if position else None
+        if area is None:
+            continue
+
+        font = obj.get_pango_context().get_font_description()
+        size = font.get_size() / Pango.SCALE
+        if not font.get_size_is_absolute():
+            size = size * 96 / 72
+        elements[name] = {
+            "area": area, "size": size, "bold": int(font.get_weight()) >= 700, "sensitive": obj.is_sensitive()
+        }
+    return elements
+
+
+def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme="light", measure=False):
     """windows are the names in xml of what to draw. Returns a list of pictures"""
     if dirname and os.path.isdir(dirname):
         os.chdir(dirname)
@@ -247,8 +274,10 @@ def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme
             continue
         picture = _draw_gtk4(obj) if GTK4 else _draw_gtk3(obj)
         if picture:
-            width, height, png = picture
+            width, height, png, window = picture
             pictures.append({"name": name, "width": width, "height": height, "png": base64.b64encode(png).decode()})
+            if measure:
+                pictures[-1]["elements"] = _measure(builder, window)
     return pictures
 
 

@@ -41,6 +41,19 @@ def get_pictures(project, ui, object_id=None, scheme="light"):
 
 def prepare_pictures(project, ui, object_id=None, scheme="light"):
     """Like get_pictures(), but returns a function to call for them, which can be done in another thread"""
+    draw = _prepare(project, ui, object_id, scheme)
+    return lambda: [(p["object_id"], p["width"], p["height"], p["png"]) for p in draw()]
+
+
+def prepare_measurements(project, ui, scheme="light"):
+    """
+    The same with where everything is: a function which returns dictionaries with object_id, width, height, png and
+    elements, which has the area, the size of the text, bold and sensitive for the id of every element.
+    """
+    return _prepare(project, ui, None, scheme, True)
+
+
+def _prepare(project, ui, object_id, scheme, measure=False):
     toplevels = [ui.get_item(i) for i in range(ui.get_n_items())]
     toplevels = [obj for obj in toplevels if obj.info.is_a("GtkWidget") and object_id in [None, obj.object_id]]
     if not toplevels:
@@ -65,6 +78,7 @@ def prepare_pictures(project, ui, object_id=None, scheme="light"):
         "libraries": libraries,
         "icon_paths": [os.path.join(dirname, path.props.string) for path in project.icontheme_search_paths],
         "scheme": scheme,
+        "measure": measure,
     }
 
     environ = dict(os.environ)
@@ -96,7 +110,11 @@ def _draw(version, data, environ, names):
             raise PictureError("There is no desktop to draw with where this server runs, so there can not be a picture")
         raise PictureError(f"Could not draw it: {error}")
 
-    pictures = [(names[p["name"]], p["width"], p["height"], p["png"]) for p in result["pictures"]]
+    pictures = [{**p, "object_id": names[p["name"]]} for p in result["pictures"]]
+    for picture in pictures:
+        # __aakaar__1.5 is the element 5 of the screen 1
+        elements = picture.get("elements", {})
+        picture["elements"] = {int(n.split(".")[1]): e for n, e in elements.items() if n.startswith("__aakaar__")}
     if not pictures:
         raise PictureError("There is nothing in the window yet")
     return pictures

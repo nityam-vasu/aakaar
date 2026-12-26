@@ -34,11 +34,18 @@ from aakaar.aakaar_form import create_field, create_hint, create_section, create
 from aakaar.aakaar_linked_values import AakaarLinkedValuesEditor
 from aakaar.aakaar_links import get_triggers
 from aakaar.aakaar_links_editor import AakaarLinksEditor
-from aakaar.aakaar_placement import add_element, drop_element, get_add_problem
-from aakaar.aakaar_plain_names import (
-    get_element_names, get_elements, get_file_name, get_object_name, get_type_name, has_plain_name
+from aakaar.aakaar_app_style import get_style_file, replace_color
+from aakaar.aakaar_app_style_editor import AakaarAppStyleEditor
+from aakaar.aakaar_css_colors import AakaarColorPicker
+from aakaar.aakaar_placement import (
+    add_element, add_part, drop_element, get_add_problem, history_group, move_elements, resize_element
 )
+from aakaar.aakaar_plain_names import (
+    get_element_names, get_elements, get_file_name, get_object_name, get_text_property, get_type_name, has_plain_name
+)
+from aakaar.aakaar_own_templates import AakaarPart, get_parts
 from aakaar.aakaar_starter_code import get_starter_code
+from aakaar.aakaar_text_popover import edit_text
 from aakaar.aakaar_view import AakaarView
 from aakaar.aakaar_zoom import ZOOM_LEVELS, get_next_zoom
 from aakaar.control import AakaarEntry
@@ -46,7 +53,9 @@ from .aakaar_agent_panel import AakaarAgentPanel
 from .aakaar_code_editor import AakaarCodeEditor  # noqa: F401 used in the template
 from .aakaar_elements_panel import DRAG_PREFIX, AakaarElementsPanel  # noqa: F401 used in the template
 from .aakaar_links_view import AakaarLinksView  # noqa: F401 used in the template
+from .aakaar_checks_dialog import AakaarChecksDialog
 from .aakaar_palette import AakaarCommand, AakaarPalette
+from .aakaar_screen_button import OWN, SCREENS, AakaarScreenButton, get_screen_names
 from .aakaar_start_page import AakaarStartPage
 from .aakaar_starter_code_dialog import AakaarStarterCodeDialog
 
@@ -104,6 +113,8 @@ class AakaarWorkbench(Gtk.Box):
     zoom = GObject.Property(type=float, default=1.0)
     # The first steps were closed, there is no need to see them again
     completed_steps = GObject.Property(type=bool, default=False)
+    # Lines on the canvas with the space around what is selected
+    show_distances = GObject.Property(type=bool, default=True)
 
     rail = Gtk.Template.Child()
     rail_separator = Gtk.Template.Child()
@@ -134,6 +145,8 @@ class AakaarWorkbench(Gtk.Box):
         self.__action_toast = None
         # Another canvas with the same project, to see it light and dark at the same time
         self.dark_view = None
+        self.screen_button = AakaarScreenButton()
+        self.__zoom_before = None
         self.palette = None
 
         super().__init__(**kwargs)
@@ -157,12 +170,21 @@ class AakaarWorkbench(Gtk.Box):
         """Take the widgets of the classic layout"""
         self.window = window
         self.elements.connect("element-selected", self.__on_element_selected)
+        self.elements.connect("part-selected", self.__on_part_selected)
         window.list_view.plain_names = True
 
         tree = window.list_view.get_ancestor(Gtk.ScrolledWindow)
         tree.get_parent().remove(tree)
         tree.set_vexpand(True)
-        self.layers.set_child(tree)
+        self.layers_search = Gtk.SearchEntry(
+            placeholder_text=_("Search the layers"), margin_top=6, margin_start=6, margin_end=6, margin_bottom=3
+        )
+        self.layers_search.connect("search-changed", lambda entry: window.list_view.set_property("search", entry.get_text()))
+        self.layers_search.connect("stop-search", lambda entry: entry.set_text(""))
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.append(self.layers_search)
+        box.append(tree)
+        self.layers.set_child(box)
 
         inner = window.workspace_stack.get_parent()
         outer = window.editor_stack.get_parent()
@@ -195,7 +217,8 @@ class AakaarWorkbench(Gtk.Box):
         self.__arrange_styles_editor(window.css_editor)
         self.__add_bundle_editor(window)
         self.__add_start_page(window)
-        window.settings.bind("completed-steps", self, "completed-steps", Gio.SettingsBindFlags.DEFAULT)
+        for prop in ["completed-steps", "show-distances"]:
+            window.settings.bind(prop, self, prop, Gio.SettingsBindFlags.DEFAULT)
         for prop in ["show-cards", "recent-elements"]:
             window.settings.bind(prop, self.elements, prop, Gio.SettingsBindFlags.DEFAULT)
         self.__add_header_widgets(window)
@@ -281,6 +304,8 @@ class AakaarWorkbench(Gtk.Box):
         self.design_editor = AakaarDesignEditor(margin_start=6, margin_end=6)
         editor.bind_property("object", self.design_editor, "object", GObject.BindingFlags.SYNC_CREATE)
         self.more_properties = Gtk.Expander(label=_("More properties"), child=everything, margin_top=12, margin_start=6)
+        # What is searched for is shown wherever it is
+        self.design_editor.connect("notify::filtering", lambda o, p: self.__update_more_properties())
         # There is nothing above it for menus, models and the like
         editor.connect("notify::object", self.__on_editor_object_notify)
 
@@ -313,8 +338,33 @@ class AakaarWorkbench(Gtk.Box):
         editor.signal_editor.append(Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
 
     def __on_editor_object_notify(self, editor, pspec):
-        if editor.object and not self.design_editor.get_first_child():
+        # It shows all of its pages for the first element
+        self.__update_several(self.__project.get_selection() if self.__project else [])
+        if editor.object and self.design_editor.is_empty:
             self.more_properties.set_expanded(True)
+
+    def __update_more_properties(self):
+        several = len(self.design_editor.objects) > 1
+        self.more_properties.set_visible(not self.design_editor.filtering and not several)
+
+    def __update_several(self, selection):
+        """What is only about one element is not there for more of them"""
+        objects = [obj for obj in selection if isinstance(obj, AakaarObject)]
+        self.design_editor.show_several(objects)
+        self.__update_more_properties()
+        editor = self.window.object_editor
+        editor.switcher.set_visible(len(objects) < 2)
+        if len(objects) < 2:
+            return False
+
+        # There is only one page left
+        editor.stack.set_visible_child_name("properties")
+        for page in [editor.signals_page, editor.accessible_page]:
+            page.props.visible = False
+        self.inspector_title.set_title(_("{n} elements").format(n=len(objects)))
+        names = list(dict.fromkeys(get_object_name(obj) for obj in objects))
+        self.inspector_title.set_subtitle(", ".join(names))
+        return True
 
     def __add_advanced_rows(self, editor, scrolled):
         box = self.__get_page_box(scrolled)
@@ -409,10 +459,21 @@ class AakaarWorkbench(Gtk.Box):
             create_hint(_("The oldest version your screen has to work with. Leave it empty to use what the elements need.")),
             editor.requires_editor,
         )
+        look = Gtk.Button(
+            label=_("Look of the app"), tooltip_text=_("Colors, font and round corners of every screen"), halign=Gtk.Align.START
+        )
+        look.connect("clicked", lambda button: self.open_app_style())
+        check = Gtk.Button(
+            label=_("Check this screen"), tooltip_text=_("Names for screen readers, contrast and size of buttons"),
+            halign=Gtk.Align.START
+        )
+        check.connect("clicked", lambda button: self.check_screen())
         self.__replace_contents(
             editor,
             [
                 create_field(_("File name"), filename),
+                look,
+                check,
                 format_field,
                 create_field(_("Reusable part"), template, _("Other screens can use this element by its name in code")),
                 self.about_screen,
@@ -438,16 +499,27 @@ class AakaarWorkbench(Gtk.Box):
         editor.view.update_property([Gtk.AccessibleProperty.LABEL], [_("Styles")])
         full = Gtk.Button(label=_("Open full code"), halign=Gtk.Align.START)
         full.connect("clicked", lambda button: self.set_property("mode", "code"))
-        code.append(full)
+        self.color_picker = AakaarColorPicker(editor.view, self.__change_color)
+        buttons = Gtk.Box(spacing=6)
+        buttons.append(self.color_picker.button)
+        buttons.append(full)
+        code.append(buttons)
+
+        self.app_style_editor = AakaarAppStyleEditor()
+        editor.bind_property("object", self.app_style_editor, "css", GObject.BindingFlags.SYNC_CREATE)
+        look = create_section(_("Look of the app"), self.app_style_editor, expanded=True)
+        # The others are for some of the screens only
+        is_global.bind_property("active", look, "visible", GObject.BindingFlags.SYNC_CREATE)
 
         self.__replace_contents(
             editor,
             [
                 status,
+                look,
+                code,
                 create_field(_("File name"), filename),
                 create_switch_row(_("Use in every screen"), is_global),
                 screens,
-                code,
                 create_section(
                     _("Priority"),
                     create_field(_("When two styles disagree"), priority, _("The one with the higher number wins")),
@@ -456,6 +528,19 @@ class AakaarWorkbench(Gtk.Box):
                 self.__create_remove_file_button(_("Remove styles")),
             ],
         )
+
+    def __change_color(self, start, end, text):
+        """In the styles at once, taking out the old color would be a step of its own"""
+        css = self.window.css_editor.object
+        with history_group(css.project, _("Change a color")):
+            css.css = replace_color(css.css or "", start, end, text)
+
+    def open_app_style(self):
+        """The colors, font and corners of everything. They are written in styles, there have to be some"""
+        if css := get_style_file(self.__project):
+            self.__project.set_selection([css])
+        else:
+            self.window.add_styles()
 
     def __add_bundle_editor(self, window):
         """Everything in the bundle at once, instead of a page for each part"""
@@ -471,6 +556,16 @@ class AakaarWorkbench(Gtk.Box):
         view.connect("exit-preview", lambda view: self.set_property("preview", False))
         view.connect("window-minimized", self.__on_window_minimized)
         view.connect("element-dropped", self.__on_element_dropped)
+        view.connect("elements-moved", self.__on_elements_moved)
+        view.connect("element-resized", self.__on_element_resized)
+        view.connect("element-activated", self.__on_element_activated)
+        self.bind_property("show-distances", view, "show-distances", GObject.BindingFlags.SYNC_CREATE)
+        for prop in ["large-text", "long-texts", "right-to-left"]:
+            self.screen_button.bind_property(prop, view, prop, GObject.BindingFlags.SYNC_CREATE)
+        self.screen_button.bind_property(
+            "screen", view, "screen-size", GObject.BindingFlags.SYNC_CREATE, lambda binding, name: SCREENS[name]
+        )
+        view.connect("screen-measured", self.__on_screen_measured)
 
     def __add_canvas_widgets(self, window):
         overlay = self.canvas.get_parent()
@@ -522,7 +617,24 @@ class AakaarWorkbench(Gtk.Box):
         ]:
             button.connect("clicked", lambda button, step: self.change_zoom(step), step)
             self.zoom_group.append(button)
+        self.distances_button = Gtk.ToggleButton(
+            icon_name="aakaar-distances-symbolic", css_classes=["flat"],
+            tooltip_text=_("Show the space around what is selected"),
+        )
+        self.bind_property(
+            "show-distances", self.distances_button, "active",
+            GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE
+        )
+        self.zoom_group.append(self.distances_button)
+        self.screen_button.connect("notify::screen", self.__on_screen_notify)
+        self.zoom_group.append(self.screen_button)
         overlay.add_overlay(self.zoom_group)
+        # Why it is not as narrow as the screen
+        self.screen_note = Gtk.Label(
+            halign=Gtk.Align.START, valign=Gtk.Align.END, margin_bottom=60, margin_start=12, visible=False, wrap=True,
+            max_width_chars=50, xalign=0, css_classes=["osd", "canvas-note"]
+        )
+        overlay.add_overlay(self.screen_note)
 
         # The canvas would take it as scrolling
         scroll = Gtk.EventControllerScroll(
@@ -540,6 +652,47 @@ class AakaarWorkbench(Gtk.Box):
             return Gdk.EVENT_PROPAGATE
         self.change_zoom("in" if dy < 0 else "out")
         return Gdk.EVENT_STOP
+
+    def __on_screen_notify(self, button, pspec):
+        """All of the screen is visible, and after it the canvas is as it was before"""
+        self.screen_note.set_visible(False)
+        if button.screen == OWN:
+            self.zoom, self.__zoom_before = self.__zoom_before or self.zoom, None
+            return
+
+        self.__zoom_before = self.__zoom_before or self.zoom
+        width, height = map(int, SCREENS[button.screen].split("x"))
+        room = self.canvas.get_width() / (2 if self.color_scheme == "both" else 1)
+        # The window has some space around it
+        largest = min((room - 72) / width, (self.canvas.get_height() - 120) / height, 1)
+        self.zoom = max([level for level in ZOOM_LEVELS if level <= largest], default=ZOOM_LEVELS[0])
+
+    def __on_screen_measured(self, view, ui_id, windows):
+        name = self.screen_button.screen
+        if name == OWN:
+            return
+        width = int(SCREENS[name].split("x")[0])
+        needed = max([window["width"] for window in windows], default=0)
+        self.screen_note.set_visible(needed > width)
+        self.screen_note.set_label(
+            _("It needs {needed} pixels, but the window has {width} on this screen. Let long texts wrap, or choose what is "
+              "different on small screens on the right.").format(needed=round(needed), width=width)
+        )
+
+    def check_screen(self):
+        """What makes the screen hard to use for some people"""
+        if ui := self.__get_screen():
+            self.checks_dialog = AakaarChecksDialog(ui)
+            self.checks_dialog.present(self.window)
+
+    def __get_screen(self):
+        """The one on the canvas"""
+        selection = self.__project.get_selection() if self.__project else []
+        item = selection[0] if selection else None
+        if isinstance(item, AakaarObject):
+            return item.ui
+        ui_list = self.__project.get_ui_list() if self.__project else []
+        return item if isinstance(item, AakaarUI) else ui_list[0] if ui_list else None
 
     def change_zoom(self, step):
         self.zoom = 1.0 if step == "reset" else get_next_zoom(self.zoom, step == "in")
@@ -591,6 +744,8 @@ class AakaarWorkbench(Gtk.Box):
         preview.connect("clicked", lambda b: self.set_property("preview", True))
         save = Gtk.Button(icon_name="document-save-symbolic", tooltip_text=_("Save"), action_name="win.save")
 
+        window.history_button.set_visible(True)
+        window.headerbar.pack_start(window.history_button)
         window.headerbar.pack_start(modes)
         window.headerbar.pack_end(save)
         window.headerbar.pack_end(preview)
@@ -599,8 +754,11 @@ class AakaarWorkbench(Gtk.Box):
         window.headerbar.pack_end(search)
 
         self.agent_panel = AakaarAgentPanel()
+        self.agent_panel.connect("suggestions-ready", self.__on_suggestions_ready)
         revealer = self.agent_revealer = Gtk.Revealer(
-            child=self.agent_panel, transition_type=Gtk.RevealerTransitionType.SLIDE_LEFT
+            # Long texts would make it as wide as the canvas
+            child=Adw.Clamp(child=self.agent_panel, maximum_size=330, tightening_threshold=330),
+            transition_type=Gtk.RevealerTransitionType.SLIDE_LEFT
         )
         self.append(revealer)
         agent = self.agent_button = Gtk.ToggleButton(label=_("Agent"), tooltip_text=_("Ask an agent for changes"))
@@ -757,6 +915,17 @@ class AakaarWorkbench(Gtk.Box):
             # Let them choose the place, if there is one
             self.window.choose_place(info)
 
+    def __on_part_selected(self, panel, part, target=None, place=None):
+        if add_part(self.__project, part.item, part.name, target, place):
+            self.window._show_message(None)
+        else:
+            self.show_toast(part.get_problem(self.__project) or _("{name} can not be added here").format(name=part.name))
+
+    def __find_part(self, key):
+        if not key.startswith(AakaarPart.PREFIX):
+            return None
+        return next((part for part in get_parts(self.__project.target_tk) if part.key == key), None)
+
     def __is_canvas_empty(self):
         selection = self.__project.get_selection() if self.__project else []
         ui = getattr(selection[0], "ui", selection[0]) if selection else None
@@ -768,6 +937,9 @@ class AakaarWorkbench(Gtk.Box):
         return element, self.__project.type_info[type_id] if type_id else None
 
     def __drop_on_nothing(self, value):
+        if part := self.__find_part(value.removeprefix(DRAG_PREFIX)):
+            self.__on_part_selected(None, part)
+            return True
         element, info = self.__find_element(value.removeprefix(DRAG_PREFIX))
         if info is None:
             return False
@@ -777,6 +949,9 @@ class AakaarWorkbench(Gtk.Box):
     def __on_element_dropped(self, view, key, ui_id, object_id, place):
         element, info = self.__find_element(key)
         target = self.__project.get_object_by_id(ui_id, object_id)
+        if target and (part := self.__find_part(key)):
+            self.__on_part_selected(None, part, target, place)
+            return
         if info is None or target is None:
             return
 
@@ -785,6 +960,29 @@ class AakaarWorkbench(Gtk.Box):
             self.show_toast(message or _("{name} can not be added here").format(name=element.name))
         else:
             self.elements.mark_used(element)
+
+    def __on_elements_moved(self, view, ui_id, objects, target_id, side, place):
+        objects = [self.__project.get_object_by_id(ui_id, object_id) for object_id in objects]
+        target = self.__project.get_object_by_id(ui_id, target_id)
+        if target is None or not all(objects):
+            return
+        if not move_elements(self.__project, objects, target, side, place):
+            name = get_object_name(objects[0]) if len(objects) == 1 else _("{n} elements").format(n=len(objects))
+            self.show_toast(_("{name} can not go there").format(name=name))
+
+    def __on_element_resized(self, view, ui_id, object_id, size):
+        if obj := self.__project.get_object_by_id(ui_id, object_id):
+            resize_element(obj, size)
+
+    def __on_element_activated(self, view, ui_id, object_id, area):
+        """Double click: change the text there, or what else is in it on the right"""
+        obj = self.__project.get_object_by_id(ui_id, object_id)
+        if obj is None:
+            return
+        if prop := get_text_property(obj):
+            self.text_popover = edit_text(prop, view.compositor_box, area)
+        elif self.design_editor.object is obj and self.design_editor.fill_editor:
+            self.design_editor.fill_editor.child_focus(Gtk.DirectionType.TAB_FORWARD)
 
     # Selection
 
@@ -805,6 +1003,7 @@ class AakaarWorkbench(Gtk.Box):
             self.inspector_title.set_title(get_object_name(item) if has_plain_name(item) else item.type_id)
             self.inspector_title.set_subtitle(item.name or "")
             self.inspector_title.set_tooltip_text(item.type_id)
+        self.__update_several(selection)
 
         if self.__name_binding:
             self.__name_binding.unbind()
@@ -967,6 +1166,10 @@ class AakaarWorkbench(Gtk.Box):
 
     # Messages
 
+    def __on_suggestions_ready(self, panel, n):
+        text = _("An agent made a suggestion") if n == 1 else _("An agent made {n} suggestions").format(n=n)
+        self.show_toast(text, action=(_("Show"), panel.show_suggestions))
+
     def show_toast(self, title, undo_index=None, action=None):
         """
         Short message, with a button to go back to undo_index in the history if there is one,
@@ -1045,7 +1248,12 @@ class AakaarWorkbench(Gtk.Box):
             if isinstance(selection[0], AakaarObject) and get_triggers(selection[0]):
                 add(_("Link to another element"), _("connect show hide open page"), self.start_linking)
         add_action(_("Add a screen"), _("new file ui window"), "add_ui")
+        add_action(_("Add a screen from a template"), _("new login chat dashboard settings"), "add_from_template", hidden=True)
+        add_action(_("Save as template"), _("own part reuse screen again"), "save_template", hidden=True)
+        add_action(_("Add a note"), _("comment todo agent what should change"), "add_note", hidden=True)
         add_action(_("Add styles"), _("new file css colors"), "add_css")
+        words = _("colors font accent theme style round corners brand")
+        add(_("Look of the app"), words, self.open_app_style)
 
         add(_("Show the elements"), _("panel add widgets"), show("panel", "elements"), "1", True)
         add(_("Show the layers"), _("panel tree"), show("panel", "layers"), "2", True)
@@ -1055,6 +1263,26 @@ class AakaarWorkbench(Gtk.Box):
         add_action(_("Cut"), "", "cut", "Ctrl+X", True)
         add_action(_("Paste"), "", "paste", "Ctrl+V", True)
         add_action(_("Duplicate"), _("copy again"), "duplicate", "Ctrl+D", True)
+        add_action(_("Copy look"), _("style format painter same"), "copy_look", "Ctrl+Alt+C", True)
+        add_action(_("Paste look"), _("style format painter same"), "paste_look", "Ctrl+Alt+V", True)
+        add_action(_("Move before the one next to it"), _("order up left earlier"), "move_earlier", "Alt+Up", True)
+        add_action(_("Move after the one next to it"), _("order down right later"), "move_later", "Alt+Down", True)
+        if window.actions["put_in"].get_enabled():
+            for title, words, kind in [
+                (_("Put in a row"), _("wrap group horizontal"), "row"),
+                (_("Put in a column"), _("wrap group vertical"), "column"),
+                (_("Put in a card"), _("wrap group frame box"), "card"),
+            ]:
+                add(title, words, lambda kind=kind: window.activate_action("win.put_in", GLib.Variant("s", kind)), hidden=True)
+        if self.__get_screen():
+            add(_("Check this screen"), _("accessibility contrast screen reader names mistakes size"), self.check_screen)
+        for name, title in get_screen_names().items():
+            if name != self.screen_button.screen:
+                title = _("Show the window in its own size") if name == OWN else _("Show as on: {screen}").format(screen=title)
+                words = _("phone tablet desktop mobile responsive small size")
+                add(title, words, lambda name=name: self.screen_button.set_property("screen", name), hidden=True)
+        title = _("Hide the space around elements") if self.show_distances else _("Show the space around elements")
+        add(title, _("distances lines numbers measure"), show("show-distances", not self.show_distances), hidden=True)
         add_action(_("Import a file"), _("open ui glade blueprint"), "import", "Ctrl+I", True)
         add_action(_("New project"), _("create"), "create_new", "Ctrl+N", True)
         add_action(_("Open a project"), _("load"), "open", "Ctrl+O", True)
@@ -1062,8 +1290,16 @@ class AakaarWorkbench(Gtk.Box):
         add_action(_("Export UI"), _("zip code download copy"), "export_ui", hidden=True)
         if self.__project.get_ui_list():
             add(_("Python code for your app"), _("starter main.py functions links"), self.show_starter_code, hidden=True)
+        add_action(_("Save as picture"), _("export image png screenshot share"), "export_picture", hidden=True)
+        add_action(_("Hide or show on the canvas"), _("layer eye visible"), "toggle_hidden", hidden=True)
+        if self.__project.has_hidden():
+            add(_("Show everything on the canvas"), _("hidden layers eye"), lambda: self.__project.set_hidden(None, False))
+        if self.__project.history_index_max:
+            add(_("What you did"), _("history undo steps list"), window.history_button.popup, hidden=True)
         add_action(_("Close project"), "", "close", "Ctrl+W", True)
         add_action(_("Project settings"), _("preferences libraries libadwaita"), "settings", hidden=True)
+        add_action(_("Earlier versions"), _("history saved go back restore my"), "my_versions", hidden=True)
+        add_action(_("Agent changes"), _("history versions take back revert"), "agent_changes", hidden=True)
         add_action(_("Connect your agent"), _("mcp ai assistant custom api"), "agent_connection", hidden=True)
         add_action(_("Restart the canvas"), _("reload workspace"), "workspace_restart", hidden=True)
         for title, words, step, key in [

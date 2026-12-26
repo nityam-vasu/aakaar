@@ -227,3 +227,18 @@ def stop_without_saving(window):
     with open(path, "w") as fd:
         fd.write(data)
     return path
+
+
+def children(widget):
+    child = widget.get_first_child()
+    while child:
+        yield child
+        child = child.get_next_sibling()
+
+
+def find_all(widget, css_name):
+    """Every widget of a class in another one, by the name of the class"""
+    for child in children(widget):
+        if child.__gtype__.name == css_name:
+            yield child
+        yield from find_all(child, css_name)

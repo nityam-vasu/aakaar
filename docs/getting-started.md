@@ -4,8 +4,7 @@
 
 ## Start
 
-Pick a card under **Start from a template**: **Blank**, **App window**, **Settings screen**, **List and detail** or
-**Dialog**. **Try the Notes demo** opens a finished example, **Import a .ui file…** brings one you already have.
+Pick a card under **Start from a template**, such as **App window**, **Login** or **Dashboard**. **Try the Notes demo** opens a finished example, **Import a .ui file…** brings one you already have.
 
 ## Add and change
 
@@ -13,7 +12,7 @@ Pick a card under **Start from a template**: **Blank**, **App window**, **Settin
 
 1. Click an element on the left to add it, or drag it to where it should go. Click a group title to open or close the
    group, or search. The buttons next to the search change between **Card view**, with pictures, and **List view**.
-2. Select anything in the window to change its text and look on the right.
+2. Select anything in the window to change its text and look on the right. Double-click a text to change it right there.
 3. **Ctrl+D** makes another one of what is selected, **Ctrl+C** and **Ctrl+V** copy it to another place or screen.
 4. Every change can be undone with **Ctrl+Z**.
 
@@ -23,7 +22,8 @@ of it is saved in your project.
 **−** and **+** at the bottom, the same keys or **Ctrl** with the mouse wheel make the canvas smaller or larger. **0** goes
 back to the real size.
 
-What goes inside what is explained in [How elements fit together](how-elements-fit.md).
+What goes inside what is explained in [How elements fit together](how-elements-fit.md). [Design faster](designing.md) has
+everything else: real content, colors and fonts, phones, and templates of your own.
 
 ## Link
 

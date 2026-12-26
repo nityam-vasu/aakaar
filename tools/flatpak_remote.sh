@@ -15,6 +15,11 @@ site=$1
 url=${2%/}
 shift 2
 
+# What software centers show about the remote. The icon and the page are part of the website
+comment="Visual designer for GTK user interfaces"
+description="Draw the windows of your GTK app, link them and try them, alone or together with an AI assistant."
+icon=$url/images/icon.svg
+
 if [ -z "${FLATPAK_GPG_KEY:-}" ]; then
     echo "FLATPAK_GPG_KEY is not set" >&2
     exit 1
@@ -40,15 +45,18 @@ for bundle in "$@"; do
     flatpak build-import-bundle --no-update-summary --gpg-sign="$key" --gpg-homedir="$home" "$site/repo" "$bundle"
 done
 
-flatpak build-update-repo --title=Aakaar --default-branch=stable --generate-static-deltas \
+flatpak build-update-repo --title=Aakaar --comment="$comment" --description="$description" \
+    --homepage="$url/" --icon="$icon" --default-branch=stable --generate-static-deltas \
     --gpg-sign="$key" --gpg-homedir="$home" "$site/repo"
 
 cat > "$site/aakaar.flatpakrepo" <<EOF
 [Flatpak Repo]
 Title=Aakaar
 Url=$url/repo/
-Homepage=https://github.com/nityam-vasu/aakaar
-Comment=Visual designer for GTK user interfaces
+Homepage=$url/
+Comment=$comment
+Description=$description
+Icon=$icon
 GPGKey=$public
 EOF
 
@@ -57,11 +65,20 @@ for branch in stable nightly experiments; do
     # Only stable has the plain id, the others are applications of their own
     name=$(ostree --repo="$site/repo" refs --list | sed -n "s#^app/\(${app}[^/]*\)/[^/]*/$branch\$#\1#p" | head -n 1)
     if [ -n "$name" ]; then
+        case "$branch" in
+        stable) title="Aakaar" about="" ;;
+        nightly) title="Aakaar (Nightly)" about=" This is the next release, to try it early." ;;
+        *) title="Aakaar (Experiments)" about=" This has what is being tried, expect breakage." ;;
+        esac
         cat > "$site/aakaar-$branch.flatpakref" <<EOF
 [Flatpak Ref]
 Name=$name
 Branch=$branch
-Title=Aakaar ($branch)
+Title=$title
+Comment=$comment
+Description=$description$about
+Icon=$icon
+Homepage=$url/
 IsRuntime=false
 Url=$url/repo/
 SuggestRemoteName=aakaar

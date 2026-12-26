@@ -22,11 +22,14 @@
 
 import re
 
+from functools import cache
+
 from . import utils
 from .aakaar_plain_names import get_type_name
 from aakaar import _
 
 
+@cache
 def _get_all_events():
     """(type, signal, title) of what people usually react to, the most useful of each type first"""
     return [

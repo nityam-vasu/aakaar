@@ -27,6 +27,7 @@ WEBSITE = "https://nityam-vasu.github.io/aakaar"
 # Page name, source file and name in the side bar. The ones without a name are only linked from others
 PAGES = [
     ("getting-started", "docs/getting-started.md", "Your first window"),
+    ("designing", "docs/designing.md", "Design faster"),
     ("how-elements-fit", "docs/how-elements-fit.md", "How elements fit together"),
     ("ui-files", "docs/ui-files.md", "Get the UI code"),
     ("connect-ai", "docs/connect-ai.md", "Connect your agent"),
@@ -47,7 +48,15 @@ PICTURES = {
     "data/screenshots/links.png": "images/links.png",
     "data/screenshots/start.png": "images/start.png",
     "data/screenshots/review.png": "images/review.png",
+    "data/screenshots/changes.png": "images/changes.png",
+    "data/screenshots/suggestions.png": "images/suggestions.png",
+    "data/screenshots/screens.png": "images/screens.png",
 }
+
+# In website/index.html, for whoever opens that one instead of the built website
+SOURCE_SCRIPT = re.compile(r'<!-- The guides are only .*?-->\n<script src="\.\./build/website/source\.js"></script>\n')
+SOURCE_JS = """location.replace(new URL("index.html", document.currentScript.src).href + location.hash);
+"""
 
 PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -178,6 +187,8 @@ def main(site):
         home = fd.read()
     assert "<!-- elements -->" in home
     home = home.replace("<!-- elements -->", get_elements_section(site))
+    home, n = SOURCE_SCRIPT.subn("", home)
+    assert n == 1
     # Made by flatpak_remote.sh, it knows which channels there are. Without it the published one is as good
     channels = os.path.join(site, "channels.html")
     if not os.path.exists(channels):
@@ -222,4 +233,6 @@ if __name__ == "__main__":
     else:
         directory = os.path.join(ROOT, "build", "website")
         main(directory)
+        with open(os.path.join(directory, "source.js"), "w") as fd:
+            fd.write(SOURCE_JS)
         print(f"Open {pathlib.Path(directory, 'index.html').as_uri()}")

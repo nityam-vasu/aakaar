@@ -27,6 +27,7 @@ from lxml import etree
 
 from aakaar import AakaarCSS, AakaarGResource, AakaarUI, _
 from aakaar.aakaar_blueprint import AakaarBlueprintError, aakaar_blueprint_compile, aakaar_blueprint_decompile
+from aakaar.aakaar_css_colors import AakaarColorPicker
 from aakaar.aakaar_project import AakaarCodeError
 
 # Wait for a pause in typing to complain about the code
@@ -63,6 +64,8 @@ class AakaarCodeEditor(Gtk.Box):
         self.__error_tag = self.view.buffer.create_tag("code-error", underline="error")
         self.view.connect("notify::text", self.__on_text_notify)
         self.view.update_property([Gtk.AccessibleProperty.LABEL], [_("Code")])
+
+        self.color_picker = AakaarColorPicker(self.view, self.__change_color)
 
         # The text takes Enter first, also with Ctrl
         keys = Gtk.ShortcutController(scope=Gtk.ShortcutScope.LOCAL, propagation_phase=Gtk.PropagationPhase.CAPTURE)
@@ -117,6 +120,7 @@ class AakaarCodeEditor(Gtk.Box):
 
         self.view.set_editable(item is not None)
         self.view.lang = self.__language
+        self.color_picker.squares.set_visible(self.__language == "css")
         self.__original = text
 
         if self.text != text:
@@ -132,6 +136,14 @@ class AakaarCodeEditor(Gtk.Box):
             buffer.place_cursor(buffer.get_iter_at_offset(position))
 
         self.__reset()
+
+    def __change_color(self, start, end, text):
+        """Like typing it, it is applied with the rest"""
+        buffer = self.view.buffer
+        buffer.begin_user_action()
+        buffer.delete(buffer.get_iter_at_offset(start), buffer.get_iter_at_offset(end))
+        buffer.insert(buffer.get_iter_at_offset(start), text)
+        buffer.end_user_action()
 
     def go_to(self, name):
         """Move to the element or template with this name"""
