@@ -178,7 +178,7 @@ class MrgSelection(GObject.GObject):
 
         # Select widget on button release only if its preselected
         self.app.write_command("selection_changed", args={"selection": [object_id], "add": self.__is_adding(gesture)})
-        controller.selected = True
+        self.app.select(controller)
 
         if not isinstance(child, Gtk.Window) and not isinstance(child, Gtk.HeaderBar):
             gesture.set_state(Gtk.EventSequenceState.CLAIMED)

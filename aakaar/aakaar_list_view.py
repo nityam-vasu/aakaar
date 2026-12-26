@@ -119,6 +119,8 @@ class AakaarListView(Gtk.ListView):
     def __update_search(self):
         """The rows of what is closed do not exist yet, so look in the project"""
         self.__found = set()
+        # What has to be open to see all of them
+        around = set()
         words = self.search.lower().split()
 
         def look_in(parent):
@@ -126,6 +128,8 @@ class AakaarListView(Gtk.ListView):
             for i in range(parent.get_n_items()):
                 item = parent.get_item(i)
                 inside = look_in(item) if self.__tree_model_create_func(item, None) else False
+                if inside:
+                    around.add(item)
                 if inside or not isinstance(item, AakaarPath) and self.__matches(item, words):
                     self.__found.add(item)
                     found = True
@@ -135,8 +139,7 @@ class AakaarListView(Gtk.ListView):
             look_in(self.__project)
             i = 0
             while row := self.__tree_model.get_row(i):
-                item = row.get_item()
-                if item in self.__found and any(item is not other and self.__is_in(other, item) for other in self.__found):
+                if row.get_item() in around:
                     row.set_expanded(True)
                 i += 1
         self.__filter.changed(Gtk.FilterChange.DIFFERENT)
@@ -147,12 +150,6 @@ class AakaarListView(Gtk.ListView):
         # Something can be found now, or not anymore
         if self.search:
             self.__search_later.queue()
-
-    def __is_in(self, item, ancestor):
-        while item := self.__get_path_parent(item):
-            if item is ancestor:
-                return True
-        return False
 
     @property
     def shown_items(self):

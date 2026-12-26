@@ -70,6 +70,26 @@ class Later:
         return GLib.SOURCE_REMOVE
 
 
+class WhenShown:
+    """Does something for a widget only while it can be seen, or else when it is shown the next time"""
+
+    def __init__(self, widget, callback):
+        self.__widget = widget
+        self.__callback = callback
+        self.__is_waiting = False
+        widget.connect("map", lambda widget: self.__on_map())
+
+    def queue(self):
+        self.__is_waiting = not self.__widget.get_mapped()
+        if not self.__is_waiting:
+            self.__callback()
+
+    def __on_map(self):
+        if self.__is_waiting:
+            self.__is_waiting = False
+            self.__callback()
+
+
 def parse_version(version):
     return tuple([int(x) for x in version.split(".")])
 

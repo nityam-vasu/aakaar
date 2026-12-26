@@ -20,6 +20,8 @@
 
 import math
 
+import cairo
+
 from gi.repository import Gdk, GObject, Gtk
 
 from merengue import MrgPlaceholder
@@ -51,6 +53,15 @@ ROWS = [*HEADER_BARS, "GtkActionBar", "GtkFlowBox"]
 
 DISTANCE_COLOR = (0.85, 0.2, 0.5)
 ACCENT_COLOR = (0.21, 0.52, 0.89)
+
+
+# To know how large a text is before there is something to draw on
+_measuring = cairo.Context(cairo.ImageSurface(cairo.Format.A8, 1, 1))
+
+
+def _set_font(context):
+    context.select_font_face("sans-serif")
+    context.set_font_size(10)
 
 
 def is_kind(obj, names):
@@ -98,9 +109,9 @@ if GTK4:
 
         __gtype_name__ = "MrgLayer"
 
-        def __init__(self, draw):
+        def __init__(self, get_pieces):
             super().__init__(can_target=False, can_focus=False)
-            self.draw = draw
+            self.get_pieces = get_pieces
 
         def do_measure(self, orientation, for_size):
             return 0, 0, -1, -1
@@ -109,22 +120,26 @@ if GTK4:
             return False
 
         def do_snapshot(self, snapshot):
-            width, height = self.get_width(), self.get_height()
-            if width > 0 and height > 0:
-                self.draw(snapshot.append_cairo(Graphene.Rect().init(0, 0, width, height)))
+            # Every piece on its own. One picture as large as the window had to be sent to the graphics card again
+            # each time anything in the window was drawn
+            for (x, y, width, height), draw in self.get_pieces():
+                draw(snapshot.append_cairo(Graphene.Rect().init(x, y, width, height)))
 
 
 class _Layer:
-    """Draws over a window"""
+    """
+    Draws over a window. get_pieces returns what to draw as a list of areas in the window and functions which draw
+    there with a cairo context
+    """
 
-    def __init__(self, window, draw):
+    def __init__(self, window, get_pieces):
         self.window = window
         self.widget = None
         self.__surface = None
         self.__handlers = []
 
         if GTK4:
-            self.widget = MrgLayer(draw)
+            self.widget = MrgLayer(get_pieces)
             self.widget.set_parent(window)
             # The window only gives a place to what it knows
             if window.get_realized():
@@ -132,7 +147,14 @@ class _Layer:
             self.__handlers.append(window.connect("realize", self.__on_realize))
             self.__handlers.append(window.connect("destroy", lambda window: self.close()))
         else:
-            self.__handlers.append(window.connect_after("draw", lambda window, context: draw(context)))
+            def on_draw(window, context):
+                for _area, draw in get_pieces():
+                    context.save()
+                    draw(context)
+                    context.restore()
+                return False
+
+            self.__handlers.append(window.connect_after("draw", on_draw))
         self.queue_draw()
 
     def __on_realize(self, window):
@@ -208,7 +230,7 @@ class MrgEditing:
     def __add_layer(self):
         window = self.container.get_root() if GTK4 else self.container.get_toplevel()
         if self.layer is None and isinstance(window, Gtk.Window):
-            self.layer = _Layer(window, self.__draw)
+            self.layer = _Layer(window, self.__get_pieces)
 
     def __remove_layer(self):
         if self.layer:
@@ -241,13 +263,35 @@ class MrgEditing:
             parent = parent.get_parent()
         return parent
 
+    def __get_inside(self, widget):
+        """What is directly in a widget of the design and on screen, with the empty places"""
+        children = []
+        if GTK4:
+            child = widget.get_first_child()
+            while child:
+                children.append(child)
+                child = child.get_next_sibling()
+        elif isinstance(widget, Gtk.Container):
+            widget.forall(children.append)
+
+        retval = []
+        for child in children:
+            if not child.get_mapped():
+                continue
+            if isinstance(child, MrgPlaceholder) or self.app.get_controller_from_object(child):
+                retval.append(child)
+            else:
+                # A part of the widget itself
+                retval += self.__get_inside(child)
+        return retval
+
     def __get_selected(self):
         """Controllers of what is selected in this window"""
         window = self.container.get_root() if GTK4 else self.container.get_toplevel()
         retval = []
-        for controller in self.app.controllers.values():
+        for controller in self.app.selected:
             obj = controller.object
-            if controller.selected and isinstance(obj, Gtk.Widget) and obj.get_mapped():
+            if isinstance(obj, Gtk.Widget) and obj.get_mapped():
                 if (obj.get_root() if GTK4 else obj.get_toplevel()) is window:
                     retval.append(controller)
         return retval
@@ -322,8 +366,9 @@ class MrgEditing:
             self.__begin_move()
 
         if self.mode == "move":
-            self.spot = self.find_spot(x, y)
-            self.queue_draw()
+            before, self.spot = self.spot, self.find_spot(x, y)
+            if self.spot != before:
+                self.queue_draw()
         elif self.mode == "resize":
             self.__resize(dx, dy)
             self.queue_draw()
@@ -438,11 +483,10 @@ class MrgEditing:
     def __find_closest(self, parent, x, y):
         """The element in parent which is the closest to a place, and on which side of it that is"""
         children = []
-        for controller in self.app.controllers.values():
-            obj = controller.object
-            if isinstance(obj, Gtk.Widget) and not self.__is_moving(obj) and self.__get_parent(obj) is parent:
-                if box := self.get_box(obj):
-                    children.append((controller, box))
+        for obj in self.__get_inside(parent):
+            controller = self.app.get_controller_from_object(obj)
+            if controller and not self.__is_moving(obj) and (box := self.get_box(obj)):
+                children.append((controller, box))
         if not children:
             return None
 
@@ -526,110 +570,135 @@ class MrgEditing:
 
     # Drawing
 
-    def __draw(self, context):
+    def __get_pieces(self):
         if self.app.links.running or self.layer is None:
-            return False
+            return []
 
-        context.save()
-        # A dialog is not at the start of its window
-        if self.container is not self.layer.window and (box := self.get_box(self.container, self.layer.window)):
-            context.translate(box[0], box[1])
-
+        pieces = []
         if self.mode == "move":
             if self.spot:
-                self.__draw_spot(context, self.spot)
+                pieces.append(self.__get_spot(self.spot))
         else:
             selected = self.__get_selected()
             if len(selected) == 1 and (box := self.get_box(selected[0].object)):
-                if self.app.show_distances and self.mode is None and not self.__is_window(selected[0].object):
-                    self.__draw_distances(context, selected[0].object, box)
-                self.__draw_handles(context, box, self.__is_window(selected[0].object))
+                obj, is_window = selected[0].object, self.__is_window(selected[0].object)
+                if self.app.show_distances and self.mode is None and not is_window:
+                    pieces += self.__get_distances(obj, box)
+                pieces += self.__get_handles(box, is_window)
                 if self.mode == "resize":
-                    self.__draw_label(context, f"{round(box[2])} × {round(box[3])}", box[0] + box[2] / 2, box[1] + box[3] / 2,
-                                      ACCENT_COLOR)
-        context.restore()
-        return False
+                    middle = box[0] + box[2] / 2, box[1] + box[3] / 2
+                    pieces.append(self.__get_label(f"{round(box[2])} × {round(box[3])}", *middle, ACCENT_COLOR))
 
-    def __draw_spot(self, context, spot):
+        # A dialog is not at the start of its window
+        if pieces and self.container is not self.layer.window and (box := self.get_box(self.container, self.layer.window)):
+            pieces = [self.__get_moved(area, draw, box[0], box[1]) for area, draw in pieces]
+        return pieces
+
+    def __get_moved(self, area, draw, dx, dy):
+        def draw_moved(context):
+            context.translate(dx, dy)
+            draw(context)
+
+        return (area[0] + dx, area[1] + dy, area[2], area[3]), draw_moved
+
+    def __get_spot(self, spot):
         x, y, width, height = spot["box"]
-        context.set_source_rgba(*ACCENT_COLOR, 1 if spot["line"] else 0.25)
-        context.rectangle(x, y, width, height)
-        context.fill()
-        if not spot["line"]:
-            context.set_source_rgb(*ACCENT_COLOR)
-            context.set_line_width(2)
-            context.rectangle(x + 1, y + 1, width - 2, height - 2)
-            context.stroke()
 
-    def __draw_handles(self, context, box, inside):
+        def draw(context):
+            context.set_source_rgba(*ACCENT_COLOR, 1 if spot["line"] else 0.25)
+            context.rectangle(x, y, width, height)
+            context.fill()
+            if not spot["line"]:
+                context.set_source_rgb(*ACCENT_COLOR)
+                context.set_line_width(2)
+                context.rectangle(x + 1, y + 1, width - 2, height - 2)
+                context.stroke()
+
+        return spot["box"], draw
+
+    def __get_handles(self, box, inside):
         x, y, width, height = box
         size, offset = 7, 4 if inside else 0
-        for hx, hy in [
+
+        def get_handle(hx, hy):
+            left, top = round(hx - size / 2), round(hy - size / 2)
+
+            def draw(context):
+                context.rectangle(left + 0.5, top + 0.5, size - 1, size - 1)
+                context.set_source_rgb(1, 1, 1)
+                context.fill_preserve()
+                context.set_source_rgb(*ACCENT_COLOR)
+                context.set_line_width(1)
+                context.stroke()
+
+            return (left, top, size, size), draw
+
+        return [get_handle(*place) for place in [
             (x + width - offset, y + height / 2), (x + width / 2, y + height - offset),
             (x + width - offset, y + height - offset),
-        ]:
-            context.rectangle(round(hx - size / 2) + 0.5, round(hy - size / 2) + 0.5, size - 1, size - 1)
-            context.set_source_rgb(1, 1, 1)
-            context.fill_preserve()
-            context.set_source_rgb(*ACCENT_COLOR)
-            context.set_line_width(1)
-            context.stroke()
+        ]]
 
     def __get_neighbours(self, obj, parent):
-        controller = self.app.get_controller_from_object(parent)
-        children = [child for child in controller.get_children() or [] if self.selection.is_widget_from_ui(child)]
-        for other in self.app.controllers.values():
-            widget = other.object
-            if isinstance(widget, Gtk.Widget) and widget not in children and widget.get_mapped():
-                if self.__get_parent(widget) is parent:
-                    children.append(widget)
-        return [box for child in children if child is not obj and (box := self.get_box(child))]
+        return [box for child in self.__get_inside(parent) if child is not obj and (box := self.get_box(child))]
 
-    def __draw_distances(self, context, obj, box):
+    def __get_distances(self, obj, box):
         parent = self.__get_parent(obj)
         outer = self.get_box(parent) if parent else None
         if outer is None:
-            return
+            return []
 
+        pieces = []
         for x1, y1, x2, y2, size in get_distances(box, outer, self.__get_neighbours(obj, parent)):
-            context.set_source_rgb(*DISTANCE_COLOR)
-            context.set_line_width(1)
             across = y1 == y2
             # On whole pixels it is sharp
             if across:
                 y1 = y2 = round(y1) + 0.5
             else:
                 x1 = x2 = round(x1) + 0.5
+            pieces.append(self.__get_line(x1, y1, x2, y2, across))
+            middle = (x1 + x2) / 2, (y1 + y2) / 2
+            # Next to the line, most of them are shorter than the number
+            place = (middle[0], middle[1] - 11) if across else (middle[0] + 14, middle[1])
+            pieces.append(self.__get_label(str(size), *place, DISTANCE_COLOR))
+        return pieces
+
+    def __get_line(self, x1, y1, x2, y2, across):
+        def draw(context):
+            context.set_source_rgb(*DISTANCE_COLOR)
+            context.set_line_width(1)
             context.move_to(x1, y1)
             context.line_to(x2, y2)
             for x, y in [(x1, y1), (x2, y2)]:
                 context.move_to(x, y - 3) if across else context.move_to(x - 3, y)
                 context.line_to(x, y + 3) if across else context.line_to(x + 3, y)
             context.stroke()
-            middle = (x1 + x2) / 2, (y1 + y2) / 2
-            # Next to the line, most of them are shorter than the number
-            place = (middle[0], middle[1] - 11) if across else (middle[0] + 14, middle[1])
-            self.__draw_label(context, str(size), *place, DISTANCE_COLOR)
 
-    def __draw_label(self, context, text, x, y, color):
+        left, top = min(x1, x2) - 4, min(y1, y2) - 4
+        return (left, top, abs(x2 - x1) + 8, abs(y2 - y1) + 8), draw
+
+    def __get_label(self, text, x, y, color):
         """Centered at a place, but always in the window"""
-        context.select_font_face("sans-serif")
-        context.set_font_size(10)
-        extents = context.text_extents(text)
+        _set_font(_measuring)
+        extents = _measuring.text_extents(text)
         width, height = extents.width + 8, 14
         window = self.layer.window
         x = min(max(x, width / 2 + 1), window.get_allocated_width() - width / 2 - 1)
         y = min(max(y, height / 2 + 1), window.get_allocated_height() - height / 2 - 1)
         left, top, radius = x - width / 2, y - height / 2, 4
-        context.new_sub_path()
-        context.arc(left + width - radius, top + radius, radius, -math.pi / 2, 0)
-        context.arc(left + width - radius, top + height - radius, radius, 0, math.pi / 2)
-        context.arc(left + radius, top + height - radius, radius, math.pi / 2, math.pi)
-        context.arc(left + radius, top + radius, radius, math.pi, math.pi * 1.5)
-        context.close_path()
-        context.set_source_rgb(*color)
-        context.fill()
-        context.set_source_rgb(1, 1, 1)
-        context.move_to(left + 4 - extents.x_bearing, y + 3.5)
-        context.show_text(text)
-        context.new_path()
+
+        def draw(context):
+            _set_font(context)
+            context.new_sub_path()
+            context.arc(left + width - radius, top + radius, radius, -math.pi / 2, 0)
+            context.arc(left + width - radius, top + height - radius, radius, 0, math.pi / 2)
+            context.arc(left + radius, top + height - radius, radius, math.pi / 2, math.pi)
+            context.arc(left + radius, top + radius, radius, math.pi, math.pi * 1.5)
+            context.close_path()
+            context.set_source_rgb(*color)
+            context.fill()
+            context.set_source_rgb(1, 1, 1)
+            context.move_to(left + 4 - extents.x_bearing, y + 3.5)
+            context.show_text(text)
+            context.new_path()
+
+        return (left - 1, top - 1, width + 2, height + 2), draw

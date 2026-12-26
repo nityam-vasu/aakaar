@@ -19,6 +19,7 @@ pytests = [
     ['test_links.py', 120],
     ['test_moving.py', 120],
     ['test_agent_requests.py', 240],
+    ['test_speed.py', 240],
     ['test_reuse.py', 240],
     ['test_screens.py', 240],
     ['test_start.py', 300],

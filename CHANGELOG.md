@@ -41,6 +41,7 @@
 - The website is dark, with a button for light colors
 - Nightly and experiments are applications of their own, to have them next to the released one
 - Every push to a branch makes a release: main the one of its version, nightly and experiments the latest build
+- Selecting, changing and adding elements in large designs, and moving the pointer on the canvas, take a fraction of the time
 - Fixed: saving, undoing and saving again left the older version in the file
 - Fixed: saving no longer replaces a file which was missing when the project was opened with an empty one
 - Fixed: a project with a resource bundle inside of it can be opened again

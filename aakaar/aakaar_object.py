@@ -811,15 +811,9 @@ class AakaarObject(AakaarBaseObject, Gio.ListModel):
         # This query should use index object_ui_id_parent_id_position_idx
         retval = self.db_get(
             """
-            SELECT object_id
-            FROM (
-                SELECT ROW_NUMBER() OVER (ORDER BY position ASC) rownum, object_id
-                FROM object
-                WHERE ui_id=? AND parent_id=?
-            )
-            WHERE rownum=?;
+            SELECT object_id FROM object WHERE ui_id=? AND parent_id=? ORDER BY position LIMIT 1 OFFSET ?;
             """,
-            (ui_id, self.object_id, position+1)
+            (ui_id, self.object_id, position)
         )
         if retval is not None:
             return self.project.get_object_by_id(ui_id, retval)

@@ -109,17 +109,47 @@ def is_toplevel(info):
     return info.is_a("GtkWindow") or info.is_a("AdwDialog") or not info.is_a("GtkWidget")
 
 
+# What _get_children() found, while nothing changes
+_known_children = None
+
+
+@contextmanager
+def unchanged():
+    """To ask many things about a project which stays the same meanwhile, what is in it is only read once"""
+    global _known_children
+    before, _known_children = _known_children, {}
+    try:
+        yield
+    finally:
+        _known_children = before
+
+
 def _get_children(obj):
     """Children in the main area, without title bars, actions and controllers"""
-    children = [obj.get_item(i) for i in range(obj.get_n_items())]
-    return [
-        child
-        for child in children
-        if isinstance(child, AakaarObject)
-        and child.info.is_a("GtkWidget")
-        and not child.type
-        and child.inline_property_id in [None, "child", "content", "start-child", "end-child"]
+    if _known_children is None:
+        return _read_children(obj)
+    if obj not in _known_children:
+        _known_children[obj] = _read_children(obj)
+    return _known_children[obj]
+
+
+def _read_children(obj):
+    rows = obj.project.db.execute(
+        """
+        SELECT o.object_id, o.type, (
+            SELECT p.property_id FROM object_property p
+            WHERE p.ui_id=o.ui_id AND p.object_id=o.parent_id AND p.inline_object_id=o.object_id
+        )
+        FROM object o WHERE o.ui_id=? AND o.parent_id=? ORDER BY o.position;
+        """,
+        (obj.ui_id, obj.object_id)
+    ).fetchall()
+    children = [
+        obj.project.get_object_by_id(obj.ui_id, object_id)
+        for object_id, child_type, inline_property_id in rows
+        if not child_type and inline_property_id in [None, "child", "content", "start-child", "end-child"]
     ]
+    return [child for child in children if isinstance(child, AakaarObject) and child.info.is_a("GtkWidget")]
 
 
 def _get_kind(info, types):

@@ -65,6 +65,8 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
         # Dict of controllers
         self.controllers = {}
+        # The ones which are selected. Moving the pointer asks for them all the time
+        self.selected = []
 
         # Dict of CSS providers
         self.css_providers = {}
@@ -133,6 +135,7 @@ class MrgApplication(Gtk.Application, MrgCommand):
             controller = self.controllers[key]
             controller.object = None
             controller.selected = False
+        self.selected = []
 
     def set_hidden(self, ui_id, hidden):
         if ui_id == self.ui_id:
@@ -323,8 +326,13 @@ class MrgApplication(Gtk.Application, MrgCommand):
             obj = controller.object
 
             if obj:
-                controller.selected = True
+                self.select(controller)
         self.__draw_guides()
+
+    def select(self, controller):
+        controller.selected = True
+        if controller not in self.selected:
+            self.selected.append(controller)
 
     def __update_double_click(self):
         """A double click on the title changes the text there. Only in the preview it does what it does in the application"""
@@ -342,8 +350,11 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
     def selection_changed(self, ui_id, selection):
         # Clear objects
-        for object_id in self.controllers:
-            self.controllers[object_id].selected = False
+        # What stays selected does not have to be drawn again
+        wanted = [self.get_controller(ui_id, object_id) for object_id in selection]
+        for controller in [controller for controller in self.selected if controller not in wanted]:
+            controller.selected = False
+            self.selected.remove(controller)
 
         self.set_selection(ui_id, selection)
 

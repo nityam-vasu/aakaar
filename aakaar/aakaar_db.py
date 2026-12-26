@@ -91,6 +91,9 @@ class AakaarDB(GObject.GObject):
         self._output_use_enum_value = False
 
         self.conn = self.__sqlite_connect(":memory:")
+        # Answers of remember(), and how much was written before
+        self.__remembered = {}
+        self.__remembered_at = 0
 
         super().__init__(**kwargs)
 
@@ -824,6 +827,19 @@ class AakaarDB(GObject.GObject):
 
     def commit(self):
         return self.conn.commit()
+
+    def remember(self, key, get_answer):
+        """Answer of a question about the project which is asked often. It is only worked out again after a change"""
+        if self.conn.total_changes != self.__remembered_at:
+            self.forget()
+            self.__remembered_at = self.conn.total_changes
+        if key not in self.__remembered:
+            self.__remembered[key] = get_answer()
+        return self.__remembered[key]
+
+    def forget(self):
+        """A rollback does not count as writing"""
+        self.__remembered = {}
 
     def execute(self, *args):
         return self.conn.execute(*args)
@@ -3318,22 +3334,22 @@ class AakaarDB(GObject.GObject):
                 """
                 WITH lib_version(library_id, version) AS (
                     SELECT t.library_id, t.version
-                      FROM object AS o, type AS t
-                      WHERE o.ui_id=? AND o.type_id = t.type_id AND t.version IS NOT NULL
+                      FROM (SELECT DISTINCT type_id FROM object WHERE ui_id=?) AS o, type AS t
+                      WHERE o.type_id = t.type_id AND t.version IS NOT NULL
                     UNION
                     SELECT t.library_id, p.version
-                      FROM object_property AS o, property AS p, type AS t
-                      WHERE o.ui_id=? AND o.owner_id = t.type_id AND o.owner_id = p.owner_id AND p.version IS NOT NULL AND
+                      FROM (SELECT DISTINCT owner_id FROM object_property WHERE ui_id=?) AS o, property AS p, type AS t
+                      WHERE o.owner_id = t.type_id AND o.owner_id = p.owner_id AND p.version IS NOT NULL AND
                         p.original_owner_id IS NULL
                     UNION
                     SELECT t.library_id, p.version
-                      FROM object_property AS o, property AS p, type AS t
-                      WHERE o.ui_id=? AND o.owner_id = t.type_id AND o.owner_id = p.original_owner_id AND
+                      FROM (SELECT DISTINCT owner_id FROM object_property WHERE ui_id=?) AS o, property AS p, type AS t
+                      WHERE o.owner_id = t.type_id AND o.owner_id = p.original_owner_id AND
                         p.version IS NOT NULL AND p.original_owner_id IS NOT NULL
                     UNION
                     SELECT t.library_id, s.version
-                      FROM object_signal AS o, signal AS s, type AS t
-                      WHERE o.ui_id=? AND o.owner_id = t.type_id AND o.owner_id = s.owner_id AND s.version IS NOT NULL
+                      FROM (SELECT DISTINCT owner_id FROM object_signal WHERE ui_id=?) AS o, signal AS s, type AS t
+                      WHERE o.owner_id = t.type_id AND o.owner_id = s.owner_id AND s.version IS NOT NULL
                     UNION
                     SELECT library_id, MIN_VERSION(version)
                       FROM library_version

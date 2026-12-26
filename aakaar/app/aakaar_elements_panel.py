@@ -22,9 +22,9 @@
 
 from gi.repository import Adw, Gdk, GObject, Gtk
 
-from aakaar import AakaarProject, _
+from aakaar import AakaarProject, _, utils
 from aakaar import aakaar_own_templates as own
-from aakaar.aakaar_placement import get_add_problem, get_add_target
+from aakaar.aakaar_placement import get_add_problem, get_add_target, unchanged
 from aakaar.aakaar_plain_names import OFTEN_USED, get_elements, get_object_name
 from aakaar.aakaar_type_info import AakaarTypeInfo
 
@@ -33,6 +33,8 @@ from .aakaar_template_dialogs import ask_to_remove, create_remove_button
 PICTURES = "/io/github/nityam_vasu/Aakaar/app/images/elements"
 # The canvas is another process, this is how it knows what is dragged onto it. See mrg_selection.py
 DRAG_PREFIX = "aakaar-element:"
+# Milliseconds without changes before looking at what can be added
+STATE_DELAY = 60
 
 
 @Gtk.Template(resource_path="/io/github/nityam_vasu/Aakaar/app/aakaar_elements_panel.ui")
@@ -69,6 +71,10 @@ class AakaarElementsPanel(Gtk.Box):
         self.__groups = []
 
         super().__init__(**kwargs)
+
+        # One change can be many of them for the project
+        shown = utils.WhenShown(self, self.__update_state)
+        self.__state_later = utils.Later(shown.queue, STATE_DELAY)
 
         search = Gtk.Box(spacing=6, margin_start=6, margin_end=6, margin_top=6)
         self.insert_child_after(search, None)
@@ -124,7 +130,7 @@ class AakaarElementsPanel(Gtk.Box):
             for signal in ["type-info-added", "type-info-removed"]:
                 self.__handlers.append(project.connect(signal, lambda p, info: self.__update_elements(info)))
             for signal in ["selection-changed", "changed"]:
-                self.__handlers.append(project.connect(signal, lambda p: self.__update_state()))
+                self.__handlers.append(project.connect(signal, lambda p: self.__state_later.queue()))
 
         self.__update_elements()
 
@@ -340,23 +346,32 @@ class AakaarElementsPanel(Gtk.Box):
             if row.element:
                 items.append(row)
 
-        for item in items:
-            problem = item.element.get_problem(project) or get_add_problem(project, project.type_info[item.type_id])
-            item.set_sensitive(problem is None)
-            item.set_tooltip_text(problem or item.tip)
+        with unchanged():
+            self.__update_items(project, items)
+            self.target_label.set_label(self.__get_target_text(project))
 
+    def __update_items(self, project, items):
+        # Many of the elements are there twice, or have the same type
+        problems = {}
+        for item in items:
+            if item.type_id not in problems:
+                problems[item.type_id] = get_add_problem(project, project.type_info[item.type_id])
+            problem = item.element.get_problem(project) or problems[item.type_id]
+            tip = problem or item.tip
+            if item.get_sensitive() != (problem is None):
+                item.set_sensitive(problem is None)
+            if item.get_tooltip_text() != tip:
+                item.set_tooltip_text(tip)
+
+    def __get_target_text(self, project):
         button = project.type_info["GtkButton"]
         if get_add_problem(project, button):
-            text = _("Select another element to add more")
-        else:
-            target = get_add_target(project, button)
-            if target:
-                text = _("Goes into: {name}").format(name=get_object_name(target))
-            elif any(True for ui in project.get_ui_list() if ui.get_n_items()):
-                text = _("Goes into a new column")
-            else:
-                text = _("Goes into a new window")
-        self.target_label.set_label(text)
+            return _("Select another element to add more")
+        if target := get_add_target(project, button):
+            return _("Goes into: {name}").format(name=get_object_name(target))
+        if any(ui.get_n_items() for ui in project.get_ui_list()):
+            return _("Goes into a new column")
+        return _("Goes into a new window")
 
     def __new_group_row(self, category):
         box = Gtk.Box(spacing=6)

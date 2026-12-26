@@ -1124,9 +1124,11 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             self.db.commit()
         except AakaarCodeError:
             self.db.conn.rollback()
+            self.db.forget()
             raise
         except Exception as e:
             self.db.conn.rollback()
+            self.db.forget()
             # The import does not always survive a missing attribute, which is reported before
             msgs, detail_msg = self.__get_import_errors() if self.db.errors else (None, None)
             logger.debug("Error loading code", exc_info=True)
@@ -1674,6 +1676,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             self.history_pop()
         except Exception as e:
             self.db.execute("ROLLBACK TO add_object;")
+            self.db.forget()
             self.db.execute("RELEASE add_object;")
             logger.warning(f"Error adding object {obj_name}: {e}")
             return None
