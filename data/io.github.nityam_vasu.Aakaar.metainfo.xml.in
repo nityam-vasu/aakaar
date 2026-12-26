@@ -34,16 +34,12 @@
       <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/main.png</image>
     </screenshot>
     <screenshot>
-      <caption>Starting from a template</caption>
-      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/start.png</image>
+      <caption>A window shown as on a phone</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/screens.png</image>
     </screenshot>
     <screenshot>
       <caption>Links between elements, such as a button that opens a window</caption>
       <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/links.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>A window shown as on a phone</caption>
-      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/screens.png</image>
     </screenshot>
     <screenshot>
       <caption>Choosing one of three suggestions of an agent</caption>
@@ -56,6 +52,10 @@
     <screenshot>
       <caption>Taking back single changes of an agent later</caption>
       <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/changes.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Starting from a template</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/start.png</image>
     </screenshot>
   </screenshots>
   <releases>
