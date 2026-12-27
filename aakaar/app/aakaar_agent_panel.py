@@ -726,8 +726,8 @@ class AakaarAgentPanel(Gtk.Box):
             if not keep and request is self.__request:
                 self.undo_request()
 
-        before = AakaarProject(filename=project.filename, contents=self.__before)
-        dialog = AakaarReviewDialog(before, project, changes, _("Rejecting them goes back to before the request."))
+        note = _("Rejecting them goes back to before the request.")
+        dialog = AakaarReviewDialog(self.__before, project, changes, note, filename=project.filename)
         dialog.connect("decided", on_decided)
         dialog.present(self)
         return dialog

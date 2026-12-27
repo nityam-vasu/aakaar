@@ -19,13 +19,15 @@
 #
 
 import base64
-import threading
+from concurrent.futures import ThreadPoolExecutor
 
 from gi.repository import Adw, Gdk, GLib, Gtk
 
 from aakaar import _
-from aakaar.aakaar_picture import PictureError, prepare_pictures
+from aakaar.aakaar_contents import AakaarContents
+from aakaar.aakaar_picture import PictureError
 from aakaar.aakaar_update import get_items
+from aakaar.aakaar_version_picture import get_version_pictures, prepare_named_pictures
 
 # Nobody reads more than this, they look at the pictures
 MAX_LINES = 200
@@ -80,11 +82,13 @@ class AakaarChangesView(Gtk.Box):
         """create_end makes the widget at the end of the line of a change"""
         super().__init__(**kwargs)
         self.__create_end = create_end
-        # They are only loaded for the pictures
-        self.__projects = {}
+        self.__filename = None
+        self.__versions = {}
         # What get_pictures() returned or why it could not, by side and file
         self.__pictures = {}
         self.__key = None
+        # Before and after at the same time, but not more than that however fast somebody looks through the list
+        self.__threads = ThreadPoolExecutor(2)
         self.__is_closed = False
 
         self.list = Gtk.ListBox(css_classes=["navigation-sidebar"])
@@ -108,9 +112,13 @@ class AakaarChangesView(Gtk.Box):
         self.append(sides)
         self.list.connect("row-selected", self.__on_row_selected)
 
-    def show_changes(self, before, after, changes):
-        """before and after are projects, or functions which return them. changes is what is different in them"""
-        self.__projects = {"before": before, "after": after}
+    def show_changes(self, before, after, changes, filename=None):
+        """
+        before and after are projects, or the AakaarContents of versions of the project filename. changes is what is
+        different in them
+        """
+        self.__filename = filename
+        self.__versions = {"before": before, "after": after}
         self.__pictures = {}
         self.__key = None
 
@@ -127,11 +135,7 @@ class AakaarChangesView(Gtk.Box):
     def close(self):
         """Nobody waits for the pictures anymore"""
         self.__is_closed = True
-
-    def __get_project(self, projects, name):
-        if callable(projects[name]):
-            projects[name] = projects[name]()
-        return projects[name]
+        self.__threads.shutdown(wait=False, cancel_futures=True)
 
     def __create_row(self, change):
         box = Gtk.Box(spacing=9, margin_top=3, margin_bottom=3)
@@ -162,59 +166,70 @@ class AakaarChangesView(Gtk.Box):
         key = row.change.key
         if key[0] != "ui":
             # Styles and pictures can be seen in a screen
-            screens = [name for name in get_items(self.__get_project(self.__projects, "before")) if name[0] == "ui"]
-            others = get_items(self.__get_project(self.__projects, "after"))
+            screens, others = [self.__get_screens(version) for version in self.__versions.values()]
             key = self.__key or next((name for name in screens if name in others), None)
         if key == self.__key and key is not None:
             return
 
         self.__key = key
-        for side in self.sides.values():
-            side.stack.set_visible_child_name("waiting")
-        # The list is there first, it takes a moment to load a project
-        GLib.idle_add(self.__load_both, self.__projects, key)
+        missing = [name for name in self.sides if (name, key) not in self.__pictures]
+        for name in missing:
+            # Not again while it is loaded
+            self.__pictures[name, key] = None
+            self.__load(self.__pictures, name, key)
+        self.__update()
 
-    def __load_both(self, projects, key):
-        pictures = self.__pictures
-        if not self.__is_closed and projects is self.__projects and key == self.__key:
-            # Something else can be selected while a project is loaded
-            missing = [name for name in self.sides if (name, key) not in pictures]
-            pictures.update({(name, key): None for name in missing})
-            for name in missing:
-                self.__load(projects, pictures, name, key)
-            self.__update()
-        return GLib.SOURCE_REMOVE
+    def __get_screens(self, version):
+        names = version.get_parts() if isinstance(version, AakaarContents) else get_items(version)
+        return [name for name in names if name[0] == "ui"]
 
-    def __load(self, projects, pictures, name, key):
-        project = self.__get_project(projects, name)
-        ui = get_items(project).get(key)
-        if ui is None:
+    def __load(self, pictures, name, key):
+        version = self.__versions[name]
+        if key not in self.__get_screens(version):
             text = _("This screen is new") if name == "before" else _("This screen was removed")
             pictures[name, key] = _("There is no screen to show") if key is None else text
             return
 
-        titles = {obj.object_id: obj.name or str(i) for i, obj in enumerate(ui.get_item(i) for i in range(ui.get_n_items()))}
         try:
-            draw = prepare_pictures(project, ui)
+            if isinstance(version, AakaarContents):
+                filename = self.__filename
+
+                def draw():
+                    return get_version_pictures(filename, version, key)
+            else:
+                draw = prepare_named_pictures(version, get_items(version)[key])
         except PictureError:
             pictures[name, key] = _("There is nothing in this screen")
             return
 
+        def is_wanted():
+            return not self.__is_closed and pictures is self.__pictures
+
         def run():
+            if not is_wanted() or key != self.__key:
+                # Something else was selected before it was its turn
+                GLib.idle_add(on_done, None)
+                return
             try:
-                result = [(titles[object_id], data) for object_id, _width, _height, data in draw()]
+                result = draw()
             except PictureError as e:
                 result = _("There is no picture of it") + f"\n{e}"
             GLib.idle_add(on_done, result)
 
         def on_done(result):
             # Another version can be shown by now
-            if not self.__is_closed and pictures is self.__pictures:
-                pictures[name, key] = result
-                self.__update()
+            if is_wanted():
+                if result is None and key == self.__key:
+                    # It was selected again in the meantime
+                    self.__load(pictures, name, key)
+                elif result is None:
+                    pictures.pop((name, key))
+                else:
+                    pictures[name, key] = result
+                    self.__update()
             return GLib.SOURCE_REMOVE
 
-        threading.Thread(target=run, daemon=True).start()
+        self.__threads.submit(run)
 
     def __update(self):
         found = {name: self.__pictures.get((name, self.__key)) for name in self.sides}

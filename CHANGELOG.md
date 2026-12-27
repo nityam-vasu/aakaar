@@ -18,6 +18,8 @@
   told which element of a group is wrong
 - “Check this screen” says when colors and sizes could not be checked
 - Agents can give an element its name for screen readers while adding it, and get a short overview of large projects
+- “Agent changes” does not flicker any more, and the pictures of before and after appear much faster in large projects.
+  Large projects also open faster
 
 ## 0.5
 

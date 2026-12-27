@@ -132,6 +132,7 @@ install_data([
     'aakaar_update.py',
     'aakaar_version_notification_view.py',
     'aakaar_value_links.py',
+    'aakaar_version_picture.py',
     'aakaar_versions.py',
     'aakaar_view.py',
     'aakaar_zoom.py',

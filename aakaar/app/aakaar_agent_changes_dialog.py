@@ -21,7 +21,6 @@
 from gi.repository import Adw, GLib, Gtk, Pango
 
 from aakaar import _
-from aakaar.aakaar_project import AakaarProject
 from aakaar.aakaar_take_back import CHANGED, GONE, IMPOSSIBLE, AakaarTakeBack, CanNotTakeBack
 from aakaar.aakaar_update import update_project
 from aakaar.aakaar_versions import list_versions
@@ -157,12 +156,9 @@ class AakaarAgentChangesDialog(Adw.Dialog):
             self.__say(_("This version can not be read"))
             return
 
-        def load(contents):
-            return lambda: AakaarProject(filename=self.__project.filename, contents=contents)
-
         self.__version = row.version
         self.__take_back = AakaarTakeBack(self.__project, before, after)
-        self.view.show_changes(load(before), load(after), self.__take_back.changes)
+        self.view.show_changes(before, after, self.__take_back.changes, self.__project.filename)
         self.__update()
 
     def __create_button(self, change):
