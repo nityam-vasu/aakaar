@@ -197,6 +197,12 @@ def main(site):
     with open(path, "w") as fd:
         fd.write(home)
 
+    # The release cycle is a part of the page of the channels
+    path = os.path.join(site, "cycle.html")
+    with open(path) as fd:
+        cycle = fd.read()
+    os.unlink(path)
+
     # One header and footer for the whole website
     header = re.search(r'<header class="bar">.*?</header>', home, re.S)[0].replace('href="#', 'href="index.html#')
     footer = re.search(r"<footer>.*?</footer>", home, re.S)[0]
@@ -207,7 +213,7 @@ def main(site):
             for other, file, label in PAGES if label
         ]
         side.append(f'<a href="{GITHUB}/issues">Problems ↗</a>')
-        text = body(source)
+        text = body(source).replace("<!-- cycle -->", cycle)
         heading = re.search(r"<h1[^>]*>(.*?)</h1>", text)
 
         with open(os.path.join(site, f"{name}.html"), "w") as fd:

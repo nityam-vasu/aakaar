@@ -1,0 +1,60 @@
+<svg width="0" height="0" class="moons" aria-hidden="true">
+  <symbol id="moon-new" viewBox="0 0 48 48"><circle class="dark" cx="24" cy="24" r="20"/></symbol>
+  <symbol id="moon-first" viewBox="0 0 48 48"><circle class="dark" cx="24" cy="24" r="20"/><path class="lit" d="M24 4a20 20 0 0 1 0 40Z"/></symbol>
+  <symbol id="moon-full" viewBox="0 0 48 48"><circle class="lit" cx="24" cy="24" r="20"/><g class="spots"><circle cx="17" cy="18" r="4.5"/><circle cx="30" cy="27" r="6"/><circle cx="18" cy="33" r="2.5"/><circle cx="29" cy="13" r="2.5"/></g></symbol>
+  <symbol id="moon-last" viewBox="0 0 48 48"><circle class="dark" cx="24" cy="24" r="20"/><path class="lit" d="M24 4a20 20 0 0 0 0 40Z"/></symbol>
+  <symbol id="moon-solar" viewBox="0 0 48 48"><circle class="glow" cx="24" cy="24" r="23"/><circle class="sun" cx="24" cy="24" r="19"/><circle class="shade" cx="24" cy="24" r="15.5"/></symbol>
+  <symbol id="moon-lunar" viewBox="0 0 48 48"><circle class="red" cx="24" cy="24" r="20"/><g class="spots"><circle cx="17" cy="18" r="4.5"/><circle cx="30" cy="27" r="6"/><circle cx="18" cy="33" r="2.5"/><circle cx="29" cy="13" r="2.5"/></g></symbol>
+</svg>
+
+<section class="cycle">
+<h2 id="release-cycle">Release cycle</h2>
+<p>Releases follow the moon, and what it means in Indian tradition. <strong>Purnima</strong>, the full moon, is a time to
+begin and to celebrate, so what is new goes to everyone. <strong>Amavasya</strong>, the new moon, is the dark night of magic and of
+letting go, so daring ideas are tried, and what does not help is dropped.</p>
+<p class="note">The cycle starts once Aakaar is in its most stable state. Until then, a release comes as soon as it is ready.</p>
+
+<div class="loop">
+  <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+    <circle class="line" cx="120" cy="120" r="88"/>
+    <g class="arrows"><path id="arrow" d="m176 52 8 6-1-10"/><use href="#arrow" transform="rotate(90 120 120)"/><use href="#arrow" transform="rotate(180 120 120)"/><use href="#arrow" transform="rotate(270 120 120)"/></g>
+    <use href="#moon-full" x="92" y="4" width="56" height="56"/>
+    <use href="#moon-last" x="180" y="92" width="56" height="56"/>
+    <use href="#moon-new" x="92" y="180" width="56" height="56"/>
+    <use href="#moon-first" x="4" y="92" width="56" height="56"/>
+    <text x="120" y="116">One round</text><text x="120" y="138">about 29½ days</text>
+  </svg>
+  <ol role="list">
+    <li><svg class="moon" aria-hidden="true"><use href="#moon-full"/></svg>
+      <h3>Full moon: celebrate</h3>
+      <p><strong>Stable</strong> brings what is new to everyone, and new ideas begin.</p>
+      <p class="extra"><svg class="moon" aria-hidden="true"><use href="#moon-lunar"/></svg>Lunar eclipse: a big one, with large features</p></li>
+    <li><svg class="moon" aria-hidden="true"><use href="#moon-last"/></svg>
+      <h3>Shrinking moon: work</h3>
+      <p>New ideas take shape, and your feedback becomes fixes.</p></li>
+    <li><svg class="moon" aria-hidden="true"><use href="#moon-new"/></svg>
+      <h3>New moon: magic</h3>
+      <p><strong>Experiments</strong> has daring ideas to try. What does not help is let go.</p>
+      <p class="extra"><svg class="moon" aria-hidden="true"><use href="#moon-solar"/></svg>Solar eclipse: a special one</p></li>
+    <li><svg class="moon" aria-hidden="true"><use href="#moon-first"/></svg>
+      <h3>Growing moon: test</h3>
+      <p>What works well moves to <strong>Nightly</strong>, and is tested there.</p></li>
+  </ol>
+</div>
+
+<ul>
+  <li>Urgent fixes for Stable come at any time.</li>
+  <li>If nothing is ready, that date is skipped.</li>
+  <li>Nightly has a new build after every change.</li>
+</ul>
+
+<h2 id="tentative-dates">Tentative dates</h2>
+<p>Calculated for your time zone.</p>
+<form class="years" hidden>
+  <label for="year">Year</label>
+  <span class="stepper"><button type="button" aria-label="One year earlier">−</button><input type="number" id="year" name="year" inputmode="numeric" required><button type="button" aria-label="One year later">+</button></span>
+</form>
+<div id="dates"></div>
+<noscript><p>The dates are calculated in your browser, which needs JavaScript.</p></noscript>
+</section>
+<script src="cycle.js"></script>
