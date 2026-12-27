@@ -29,6 +29,7 @@ import time
 import gi
 from gi.repository import GLib, Gdk, Gtk, Pango
 
+from . import utils
 from .mrg_placeholder import MrgPlaceholder
 
 # Pictures are for looking at, more pixels do not say more
@@ -87,6 +88,7 @@ def _add_styles(css, icon_paths):
 
     for text, priority in css:
         provider = Gtk.CssProvider()
+        utils.follow_color_scheme(provider)
         try:
             provider.load_from_data(text.encode() if not GTK4 else text, *([-1] if GTK4 else []))
         except (GLib.Error, TypeError) as e:
@@ -101,8 +103,28 @@ def _add_styles(css, icon_paths):
         theme.add_search_path(path) if GTK4 else theme.append_search_path(path)
 
 
+def _open_popover(obj):
+    """One which is closed draws nothing, so what is in it goes into something which looks the same"""
+    child = obj.get_child()
+    if child is None:
+        return None
+    if not GTK4:
+        obj.remove(child)
+        return child
+
+    obj.set_child(None)
+    contents = Gtk.Box(css_name="contents", layout_manager=Gtk.BinLayout())
+    contents.append(child)
+    popover = Gtk.Box(css_name="popover", css_classes=obj.get_css_classes(), layout_manager=Gtk.BinLayout())
+    popover.append(contents)
+    return popover
+
+
 def _take_apart(obj):
     """Title bar and contents of a window, taken out of it. A widget alone is the contents"""
+    if isinstance(obj, Gtk.Popover):
+        return None, _open_popover(obj)
+
     if not GTK4:
         if not isinstance(obj, Gtk.Window):
             return None, obj
@@ -253,8 +275,7 @@ def _measure(builder, window):
 
 def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme="light", measure=False):
     """windows are the names in xml of what to draw. Returns a list of pictures"""
-    if dirname and os.path.isdir(dirname):
-        os.chdir(dirname)
+    utils.change_directory(dirname)
 
     _load_libraries(libraries, scheme)
     _add_styles(css, icon_paths)

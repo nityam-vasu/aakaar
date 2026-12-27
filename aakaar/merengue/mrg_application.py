@@ -24,7 +24,6 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
-import os
 import sys
 import gi
 import json
@@ -116,8 +115,7 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
     def __on_dirname_notify(self, obj, pspec):
         # Change CWD for builder to pick relative paths
-        if self.dirname and os.path.isdir(self.dirname):
-            os.chdir(self.dirname)
+        utils.change_directory(self.dirname)
 
     def get_controller(self, ui_id, object_id):
         return self.controllers.get(f"{ui_id}.{object_id}", None)

@@ -19,6 +19,7 @@
 #
 
 import base64
+import os
 import re
 import threading
 
@@ -50,6 +51,7 @@ FIELDS = [
     "GtkEntry", "GtkSpinButton", "GtkSwitch", "GtkScale", "GtkDropDown", "GtkComboBox", "GtkTextView", "GtkSearchEntry", CHECK
 ]
 TARGETS = [*BUTTONS, "GtkEntry", "GtkSpinButton", "GtkSwitch", "GtkDropDown", "GtkComboBox"]
+PICTURES = ["GtkImage", "GtkPicture", "GtkVideo"]
 TEXTS = ["GtkLabel", "GtkButton", "GtkMenuButton", "GtkCheckButton"]
 NAMES = ["tooltip-text", "tooltip-markup", "aakaar-a11y-property-label", "aakaar-a11y-property-name",
          "aakaar-a11y-relation-labelled-by"]
@@ -60,7 +62,7 @@ ICON_CATEGORIES = [
 
 
 class Problem:
-    """kind is "name", "picture", "contrast" or "size". fix is None if only a person can decide it"""
+    """kind is "name", "picture", "file", "contrast" or "size". fix is None if only a person can decide it"""
 
     def __init__(self, kind, obj, title, detail, fix=None, fix_title=None):
         self.kind = kind
@@ -182,6 +184,21 @@ def _check_names(widgets):
             yield Problem(
                 "picture", obj, _("{name} has no description").format(name=name),
                 _("Write what can be seen in it as the alternative text, for people who can not see it.")
+            )
+
+
+def _check_files(widgets):
+    for obj in widgets:
+        filename = _get(obj, "file") if _is_kind(obj, PICTURES) else None
+        # An address can be anywhere
+        if not filename or "://" in filename or not obj.project.filename:
+            continue
+        # The same place they are drawn from, next to the file of the screen
+        if not os.path.exists(os.path.join(obj.project.dirname, os.path.dirname(obj.ui.filename or ""), filename)):
+            yield Problem(
+                "file", obj, _("{name} shows nothing").format(name=get_object_name(obj)),
+                _("The file {filename} is not there. Choose another one, or put it in the folder of the project.").format(
+                    filename=filename)
             )
 
 
@@ -308,7 +325,7 @@ def find_problems(ui, drawings=()):
     """
     widgets = [obj for obj in _get_widgets(ui) if obj.info.is_a("GtkWidget")]
     objects = {obj.object_id: obj for obj in widgets}
-    problems = list(_check_names(widgets))
+    problems = [*_check_names(widgets), *_check_files(widgets)]
     seen = set()
     for i, (scheme, windows) in enumerate(drawings):
         for window in windows:

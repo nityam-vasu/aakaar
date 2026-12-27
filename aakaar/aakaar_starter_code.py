@@ -178,6 +178,11 @@ class _Code:
             if css.filename and (css.is_global or self.ui.ui_id in css.provider_for)
         ]
 
+    def __has_dark_part(self, filename):
+        return any(
+            css.filename == filename and "prefers-color-scheme" in (css.css or "") for css in self.project.get_css_providers()
+        )
+
     def __get_libraries(self):
         """(namespace, version) of what the screen needs besides GTK"""
         used = {obj.info.library_id for obj in self.objects} | set(self.ui.list_libraries())
@@ -203,7 +208,8 @@ class _Code:
             lines.append(f"# Compile it first: blueprint-compiler compile --output {filename} {source}")
         lines += ["import os", "", "import gi", "", f'gi.require_version("Gtk", "{gtk_version}")']
         lines += [f'gi.require_version("{name}", "{version}")' for name, version in libraries]
-        names = sorted({"Gtk", *namespaces, *(["Gdk"] if styles else []), *(["Gio"] if menus else [])})
+        dark = ["GObject"] if self.gtk4 and any(self.__has_dark_part(style) for style in styles) else []
+        names = sorted({"Gtk", *namespaces, *(["Gdk"] if styles else []), *(["Gio"] if menus else []), *dark})
         lines += [f"from gi.repository import {', '.join(names)}", "", "FOLDER = os.path.dirname(os.path.abspath(__file__))"]
         lines += ["", ""]
 
@@ -241,6 +247,14 @@ class _Code:
         lines = []
         for style in styles:
             lines += ["styles = Gtk.CssProvider()", f'styles.load_from_path(os.path.join(FOLDER, "{style}"))']
+            if self.gtk4 and self.__has_dark_part(style):
+                lines += [
+                    'if styles.find_property("prefers-color-scheme"):',
+                    f"{INDENT}# Use what is for dark colors in it when the system is dark",
+                    f"{INDENT}settings = Gtk.Settings.get_default()",
+                    f'{INDENT}settings.bind_property("gtk-interface-color-scheme", styles, "prefers-color-scheme",',
+                    f"{INDENT}                       GObject.BindingFlags.SYNC_CREATE)",
+                ]
             target = "display(Gdk.Display.get_default()" if self.gtk4 else "screen(Gdk.Screen.get_default()"
             lines.append(
                 f"Gtk.StyleContext.add_provider_for_{target}, styles, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)"

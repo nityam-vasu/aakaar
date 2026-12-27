@@ -26,7 +26,7 @@
 
 from gi.repository import GObject, Gdk, Gtk
 
-from merengue import getLogger
+from merengue import getLogger, utils
 
 logger = getLogger(__name__)
 
@@ -49,6 +49,7 @@ class MrgCssProvider(Gtk.CssProvider):
         self.error_count = 0
 
         super().__init__(**kwargs)
+        utils.follow_color_scheme(self)
 
         self.connect("parsing-error", self.__on_parsing_error)
         self.connect("notify", self.__on_notify)
@@ -95,6 +96,9 @@ class MrgCssProvider(Gtk.CssProvider):
         self.__css_parsing_status(error.message, start, end)
 
     def __on_notify(self, obj, pspec):
+        # GTK takes what is for these by itself
+        if pspec.name.startswith("prefers-"):
+            return
         self.__update()
 
     def __update(self):
