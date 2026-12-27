@@ -3,9 +3,9 @@
   const root = document.documentElement;
   try { if (localStorage.getItem("theme") === "light") root.dataset.theme = "light"; } catch { /* Stays dark */ }
 
-  // The bar of the browser on a phone, in the color of our own
+  // The bar of the browser on a phone, in the color of the page
   const bar = document.head.appendChild(Object.assign(document.createElement("meta"), { name: "theme-color" }));
-  const paint = () => bar.content = root.dataset.theme === "light" ? "#ffffff" : "#36363a";
+  const paint = () => bar.content = root.dataset.theme === "light" ? "#fafafb" : "#222226";
   paint();
 
   document.addEventListener("DOMContentLoaded", () => {
