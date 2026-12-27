@@ -8,6 +8,12 @@
   file can be opened again
 - Fixed: `.ui` files asked for a newer GTK than they needed, so they did not open on older systems. Projects of older
   versions are repaired when they are opened and saved
+- The answers of a question (an alert dialog) are entries like others: you can edit them, and the canvas and pictures
+  show them. Its heading and text can be translated
+- Pictures of a screen show alert dialogs, are large enough for what scrolls, and look like the real dialog
+- Agents can set the answers of a question and what is different on small screens, and see a screen in any size
+- Agents can read one file again which was changed on disk, without losing changes in the others
+- Agents can give an element its name for screen readers while adding it, and get a short overview of large projects
 
 ## 0.5
 

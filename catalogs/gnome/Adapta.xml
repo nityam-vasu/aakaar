@@ -9,7 +9,7 @@
 
  SPDX-License-Identifier: LGPL-2.1-only
 -->
-<meta>
+<meta xmlns:Aakaar="aakaar">
   <types>
 
     <AdapBanner>
@@ -31,11 +31,28 @@
       </properties>
     </AdapNavigationPage>
 
+    <AdapAlertDialog>
+      <properties>
+        <property id="heading" translatable="True"/>
+        <property id="body" translatable="True"/>
+      </properties>
+      <data>
+        <responses>
+          <response id="gchararray" appearance="AdapResponseAppearance" enabled="gboolean" Aakaar:translatable="True">gchararray</response>
+        </responses>
+      </data>
+    </AdapAlertDialog>
+
     <AdapMessageDialog>
       <properties>
         <property id="heading" translatable="True"/>
         <property id="body" translatable="True"/>
       </properties>
+      <data>
+        <responses>
+          <response id="gchararray" appearance="AdapResponseAppearance" enabled="gboolean" Aakaar:translatable="True">gchararray</response>
+        </responses>
+      </data>
     </AdapMessageDialog>
 
     <AdapHeaderBar>

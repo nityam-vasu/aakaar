@@ -195,6 +195,11 @@ class AakaarObjectData(AakaarBaseObjectData):
         else:
             return self._add_child(owner_id, data_id, id, taginfo)
 
+    def get_new_answer_id(self):
+        """GTK does not load a dialog with an answer which has none, this one is new among the answers in here"""
+        used = [child.get_arg("id") for child in self.children]
+        return next(name for name in (f"answer{n}" for n in range(1, len(used) + 2)) if name not in used)
+
     def remove_data(self, data):
         try:
             assert data in self.children

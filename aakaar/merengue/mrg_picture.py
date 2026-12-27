@@ -25,6 +25,7 @@ import json
 import os
 import sys
 import time
+from xml.etree import ElementTree
 
 import gi
 from gi.repository import GLib, Gdk, Gtk, Pango
@@ -38,26 +39,23 @@ MAX_SIZE = 1200
 STEPS = 20
 
 GTK4 = Gtk.MAJOR_VERSION == 4
+# A window which only scrolls can be as small as its scrollbars, so it gets the size of what is in it, within these
+SCROLLED_SIZES = ((320, 800), (240, 600))
+# There is enough room for a dialog in a window like this
+ROOM = (1200, 900)
+# The hidden versions of windows by name, the ones of libraries are there after loading them
+HIDDEN = {}
+
+
+def _create_hidden(base, name):
+    """Everything in such a window works as on screen, but GTK never gets to show it"""
+    names = ["do_show", "do_hide", "do_map", "do_unmap"]
+    functions = {key: lambda self, key=key: getattr(Gtk.Widget, key)(self) for key in names}
+    HIDDEN[name] = type(base)(name, (base,), {"__gtype_name__": name, **functions})
 
 
 if GTK4:
-
-    class MrgHiddenWindow(Gtk.Window):
-        """Everything in it works as on screen, but GTK never gets to show it"""
-
-        __gtype_name__ = "MrgHiddenWindow"
-
-        def do_show(self):
-            Gtk.Widget.do_show(self)
-
-        def do_hide(self):
-            Gtk.Widget.do_hide(self)
-
-        def do_map(self):
-            Gtk.Widget.do_map(self)
-
-        def do_unmap(self):
-            Gtk.Widget.do_unmap(self)
+    _create_hidden(Gtk.Window, "MrgHiddenWindow")
 
 
 def _load_libraries(libraries, scheme):
@@ -77,9 +75,22 @@ def _load_libraries(libraries, scheme):
             dark = scheme == "dark"
             library.StyleManager.get_default().set_color_scheme(styles.FORCE_DARK if dark else styles.FORCE_LIGHT)
             managed = True
+            # They change with their size or look for each other, which only works if they stay in one piece
+            for name in ["Window", "ApplicationWindow", "MessageDialog"]:
+                _create_hidden(getattr(library, name), f"MrgHidden{namespace}{name}")
 
     if not managed:
         Gtk.Settings.get_default().props.gtk_application_prefer_dark_theme = scheme == "dark"
+
+
+def _hide_windows(xml):
+    """Windows of libraries become the ones which can be drawn without showing them"""
+    root = ElementTree.fromstring(xml)
+    for node in root.iterfind("object"):
+        name = f"MrgHidden{node.get('class')}"
+        if name in HIDDEN:
+            node.set("class", name)
+    return ElementTree.tostring(root, encoding="unicode")
 
 
 def _add_styles(css, icon_paths):
@@ -141,10 +152,6 @@ def _take_apart(obj):
         return None, child
 
     if not isinstance(obj, Gtk.Window):
-        if hasattr(obj, "force_close"):
-            child = obj.get_child()
-            obj.set_child(None)
-            return None, child
         return None, obj
 
     bar, child = obj.get_titlebar(), obj.get_child()
@@ -152,6 +159,11 @@ def _take_apart(obj):
     if bar:
         obj.set_titlebar(None)
     return bar or Gtk.HeaderBar(), child
+
+
+def _is_dialog(obj):
+    """One of Libadwaita or libadapta, which is no window itself"""
+    return hasattr(obj, "force_close") and not isinstance(obj, Gtk.Window)
 
 
 def _get_wanted_size(obj):
@@ -170,54 +182,145 @@ def _settle():
         time.sleep(0.005)
 
 
-def _draw_gtk4(obj):
-    from gi.repository import Graphene, Gsk
+def _get_children(widget):
+    if not GTK4:
+        return widget.get_children() if isinstance(widget, Gtk.Container) else []
+    children, child = [], widget.get_first_child()
+    while child:
+        children.append(child)
+        child = child.get_next_sibling()
+    return children
 
-    wanted = _get_wanted_size(obj)
-    bar, child = _take_apart(obj)
-    if child is None and bar is None:
+
+def _get_scrolled(widget):
+    """What scrolls in a widget, without what is in it"""
+    if isinstance(widget, Gtk.ScrolledWindow):
+        return [widget]
+    return [found for child in _get_children(widget) for found in _get_scrolled(child)]
+
+
+def _allocate(window, width, height):
+    # GTK would go back to the size it had before
+    window.set_default_size(width, height)
+    for _step in range(3):
+        window.allocate(width, height, -1, None)
+        _settle()
+
+
+def _get_scrolled_size(obj, get_size):
+    """A good size for something which scrolls and is in no window, None if it does not. get_size measures it"""
+    scrolled = [] if isinstance(obj, (Gtk.Window, Gtk.Popover)) or _is_dialog(obj) else _get_scrolled(obj)
+    if not scrolled:
         return None
+    before = [(s, s.get_propagate_natural_width(), s.get_propagate_natural_height()) for s in scrolled]
+    for widget, _width, _height in before:
+        widget.set_propagate_natural_width(True)
+        widget.set_propagate_natural_height(True)
+    size = get_size()
+    for widget, width, height in before:
+        widget.set_propagate_natural_width(width)
+        widget.set_propagate_natural_height(height)
+    return [min(max(value, smallest), largest) for value, (smallest, largest) in zip(size, SCROLLED_SIZES)]
 
-    # An invisible one keeps GTK from adding its own
-    window = MrgHiddenWindow(titlebar=bar or Gtk.Box(visible=False), child=child)
-    if isinstance(obj, Gtk.Window) or hasattr(obj, "force_close"):
-        window.set_title(obj.get_title() or "")
-        for name in obj.get_css_classes():
-            window.add_css_class(name)
+
+def _get_size(window, wanted):
+    size = []
+    for orientation, value in zip([Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL], wanted):
+        minimum, natural = window.measure(orientation, size[0] if size else -1)[:2]
+        size.append(max(value, minimum) if value > 0 else natural)
+    return size
+
+
+def _find_sheet(dialog):
+    """The frame around the contents of a dialog, None if it has none"""
+    sheet = dialog.get_child()
+    while sheet and sheet is not dialog and sheet.get_css_name() != "sheet":
+        sheet = sheet.get_parent()
+    return None if sheet is dialog else sheet
+
+
+def _open_dialog(dialog, size):
+    """Shows a dialog in a window of a size and returns the window and the area of the dialog in it"""
+    if dialog.get_child() is None:
+        return None
+    name = next(kind.__gtype__.name for kind in type(dialog).__mro__ if kind.__gtype__.name in ["AdwDialog", "AdapDialog"])
+    window = HIDDEN[f"MrgHidden{name.replace('Dialog', 'Window')}"](content=Gtk.Box())
+    size = [value or room for value, room in zip(size, ROOM)]
+    window.set_default_size(*size)
+    window.set_visible(True)
+    window.realize()
+    window.map()
+    dialog.present(window)
+
+    # Its frame opens when the window is on screen, and is another one in a narrow window
+    for _step in range(4):
+        _allocate(window, *size)
+        sheet = _find_sheet(dialog)
+        if sheet is None or sheet.get_parent().get_property("open"):
+            break
+        sheet.get_parent().set_property("open", True)
+    _valid, area = (sheet or dialog).compute_bounds(window)
+    return window, [area.origin.x, area.origin.y, area.size.width, area.size.height]
+
+
+def _draw_gtk4(obj, size):
+    if _is_dialog(obj):
+        window, area = _open_dialog(obj, size) or (None, None)
+        return (*_render(window, area), window, area) if window else None
+
+    wanted = [value or own for own, value in zip(_get_wanted_size(obj), size)]
+    if obj.__gtype__.name.startswith("MrgHidden"):
+        window = obj
+        if hasattr(window, "get_content") and window.get_content() is None:
+            return None
+    else:
+        bar, child = _take_apart(obj)
+        if child is None and bar is None:
+            return None
+        # An invisible one keeps GTK from adding its own
+        window = HIDDEN["MrgHiddenWindow"](titlebar=bar or Gtk.Box(visible=False), child=child)
+        if isinstance(obj, Gtk.Window):
+            window.set_title(obj.get_title() or "")
+            for name in obj.get_css_classes():
+                window.add_css_class(name)
     window.set_visible(True)
     window.realize()
     # A border for desktops which do not draw shadows
     window.remove_css_class("solid-csd")
     window.map()
 
-    size = []
-    for orientation, value in zip([Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL], wanted):
-        minimum, natural = window.measure(orientation, size[0] if size else -1)[:2]
-        size.append(max(value, minimum) if value > 0 else natural)
+    if min(wanted) <= 0 and (good := _get_scrolled_size(obj, lambda: _get_size(window, wanted))):
+        wanted = [value if value > 0 else good_value for value, good_value in zip(wanted, good)]
+    width, height = _get_size(window, wanted)
+    _allocate(window, width, height)
+    area = [0, 0, width, height]
+    return *_render(window, area), window, area
 
-    width, height = size
-    for _step in range(3):
-        window.allocate(width, height, -1, None)
-        _settle()
 
+def _render(window, area):
+    """The width, height and PNG of an area of a window"""
+    from gi.repository import Graphene, Gsk
+
+    x, y, width, height = area
     scale = min(1, MAX_SIZE / max(width, height, 1))
     snapshot = Gtk.Snapshot()
     snapshot.scale(scale, scale)
-    snapshot.render_background(window.get_style_context(), 0, 0, width, height)
+    snapshot.translate(Graphene.Point().init(-x, -y))
+    snapshot.render_background(window.get_style_context(), 0, 0, window.get_width(), window.get_height())
     Gtk.Window.do_snapshot(window, snapshot)
 
     renderer = Gsk.CairoRenderer()
     renderer.realize_for_display(Gdk.Display.get_default())
-    area = Graphene.Rect().init(0, 0, round(width * scale), round(height * scale))
-    texture = renderer.render_texture(snapshot.to_node(), area)
+    visible = Graphene.Rect().init(0, 0, round(width * scale), round(height * scale))
+    texture = renderer.render_texture(snapshot.to_node(), visible)
     renderer.unrealize()
-    return width, height, texture.save_to_png_bytes().get_data(), window
+    return round(width), round(height), texture.save_to_png_bytes().get_data()
 
 
-def _draw_gtk3(obj):
+def _draw_gtk3(obj, size):
     import cairo
 
-    wanted = _get_wanted_size(obj)
+    wanted = [value or own for own, value in zip(_get_wanted_size(obj), size)]
     bar, child = _take_apart(obj)
     if child is None and bar is None:
         return None
@@ -229,6 +332,10 @@ def _draw_gtk3(obj):
         box.pack_start(child, True, True, 0)
     window = Gtk.OffscreenWindow()
     window.add(box)
+    if min(wanted) <= 0 and (good := _get_scrolled_size(obj, lambda: [
+        box.get_preferred_width()[1], box.get_preferred_height()[1]
+    ])):
+        wanted = [value if value > 0 else good_value for value, good_value in zip(wanted, good)]
     window.set_size_request(*wanted)
     window.show()
     _settle()
@@ -243,11 +350,11 @@ def _draw_gtk3(obj):
     context.paint()
     data = io.BytesIO()
     copy.write_to_png(data)
-    return width, height, data.getvalue(), window
+    return width, height, data.getvalue(), window, [0, 0, width, height]
 
 
-def _measure(builder, window):
-    """Where everything is in a window, and how large its text is"""
+def _measure(builder, window, picture_area):
+    """Where everything is in the picture of a window, and how large its text is"""
     elements = {}
     for obj in builder.get_objects():
         name = Gtk.Buildable.get_buildable_id(obj) if GTK4 and isinstance(obj, Gtk.Buildable) else None
@@ -262,6 +369,8 @@ def _measure(builder, window):
             area = [*position, obj.get_allocated_width(), obj.get_allocated_height()] if position else None
         if area is None:
             continue
+        area[0] -= picture_area[0]
+        area[1] -= picture_area[1]
 
         font = obj.get_pango_context().get_font_description()
         size = font.get_size() / Pango.SCALE
@@ -275,11 +384,18 @@ def _measure(builder, window):
     return elements
 
 
-def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme="light", measure=False):
-    """windows are the names in xml of what to draw. Returns a list of pictures"""
+def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme="light", measure=False, size=(None, None)):
+    """
+    windows are the names in xml of what to draw. Returns a list of pictures. size is a width and a height for the
+    windows, None stands for their own.
+    """
     utils.change_directory(dirname)
 
+    # Nothing moves in a picture, and dialogs are open at once
+    Gtk.Settings.get_default().props.gtk_enable_animations = False
     _load_libraries(libraries, scheme)
+    if GTK4:
+        xml = _hide_windows(xml)
     _add_styles(css, icon_paths)
 
     builder = Gtk.Builder()
@@ -295,12 +411,12 @@ def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme
         obj = builder.get_object(name)
         if not isinstance(obj, Gtk.Widget):
             continue
-        picture = _draw_gtk4(obj) if GTK4 else _draw_gtk3(obj)
+        picture = _draw_gtk4(obj, size) if GTK4 else _draw_gtk3(obj, size)
         if picture:
-            width, height, png, window = picture
+            width, height, png, window, area = picture
             pictures.append({"name": name, "width": width, "height": height, "png": base64.b64encode(png).decode()})
             if measure:
-                pictures[-1]["elements"] = _measure(builder, window)
+                pictures[-1]["elements"] = _measure(builder, window, area)
     return pictures
 
 

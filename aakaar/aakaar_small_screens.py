@@ -20,6 +20,7 @@
 
 import re
 
+from gi.repository import Adw
 from lxml import etree
 
 from . import _
@@ -240,6 +241,55 @@ def set_width(obj, width):
         root.find("condition").text = f"max-width: {width}sp"
         rule.custom_fragment = _to_string(root)
     return True
+
+
+# Any rule, for agents
+
+def describe_rule(rule):
+    """When an AdwBreakpoint is active and what is different then"""
+    root = _parse(rule.custom_fragment)
+    if root is None:
+        return {}
+    return {
+        "condition": (root.findtext("condition") or "").strip(),
+        "setters": [
+            {"object": s.get("object"), "property": s.get("property"), "value": s.text or ""} for s in root.iter("setter")
+        ],
+    }
+
+
+def is_condition(text):
+    """If Libadwaita understands it. It takes some for nothing, which would never be true"""
+    condition = Adw.BreakpointCondition.parse(text) if text.strip() else None
+    return condition is not None and bool(condition.to_string())
+
+
+def can_have_rules(obj):
+    """If obj is a window or something else rules are for. One of GTK needs contents"""
+    return _is_holder(obj) or obj.info.is_a("GtkWindow") and any(
+        child.info.is_a("GtkWidget") and child.type != "titlebar" for child in _get_children(obj)
+    )
+
+
+def set_rule(obj, condition, setters):
+    """
+    obj is an AdwBreakpoint to change, or a window which gets a new one. setters are (object, property name, value).
+    The caller makes it one step to undo. Returns the AdwBreakpoint.
+    """
+    project = obj.project
+    root = etree.Element("root")
+    etree.SubElement(root, "condition").text = condition
+    for target, property_id, value in setters:
+        if not target.name:
+            target.name = _get_new_name(target)
+        etree.SubElement(root, "setter", object=target.name, property=property_id).text = value
+
+    if obj.type_id != RULE:
+        holder = obj if _is_holder(obj) else _find_holder(obj) or _create_holder(obj)
+        _set_smallest_size(holder)
+        obj = project.add_object(obj.ui_id, RULE, None, holder.object_id)
+    obj.custom_fragment = _to_string(root)
+    return obj
 
 
 # Names

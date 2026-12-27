@@ -1882,7 +1882,10 @@ class AakaarDB(GObject.GObject):
     def __node_get_comment(self, node):
         prev = node.getprevious()
         if prev is not None and prev.tag is etree.Comment:
-            return prev.text if not prev.text.strip().startswith("interface-") else None
+            text = prev.text.strip()
+            # Written by Aakaar and not by the user, and what comes after it can be more than extra code by now
+            is_ours = text.startswith("interface-") or re.fullmatch(r"Custom [\w-]+ fragments", text)
+            return None if is_ours else prev.text
         return None
 
     def __node_get_requirements(self, root):
@@ -2662,9 +2665,10 @@ class AakaarDB(GObject.GObject):
                 """
                 SELECT od.key, od.value, td.type_id
                 FROM object_data_arg AS od, type_data_arg AS td
-                WHERE od.owner_id = td.owner_id AND od.data_id = td.data_id AND
+                WHERE od.owner_id = td.owner_id AND od.data_id = td.data_id AND od.key = td.key AND
                       od.ui_id=? AND od.object_id=? AND od.owner_id=? AND od.data_id=? AND
-                      od.id=? AND od.value IS NOT NULL;
+                      od.id=? AND od.value IS NOT NULL
+                ORDER BY od.key != 'id', od.key;
                 """,
                 (ui_id, object_id, owner_id, info.data_id, id),
             ):
@@ -2676,6 +2680,11 @@ class AakaarDB(GObject.GObject):
 
                 if value:
                     ntag.set(key, value)
+
+            # GTK refuses all of the dialog then, and the user did not write one yet
+            if merengue and name == "response" and not ntag.get("id"):
+                node.remove(ntag)
+                continue
 
             if translatable:
                 utils.xml_node_set(ntag, "translatable", "yes")
