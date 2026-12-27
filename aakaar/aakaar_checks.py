@@ -19,10 +19,13 @@
 #
 
 import base64
+import os
 import re
+import sys
 import threading
 
-from gi.repository import GdkPixbuf
+from collections import Counter
+from gi.repository import GdkPixbuf, PangoCairo
 
 from . import _
 from .aakaar_app_style import get_contrast, parse_color
@@ -38,8 +41,10 @@ LARGE_TEXT, LARGE_BOLD_TEXT = 24, 18.6
 SMALLEST_TARGET = 24
 # What a fix makes of it, easy to hit with a finger
 GOOD_TARGET = 32
-# Looking at more pixels does not say more
-MAX_PIXELS = 4000
+# Every system has something for them, or they are not a font
+GENERIC_FONTS = {
+    "sans", "sans-serif", "serif", "monospace", "mono", "system-ui", "cursive", "fantasy", "inherit", "initial", "unset",
+}
 
 BUTTONS = ["GtkButton", "GtkMenuButton"]
 # GTK 3 has it as a button. The box is small everywhere, its text is a part of it
@@ -50,8 +55,10 @@ FIELDS = [
     "GtkEntry", "GtkSpinButton", "GtkSwitch", "GtkScale", "GtkDropDown", "GtkComboBox", "GtkTextView", "GtkSearchEntry", CHECK
 ]
 TARGETS = [*BUTTONS, "GtkEntry", "GtkSpinButton", "GtkSwitch", "GtkDropDown", "GtkComboBox"]
+PICTURES = ["GtkImage", "GtkPicture", "GtkVideo"]
 TEXTS = ["GtkLabel", "GtkButton", "GtkMenuButton", "GtkCheckButton"]
-NAMES = ["tooltip-text", "tooltip-markup", "aakaar-a11y-properties-label", "aakaar-a11y-relations-labelled-by"]
+NAMES = ["tooltip-text", "tooltip-markup", "aakaar-a11y-property-label", "aakaar-a11y-property-name",
+         "aakaar-a11y-relation-labelled-by"]
 ICON_CATEGORIES = [
     "document", "edit", "list", "go", "view", "window", "media-playback", "media", "mail", "folder", "dialog", "object",
     "system", "user", "application", "format", "insert", "open", "x-office", "face", "network", "preferences"
@@ -59,7 +66,7 @@ ICON_CATEGORIES = [
 
 
 class Problem:
-    """kind is "name", "picture", "contrast" or "size". fix is None if only a person can decide it"""
+    """kind is "name", "picture", "file", "contrast" or "size". fix is None if only a person can decide it"""
 
     def __init__(self, kind, obj, title, detail, fix=None, fix_title=None):
         self.kind = kind
@@ -184,6 +191,42 @@ def _check_names(widgets):
             )
 
 
+def _check_files(widgets):
+    for obj in widgets:
+        filename = _get(obj, "file") if _is_kind(obj, PICTURES) else None
+        # An address can be anywhere
+        if not filename or "://" in filename or not obj.project.filename:
+            continue
+        # The same place they are drawn from, next to the file of the screen
+        if not os.path.exists(os.path.join(obj.project.dirname, os.path.dirname(obj.ui.filename or ""), filename)):
+            yield Problem(
+                "file", obj, _("{name} shows nothing").format(name=get_object_name(obj)),
+                _("The file {filename} is not there. Choose another one, or put it in the folder of the project.").format(
+                    filename=filename)
+            )
+
+
+def get_missing_fonts(project):
+    """(font, file with the styles) of the fonts which are wanted most but are not installed here"""
+    installed, missing = None, {}
+    for css in project.get_css_providers():
+        text = re.sub(r"/\*.*?\*/", "", css.css or "", flags=re.S)
+        for prop, value in re.findall(r"(?<![\w-])(font-family|font)\s*:\s*([^;}]+)", text):
+            name = value.split(",")[0].strip()
+            if prop == "font":
+                # It is after the size
+                found = re.search(r"(?:^|\s)[\d.]+(?:px|pt|em|rem|%)\s+(.+)$", name)
+                name = found[1] if found else ""
+            name = name.strip("\"' ")
+            if not name or name.lower() in GENERIC_FONTS or "(" in name or name.startswith("@"):
+                continue
+            if installed is None:
+                installed = {family.get_name().lower() for family in PangoCairo.FontMap.get_default().list_families()}
+            if name.lower() not in installed:
+                missing.setdefault(name, css.filename)
+    return list(missing.items())
+
+
 # What can only be seen when it is drawn
 
 def _get_colors(pixbuf, area, scale):
@@ -197,22 +240,30 @@ def _get_colors(pixbuf, area, scale):
     if right <= left or bottom <= top:
         return None, None
 
-    data, stride, channels = pixbuf.get_pixels(), pixbuf.get_rowstride(), pixbuf.get_n_channels()
-    # Every line, letters are thin
-    step = max(1, (right - left) * (bottom - top) // MAX_PIXELS)
-    counts = {}
+    # Letters are thin and only few pixels have all of their color, so none is left out. pixbuf has four bytes for each
+    pixels, stride = memoryview(pixbuf.get_pixels()), pixbuf.get_rowstride()
+    counts = Counter()
     for row in range(top, bottom):
-        for column in range(left + row % step, right, step):
-            position = row * stride + column * channels
-            color = data[position:position + 3]
-            counts[color] = counts.get(color, 0) + 1
+        counts.update(pixels[row * stride + left * 4:row * stride + right * 4].cast("I"))
 
     def to_rgba(color):
-        return parse_color(f"rgb({color[0]}, {color[1]}, {color[2]})")
+        red, green, blue = color.to_bytes(4, sys.byteorder)[:3]
+        return parse_color(f"rgb({red}, {green}, {blue})")
 
     background = to_rgba(max(counts, key=counts.get))
     text = max(map(to_rgba, counts), key=lambda rgba: get_contrast(rgba, background))
     return background, text
+
+
+def _get_look(obj, element, background):
+    """The same for texts which look the same, None if this one can have colors of its own"""
+    if _get(obj, "use-markup") == "True" or _get(obj, "attributes"):
+        return None
+    around, parent = [], obj
+    while parent:
+        around.append((parent.type_id, tuple(sorted(get_style_classes(parent)))))
+        parent = parent.parent
+    return tuple(around), element.get("color"), element["size"], element["bold"], background.to_string()
 
 
 def _check_contrast(objects, window, scheme):
@@ -220,6 +271,9 @@ def _check_contrast(objects, window, scheme):
     loader.write(base64.b64decode(window["png"]))
     loader.close()
     pixbuf = loader.get_pixbuf()
+    if not pixbuf.get_has_alpha():
+        pixbuf = pixbuf.add_alpha(False, 0, 0, 0)
+    texts, best = [], {}
     scale = pixbuf.get_width() / max(window["width"], 1)
 
     for object_id, element in window["elements"].items():
@@ -234,6 +288,13 @@ def _check_contrast(objects, window, scheme):
         if background is None:
             continue
         contrast = get_contrast(background, text)
+        look = _get_look(obj, element, background) or object_id
+        texts.append((obj, element, look))
+        # Which letters there are decides how much of the color can be seen, so ask all which look the same
+        best[look] = max(best.get(look, 0), contrast)
+
+    for obj, element, look in texts:
+        contrast = best[look]
         is_large = element["size"] >= (LARGE_BOLD_TEXT if element["bold"] else LARGE_TEXT)
         # The main buttons of the system have white on blue, which is a bit less than what text needs
         # and its style for less important text is pale on purpose
@@ -307,7 +368,7 @@ def find_problems(ui, drawings=()):
     """
     widgets = [obj for obj in _get_widgets(ui) if obj.info.is_a("GtkWidget")]
     objects = {obj.object_id: obj for obj in widgets}
-    problems = list(_check_names(widgets))
+    problems = [*_check_names(widgets), *_check_files(widgets)]
     seen = set()
     for i, (scheme, windows) in enumerate(drawings):
         for window in windows:

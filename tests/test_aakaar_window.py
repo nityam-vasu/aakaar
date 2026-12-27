@@ -376,7 +376,10 @@ def project(tmp_path):
     window.project = AakaarProject(filename=path, target_tk="gtk-4.0")
     window.project.add_ui("app.ui")
     window.project.save()
+    # Most of these are about the question
+    window.settings.set_boolean("keep-changes", False)
     yield path
+    window.settings.reset("keep-changes")
     window.project = None
 
 
@@ -501,7 +504,6 @@ def without_asking(project):
     window.save_project()
     window.settings.set_boolean("keep-changes", True)
     yield project
-    window.settings.reset("keep-changes")
 
 
 def test_changes_are_kept_without_asking(without_asking):
@@ -514,6 +516,25 @@ def test_changes_are_kept_without_asking(without_asking):
     # It is one step like any other
     window.project.undo()
     assert objects() == []
+
+
+def test_changes_in_a_shared_folder(without_asking, monkeypatch):
+    """Where nothing is reported when somebody else writes a file"""
+    from gi.repository import Gio
+    from aakaar import aakaar_project_watch, utils as aakaar_utils
+
+    shared = aakaar_utils.is_in_shared_folder
+    assert shared(f"/run/user/{os.getuid()}/doc/1234/app/app.aakaar") and shared("/run/flatpak/doc/1234/app.aakaar")
+    assert not shared(without_asking)
+
+    monkeypatch.setattr(aakaar_project_watch, "is_in_shared_folder", lambda path: True)
+    monkeypatch.setattr(aakaar_project_watch.AakaarProjectWatch, "LOOK_MS", 100)
+    monkeypatch.setattr(Gio.FileMonitor, "connect", lambda *args: 0, raising=False)
+    window.project = AakaarProject(filename=without_asking)
+    window.save_project()
+    agent_adds_a_window(without_asking)
+    settle()
+    assert objects() == ["from_agent"] and not window.disk_banner.get_revealed()
 
 
 def get_changes_of(dialog):
@@ -638,7 +659,7 @@ def test_stop_asking(project):
     # Also for what is waiting
     window.settings.set_boolean("keep-changes", True)
     assert objects() == ["from_agent"] and not window.disk_banner.get_revealed()
-    window.settings.reset("keep-changes")
+    window.settings.set_boolean("keep-changes", False)
 
     window.project.undo()
     window.save_project()
@@ -646,7 +667,7 @@ def test_stop_asking(project):
     dialog.always_button.set_active(True)
     dialog.keep_button.emit("clicked")
     assert window.settings.get_boolean("keep-changes") and objects() == ["from_agent"]
-    window.settings.reset("keep-changes")
+    window.settings.set_boolean("keep-changes", False)
 
 
 def test_reload_keeps_the_place(project):

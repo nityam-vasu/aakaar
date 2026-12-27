@@ -412,8 +412,8 @@
 	("AdapHeaderBar","end",None,None),
 	("AdapHeaderBar","start",None,None),
 	("AdapHeaderBar","title",1,"title-widget"),
-	("AdapToolbarView","bottom",1,None),
-	("AdapToolbarView","top",1,None)
+	("AdapToolbarView","bottom",None,None),
+	("AdapToolbarView","top",None,None)
   </type_child_type>
   <type_child_constraint>
 	("AdapViewStack","AdapViewStackPage",1,1)

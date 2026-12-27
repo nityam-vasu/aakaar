@@ -159,3 +159,24 @@ def test_screen_without_window_or_functions(tmp_path):
     project.add_object(ui.ui_id, "GtkBox", "box")
     code, _output = run(project, ["assert 'box' in found"])
     assert "class " not in code
+
+
+def test_dark_part_of_the_styles(tmp_path):
+    project, ui = new_project(tmp_path, "gtk-4.0")
+    window = project.add_object(ui.ui_id, "GtkWindow", "window")
+    project.add_object(ui.ui_id, "GtkLabel", "label", window.object_id)
+    css = project.add_css(str(tmp_path / "style.css"))
+    css.is_global = True
+    css.css = "label { color: rgb(1, 1, 1); } @media (prefers-color-scheme: dark) { label { color: rgb(200, 0, 0); } }"
+    code, _output = run(project, [
+        "assert found['label'].get_color().to_string() == 'rgb(1,1,1)'",
+        "Gtk.Settings.get_default().props.gtk_application_prefer_dark_theme = True",
+        "found['label'].get_color()",
+        "context = GLib.MainContext.default()",
+        "[context.iteration(False) for _i in range(50)]",
+        "assert found['label'].get_color().to_string() == 'rgb(200,0,0)'",
+    ])
+    assert "prefers-color-scheme" in code
+
+    css.css = "label { color: red; }"
+    assert "prefers-color-scheme" not in get_starter_code(project, ui)

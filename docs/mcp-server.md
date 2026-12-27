@@ -204,7 +204,7 @@ Agents in the terminal usually have a command to add a server, which takes the c
 |---|---|
 | Project | `project_create`, `project_open`, `project_save`, `project_tree` |
 | UI files | `ui_add` (empty or from a template), `ui_remove`, `import_ui` (`.ui`/`.blp`), `export_ui` (XML or Blueprint) |
-| Elements | `object_add`, `object_remove`, `object_reparent`, `object_reorder`, `object_rename`, `object_info` |
+| Elements | `object_add` (also with others in it), `object_duplicate`, `object_remove`, `object_reparent`, `object_reorder`, `object_rename`, `object_info` |
 | Settings | `property_set`, `property_unset`, `layout_property_set`, `signal_add`, `signal_remove` |
 | Custom data | `data_add`, `data_remove` (style classes, list items, filters) |
 | Templates | `template_set` |
@@ -217,9 +217,18 @@ Agents in the terminal usually have a command to add a server, which takes the c
 | Discovery | `type_list`, `type_info` |
 | History | `undo`, `redo` |
 
+`object_add` finds the usual place of an element, `child_type` is for another one (`top`, `start`, `end`…, `type_info` of
+the parent lists them). A list or model becomes the value of the property which takes it, `property` says which one if
+there are several. `children` adds a whole group in one call, all of it or nothing.
+
+`type_info` has all there is to know about the properties of the type itself. Of the inherited ones it only has the names,
+`query` tells more about them.
+
 Typical order: `project_create` → `ui_add` → `object_add` … → `signal_add` → `project_save`.
 Changes are only written to disk by `project_save`. It refuses when somebody else changed the files since they were read,
-so that nothing gets lost: call `project_open` again, or save with `overwrite` if the user wants that.
+so that nothing gets lost: call `project_open` again, or save with `overwrite` if the user wants that. A file which is
+removed from the project and added again counts as read. What the user saved while watching the agent work is no reason to
+refuse, the agent has all of it.
 
 ### The connect screen and the agent panel
 

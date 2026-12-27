@@ -295,6 +295,11 @@ def test_check_names(tmp_path, target_tk):
 
     problems = {problem.object: problem for problem in find_problems(ui)}
     assert set(problems) == {icon, entry, switch} and named not in problems
+    # A name which is only for screen readers is one too
+    name = "aakaar-a11y-property-label" if target_tk == "gtk-4.0" else "aakaar-a11y-property-name"
+    switch.properties_dict[name].value = "Bluetooth"
+    assert switch not in [problem.object for problem in find_problems(ui)]
+    switch.properties_dict[name].value = None
     assert problems[switch].fix is None and "Save" in problems[icon].fix_title and "Your name" in problems[entry].fix_title
     index = project.history_index
     problems[icon].fix()
@@ -349,6 +354,34 @@ def test_check_what_is_drawn(tmp_path, target_tk, libadwaita):
     size = next(problem for problem in problems if problem.kind == "size" and problem.object is button)
     size.fix()
     assert ("size", button.object_id) not in {(p.kind, p.object.object_id) for p in check()}
+
+
+def test_same_answer_for_the_same_look(shown):
+    """Whatever the letters are, and however wide the text is"""
+    project, box, text, button = shown
+    ui = box.ui
+    labels = []
+    for value in ["i", "Il", "W", "Late", "The quick brown fox jumps over the lazy dog", "...", "x"]:
+        label = project.add_object(1, "GtkLabel", None, box.object_id)
+        label.properties_dict["label"].value = value
+        labels.append(label)
+    css = project.add_css()
+
+    def get_bad(color):
+        css.css = f"label {{ color: {color}; }} window {{ background: #ffffff; }}"
+        drawings = [("light", prepare_measurements(project, ui, "light")())]
+        problems = find_problems(ui, drawings)
+        return {p.object.object_id: p.detail for p in problems if p.kind == "contrast" and p.object in labels}
+
+    # 4.5 is enough
+    assert get_bad("#707070") == {}
+    bad = get_bad("#949494")
+    assert len(bad) == len(labels) and len(set(bad.values())) == 1 and "contrast is 3." in bad[labels[0].object_id]
+
+    # Another color of only one of them is still seen
+    labels[2].properties_dict["use-markup"].value = "True"
+    labels[2].properties_dict["label"].value = '<span color="#bbbbbb">Pale</span>'
+    assert list(get_bad("#606060")) == [labels[2].object_id]
 
 
 def test_checks_dialog(shown):

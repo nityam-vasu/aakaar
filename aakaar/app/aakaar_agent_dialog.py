@@ -182,10 +182,10 @@ class AakaarAgentDialog(Adw.Dialog):
         self.enabled_switch.update_property([Gtk.AccessibleProperty.LABEL], [text])
         self.enabled_switch.connect("notify::active", self._on_enabled_changed)
 
-        keep_text = _("Keep their changes without asking")
+        keep_text = _("Show their changes while they work")
         self.keep_switch = Gtk.Switch(
             valign=Gtk.Align.CENTER,
-            tooltip_text=_("You can still look at them and undo them. Aakaar asks if you have changes which are not saved"),
+            tooltip_text=_("You can undo them. When off, Aakaar asks you each time they save"),
         )
         self.keep_switch.update_property([Gtk.AccessibleProperty.LABEL], [keep_text])
         self._settings = Gio.Settings(schema_id="io.github.nityam_vasu.Aakaar")

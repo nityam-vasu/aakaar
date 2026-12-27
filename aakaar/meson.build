@@ -98,6 +98,7 @@ install_data([
     'aakaar_poll_notification_view.py',
     'aakaar_poll_option_check.py',
     'aakaar_project.py',
+    'aakaar_live_watch.py',
     'aakaar_project_watch.py',
     'aakaar_project_settings.py',
     'aakaar_property.py',

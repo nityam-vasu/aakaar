@@ -34,16 +34,12 @@
       <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/main.png</image>
     </screenshot>
     <screenshot>
-      <caption>Starting from a template</caption>
-      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/start.png</image>
+      <caption>A window shown as on a phone</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/screens.png</image>
     </screenshot>
     <screenshot>
       <caption>Links between elements, such as a button that opens a window</caption>
       <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/links.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>A window shown as on a phone</caption>
-      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/screens.png</image>
     </screenshot>
     <screenshot>
       <caption>Choosing one of three suggestions of an agent</caption>
@@ -57,8 +53,24 @@
       <caption>Taking back single changes of an agent later</caption>
       <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/changes.png</image>
     </screenshot>
+    <screenshot>
+      <caption>Starting from a template</caption>
+      <image>https://raw.githubusercontent.com/nityam-vasu/aakaar/main/data/screenshots/start.png</image>
+    </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-27" version="0.5">
+      <description translate="no">
+        <ul>
+          <li>Watch your agent work: elements and links appear in the open project right away</li>
+          <li>Names and descriptions for screen readers are saved again</li>
+          <li>Pictures of a screen show popovers, dark styles, and the images of projects outside of your home folder</li>
+          <li>A project outside of your home folder notices when another application changes it</li>
+          <li>The check of a screen finds pictures whose file is not there, and is steadier about colors</li>
+          <li>Agents can add a group of elements at once, copy elements, and say where something goes</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-26" version="0.4">
       <description translate="no">
         <ul>

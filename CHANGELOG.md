@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5
+
+- Watch your agent work: what it does appears in the open project right away, elements and links, before it is saved.
+  You can turn it off, then Aakaar asks each time the agent saves
+- Names, descriptions and other accessible properties are saved again, and the accessibility page shows all of them
+- “Check this screen” knows names which are only for screen readers, and finds pictures whose file is not there
+- A project outside of your home folder notices when another application changes its files (Flatpak)
+- Pictures of a screen have the images of a project outside of your home folder (Flatpak), show what is in a popover,
+  and use the dark part of your styles, as the canvas and the Python code for your app do now
+- Agents can say where an element goes, such as the top of a window or the end of a title bar, and add the entries of a
+  drop-down to it directly
+- Agents can add an element with everything in it at once, and copy elements
+- Agents get shorter answers about elements, find out about menus, and are told when a font is not installed
+- “Check this screen” says the same about texts which look the same
+- Agents can save after they read a file again which was changed on disk
+- The website works on phones
+
 ## 0.4
 
 - On the canvas: drag elements to another place, drag an edge to change the size, double-click a text to change it, select

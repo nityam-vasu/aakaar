@@ -28,7 +28,7 @@ import json
 import time
 import argparse
 
-from .aakaar_mcp_state import ServerStatus, load_settings
+from .aakaar_mcp_state import ServerStatus, load_settings, summarize
 
 PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"]
 
@@ -69,6 +69,17 @@ class McpServer:
         except OSError as e:
             print(f"Could not write status: {e}", file=sys.stderr)
 
+    def _show(self, tool, arguments):
+        """Let the user see it now, and not only once it is saved"""
+        if self.status is None or (step := summarize(tool, arguments)) is None:
+            return
+        try:
+            if draft := self.session.get_draft():
+                self.status.show({**draft, "step": step})
+        except Exception as e:
+            # Nothing the agent has to know about
+            print(f"Could not show the change: {type(e).__name__}: {e}", file=sys.stderr)
+
     def _call_tool(self, params):
         name, arguments = params.get("name"), params.get("arguments") or {}
         try:
@@ -80,6 +91,7 @@ class McpServer:
             data = self.session.call(name, arguments)
             is_error = False
             self._add_activity(name, arguments)
+            self._show(name, arguments)
         except self.tool_error as e:
             data, is_error = str(e), True
         except Exception as e:

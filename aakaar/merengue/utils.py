@@ -24,11 +24,12 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
+import os
 import sys
 import ctypes
 
 from ctypes.util import find_library
-from gi.repository import Gdk, Gtk
+from gi.repository import Gdk, GObject, Gtk
 
 
 def object_get_builder_id(obj):
@@ -102,3 +103,22 @@ gobject.g_object_get_data.restype = ctypes.c_char_p
 def _g_object_get_data(obj, key):
     retval = gobject.g_object_get_data(_cobject(obj), key.encode("utf-8"))
     return retval.decode("utf-8") if retval else None
+
+
+def change_directory(dirname):
+    """Files are found from here. Returns False if there is no such folder"""
+    if not dirname or not os.path.isdir(dirname):
+        return False
+    os.chdir(dirname)
+    # In a folder the system shares with the sandbox nothing knows the name of the current one, GLib looks here first
+    os.environ["PWD"] = dirname
+    return True
+
+
+def follow_color_scheme(provider):
+    """Without this a style of the project never uses what it has for prefers-color-scheme: dark"""
+    settings = Gtk.Settings.get_default()
+    if settings and settings.find_property("gtk-interface-color-scheme"):
+        settings.bind_property(
+            "gtk-interface-color-scheme", provider, "prefers-color-scheme", GObject.BindingFlags.SYNC_CREATE
+        )

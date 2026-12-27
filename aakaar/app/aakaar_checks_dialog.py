@@ -27,6 +27,7 @@ from aakaar.aakaar_checks import find_problems, prepare_drawings
 
 ICONS = {
     "name": "preferences-desktop-accessibility-symbolic", "picture": "image-x-generic-symbolic",
+    "file": "image-missing-symbolic",
     "contrast": "weather-clear-night-symbolic", "size": "zoom-in-symbolic",
 }
 

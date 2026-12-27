@@ -25,6 +25,8 @@ The Flatpak has network permission, so these limits are a property of the code, 
 - **Recent projects:** file paths, in the recent files list.
 - **Connect your agent:** the on/off switch and folder in `mcp.json`, and one status file per
   running server (folder, client name, the last changes by name), in the `aakaar` config folder.
+- **What an agent is working on:** a copy of its project with what it did not save yet, for the open window to show, in the
+  `live` folder there, which only you can read. It is deleted when the agent stops.
 - **Custom API:** its address and model name in `ai.json`, in the `aakaar` config folder.
 - **What you did not save:** a copy of the project while it has changes which are not saved, in the `aakaar/backups` data
   folder, which only you can read. It is deleted when you save or close the project.

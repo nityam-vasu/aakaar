@@ -22,7 +22,7 @@
     </key>
 
     <key name='keep-changes' type='b'>
-      <default>false</default>
+      <default>true</default>
     </key>
 
     <key name='recent-elements' type='as'>

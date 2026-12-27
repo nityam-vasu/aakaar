@@ -59,6 +59,9 @@ from .aakaar_screen_button import OWN, SCREENS, AakaarScreenButton, get_screen_n
 from .aakaar_start_page import AakaarStartPage
 from .aakaar_starter_code_dialog import AakaarStarterCodeDialog
 
+# Seconds, how long the last thing an agent did can be read
+LIVE_TIME = 5
+
 SHORTCUTS = {
     Gdk.KEY_1: ("panel", "elements"),
     Gdk.KEY_2: ("panel", "layers"),
@@ -130,6 +133,8 @@ class AakaarWorkbench(Gtk.Box):
     links_view = Gtk.Template.Child()
     code_editor = Gtk.Template.Child()
     exit_preview_button = Gtk.Template.Child()
+    live_revealer = Gtk.Template.Child()
+    live_label = Gtk.Template.Child()
     toasts = Gtk.Template.Child()
     inspector = Gtk.Template.Child()
     inspector_title = Gtk.Template.Child()
@@ -142,6 +147,7 @@ class AakaarWorkbench(Gtk.Box):
         self.__handlers = []
         self.__status_handlers = []
         self.__undo_toast = None
+        self.__live_timeout = None
         self.__action_toast = None
         # Another canvas with the same project, to see it light and dark at the same time
         self.dark_view = None
@@ -1169,6 +1175,19 @@ class AakaarWorkbench(Gtk.Box):
     def __on_suggestions_ready(self, panel, n):
         text = _("An agent made a suggestion") if n == 1 else _("An agent made {n} suggestions").format(n=n)
         self.show_toast(text, action=(_("Show"), panel.show_suggestions))
+
+    def show_live(self, text):
+        """What an agent is doing, until it did nothing for a while"""
+        self.live_label.set_label(text)
+        self.live_revealer.set_reveal_child(True)
+        if self.__live_timeout:
+            GLib.source_remove(self.__live_timeout)
+        self.__live_timeout = GLib.timeout_add_seconds(LIVE_TIME, self.__on_live_timeout)
+
+    def __on_live_timeout(self):
+        self.__live_timeout = None
+        self.live_revealer.set_reveal_child(False)
+        return GLib.SOURCE_REMOVE
 
     def show_toast(self, title, undo_index=None, action=None):
         """

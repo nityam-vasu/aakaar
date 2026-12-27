@@ -21,6 +21,9 @@
 Agent hosts start the server, not the application, so both talk through files in
 the user config folder. Each running server holds a lock on its status file,
 which unlike a process id also works between separate Flatpak sandboxes.
+
+What an agent has not saved yet is in the live folder, for the application to
+show while the agent works.
 """
 
 import os
@@ -82,10 +85,21 @@ def summarize(tool, arguments):
         return None
 
     step = {"tool": tool, "time": time.time()}
-    for key in ("name", "object", "type", "property", "filename", "path", "ui", "signal"):
+    for key in ("name", "object", "source", "type", "property", "filename", "path", "ui", "signal"):
         if isinstance(value := arguments.get(key), str):
             step[key] = value[:60]
     return step
+
+
+def get_live_directory():
+    return os.path.join(_directory(), "live")
+
+
+def _remove(path):
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
 
 
 class ServerStatus:
@@ -118,7 +132,18 @@ class ServerStatus:
         if step is not None:
             self.update(recent=[*self.data["recent"], step][-RECENT:], project=project)
 
+    def show(self, draft):
+        """Let the application show the open project as it is now, see AakaarAgentSession.get_draft()"""
+        directory = get_live_directory()
+        os.makedirs(directory, mode=0o700, exist_ok=True)
+        path = os.path.join(directory, os.path.basename(self.path))
+        # Nobody else has to know what is designed here
+        with open(os.open(f"{path}.tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as fd:
+            json.dump(draft, fd)
+        os.replace(f"{path}.tmp", path)
+
     def close(self):
+        _remove(os.path.join(get_live_directory(), os.path.basename(self.path)))
         os.unlink(self.path)
         self.fd.close()
 
@@ -130,6 +155,21 @@ def _read_running(path):
             return data
         time.sleep(0.002)
     return {}
+
+
+def get_draft(place):
+    """What an agent did last in the project at place, saved or not. None if no agent is working on it"""
+    directory = get_live_directory()
+    try:
+        names = [name for name in os.listdir(directory) if name.endswith(".json")]
+    except OSError:
+        return None
+
+    # Also removes what the ones which are not running anymore left
+    if not names or not list_servers():
+        return None
+    drafts = [draft for name in names if (draft := _read(os.path.join(directory, name))).get("place") == place]
+    return max(drafts, key=lambda draft: draft.get("time", 0), default=None)
 
 
 def list_servers():
@@ -156,6 +196,7 @@ def list_servers():
                         retval.append(data)
                 else:
                     os.unlink(path)
+                    _remove(os.path.join(get_live_directory(), name))
         except OSError:
             continue
 

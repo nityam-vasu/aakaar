@@ -79,6 +79,13 @@ class AakaarAccessibleEditor(Gtk.Box):
         for child in utils.widget_get_children(self.__box):
             self.__box.remove(child)
 
+    def __is_allowed(self, role, owner_id, name):
+        db = self.__object.project.db
+        if role is not None:
+            return db.is_accessible_allowed(role, owner_id, name)
+        # In Gtk 3 the actions depend on the type
+        return owner_id != "AakaarAccessibleAction" or name in db.accessibility_metadata.get(self.__object.type_id, [])
+
     def __update_view(self):
         self.__clear_view()
 
@@ -99,32 +106,24 @@ class AakaarAccessibleEditor(Gtk.Box):
                 # No need to set properties if role none or presentation
                 return
 
-            role_data = self.__object.project.db.accessibility_metadata.get(prop.value, None)
-            if role_data:
-                role_properties = role_data["properties"]
-                role_states = role_data["states"]
-            else:
-                role_properties = None
-                role_states = None
-
+            role = prop.value
             a11y_data = [
-                ("AakaarAccessibleProperty", _("Properties"), len("aakaar-a11y-properties"), role_properties),
-                ("AakaarAccessibleState", _("States"), len("aakaar-a11y-states"), role_states),
-                ("AakaarAccessibleRelation", _("Relations"), None, None),
+                ("AakaarAccessibleProperty", _("Properties")),
+                ("AakaarAccessibleState", _("States")),
+                ("AakaarAccessibleRelation", _("Relations")),
             ]
         else:
-            type_actions = self.__object.project.db.accessibility_metadata.get(obj.type_id, [])
-
+            role = None
             a11y_data = [
-                ("AakaarAccessibleAction", _("Actions"), len("aakaar-a11y-actions"), type_actions),
-                ("AakaarAccessibleProperty", _("Properties"), None, None),
-                ("AakaarAccessibleRelation", _("Relations"), None, None),
+                ("AakaarAccessibleAction", _("Actions")),
+                ("AakaarAccessibleProperty", _("Properties")),
+                ("AakaarAccessibleRelation", _("Relations")),
             ]
             self.__role_box.hide()
 
         properties = obj.properties_dict
 
-        for owner_id, title, prefix_len, allowed_ids in a11y_data:
+        for owner_id, title in a11y_data:
             info = obj.project.type_info.get(owner_id, None)
 
             if info is None:
@@ -139,7 +138,7 @@ class AakaarAccessibleEditor(Gtk.Box):
             # Accessible iface properties
             for property_id in info.properties:
                 # Ignore properties or status not for this role
-                if prefix_len and allowed_ids is not None and property_id[prefix_len:] not in allowed_ids:
+                if not self.__is_allowed(role, owner_id, info.properties[property_id].a11y_property_id):
                     continue
 
                 prop = properties.get(property_id, None)

@@ -27,6 +27,7 @@ import base64
 import math
 import os
 import re
+import time
 from contextlib import contextmanager
 from types import SimpleNamespace
 
@@ -35,13 +36,14 @@ from gi.repository import Gdk
 
 from . import aakaar_attachment, constants
 from .aakaar_blueprint import aakaar_blueprint_compile, aakaar_blueprint_decompile
-from .aakaar_checks import find_problems, prepare_drawings
+from .aakaar_checks import find_problems, get_missing_fonts, prepare_drawings
 from .aakaar_compare import get_changes
 from .aakaar_db import AakaarDB
 from .aakaar_links import add_link, get_actions, get_links, get_link_problem, get_targets, get_triggers, remove_link
 from .aakaar_links import resolve_target
 from .aakaar_notes import get_notes, remove_note
 from .aakaar_picture import PictureError, get_pictures
+from .aakaar_placement import duplicate_object, get_room
 from .aakaar_plain_events import get_signal_name
 from .aakaar_project import AakaarProject
 from .aakaar_starters import fill_screen, get_starters
@@ -49,11 +51,14 @@ from .aakaar_starter_code import get_starter_code
 from .aakaar_suggestions import AakaarSuggestion, add_suggestion
 from .aakaar_value_links import get_linked_properties, get_sources, link_value
 from .aakaar_versions import add_version
-from .utils import file_digest
+from .utils import file_digest, get_place
 
 TARGETS = {"gtk4": "gtk-4.0", "gtk-4.0": "gtk-4.0", "gtk3": "gtk+-3.0", "gtk+-3.0": "gtk+-3.0"}
 
 INTEGER_TYPES = {"gchar", "guchar", "gint", "guint", "glong", "gulong", "gint64", "guint64"}
+# What something in children of object_add can have
+CHILD_KEYS = ("type", "name", "properties", "child_type", "property", "children")
+MAX_COPIES = 50
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]*$")
 
 
@@ -101,6 +106,8 @@ BOOL = {"type": "boolean"}
 UI = {"type": "string", "description": "UI file name; optional if the project has only one"}
 OBJ = {"type": ["string", "integer"], "description": "Object name or object_id inside the UI"}
 VALUE = {"type": ["string", "number", "boolean"]}
+CHILD_TYPE = {"type": "string", "description": "Where it goes in parent, such as top, start or end. type_info of the parent "
+                                               "lists them. Default is the usual place"}
 
 
 class AakaarAgentSession:
@@ -115,6 +122,8 @@ class AakaarAgentSession:
         self.digests = {}
         # The same as an AakaarContents, to remember what changed
         self.saved = None
+        # How the project was since then, the user could see and save each of them. Fingerprints of AakaarContents
+        self.known = []
         # Who calls it does what a ToolWork is about
         self.returns_work = False
 
@@ -140,6 +149,11 @@ class AakaarAgentSession:
 
     # Helpers
 
+    def _forget_file(self, path):
+        """It is about to be read again, whatever was in it before does not matter anymore"""
+        for known in [known for known in self.digests if os.path.realpath(known) == path]:
+            del self.digests[known]
+
     def _remember_files(self, again=False):
         """Files which are new in the project, or all of them again"""
         if again:
@@ -158,7 +172,25 @@ class AakaarAgentSession:
             return AakaarProject(filename=self.project.filename).get_contents()
         except Exception:
             # The user can have left it broken
-            return self.saved
+            return None
+
+    def _set_saved(self):
+        """The project is the same as its files now"""
+        self.saved = self.project.get_contents()
+        self.known = [self.saved.get_fingerprint()]
+        self._remember_files(again=True)
+
+    def get_draft(self):
+        """The open project as it is now, for the application to show, and how it was before since it was saved"""
+        if self.project is None:
+            return None
+        contents = self.project.get_contents()
+        if (fingerprint := contents.get_fingerprint()) not in self.known:
+            self.known.append(fingerprint)
+        return {
+            "place": get_place(self.project.filename), "time": time.time(), "client": self.client,
+            "known": self.known, "contents": contents.to_dict(),
+        }
 
     def _path(self, path):
         full = os.path.realpath(os.path.join(self.root, os.path.expanduser(path)))
@@ -335,7 +367,62 @@ class AakaarAgentSession:
         project.db.commit()
 
     def _describe(self, obj):
-        return {"object_id": obj.object_id, "type": obj.type_id, "name": obj.name}
+        retval = {"object_id": obj.object_id, "type": obj.type_id, "name": obj.name}
+        if obj.type:
+            retval["child_type"] = obj.type
+        if obj.parent_id and (property_id := obj.inline_property_id):
+            retval["property"] = property_id
+        return retval
+
+    def _get_child_type(self, parent, info, wanted, obj=None):
+        """Where an element of the type info goes in parent, None if there is only one place. obj is there already"""
+        places = self._type_members(parent.info, "child_types")
+        if wanted is None:
+            place = (get_room(parent, info) or {}).get("child_type", None)
+            return place if place in places else None
+
+        if wanted not in places:
+            names = f"it can be {', '.join(sorted(places))}" if places else "it has none"
+            raise ToolError(f"{parent.type_id} has no child_type {wanted!r}, {names}")
+        siblings = [parent.get_item(i) for i in range(parent.get_n_items())]
+        there = [child for child in siblings if child is not obj and child.type == wanted]
+        if (most := places[wanted].max_children) and len(there) >= most:
+            raise ToolError(f"{parent.type_id} already has {there[0].name or there[0].type_id} as {wanted}")
+        return wanted
+
+    def _can_be_value(self, prop_info, info):
+        return bool(
+            prop_info.is_object and not prop_info.disabled and not prop_info.disable_inline_object
+            and prop_info.type_id not in ["GObject", "GtkWidget"] and info.is_a(prop_info.type_id)
+        )
+
+    def _get_value_property(self, parent, info, wanted):
+        """The property of parent a new element of the type info is the value of, None if it is a child like others"""
+        known = self._type_members(parent.info, "properties")
+        if wanted is None:
+            if self.project.target_tk != "gtk-4.0" or info.is_builtin or info.is_a("GtkWidget"):
+                return None
+            if info.is_a("GtkExpression"):
+                return None
+            # A list or a model is not a child of what shows it
+            found = [property_id for property_id, prop_info in known.items() if self._can_be_value(prop_info, info)]
+            if not found:
+                return None
+            if len(found) > 1:
+                raise ToolError(
+                    f"{info.type_id} is not shown by {parent.type_id} itself. Use property to say what it is for: "
+                    f"{', '.join(sorted(found))}"
+                )
+            wanted = found[0]
+
+        prop = self._property(parent, wanted)
+        if self.project.target_tk != "gtk-4.0" or prop.info.disable_inline_object:
+            raise ToolError(f"Add it without parent, and use property_set to set {wanted} to its name")
+        if not prop.info.is_object or prop.info.type_id != "GObject" and not info.is_a(prop.info.type_id):
+            raise ToolError(f"The property {wanted} needs a {prop.info.type_id}, not a {info.type_id}")
+        if prop.inline_object_id or prop.value not in [None, "", "0", prop.info.default_value]:
+            raise ToolError(f"{wanted} of {parent.name or parent.type_id} already has a value, remove it first")
+        return wanted
 
     def _tree(self, ui, parent_id):
         rows = self.project.db.execute(
@@ -366,8 +453,7 @@ class AakaarAgentSession:
             raise
 
         project.history_enabled = True
-        self.saved = project.get_contents()
-        self._remember_files(again=True)
+        self._set_saved()
 
     def _check_blueprint(self):
         if self._project().target_tk != "gtk-4.0":
@@ -389,8 +475,7 @@ class AakaarAgentSession:
         self._open(full, TARGETS[target])
         self.project.use_modern_look()
         self.project.save()
-        self.saved = self.project.get_contents()
-        self._remember_files(again=True)
+        self._set_saved()
         return {"project": full, "target": TARGETS[target]}
 
     @tool("Open an existing .aakaar or .cmb project. Unsaved changes of the current project are lost",
@@ -406,21 +491,24 @@ class AakaarAgentSession:
           overwrite={"type": "boolean", "description": "Replace what the user saved. Only after asking the user"})
     def project_save(self, overwrite=False):
         project = self._project()
-        if (changed := self._get_changed_files()) and not overwrite:
+        changed = self._get_changed_files()
+        on_disk = self._get_contents_on_disk() if changed else None
+        # The user can save what they see while the agent works, nothing of it is missing here
+        is_ours = on_disk is not None and on_disk.get_fingerprint() in self.known
+        if changed and not is_ours and not overwrite:
             names = ", ".join(os.path.relpath(path, self.root) for path in changed)
             raise ToolError(
                 f"Not saved, the user changed {names} after you opened the project. Use project_open to get that version "
                 "and make your changes again. Or ask the user, and use overwrite if that version is not needed"
             )
         # What is replaced is the one of the user then
-        before = self._get_contents_on_disk() if changed else self.saved
+        before = self.saved if is_ours else on_disk or self.saved
         files = [self._project_path(self._ui_name(ui)) for ui in project.get_ui_list()]
         for filename in files:
             os.makedirs(os.path.dirname(filename), exist_ok=True)
         if not project.save():
             raise ToolError("The project could not be saved")
-        self._remember_files(again=True)
-        self.saved = project.get_contents()
+        self._set_saved()
         add_version(project.filename, before, self.saved, author=self.client)
         return {"saved": [project.filename] + files}
 
@@ -511,6 +599,7 @@ class AakaarAgentSession:
             if target and target != project.target_tk:
                 raise ToolError(f"{path} is a {target} file, this project targets {project.target_tk}")
 
+        self._forget_file(full)
         with self._step(f"Import {path}"):
             ui, messages, detail = project.import_file(full)
         return {"ui": self._ui_name(ui), "warnings": list(messages or []), "details": list(detail or [])}
@@ -547,7 +636,14 @@ class AakaarAgentSession:
             obj = self.project.get_object_by_id(ui_obj.ui_id, object_id)
             text = f"{obj.type_id} {obj.name or object_id}, {width} × {height} pixels"
             parts += [{"type": "text", "text": text}, {"type": "image", "data": png, "mimeType": "image/png"}]
+        parts += [{"type": "text", "text": text} for text in self._describe_fonts().get("fonts", [])]
         return ToolContent(parts)
+
+    def _describe_fonts(self):
+        """Nothing else says that a picture has another font than the styles"""
+        fonts = get_missing_fonts(self.project)
+        texts = [f"The font {name} of {css} is not installed here, another one is used instead" for name, css in fonts]
+        return {"fonts": texts} if texts else {}
 
     @tool("Look for what makes a screen hard to use: missing names for screen readers, weak contrast in light and dark "
           "colors, buttons which are too small, pictures which are not there", ui=UI)
@@ -558,7 +654,7 @@ class AakaarAgentSession:
             problems = find_problems(ui_obj, drawings)
             return {"problems": [
                 {**self._describe(problem.object), "problem": problem.title, "detail": problem.detail} for problem in problems
-            ]}
+            ], **self._describe_fonts()}
 
         return ToolWork(prepare_drawings(ui_obj), finish)
 
@@ -600,20 +696,44 @@ class AakaarAgentSession:
 
     # Objects
 
-    @tool("Add an element. properties is an object of property name to value", required=["type"], ui=UI,
+    @tool("Add an element, also with others in it. properties is an object of property name to value", required=["type"], ui=UI,
           type={"type": "string", "description": "Type name such as GtkButton, see type_list"},
           parent=OBJ, name=STR, position={"type": "integer", "description": "Among the elements in parent, starting at 0. "
                                                                             "Default is the end"},
-          properties={"type": "object"})
-    def object_add(self, type, ui=None, parent=None, name=None, position=None, properties=None):
+          properties={"type": "object"}, child_type=CHILD_TYPE,
+          property={"type": "string", "description": "It is the value of this property of parent and not a child, such as "
+                                                     "model for the entries of a drop-down"},
+          children={"type": "array", "items": {"type": "object"}, "description":
+                    "Elements to add in it, each an object with type and the others from here: name, properties, child_type, "
+                    "property, children"})
+    def object_add(self, type, ui=None, parent=None, name=None, position=None, properties=None, child_type=None,
+                   property=None, children=None):
         ui_obj = self._ui(ui)
+        parent_obj = self._object(ui_obj, parent) if parent is not None else None
+        with self._step(f"Add object {name or type}"):
+            obj = self._add(ui_obj, parent_obj, type, name, position, properties, child_type, property, children)
+        retval = self._describe(obj)
+        if children:
+            retval["children"] = self._tree(ui_obj, obj.object_id)
+        return retval
+
+    def _add(self, ui_obj, parent_obj, type, name=None, position=None, properties=None, child_type=None, property=None,
+             children=None):
         info = self._type(type)
-        if not info.instantiable:
+        if not info.instantiable and not info.is_menu_builtin:
             raise ToolError(f"{type} can not be created, pick a concrete type")
 
-        parent_obj = self._object(ui_obj, parent) if parent is not None else None
         if parent_obj and not self.project._check_can_add(type, parent_obj.type_id):
             raise ToolError(f"{type} can not be a child of {parent_obj.type_id}")
+        if parent_obj is None and (child_type or property):
+            raise ToolError(f"{'child_type' if child_type else 'property'} needs a parent")
+        if child_type and property:
+            raise ToolError("Use child_type for a child or property for a value, not both")
+        if parent_obj:
+            if not child_type:
+                property = self._get_value_property(parent_obj, info, property)
+            if not property:
+                child_type = self._get_child_type(parent_obj, info, child_type)
         if name is not None:
             self._check_name(ui_obj, name)
         if position is not None:
@@ -628,18 +748,52 @@ class AakaarAgentSession:
             if property_id not in known:
                 raise ToolError(f"{type} has no property {property_id!r}, see type_info")
             self._value(known[property_id], value, ui_obj)
+        for child in children or []:
+            self._check_child(child, name or type)
 
-        with self._step(f"Add object {name or type}"):
-            obj = self.project.add_object(ui_obj.ui_id, type, name, parent_obj.object_id if parent_obj else None)
-            if obj is None:
-                raise ToolError(f"Could not add {type}")
-            # The others make room for it
-            if position is not None and position != obj.position:
-                parent_obj.reorder_child(obj, position)
-            for property_id, value in (properties or {}).items():
-                prop = self._property(obj, property_id)
-                prop.value = self._value(prop.info, value, ui_obj)
-        return self._describe(obj)
+        obj = self.project.add_object(
+            ui_obj.ui_id, type, name, parent_obj.object_id if parent_obj else None, child_type=child_type,
+            inline_property=property,
+        )
+        if obj is None:
+            raise ToolError(f"Could not add {type}")
+        # The others make room for it
+        if position is not None and position != obj.position:
+            parent_obj.reorder_child(obj, position)
+        for property_id, value in (properties or {}).items():
+            prop = self._property(obj, property_id)
+            prop.value = self._value(prop.info, value, ui_obj)
+        for child in children or []:
+            self._add(ui_obj, obj, **child)
+        return obj
+
+    def _check_child(self, child, parent):
+        if not isinstance(child, dict) or not isinstance(child.get("type"), str):
+            raise ToolError(f"Each of the children of {parent} has to be an object with a type")
+        if unknown := [key for key in child if key not in CHILD_KEYS]:
+            raise ToolError(f"Unknown arguments of a {child['type']} in {parent}: {', '.join(unknown)}")
+        if not isinstance(child.get("properties") or {}, dict) or not isinstance(child.get("children") or [], list):
+            raise ToolError(f"properties of a {child['type']} in {parent} has to be an object, and children an array")
+
+    @tool("Copy an element with everything in it, to right after it. Names in the copies are new, the answer has them",
+          required=["object"], ui=UI, object=OBJ,
+          count={"type": "integer", "description": f"How many copies, default 1, at most {MAX_COPIES}"})
+    def object_duplicate(self, object, ui=None, count=1):
+        ui_obj = self._ui(ui)
+        obj = self._object(ui_obj, object)
+        if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= MAX_COPIES:
+            raise ToolError(f"count must be between 1 and {MAX_COPIES}")
+        if obj.internal:
+            raise ToolError("Internal objects can not be copied")
+        with self._step(f"Duplicate {object}"):
+            copies = None if obj.inline_property_id else duplicate_object(obj, count)
+            if copies is None:
+                raise ToolError(f"There is no room next to {object} in its parent, put it in a GtkBox or similar first")
+        retval = []
+        for copy in copies:
+            children = self._tree(ui_obj, copy.object_id)
+            retval.append({**self._describe(copy), **({"children": children} if children else {})})
+        return {"copies": retval}
 
     @tool("Remove an element and its children", required=["object"], ui=UI, object=OBJ)
     def object_remove(self, object, ui=None):
@@ -651,9 +805,9 @@ class AakaarAgentSession:
             self.project.remove_object(obj)
         return {"removed": retval}
 
-    @tool("Move an element into another parent, omit parent to make it a toplevel",
-          required=["object"], ui=UI, object=OBJ, parent=OBJ)
-    def object_reparent(self, object, ui=None, parent=None):
+    @tool("Move an element into another parent or to another place in the same one, omit parent to make it a toplevel",
+          required=["object"], ui=UI, object=OBJ, parent=OBJ, child_type=CHILD_TYPE)
+    def object_reparent(self, object, ui=None, parent=None, child_type=None):
         ui_obj = self._ui(ui)
         obj = self._object(ui_obj, object)
         parent_obj = self._object(ui_obj, parent) if parent is not None else None
@@ -667,8 +821,20 @@ class AakaarAgentSession:
                     raise ToolError("An element can not be moved inside itself")
                 node = self.project.get_object_by_id(ui_obj.ui_id, node.parent_id) if node.parent_id else None
 
+        elif child_type:
+            raise ToolError("child_type needs a parent")
+
+        is_there = parent_obj is not None and obj.parent_id == parent_obj.object_id
+        if parent_obj and (child_type or not is_there):
+            child_type = self._get_child_type(parent_obj, obj.info, child_type, obj)
+        elif is_there:
+            child_type = obj.type
+
         with self._step(f"Move object {object}"):
-            obj.parent_id = parent_obj.object_id if parent_obj else 0
+            if not is_there:
+                obj.parent_id = parent_obj.object_id if parent_obj else 0
+            if (obj.type or None) != (child_type or None):
+                obj.type = child_type or None
         return self._describe(obj)
 
     @tool("Change the position of an element among its siblings, starting at 0",
@@ -1019,6 +1185,7 @@ class AakaarAgentSession:
         for name in uis or []:
             self._ui(name)
 
+        self._forget_file(full)
         with self._step("Add CSS"):
             css = project.add_css(full)
             if css is None:
@@ -1148,7 +1315,11 @@ class AakaarAgentSession:
             self._type(parent_type)
         retval = []
         for type_id, info in project.type_info.items():
-            if not info.instantiable or info.is_builtin or query.lower() not in type_id.lower():
+            # What is in a menu is not a widget, and only (menu) has it in its name
+            if info.is_menu_builtin:
+                if query.lower() not in type_id.lower() and not "menu".startswith(query.lower()):
+                    continue
+            elif not info.instantiable or info.is_builtin or query.lower() not in type_id.lower():
                 continue
             library = project.library_info.get(info.library_id, None)
             if library and library.third_party and not library.enabled:
@@ -1158,13 +1329,23 @@ class AakaarAgentSession:
             retval.append(type_id)
         return {"types": sorted(retval)}
 
-    @tool("Describe the properties, signals and custom data of a type", required=["type"], type=STR,
-          query={"type": "string", "description": "Only members whose name contains this"})
+    @tool("Describe the properties, signals and custom data of a type. Of the inherited properties you get only the names, "
+          "use query to know more about them", required=["type"], type=STR,
+          query={"type": "string", "description": "Only members whose name contains this, also inherited ones"})
     def type_info(self, type, query=""):
         info = self._type(type)
-        properties = {}
-        for key, prop in sorted(self._type_members(info, "properties").items()):
+        properties, inherited = {}, {}
+        # The ones of the type itself first, then up to GObject
+        order = {type_id: i for i, type_id in enumerate([type, *info.hierarchy])}
+
+        def get_order(item):
+            return order.get(item[1].owner_id, len(order)), item[0]
+
+        for key, prop in sorted(self._type_members(info, "properties").items(), key=get_order):
             if query not in key or prop.disabled:
+                continue
+            if not query and prop.owner_id != type:
+                inherited.setdefault(prop.owner_id, []).append(key)
                 continue
             data = {"type": prop.type_id, "default": prop.default_value, "from": prop.owner_id}
             kind, rows = self._choices(prop.type_id)
@@ -1175,12 +1356,15 @@ class AakaarAgentSession:
             if prop.version:
                 data["since"] = prop.version
             properties[key] = data
-        signals = sorted(key for key in self._type_members(info, "signals") if query in key)
+        signals = [key for key, _signal in sorted(self._type_members(info, "signals").items(), key=get_order) if query in key]
         data = {key: self._describe_spec(spec) for key, spec in self._data_specs(info).items() if query in key}
+        places = sorted(self._type_members(info, "child_types"))
         return {
             "type": type,
             "parents": list(info.hierarchy),
+            **({"child_types": places} if places else {}),
             "properties": properties,
+            **({"inherited_properties": inherited} if inherited else {}),
             "signals": signals,
             "data": data,
         }

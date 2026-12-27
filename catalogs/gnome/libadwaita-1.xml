@@ -522,8 +522,8 @@
 	("AdwHeaderBar","end",None,None),
 	("AdwHeaderBar","start",None,None),
 	("AdwHeaderBar","title",1,"title-widget"),
-	("AdwToolbarView","bottom",1,None),
-	("AdwToolbarView","top",1,None)
+	("AdwToolbarView","bottom",None,None),
+	("AdwToolbarView","top",None,None)
   </type_child_type>
   <type_child_constraint>
 	("AdwViewStack","AdwViewStackPage",1,1)

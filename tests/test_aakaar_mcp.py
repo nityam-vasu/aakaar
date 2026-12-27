@@ -151,8 +151,29 @@ def test_discovery(session):
     assert "GtkButton" in session.call("type_list", {"query": "button"})["types"]
     assert "GtkWindow" not in session.call("type_list", {"parent_type": "GtkBox"})["types"]
     info = session.call("type_info", {"type": "GtkButton"})
-    assert "clicked" in info["signals"]
-    assert "center" in info["properties"]["halign"]["enum"]
+    # What is special about it comes first, and in full
+    assert info["signals"][:2] == ["activate", "clicked"] and "destroy" in info["signals"]
+    assert "label" in info["properties"] and all(prop["from"] == "GtkButton" for prop in info["properties"].values())
+    assert "halign" in info["inherited_properties"]["GtkWidget"] and "halign" not in info["properties"]
+    assert len(json.dumps(info)) < 4000
+    info = session.call("type_info", {"type": "GtkButton", "query": "halign"})
+    assert "center" in info["properties"]["halign"]["enum"] and "inherited_properties" not in info
+
+
+def test_menus_are_in_the_list(session):
+    menus = ["(item)", "(menu)", "(section)", "(submenu)"]
+    types = session.call("type_list", {"query": "menu"})["types"]
+    assert [name for name in types if name.startswith("(")] == menus and "GtkMenuButton" in types
+    assert [name for name in session.call("type_list", {})["types"] if name.startswith("(")] == menus
+    assert not [name for name in session.call("type_list", {"query": "button"})["types"] if name.startswith("(")]
+    assert "(item)" in session.call("type_list", {"parent_type": "(menu)"})["types"]
+
+    menu = session.call("object_add", {"type": "(menu)", "name": "menu", "children": [
+        {"type": "(section)", "children": [{"type": "(item)", "properties": {"label": "Open"}}]},
+        {"type": "(item)", "properties": {"label": "Quit", "action": "app.quit"}},
+    ]})
+    assert [child["type"] for child in menu["children"]] == ["(section)", "(item)"]
+    assert "app.quit" in session.call("export_ui", {})["xml"]
 
 
 def test_import(session):
@@ -691,3 +712,260 @@ def test_missing_folder(tmp_path, monkeypatch):
     # Anywhere else it is a mistake
     prepare_root(str(tmp_path / "elsewhere"))
     assert not (tmp_path / "elsewhere").exists()
+
+
+def test_accessible_names_are_kept(session):
+    session.call("object_add", {"type": "GtkWindow", "name": "window"})
+    session.call("object_add", {"type": "GtkTextView", "name": "text", "parent": "window"})
+    values = {"aakaar-a11y-property-label": "Synopsis", "aakaar-a11y-property-description": "What the book is about",
+              "aakaar-a11y-property-help-text": "At most a page"}
+    for name, value in values.items():
+        session.call("property_set", {"object": "text", "property": name, "value": value})
+    # Only a slider has one
+    session.call("property_set", {"object": "text", "property": "aakaar-a11y-property-value-now", "value": 5})
+    session.call("project_save", {})
+    session.call("project_open", {"path": "app/app.cmb"})
+
+    found = {node.get("name"): node.text for node in exported(session).iterfind(".//accessibility/property")}
+    assert found == {"label": "Synopsis", "description": "What the book is about", "help-text": "At most a page"}
+    problems = session.call("check_screen", {})["problems"]
+    assert [problem for problem in problems if "no name" in problem["problem"]] == []
+
+
+def test_saving_after_a_file_was_read_again(session):
+    build_window(session)
+    session.call("css_add", {"filename": "style.css", "content": "label { color: red; }"})
+    session.call("project_save", {})
+    folder = os.path.join(session.root, "app")
+
+    def write(name, old, new):
+        with open(os.path.join(folder, name)) as fd:
+            text = fd.read()
+        assert old in text
+        with open(os.path.join(folder, name), "w") as fd:
+            fd.write(text.replace(old, new))
+
+    write("main.ui", '"title"', '"heading"')
+    write("style.css", "red", "blue")
+    session.call("ui_remove", {"ui": "main.ui"})
+    session.call("import_ui", {"path": "app/main.ui"})
+    # The other one is still the one of the user
+    with pytest.raises(ToolError, match="the user changed .*style.css"):
+        session.call("project_save", {})
+    session.call("css_remove", {"css": "style.css"})
+    session.call("css_add", {"filename": "style.css"})
+    session.call("project_save", {})
+    assert "heading" in names(session) and "blue" in session.call("css_info", {"css": "style.css"})["content"]
+
+    # Taken out and brought back by undo is not reading it
+    session.call("ui_remove", {"ui": "main.ui"})
+    write("main.ui", '"heading"', '"mine"')
+    session.call("undo", {})
+    with pytest.raises(ToolError, match="the user changed .*main.ui"):
+        session.call("project_save", {})
+
+
+def test_place_of_a_child(session):
+    session.project.library_info["libadwaita"].enabled = True
+    session.call("object_add", {"type": "AdwWindow", "name": "window"})
+    session.call("object_add", {"type": "AdwToolbarView", "name": "view", "parent": "window"})
+    assert session.call("type_info", {"type": "AdwToolbarView", "query": "reveal"})["child_types"] == ["bottom", "top"]
+    assert "child_types" not in session.call("type_info", {"type": "GtkBox", "query": "spacing"})
+
+    # A title bar has a usual place, others can be told
+    assert session.call("object_add", {"type": "AdwHeaderBar", "name": "bar", "parent": "view"})["child_type"] == "top"
+    search = session.call("object_add", {"type": "GtkSearchBar", "name": "search", "parent": "view", "child_type": "top"})
+    assert search["child_type"] == "top"
+    assert "child_type" not in session.call("object_add", {"type": "GtkBox", "name": "box", "parent": "view"})
+    session.call("object_add", {"type": "GtkButton", "name": "menu", "parent": "bar", "child_type": "end"})
+    assert session.call("object_info", {"object": "menu"})["child_type"] == "end"
+    for arguments, message in [
+        ({"parent": "view", "child_type": "left"}, "it can be bottom, top"),
+        ({"parent": "box", "child_type": "top"}, "it has none"),
+        ({"child_type": "top"}, "needs a parent"),
+    ]:
+        with pytest.raises(ToolError, match=message):
+            session.call("object_add", {"type": "GtkButton", **arguments})
+
+    def places():
+        return {child.find("object").get("id"): child.get("type") for child in exported(session).iter("child")}
+
+    assert places() == {"view": None, "bar": "top", "search": "top", "box": None, "menu": "end"}
+
+    # To another place, and to a parent without places
+    assert session.call("object_reparent", {"object": "search", "parent": "view", "child_type": "bottom"}) == {
+        **search, "child_type": "bottom"
+    }
+    session.call("object_reparent", {"object": "menu", "parent": "box"})
+    assert places() == {"view": None, "bar": "top", "search": "bottom", "box": None, "menu": None}
+    session.call("undo", {})
+    session.call("undo", {})
+    assert places() == {"view": None, "bar": "top", "search": "top", "box": None, "menu": "end"}
+
+    # There is only one of some
+    session.call("object_add", {"type": "GtkCenterBox", "name": "center", "parent": "box"})
+    session.call("object_add", {"type": "GtkLabel", "name": "left", "parent": "center", "child_type": "start"})
+    with pytest.raises(ToolError, match="already has left as start"):
+        session.call("object_add", {"type": "GtkLabel", "parent": "center", "child_type": "start"})
+
+
+def test_element_as_the_value_of_a_property(session):
+    session.project.library_info["libadwaita"].enabled = True
+    session.call("object_add", {"type": "GtkWindow", "name": "window"})
+    session.call("object_add", {"type": "GtkBox", "name": "box", "parent": "window"})
+    session.call("object_add", {"type": "AdwComboRow", "name": "row", "parent": "box"})
+    entries = session.call("object_add", {"type": "GtkStringList", "name": "entries", "parent": "row"})
+    assert entries["property"] == "model"
+    assert exported(session).find('.//object[@id="row"]/property[@name="model"]/object').get("id") == "entries"
+    with pytest.raises(ToolError, match="model of row already has a value"):
+        session.call("object_add", {"type": "GtkStringList", "parent": "row"})
+
+    # It can be told, and has to be if there are several
+    session.call("object_add", {"type": "GtkScrolledWindow", "name": "scrolled", "parent": "box"})
+    with pytest.raises(ToolError, match="hadjustment, vadjustment"):
+        session.call("object_add", {"type": "GtkAdjustment", "parent": "scrolled"})
+    assert session.call("object_add", {"type": "GtkAdjustment", "parent": "scrolled", "property": "vadjustment"})["property"]
+    popover = session.call("object_add", {"type": "GtkMenuButton", "name": "more", "parent": "box"})
+    assert "property" not in popover
+    with pytest.raises(ToolError, match="needs a GListModel"):
+        session.call("object_add", {"type": "GtkLabel", "parent": "row", "property": "model"})
+    # These are children
+    assert "property" not in session.call("object_add", {"type": "GtkGestureClick", "parent": "box"})
+
+
+def get_colors(png):
+    from gi.repository import GdkPixbuf
+
+    loader = GdkPixbuf.PixbufLoader()
+    loader.write(base64.b64decode(png))
+    loader.close()
+    pixbuf = loader.get_pixbuf()
+    data, step = pixbuf.get_pixels(), pixbuf.get_n_channels()
+    rows = range(0, pixbuf.get_height() * pixbuf.get_rowstride() - step, pixbuf.get_rowstride())
+    return {tuple(data[row + x * step:row + x * step + 3]) for row in rows for x in range(pixbuf.get_width())}
+
+
+def test_picture_of_a_popover(session):
+    session.call("object_add", {"type": "GtkPopover", "name": "popover"})
+    session.call("object_add", {"type": "GtkBox", "name": "box", "parent": "popover"})
+    session.call("css_add", {"filename": "style.css", "content": "box.red { background: #ff0000; }", "is_global": True})
+    style = session.call("data_add", {"object": "box", "key": "style"})["data"]
+    session.call("data_add", {"object": "box", "key": "class", "parent": style, "args": {"name": "red"}})
+    for name, value in [("width-request", 80), ("height-request", 50)]:
+        session.call("property_set", {"object": "box", "property": name, "value": value})
+    text, image = session.call("screen_picture", {}).parts
+    assert text["text"].startswith("GtkPopover popover, ") and (255, 0, 0) in get_colors(image["data"])
+
+
+def test_dark_part_of_the_styles(session):
+    build_window(session)
+    session.call("css_add", {"filename": "style.css", "is_global": True, "content":
+                             "box { background: #ff0000; }\n"
+                             "@media (prefers-color-scheme: dark) { box { background: #0000ff; } }"})
+    light, dark = [get_colors(session.call("screen_picture", {"dark": dark}).parts[1]["data"]) for dark in (False, True)]
+    assert (255, 0, 0) in light and (0, 0, 255) not in light
+    assert (0, 0, 255) in dark and (255, 0, 0) not in dark
+
+
+def test_picture_files_which_are_not_there(session):
+    from gi.repository import GdkPixbuf
+
+    build_window(session)
+    session.call("object_add", {"type": "GtkPicture", "name": "photo", "parent": "box",
+                                "properties": {"file": "images/photo.png", "alternative-text": "A photo"}})
+    problems = {problem["name"]: problem for problem in session.call("check_screen", {})["problems"]}
+    assert "shows nothing" in problems["photo"]["problem"] and "images/photo.png" in problems["photo"]["detail"]
+
+    os.makedirs(os.path.join(session.root, "app", "images"))
+    pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 40, 40)
+    pixbuf.fill(0x00ff00ff)
+    pixbuf.savev(os.path.join(session.root, "app", "images", "photo.png"), "png", [], [])
+    assert "photo" not in [problem["name"] for problem in session.call("check_screen", {})["problems"]]
+    assert (0, 255, 0) in get_colors(session.call("screen_picture", {}).parts[1]["data"])
+
+
+CARD = {"type": "GtkBox", "name": "card", "parent": "box", "properties": {"orientation": "vertical"}, "children": [
+    {"type": "GtkLabel", "name": "title", "properties": {"label": "Title"}},
+    {"type": "GtkButton", "name": "open", "properties": {"label": "Open"}},
+]}
+
+
+@pytest.fixture
+def shelf(session):
+    session.call("object_add", {"type": "GtkWindow", "name": "win", "children": [{"type": "GtkBox", "name": "box"}]})
+    return session
+
+
+def test_add_several_at_once(shelf):
+    steps = shelf.project.history_index
+    card = shelf.call("object_add", CARD)
+    assert [child["name"] for child in card["children"]] == ["title", "open"]
+    assert names(shelf) == ["win", "box", "card", "title", "open"]
+    shelf.call("undo", {})
+    assert names(shelf) == ["win", "box"] and shelf.project.history_index == steps
+
+
+@pytest.mark.parametrize("child, message", [
+    ({"type": "GtkLabel", "properties": {"bogus": 1}}, "no property 'bogus'"),
+    ({"type": "GtkLabel", "name": "title"}, "title"),
+    ({"type": "GtkWindow"}, "can not be a child"),
+    ({"type": "GtkLabel", "text": "Hello"}, "Unknown arguments of a GtkLabel in card: text"),
+    ({"type": "GtkLabel", "children": "Hello"}, "children an array"),
+    ({"name": "nothing"}, "an object with a type"),
+    ("GtkLabel", "an object with a type"),
+])
+def test_all_of_it_or_nothing(shelf, child, message):
+    before = shelf.call("export_ui", {})
+    # The first ones are fine, and what is wrong is deep inside
+    card = {**CARD, "children": [*CARD["children"], {"type": "GtkBox", "children": [child]}]}
+    with pytest.raises(ToolError) as error:
+        shelf.call("object_add", card)
+    if message != "Unknown arguments of a GtkLabel in card: text":
+        assert message in str(error.value)
+    else:
+        assert "Unknown arguments of a GtkLabel in GtkBox: text" in str(error.value)
+    assert shelf.call("export_ui", {}) == before
+
+
+def test_duplicate(shelf):
+    shelf.call("object_add", CARD)
+    shelf.call("object_add", {"type": "GtkLabel", "name": "last", "parent": "box"})
+    steps = shelf.project.history_index
+    copies = shelf.call("object_duplicate", {"object": "card", "count": 3})["copies"]
+    assert len(copies) == 3 and len({copy["name"] for copy in copies} | {"card"}) == 4
+    assert [child["type"] for copy in copies for child in copy["children"]] == ["GtkLabel", "GtkButton"] * 3
+    # Right after it, in the order of the answer
+    box = shelf.call("project_tree", {})["uis"][0]["objects"][0]["children"][0]
+    assert [child["name"] for child in box["children"]] == ["card", *(copy["name"] for copy in copies), "last"]
+    shelf.call("property_set", {"object": copies[1]["children"][0]["name"], "property": "label", "value": "Second"})
+    assert shelf.call("export_ui", {})["xml"].count(">Title<") == 3
+
+    shelf.call("undo", {})
+    shelf.call("undo", {})
+    assert shelf.project.history_index == steps and len(names(shelf)) == 6
+
+
+def test_duplicate_needs_room(shelf):
+    before = shelf.call("export_ui", {})
+    # A window has only one
+    with pytest.raises(ToolError, match="no room next to box"):
+        shelf.call("object_duplicate", {"object": "box"})
+    for count in (0, 51, True, "2"):
+        with pytest.raises(ToolError, match="between 1 and 50"):
+            shelf.call("object_duplicate", {"object": "win", "count": count})
+    assert shelf.call("export_ui", {}) == before
+    assert shelf.call("object_duplicate", {"object": "win"})["copies"][0]["type"] == "GtkWindow"
+
+
+def test_missing_fonts(shelf):
+    css = """/* font-family: "Commented Out"; */
+    window { font-family: "No Such Font", sans-serif; } label { font: bold 12px 'Neither This'; }
+    button { font-family: Monospace; font: 14px sans; }
+    entry { font-family: var(--font); font-size: 12px; font-weight: 700; }"""
+    shelf.call("css_add", {"filename": "style.css", "content": css})
+    fonts = shelf.call("check_screen", {})["fonts"]
+    assert len(fonts) == 2 and "No Such Font of style.css" in fonts[0] and "Neither This of style.css" in fonts[1]
+    texts = [part["text"] for part in shelf.call("screen_picture", {}).parts if part["type"] == "text"]
+    assert texts[-2:] == fonts
+    shelf.call("css_set", {"css": "style.css", "content": "label { font-family: monospace; }"})
+    assert "fonts" not in shelf.call("check_screen", {})
