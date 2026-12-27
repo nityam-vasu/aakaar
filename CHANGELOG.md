@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5 Dev
+## 0.5
 
 - Watch your agent work: what it does appears in the open project right away, elements and links, before it is saved.
   You can turn it off, then Aakaar asks each time the agent saves
@@ -11,6 +11,9 @@
   and use the dark part of your styles, as the canvas and the Python code for your app do now
 - Agents can say where an element goes, such as the top of a window or the end of a title bar, and add the entries of a
   drop-down to it directly
+- Agents can add an element with everything in it at once, and copy elements
+- Agents get shorter answers about elements, find out about menus, and are told when a font is not installed
+- “Check this screen” says the same about texts which look the same
 - Agents can save after they read a file again which was changed on disk
 - The website works on phones
 
