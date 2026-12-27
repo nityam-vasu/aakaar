@@ -16,7 +16,7 @@
 :root[data-theme=light] { color-scheme: light; }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
@@ -39,17 +39,20 @@ h3 { font-size: 1.15rem; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--card); padding: .5rem 1rem; z-index: 1; }
 
-.bar { background: var(--card); border-bottom: 1px solid var(--border); }
-.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem;
-  min-height: 3.5rem; }
-.brand { display: flex; align-items: center; gap: .6rem; font-weight: 800; color: var(--text); text-decoration: none; }
+/* On the page itself, without a bar */
+.bar { padding: 1.75rem 0 0; }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.brand { display: flex; align-items: center; gap: .75rem; font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em;
+  color: var(--text); text-decoration: none; }
+.bar nav { align-items: center; gap: .5rem; margin-right: -1rem; font-size: 1.125rem; }
 nav { display: flex; flex-wrap: wrap; gap: .25rem; }
 nav a { padding: .35rem .8rem; border-radius: 9px; color: var(--text); font-weight: 600; text-decoration: none; }
+.bar nav a { padding: .5rem 1rem; }
 nav a:hover, .theme:hover { background: var(--border); }
-.theme { display: grid; place-items: center; width: 2.4rem; padding: 0; border: 0; border-radius: 9px; cursor: pointer;
-  background: none; color: var(--text); }
+.theme { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 9px;
+  cursor: pointer; background: none; color: var(--text); }
 .theme[hidden] { display: none; }
-.theme svg { grid-area: 1 / 1; width: 1.15rem; height: 1.15rem; }
+.theme svg { grid-area: 1 / 1; width: 1.3rem; height: 1.3rem; }
 .theme[aria-pressed=true] .moon, .theme[aria-pressed=false] .sun { visibility: hidden; }
 
 .hero { text-align: center; padding: 4.5rem 0 2rem; }
@@ -100,6 +103,8 @@ summary { cursor: pointer; font-weight: 700; margin: 1rem 0; }
 .list a:hover { background: var(--border); }
 
 footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: center; color: var(--dim); font-size: .95rem; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.5rem; list-style: none; margin: 1rem 0 0;
+  padding: 0; }
 
 @media (max-width: 48rem) {
   .feature, .feature.flip { grid-template-columns: 1fr; gap: 1.5rem; padding: 2.5rem 0; }
@@ -118,7 +123,7 @@ footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: cente
 .page h2 { font-size: 1.45rem; margin-top: 2rem; }
 .page h3 { margin-top: 1.5rem; }
 .page img { border-radius: 12px; box-shadow: var(--shadow); }
-.page code { background: var(--border); border-radius: 5px; padding: .1em .35em; font-size: .9em; }
+.page code { background: var(--border); border-radius: 5px; padding: .1em .35em; font-size: .9em; overflow-wrap: anywhere; }
 .page pre code { background: none; padding: 0; font-size: inherit; }
 .page .command { align-items: flex-start; }
 .page .command .copy { margin-top: .5rem; }
@@ -129,4 +134,51 @@ footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: cente
 @media (max-width: 48rem) {
   .docs { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .side { position: static; flex-direction: row; flex-wrap: wrap; }
+}
+
+/* Phones: everything in one column, and large enough for a finger */
+@media (max-width: 37.5rem) {
+  h2 { font-size: 1.6rem; }
+  .wrap { padding: 0 1rem; }
+
+  .bar { padding-top: 1.75rem; }
+  .bar .wrap { flex-direction: column; gap: 1rem; padding: 0 .5rem; }
+  .brand { font-size: 1.75rem; }
+  .bar nav { flex-wrap: nowrap; justify-content: center; gap: 0; margin: 0; font-size: clamp(.9375rem, 4.4vw, 1.125rem); }
+  .bar nav a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 clamp(.25rem, 3.6vw - .3rem, .9rem); }
+
+  .hero { padding: 2.5rem 0 1rem; }
+  .lead { font-size: 1.125rem; text-wrap: balance; }
+  .actions { flex-direction: column; align-items: center; margin-bottom: 2rem; }
+  .button { width: min(100%, 19rem); }
+
+  .feature, .feature.flip { gap: 1rem; padding: 1.75rem 0; }
+
+  /* One row for each group, to swipe */
+  .elements { padding: 2rem 0 0; }
+  .elements ul { display: flex; gap: .5rem; overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .5rem; scroll-padding: 0 1rem;
+    scroll-snap-type: x proximity; scrollbar-width: none; }
+  .elements li { flex: 0 0 6.6rem; scroll-snap-align: start; }
+  .elements .group { padding-bottom: 1.25rem; }
+
+  .cards { gap: .75rem; padding: 1.5rem 0 2.5rem; }
+  .cards article { padding: 1rem 1.15rem; }
+  .band { padding: 2.5rem 0; }
+  #guides { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+
+  .command, .page .command { flex-direction: column; align-items: stretch; gap: 0; padding: .25rem 1rem .75rem; }
+  #install .command code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .copy, .page .command .copy { min-height: 2.75rem; margin-top: 0; }
+  summary { display: flow-root list-item; padding: .6rem 0; margin: 0; }
+  .list a { padding: .85rem 1.15rem; }
+
+  .links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; text-align: left; }
+  .links a { display: flex; align-items: center; min-height: 2.75rem; }
+
+  /* The guide first, then the others */
+  .docs { padding-top: 1.5rem; padding-bottom: 2.5rem; }
+  .side { order: 1; flex-direction: column; border-top: 1px solid var(--border); padding-top: 1rem; }
+  .side a { display: flex; align-items: center; min-height: 2.75rem; }
+  .page h1 { font-size: 2rem; }
+  .page h2 { font-size: 1.35rem; }
 }
