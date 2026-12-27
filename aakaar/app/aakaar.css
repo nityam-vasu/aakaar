@@ -212,6 +212,10 @@ AakaarElementsPanel list > row.group {
   background: alpha(var(--accent-bg-color), 0.18);
 }
 
+.agent-panel expander-widget > box > title > expander {
+  margin-right: 6px;
+}
+
 .agent-panel button.idea {
   min-height: 24px;
   padding: 3px 9px;

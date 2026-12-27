@@ -8,7 +8,7 @@
 # License as published by the Free Software Foundation;
 # version 2.1 of the License.
 #
-# library is distributed in the hope that it will be useful,
+# This library is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 # Lesser General Public License for more details.
@@ -27,8 +27,10 @@ Messages interface of Anthropic, and the answer back.
 import json
 import re
 
+from .aakaar_stream import IncompleteError
+
 # How long an answer can be with what was thought, if the service does not say what the model can do. Longer ones would
-# take minutes, and there is nothing to see until all of it is there
+# take minutes
 MAX_TOKENS = 20000
 
 
@@ -98,10 +100,7 @@ def get_body(model, messages, tools=None, effort="", max_tokens=0, shows_thinkin
     return body
 
 
-def read_answer(data):
-    """The answer as a message of chat completions. ValueError, KeyError or TypeError if it is something else"""
-    data = json.loads(data)
-    blocks = data["content"]
+def _get_message(blocks, stop_reason):
     texts = {kind: "\n\n".join(block[kind] for block in blocks if block["type"] == kind and block.get(kind))
              for kind in ["text", "thinking"]}
     calls = [
@@ -114,6 +113,53 @@ def read_answer(data):
         message["tool_calls"] = calls
     if texts["thinking"]:
         message["reasoning"] = texts["thinking"]
-    if data.get("stop_reason") == "max_tokens":
+    if stop_reason == "max_tokens":
         message["is_cut"] = True
     return message
+
+
+def read_answer(data):
+    """The answer as a message of chat completions. ValueError, KeyError or TypeError if it is something else"""
+    data = json.loads(data)
+    return _get_message(data["content"], data.get("stop_reason"))
+
+
+def read_stream(events, on_part):
+    """The same for an answer which arrives bit by bit, on_part is the one of read_chat()"""
+    blocks, inputs, stop_reason, is_done = {}, {}, None, False
+    for event in events:
+        # Others can be added at any time, and are not needed
+        kind = event.get("type")
+        if kind == "content_block_start":
+            block = blocks[event["index"]] = dict(event["content_block"])
+            if block["type"] == "tool_use":
+                on_part("call", block["name"])
+            elif block["type"] in ("text", "thinking"):
+                on_part(block["type"], block.get(block["type"]) or "")
+        elif kind == "content_block_delta":
+            block, delta = blocks[event["index"]], event["delta"]
+            if delta["type"] == "input_json_delta":
+                inputs[event["index"]] = inputs.get(event["index"], "") + delta["partial_json"]
+                on_part("call", "")
+            elif delta["type"] == "signature_delta":
+                block["signature"] = delta["signature"]
+            elif delta["type"] in ("text_delta", "thinking_delta"):
+                name = delta["type"].removesuffix("_delta")
+                block[name] = (block.get(name) or "") + delta[name]
+                on_part(name, delta[name])
+        elif kind == "message_delta":
+            stop_reason = event["delta"].get("stop_reason") or stop_reason
+        elif kind == "message_stop":
+            is_done = True
+            break
+    if not is_done and not stop_reason:
+        raise IncompleteError
+
+    if stop_reason != "max_tokens":
+        # The last one is not complete if the answer was cut
+        for index, text in inputs.items():
+            if text.strip():
+                blocks[index]["input"] = json.loads(text)
+    # A text with nothing in it can not be sent back
+    found = [block for _index, block in sorted(blocks.items()) if block["type"] != "text" or block.get("text")]
+    return _get_message(found, stop_reason)

@@ -93,7 +93,12 @@ Press **Agent** at the top of an open project and write what should change.
 - With a connected agent, **Copy for my agent** copies your text with the project and selection. Paste it into the
   agent. When the agent saves, a bar at the top offers **Review changes**.
 
-Some services tell what the model thought. **What it thought**, above the answer, shows it.
+With a custom API you see the answer while it is written, and the line below says what the model does right now. **Stop**
+ends it at once, also at the service. What was changed until then stays, and **Undo request** takes it back.
+
+Some services tell what the model thinks. **What it thought**, above the answer, shows it. It is open while the model works
+and closes when it is done. If you close it yourself, it stays closed. Some services only send the whole answer at once, then
+it appears when it is complete.
 
 The next request can be about the last one: "make it bigger" works. The button at the top right starts a new
 conversation, the design stays as it is.

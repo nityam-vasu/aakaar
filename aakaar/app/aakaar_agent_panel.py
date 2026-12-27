@@ -67,14 +67,93 @@ def get_ideas():
     )
 
 
+def get_states():
+    """What the user reads while the model works, see AakaarAssistant.get_live()"""
+    return {
+        "waiting": _("Working…"),
+        "thinking": _("Thinking…"),
+        "text": _("Writing…"),
+        "call": _("Preparing the next step…"),
+    }
+
+
 def _get_thumbnail(png):
     return Gdk.Texture.new_from_bytes(GLib.Bytes.new(attachment.read_picture(png, 110)))
+
+
+class _End:
+    """Keeps the end of what is in a scrolled window in view, unless the user looks at something before it"""
+
+    def __init__(self, scrolled):
+        self.is_followed = True
+        self.__adjustment = scrolled.get_vadjustment()
+        self.__later = Later(self.__scroll, 50)
+        self.__adjustment.connect("changed", lambda a: self.is_followed and self.__later.queue())
+        self.__adjustment.connect("value-changed", self.__on_value_changed)
+
+    def __get_end(self):
+        return self.__adjustment.get_upper() - self.__adjustment.get_page_size()
+
+    def __scroll(self):
+        if self.is_followed:
+            self.__adjustment.set_value(self.__get_end())
+
+    def __on_value_changed(self, adjustment):
+        self.is_followed = adjustment.get_value() >= self.__get_end() - 30
+
+    def follow(self):
+        self.is_followed = True
+        self.__later.queue()
+
+
+class _Thinking(Gtk.Expander):
+    """What the model thought. It is open while it thinks, unless the user closed it, and closed after that"""
+
+    # More of it would take long to draw again and again
+    MAX_LIVE = 3000
+    LIVE_HEIGHT = 160
+
+    def __init__(self, on_opened, text=""):
+        """on_opened is for when the user opens or closes it after that"""
+        super().__init__(label=_("What it thought"))
+        # The bar to scroll is above what is in there
+        self.label = Gtk.Label(xalign=0, wrap=True, wrap_mode=2, selectable=True, margin_end=10, css_classes=["dim-label"])
+        self.scrolled = Gtk.ScrolledWindow(child=self.label, hscrollbar_policy=Gtk.PolicyType.NEVER, margin_top=6,
+                                           propagate_natural_height=True)
+        self.set_child(self.scrolled)
+        self.end = _End(self.scrolled)
+        self.is_live = False
+        self.__on_opened = on_opened
+        self.__is_wanted = True
+        self.__handler = self.connect("notify::expanded", self.__on_expanded)
+        self.set_text(text)
+
+    def __on_expanded(self, expander, pspec):
+        if self.is_live:
+            self.__is_wanted = self.get_expanded()
+        else:
+            self.__on_opened()
+
+    def set_text(self, text, is_live=False):
+        has_changed = is_live != self.is_live or bool(text) != self.get_visible()
+        self.is_live = is_live
+        if is_live and len(text) > self.MAX_LIVE:
+            text = "…" + text[-self.MAX_LIVE:].partition(" ")[2]
+        self.label.set_label(text)
+        self.set_visible(bool(text))
+        # All of it is in the conversation when it is done, which scrolls too
+        self.scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC if is_live else Gtk.PolicyType.NEVER)
+        self.scrolled.set_max_content_height(self.LIVE_HEIGHT if is_live else -1)
+        if has_changed:
+            with self.handler_block(self.__handler):
+                self.set_expanded(is_live and self.__is_wanted)
+            self.end.is_followed = True
 
 
 class _Bubble(Gtk.Box):
     """A request of the user, and what the answer was if it is not the last one"""
 
-    def __init__(self, exchange, with_answer=False):
+    def __init__(self, exchange, on_opened, with_answer=False):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         request = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["request"], halign=Gtk.Align.END)
         if exchange.picture:
@@ -85,6 +164,8 @@ class _Bubble(Gtk.Box):
         request.append(Gtk.Label(label=exchange.title, xalign=0, wrap=True, wrap_mode=2, selectable=True))
         self.append(request)
         if with_answer:
+            if exchange.thinking:
+                self.append(_Thinking(on_opened, exchange.thinking))
             answer = _("Undone.") if exchange.is_undone else exchange.answer
             self.append(Gtk.Label(label=answer, xalign=0, wrap=True, wrap_mode=2, selectable=True, visible=bool(answer),
                                   css_classes=["dim-label"]))
@@ -123,7 +204,6 @@ class AakaarAgentPanel(Gtk.Box):
         self.note_dialog = None
         self.__monitor = None
         self.__notes_later = Later(self.__update_notes, 50)
-        self.__scroll_later = Later(self.__scroll_to_end, 50)
         self.__suggestions_later = Later(self.__on_suggestions_changed, 700)
 
         self.title = Gtk.Label(xalign=0, wrap=True, css_classes=["heading"], hexpand=True)
@@ -140,14 +220,19 @@ class AakaarAgentPanel(Gtk.Box):
         self.activity = Activity()
         self.answer = Gtk.Label(xalign=0, wrap=True, wrap_mode=2, selectable=True, visible=False)
         # Not every service tells it
-        self.thinking = Gtk.Label(xalign=0, wrap=True, wrap_mode=2, selectable=True, margin_top=6, css_classes=["dim-label"])
-        self.thinking_expander = Gtk.Expander(label=_("What it thought"), child=self.thinking, visible=False)
+        self.thinking = _Thinking(self.__stay)
+        # What the model does right now
+        self.status = Gtk.Label(xalign=0, css_classes=["dim-label"])
+        self.status_row = Gtk.Box(spacing=8, visible=False)
+        self.status_row.append(Adw.Spinner())
+        self.status_row.append(self.status)
         self.conversation = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         history = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, valign=Gtk.Align.START)
         history.append(self.conversation)
         history.append(self.activity)
-        history.append(self.thinking_expander)
+        history.append(self.thinking)
         history.append(self.answer)
+        history.append(self.status_row)
         self.suggestions_button = Gtk.Button(css_classes=["suggested-action"], visible=False)
         self.suggestions_button.connect("clicked", lambda b: self.show_suggestions())
         history.append(self.suggestions_button)
@@ -155,7 +240,7 @@ class AakaarAgentPanel(Gtk.Box):
         history.add_css_class("conversation")
         self.scrolled = Gtk.ScrolledWindow(child=history, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         # The end is what is new
-        self.scrolled.get_vadjustment().connect("changed", lambda a: self.__scroll_later.queue())
+        self.end = _End(self.scrolled)
         self.append(self.scrolled)
 
         self.append(self.__create_notes())
@@ -367,6 +452,7 @@ class AakaarAgentPanel(Gtk.Box):
     def __update_buttons(self, mode=None):
         running, has_text = self.assistant is not None, bool(self.__get_request_text())
         self.stop_button.set_visible(running)
+        self.status_row.set_visible(running)
         self.send_button.set_visible(not running)
         mode = mode or self.__mode()
         self.send_button.set_sensitive(has_text or mode in ["none", "paused"])
@@ -391,9 +477,20 @@ class AakaarAgentPanel(Gtk.Box):
     def __show_answer(self, text, thinking=""):
         self.answer.set_label(text)
         self.answer.set_visible(bool(text))
-        self.thinking.set_label(thinking)
-        self.thinking_expander.set_visible(bool(thinking))
-        self.thinking_expander.set_expanded(False)
+        self.thinking.set_text(thinking)
+        self.end.follow()
+
+    def __stay(self):
+        """The user looks at something in the conversation, its end must not take that away"""
+        self.end.is_followed = False
+
+    def __show_live(self, running):
+        """What the model thinks and says until now"""
+        state, thinking, text = running.get_live()
+        self.status.set_label(get_states()[state])
+        self.thinking.set_text(thinking, is_live=True)
+        self.answer.set_label(text)
+        self.answer.set_visible(bool(text))
 
     def send(self):
         self.ask(self.__get_request_text())
@@ -437,6 +534,10 @@ class AakaarAgentPanel(Gtk.Box):
                     exchange.names.append(name)
                 self.update()
 
+        def on_live():
+            if running is self.assistant:
+                self.__show_live(running)
+
         def finish(error):
             self.assistant = None
             exchange.is_failed = error is not None
@@ -450,7 +551,7 @@ class AakaarAgentPanel(Gtk.Box):
                 return
             finish(error)
             exchange.answer = error or answer
-            exchange.thinking = "\n\n".join(running.thinking)
+            exchange.thinking = running.get_live()[1]
             self.__finish(running, exchange)
             self.__show_answer(exchange.answer, exchange.thinking)
             self.update()
@@ -458,7 +559,9 @@ class AakaarAgentPanel(Gtk.Box):
         def on_suggestion_step(name, arguments):
             # They are about copies, nothing changed yet
             if running is self.assistant:
-                self.__show_answer(_("Making {n} suggestions, {done} are done…").format(n=MAX_SUGGESTIONS, done=running.n_done))
+                self.status.set_label(
+                    _("Making {n} suggestions, {done} are done…").format(n=MAX_SUGGESTIONS, done=running.n_done)
+                )
 
         def on_suggestions(suggestions, error):
             if running is not self.assistant:
@@ -479,7 +582,9 @@ class AakaarAgentPanel(Gtk.Box):
                     project, exchange.content, on_suggestion_step, on_suggestions, self.exchanges
                 )
             else:
-                running = assistant.AakaarAssistant(project, exchange.content, on_step, on_done, self.exchanges)
+                running = assistant.AakaarAssistant(
+                    project, exchange.content, on_step, on_done, self.exchanges, on_live=on_live
+                )
         except Exception as e:
             self.__show_answer(str(e))
             return
@@ -491,19 +596,16 @@ class AakaarAgentPanel(Gtk.Box):
         exchange.conversation = running.conversation
         self.exchanges.append(exchange)
         self.__update_conversation()
-        self.__show_answer(_("Working…"))
+        self.__show_answer("")
+        self.status.set_label(get_states()["waiting"])
         self.update()
         running.start()
-
-    def __scroll_to_end(self):
-        adjustment = self.scrolled.get_vadjustment()
-        adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size())
 
     def __update_conversation(self):
         while child := self.conversation.get_first_child():
             self.conversation.remove(child)
         for exchange in self.exchanges:
-            self.conversation.append(_Bubble(exchange, with_answer=exchange is not self.exchanges[-1]))
+            self.conversation.append(_Bubble(exchange, self.__stay, with_answer=exchange is not self.exchanges[-1]))
 
     def __finish(self, running, exchange):
         """running is what did it, with where it is in the history"""
@@ -724,11 +826,14 @@ class AakaarAgentPanel(Gtk.Box):
             return
         running.cancel()
         self.assistant = None
-        self.exchanges[-1].answer = _("Stopped.")
+        exchange = self.exchanges[-1]
+        exchange.answer = _("Stopped.")
         if isinstance(running, assistant.AakaarAssistant):
+            _state, exchange.thinking, text = running.get_live()
+            exchange.answer = f"{text}\n\n{exchange.answer}".strip()
             # What was done until now can be taken back
-            self.__finish(running, self.exchanges[-1])
-        self.__show_answer(_("Stopped."))
+            self.__finish(running, exchange)
+        self.__show_answer(exchange.answer, exchange.thinking)
         self.update()
 
     def review_request(self):

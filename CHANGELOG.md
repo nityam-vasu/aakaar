@@ -8,6 +8,8 @@
 - “Custom” is for every other address, with an OpenAI-compatible or an Anthropic-compatible interface
 - Set up several models and change between them in the Agent panel, also in the middle of a conversation
 - Choose how much a model thinks, and read what it thought if the service tells it
+- Watch the answer while it is written: what the model thinks, what it says, and what it does right now. “Stop” also ends
+  the answer at the service
 - “Agent changes” does not flicker any more, and the pictures of before and after appear much faster in large projects.
   Large projects also open faster
 

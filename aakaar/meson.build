@@ -124,6 +124,7 @@ install_data([
     'aakaar_long_texts.py',
     'aakaar_small_screens.py',
     'aakaar_steps.py',
+    'aakaar_stream.py',
     'aakaar_own_templates.py',
     'aakaar_small_screen_editor.py',
     'aakaar_type_info.py',

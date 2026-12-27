@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: aakaar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 14:26+0000\n"
+"POT-Creation-Date: 2026-12-27 16:11+0000\n"
 "PO-Revision-Date: 2024-02-13 00:06+0100\n"
 "Last-Translator: Daniel Rusek <mail@asciiwolf.com>\n"
 "Language-Team: Czech <gnome-cs-list@gnome.org>\n"
@@ -238,67 +238,72 @@ msgstr "Vyberte soubor k importu"
 msgid "Font: {name}"
 msgstr "Přidat objekt {name}"
 
-#: aakaar/aakaar_assistant.py:201
+#: aakaar/aakaar_assistant.py:209
 msgid "This is not a valid address"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:203
+#: aakaar/aakaar_assistant.py:211
 msgid "The address has to start with https:// or http://"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:205
+#: aakaar/aakaar_assistant.py:213
 #, python-brace-format
 msgid "Write your own instead of {name} in the address"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:207
+#: aakaar/aakaar_assistant.py:215
 msgid "Use an https:// address, a key must not cross the network unprotected"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:318
+#: aakaar/aakaar_assistant.py:326 aakaar/aakaar_assistant.py:442
 #, python-brace-format
 msgid "The service answered {code}: {detail}"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:323
+#: aakaar/aakaar_assistant.py:331
 #, python-brace-format
 msgid "Can not reach the service: {error}"
 msgstr ""
 
 #. Such as a key with characters that can not be sent
-#: aakaar/aakaar_assistant.py:326
+#: aakaar/aakaar_assistant.py:334
 msgid "The address or the key has characters which can not be used"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:425
-msgid "If the model does not know this effort, set it to “Default”."
+#: aakaar/aakaar_assistant.py:444
+msgid "The connection ended before the answer was complete"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:438 aakaar/aakaar_assistant.py:441
+#: aakaar/aakaar_assistant.py:446 aakaar/aakaar_assistant.py:500
+#: aakaar/aakaar_assistant.py:503
 msgid "The answer of the service was not understood"
 msgstr ""
 
+#: aakaar/aakaar_assistant.py:486
+msgid "If the model does not know this effort, set it to “Default”."
+msgstr ""
+
 #. The last call is not complete
-#: aakaar/aakaar_assistant.py:444
+#: aakaar/aakaar_assistant.py:506
 msgid ""
 "The answer was too long. Ask for less at once, or choose a lower effort."
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:619
+#: aakaar/aakaar_assistant.py:719
 msgid "Agents were turned off"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:641
+#: aakaar/aakaar_assistant.py:742
 #, python-brace-format
 msgid "Stopped after {n} rounds, the request may be only partly done"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:700
+#: aakaar/aakaar_assistant.py:803
 #, fuzzy, python-brace-format
 msgid "Suggestion {n}"
 msgstr "Popis:"
 
-#: aakaar/aakaar_assistant.py:707 aakaar/app/aakaar_agent_panel.py:742
+#: aakaar/aakaar_assistant.py:810 aakaar/app/aakaar_agent_panel.py:847
 msgid "The design is the same as before."
 msgstr ""
 
@@ -1123,7 +1128,7 @@ msgstr "Vyjmout objekt {name}"
 msgid "Video"
 msgstr ""
 
-#: aakaar/aakaar_fill_editor.py:124 aakaar/app/aakaar_agent_panel.py:601
+#: aakaar/aakaar_fill_editor.py:124 aakaar/app/aakaar_agent_panel.py:703
 msgid "Picture"
 msgstr ""
 
@@ -4021,7 +4026,7 @@ msgid "Earlier versions"
 msgstr "Vypsat verzi"
 
 #: aakaar/app/aakaar_agent_changes_dialog.py:72
-#: aakaar/app/aakaar_agent_panel.py:221 aakaar/app/aakaar_workbench.py:1321
+#: aakaar/app/aakaar_agent_panel.py:306 aakaar/app/aakaar_workbench.py:1321
 #, fuzzy
 msgid "Agent changes"
 msgstr "Vybrat obrázek"
@@ -4326,7 +4331,7 @@ msgid "Copied"
 msgstr ""
 
 #: aakaar/app/aakaar_agent_dialog.py:91 aakaar/app/aakaar_agent_dialog.py:102
-#: aakaar/app/aakaar_agent_dialog.py:140 aakaar/app/aakaar_agent_panel.py:354
+#: aakaar/app/aakaar_agent_dialog.py:140 aakaar/app/aakaar_agent_panel.py:439
 #: aakaar/app/aakaar_window.ui:80 aakaar/app/aakaar_workbench.py:1322
 msgid "Connect your agent"
 msgstr ""
@@ -4630,210 +4635,222 @@ msgstr ""
 msgid "Rows, options and texts, so that it looks like in use"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:83 aakaar/app/aakaar_agent_panel.py:608
-msgid "The picture of the request"
+#: aakaar/app/aakaar_agent_panel.py:73
+msgid "Working…"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:88 aakaar/app/aakaar_agent_panel.py:764
-msgid "Undone."
+#: aakaar/app/aakaar_agent_panel.py:74
+msgid "Thinking…"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:132
-msgid "Start a new conversation. The design stays as it is"
+#: aakaar/app/aakaar_agent_panel.py:75
+msgid "Writing…"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:144
+#: aakaar/app/aakaar_agent_panel.py:76
+msgid "Preparing the next step…"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:118
 msgid "What it thought"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:166 aakaar/app/aakaar_agent_panel.py:179
+#: aakaar/app/aakaar_agent_panel.py:162 aakaar/app/aakaar_agent_panel.py:710
+msgid "The picture of the request"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:169 aakaar/app/aakaar_agent_panel.py:869
+msgid "Undone."
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:212
+msgid "Start a new conversation. The design stays as it is"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_panel.py:251 aakaar/app/aakaar_agent_panel.py:264
 msgid "What should change?"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:187
+#: aakaar/app/aakaar_agent_panel.py:272
 #, python-brace-format
 msgid "Make {n} to choose from"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:188
+#: aakaar/app/aakaar_agent_panel.py:273
 msgid "Nothing changes until you choose one"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:198
+#: aakaar/app/aakaar_agent_panel.py:283
 msgid "Stop"
 msgstr ""
 
 #. What to do with the request which is done
-#: aakaar/app/aakaar_agent_panel.py:205
+#: aakaar/app/aakaar_agent_panel.py:290
 msgid "Show changes"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:207
+#: aakaar/app/aakaar_agent_panel.py:292
 msgid "Undo request"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:214 aakaar/app/aakaar_agent_panel.py:352
+#: aakaar/app/aakaar_agent_panel.py:299 aakaar/app/aakaar_agent_panel.py:437
 msgid "Copy for my agent"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:223
+#: aakaar/app/aakaar_agent_panel.py:308
 msgid "What agents did to this project, to take back some of it"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:224
+#: aakaar/app/aakaar_agent_panel.py:309
 #, fuzzy
 msgid "Connection"
 msgstr "Zobrazení projektu"
 
-#: aakaar/app/aakaar_agent_panel.py:224
+#: aakaar/app/aakaar_agent_panel.py:309
 #, fuzzy
 msgid "Connection settings"
 msgstr "Zobrazení projektu"
 
-#: aakaar/app/aakaar_agent_panel.py:322
+#: aakaar/app/aakaar_agent_panel.py:407
 msgid "Build what is in the picture"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:346
+#: aakaar/app/aakaar_agent_panel.py:431
 #, fuzzy, python-brace-format
 msgid "About: {name}"
 msgstr "Přidat objekt {name}"
 
-#: aakaar/app/aakaar_agent_panel.py:348
+#: aakaar/app/aakaar_agent_panel.py:433
 #, fuzzy
 msgid "About: the whole project"
 msgstr "Zavřít projekt"
 
-#: aakaar/app/aakaar_agent_panel.py:351
+#: aakaar/app/aakaar_agent_panel.py:436
 msgid "Do it"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:353
+#: aakaar/app/aakaar_agent_panel.py:438
 msgid "Turn on…"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:357
+#: aakaar/app/aakaar_agent_panel.py:442
 msgid "The request and parts of the design are sent to your custom API."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:358
+#: aakaar/app/aakaar_agent_panel.py:443
 msgid "Paste it into your agent. Save your own changes first."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:359
+#: aakaar/app/aakaar_agent_panel.py:444
 msgid "Agents can not change anything now."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:360
+#: aakaar/app/aakaar_agent_panel.py:445
 msgid "Use an agent of yours, or a custom API with its key."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:384
+#: aakaar/app/aakaar_agent_panel.py:470
 msgid "Goes back to your last change"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:384
+#: aakaar/app/aakaar_agent_panel.py:470
 msgid "Goes back to before the request"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:417
+#: aakaar/app/aakaar_agent_panel.py:514
 #, fuzzy
 msgid "Save the project first."
 msgstr "Uložit projekt"
 
-#: aakaar/app/aakaar_agent_panel.py:424
+#: aakaar/app/aakaar_agent_panel.py:521
 msgid "Copied, now paste it into your agent."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:461
+#: aakaar/app/aakaar_agent_panel.py:563
 #, python-brace-format
 msgid "Making {n} suggestions, {done} are done…"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:470
+#: aakaar/app/aakaar_agent_panel.py:573
 #, python-brace-format
 msgid "Made {n} suggestions."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:494
-msgid "Working…"
-msgstr ""
-
-#: aakaar/app/aakaar_agent_panel.py:552
+#: aakaar/app/aakaar_agent_panel.py:654
 msgid "Look at the suggestion"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:552
+#: aakaar/app/aakaar_agent_panel.py:654
 #, python-brace-format
 msgid "Choose one of {n} suggestions"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:573
+#: aakaar/app/aakaar_agent_panel.py:675
 msgid "The design is too different now, ask for new ones."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:581
+#: aakaar/app/aakaar_agent_panel.py:683
 #, python-brace-format
 msgid "You chose “{title}”."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:587
+#: aakaar/app/aakaar_agent_panel.py:689
 msgid "You chose none of them."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:602
+#: aakaar/app/aakaar_agent_panel.py:704
 msgid ""
 "Add a sketch or screenshot of what you want. You can also paste it into the "
 "text, or drop it here"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:610
+#: aakaar/app/aakaar_agent_panel.py:712
 #, fuzzy
 msgid "Remove the picture"
 msgstr "Odebrat objekt {name}"
 
-#: aakaar/app/aakaar_agent_panel.py:624
+#: aakaar/app/aakaar_agent_panel.py:726
 msgid "This is not a picture which can be used."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:643
+#: aakaar/app/aakaar_agent_panel.py:745
 #: aakaar/app/aakaar_export_picture_dialog.py:173
 msgid "Pictures"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:645
+#: aakaar/app/aakaar_agent_panel.py:747
 msgid "Add a sketch or screenshot"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:677 aakaar/app/aakaar_agent_panel.py:681
+#: aakaar/app/aakaar_agent_panel.py:779 aakaar/app/aakaar_agent_panel.py:783
 #: aakaar/app/starters/gtk4/notes.ui:7
 #, fuzzy
 msgid "Notes"
 msgstr "Emotikony"
 
-#: aakaar/app/aakaar_agent_panel.py:678 aakaar/app/aakaar_agent_panel.py:679
+#: aakaar/app/aakaar_agent_panel.py:780 aakaar/app/aakaar_agent_panel.py:781
 msgid "Work on the notes"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:702
+#: aakaar/app/aakaar_agent_panel.py:804
 #, fuzzy
 msgid "Change the note"
 msgstr "Odebrat objekt {name}"
 
-#: aakaar/app/aakaar_agent_panel.py:704
+#: aakaar/app/aakaar_agent_panel.py:806
 #, fuzzy
 msgid "Remove the note"
 msgstr "Odebrat objekt {name}"
 
-#: aakaar/app/aakaar_agent_panel.py:727 aakaar/app/aakaar_agent_panel.py:731
+#: aakaar/app/aakaar_agent_panel.py:830
 msgid "Stopped."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:749
+#: aakaar/app/aakaar_agent_panel.py:854
 msgid "Rejecting them goes back to before the request."
 msgstr ""
 
-#: aakaar/app/aakaar_agent_panel.py:764
+#: aakaar/app/aakaar_agent_panel.py:869
 msgid "Undone up to your last change."
 msgstr ""
 

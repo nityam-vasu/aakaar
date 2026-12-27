@@ -24,6 +24,7 @@ model change the open project with the same tools agents use.
 
 import functools
 import http.client
+import itertools
 import os
 import json
 import threading
@@ -38,11 +39,12 @@ from gi.repository import GLib
 
 from . import _, config
 from . import aakaar_mcp_state as state
-from . import aakaar_messages
+from . import aakaar_messages, aakaar_stream
 from .aakaar_attachment import get_data_url
 from .aakaar_mcp_tools import TOOLS, AakaarAgentSession, ToolError, ToolWork
 from .aakaar_project import AakaarProject
 from .aakaar_providers import PROTOCOLS, get_blank, read_models
+from .aakaar_stream import get_thinking, split_content
 from .aakaar_suggestions import MAX_SUGGESTIONS, AakaarSuggestion
 
 try:
@@ -62,6 +64,8 @@ ALLOWED_TOOLS = (
 MAX_ROUNDS = 30
 # Models which think a lot take minutes for an answer, and the user can stop it
 TIMEOUT = 600
+# How often in milliseconds what the model writes is shown, it can be hundreds of parts in a second
+LIVE_INTERVAL = 80
 # How many requests before this one it remembers
 MAX_REMEMBERED = 8
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
@@ -93,6 +97,10 @@ class ServiceError(Exception):
     """An error meant to be read by the user. code is the one of HTTP, None if the service did not answer"""
 
     code = None
+
+
+class _Stopped(Exception):
+    """The user does not want the rest of the answer"""
 
 
 def _path():
@@ -298,10 +306,10 @@ def _get_headers(url, key, path, conversation, protocol):
     return headers
 
 
-def _request(url, key, path, body=None, timeout=180, conversation=None, protocol="chat"):
+def _request(url, key, path, body=None, timeout=180, conversation=None, protocol="chat", read=None):
     """
-    Return the bytes the service answers with. Without a body it only asks for something. conversation is the same for
-    requests which belong together
+    Return the bytes the service answers with, or what read returns for the response. Without a body it only asks for
+    something. conversation is the same for requests which belong together
     """
     check_url(url, key)
     headers = _get_headers(url, key, path, conversation, protocol)
@@ -309,7 +317,7 @@ def _request(url, key, path, body=None, timeout=180, conversation=None, protocol
     try:
         request = urllib.request.Request(url + path, json.dumps(body).encode() if body else None, headers)
         with urllib.request.build_opener(_NoRedirect).open(request, timeout=timeout) as response:
-            return response.read()
+            return read(response) if read else response.read()
     except urllib.error.HTTPError as e:
         try:
             detail = e.read(300).decode(errors="replace").strip()
@@ -403,9 +411,47 @@ def find_local_models(providers, on_found):
         threading.Thread(target=run, args=(provider,), daemon=True).start()
 
 
+# Where answers can not be read while they are written, as url and model
+_without_stream = set()
+
+
+def _read_live(response, protocol, on_part, is_stopped):
+    """The message, or all bytes if the service does not know how to send it bit by bit"""
+    start = []
+
+    def get_lines():
+        # Leaving it closes the connection, and the service does not go on with an answer nobody reads
+        for line in response:
+            if is_stopped():
+                raise _Stopped
+            yield line
+
+    lines = get_lines()
+    for line in lines:
+        start.append(line)
+        if line.strip():
+            break
+    if not start or start[-1].lstrip().startswith((b"{", b"[")):
+        return b"".join([*start, *lines])
+
+    events = aakaar_stream.read_events(itertools.chain(start, lines))
+    read = aakaar_messages.read_stream if protocol == "messages" else aakaar_stream.read_chat
+    try:
+        return read(events, on_part)
+    except aakaar_stream.StreamError as e:
+        raise ServiceError(_("The service answered {code}: {detail}").format(code=e.code, detail=e))
+    except aakaar_stream.IncompleteError:
+        raise ServiceError(_("The connection ended before the answer was complete"))
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        raise ServiceError(_("The answer of the service was not understood"))
+
+
 def chat(url, key, model, messages, tools=None, timeout=180, conversation=None, protocol="chat", effort="", max_tokens=0,
-         shows_thinking=False):
-    """Return the message the service answers with, as in chat completions"""
+         shows_thinking=False, on_part=None, is_stopped=lambda: False):
+    """
+    Return the message the service answers with, as in chat completions. With on_part it is asked to send the answer while
+    it is written, see aakaar_stream.read_chat()
+    """
     if protocol == "messages":
         path = "/messages"
         body = aakaar_messages.get_body(model, messages, tools, effort, max_tokens, shows_thinking)
@@ -417,8 +463,23 @@ def chat(url, key, model, messages, tools=None, timeout=180, conversation=None, 
         if effort:
             body["reasoning_effort"] = effort
 
+    def read_live(response):
+        return _read_live(response, protocol, on_part, is_stopped)
+
+    is_live = on_part is not None and (url, model) not in _without_stream
+    if is_live:
+        body["stream"] = True
+
     try:
-        data = _request(url, key, path, body, timeout, conversation, protocol)
+        try:
+            data = _request(url, key, path, body, timeout, conversation, protocol, read_live if is_live else None)
+        except ServiceError as e:
+            if not is_live or e.code not in (400, 422) or "stream" not in str(e).lower():
+                raise
+            # Some only do it for certain models or accounts
+            _without_stream.add((url, model))
+            del body["stream"]
+            data = _request(url, key, path, body, timeout, conversation, protocol)
     except ServiceError as e:
         _set_reached(url, False)
         if effort and e.code in (400, 422):
@@ -429,11 +490,12 @@ def chat(url, key, model, messages, tools=None, timeout=180, conversation=None, 
     _set_reached(url, True)
 
     try:
-        if protocol == "messages":
+        if isinstance(data, dict):
+            message = data
+        elif protocol == "messages":
             message = aakaar_messages.read_answer(data)
         else:
-            choice = json.loads(data)["choices"][0]
-            message = choice["message"]
+            message = json.loads(data)["choices"][0]["message"]
     except (ValueError, KeyError, IndexError, TypeError):
         raise ServiceError(_("The answer of the service was not understood"))
 
@@ -448,12 +510,6 @@ def chat(url, key, model, messages, tools=None, timeout=180, conversation=None, 
 def get_chat_arguments(service):
     """What chat() needs to know about a service, after its address, key and model"""
     return {name: service[name] for name in ["protocol", "effort", "max_tokens", "shows_thinking"]}
-
-
-def get_thinking(message):
-    """What the model says it thought, if the service tells"""
-    text = message.get("reasoning") or message.get("reasoning_content")
-    return text.strip() if isinstance(text, str) else ""
 
 
 def tool_definitions():
@@ -516,11 +572,11 @@ def get_memory(exchanges):
 class AakaarAssistant:
     """
     One request of the user. The network is used in a thread, the project is
-    only touched in the main loop, where on_step and on_done are called too.
+    only touched in the main loop, where on_step, on_done and on_live are called too.
     """
 
-    def __init__(self, project, content, on_step, on_done, exchanges=(), instructions=""):
-        """content is of get_content(), exchanges what was asked for before"""
+    def __init__(self, project, content, on_step, on_done, exchanges=(), instructions="", on_live=None):
+        """content is of get_content(), exchanges what was asked for before. on_live is for get_live()"""
         self.session = AakaarAgentSession(os.path.dirname(project.filename))
         self.session.project = project
         self.session.returns_work = True
@@ -533,8 +589,14 @@ class AakaarAssistant:
             {"role": "user", "content": content},
         ]
         self.conversation = (exchanges[-1].conversation if exchanges else None) or uuid.uuid4().hex
-        # What the model says it thought, one text for each answer
+        # What the model says it thought, one text for each answer. What it says between its changes is there too
         self.thinking = []
+        self.on_live = on_live
+        # The answer which is being written, and what the model does: "waiting", "thinking", "text" or "call"
+        self.__live = {"thinking": [], "text": []}
+        self.__state = "waiting"
+        self.__is_live_queued = False
+        self.__live_lock = threading.Lock()
         self.on_step = on_step
         self.on_done = on_done
         self.cancelled = threading.Event()
@@ -550,6 +612,44 @@ class AakaarAssistant:
 
     def cancel(self):
         self.cancelled.set()
+
+    def get_live(self):
+        """What the model does, and what it thought and says until now"""
+        with self.__live_lock:
+            state, texts, before = self.__state, {name: "".join(self.__live[name]) for name in self.__live}, [*self.thinking]
+        thinking, text = split_content(texts["text"])
+        before += [thought.strip() for thought in (texts["thinking"], thinking) if thought.strip()]
+        if state == "text" and thinking and not text:
+            state = "thinking"
+        return state, "\n\n".join(before), text.strip()
+
+    def __queue_live(self):
+        """Only with the lock"""
+        if self.on_live and not self.__is_live_queued:
+            self.__is_live_queued = True
+            GLib.timeout_add(LIVE_INTERVAL, self.__on_live_timeout)
+
+    def __on_live_timeout(self):
+        with self.__live_lock:
+            self.__is_live_queued = False
+        if not self.cancelled.is_set():
+            self.on_live()
+        return GLib.SOURCE_REMOVE
+
+    def _on_part(self, kind, text):
+        with self.__live_lock:
+            self.__state = kind
+            if kind in self.__live:
+                self.__live[kind].append(text)
+            self.__queue_live()
+
+    def _keep_thinking(self, *texts):
+        """The answer is complete, the next one is waited for"""
+        with self.__live_lock:
+            self.thinking += [text.strip() for text in texts if text.strip()]
+            self.__live = {"thinking": [], "text": []}
+            self.__state = "waiting"
+            self.__queue_live()
 
     def _in_main_loop(self, function, *args):
         done = threading.Event()
@@ -621,15 +721,16 @@ class AakaarAssistant:
                 message = chat(
                     self.settings["model_url"] or self.settings["url"], self.key, self.settings["model"], self.messages,
                     tool_definitions(), TIMEOUT, self.conversation, **get_chat_arguments(self.settings),
+                    on_part=self._on_part, is_stopped=self.cancelled.is_set,
                 )
                 if self.cancelled.is_set():
                     break
-                if thinking := get_thinking(message):
-                    self.thinking.append(thinking)
 
+                text = split_content(message.get("content"))[1].strip()
                 calls = message.get("tool_calls") or []
+                self._keep_thinking(get_thinking(message), text if calls else "")
                 if not calls:
-                    answer = str(message.get("content") or "")
+                    answer = text
                     break
 
                 self.messages.append(message)
@@ -639,6 +740,8 @@ class AakaarAssistant:
                     )
             else:
                 error = _("Stopped after {n} rounds, the request may be only partly done").format(n=MAX_ROUNDS)
+        except _Stopped:
+            pass
         except ServiceError as e:
             error = str(e)
         except Exception as e:
