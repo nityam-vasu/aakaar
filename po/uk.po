@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: aakaar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 08:24+0000\n"
+"POT-Creation-Date: 2026-12-27 08:44+0000\n"
 "PO-Revision-Date: 2022-02-19 16:40+0200\n"
 "Last-Translator: Volodymyr M. Lisivka <vlisivka@gmail,com>\n"
 "Language-Team: Ukrainian, https://linux.org.ua\n"
@@ -4215,33 +4215,38 @@ msgstr ""
 msgid "Saved the project"
 msgstr "Зберегти проєкт"
 
+#: aakaar/app/aakaar_agent_common.py:49
+#, fuzzy, python-brace-format
+msgid "Changed several properties: {count}"
+msgstr "Видалити обʼєкт {name}"
+
 #. The same agent can have several sessions
-#: aakaar/app/aakaar_agent_common.py:58
+#: aakaar/app/aakaar_agent_common.py:60
 #, fuzzy
 msgid "Unknown agent"
 msgstr "один невідомий тег «{detail}»"
 
-#: aakaar/app/aakaar_agent_common.py:65
+#: aakaar/app/aakaar_agent_common.py:67
 msgid "Agents paused"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:67
+#: aakaar/app/aakaar_agent_common.py:69
 #, fuzzy, python-brace-format
 msgid "Connected to {name}"
 msgstr "Вирізати обʼєкт {name}"
 
-#: aakaar/app/aakaar_agent_common.py:69
+#: aakaar/app/aakaar_agent_common.py:71
 #, fuzzy, python-brace-format
 msgid "Can not reach {name}"
 msgstr "Вирізати обʼєкт {name}"
 
 #. Nobody asked it anything until now
-#: aakaar/app/aakaar_agent_common.py:72
+#: aakaar/app/aakaar_agent_common.py:74
 #, python-brace-format
 msgid "{name} is set up"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:74
+#: aakaar/app/aakaar_agent_common.py:76
 msgid "No agent connected"
 msgstr ""
 
@@ -4734,19 +4739,24 @@ msgid ""
 "find more than this."
 msgstr ""
 
-#: aakaar/app/aakaar_checks_dialog.py:59
+#: aakaar/app/aakaar_checks_dialog.py:60
 msgid "What was found"
 msgstr ""
 
-#: aakaar/app/aakaar_checks_dialog.py:94
-msgid "Go to it"
-msgstr ""
-
-#: aakaar/app/aakaar_checks_dialog.py:103
-msgid "Done"
+#. Names need no drawing, everything else does
+#: aakaar/app/aakaar_checks_dialog.py:87
+msgid "Colors and sizes could not be checked"
 msgstr ""
 
 #: aakaar/app/aakaar_checks_dialog.py:105
+msgid "Go to it"
+msgstr ""
+
+#: aakaar/app/aakaar_checks_dialog.py:114
+msgid "Done"
+msgstr ""
+
+#: aakaar/app/aakaar_checks_dialog.py:116
 #, fuzzy
 msgid "Undo takes it back"
 msgstr "Стекове скасування/повторення"
@@ -7596,14 +7606,15 @@ msgstr ""
 msgid "UI Maker"
 msgstr "Створювач інтерфейсу користувача"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/io.github.nityam_vasu.Aakaar.desktop.in:13
-msgid "UI Maker;GUI designer;user interface;ui builder;"
-msgstr "Створювач ГІК;дизайнер ГІК;інтерфейс користувача;конструктор ГІК;"
-
+#: data/io.github.nityam_vasu.Aakaar.desktop.in:4
 #: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:7
 msgid "Design user interfaces for GTK apps"
 msgstr ""
+
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#: data/io.github.nityam_vasu.Aakaar.desktop.in:14
+msgid "UI Maker;GUI designer;user interface;ui builder;"
+msgstr "Створювач ГІК;дизайнер ГІК;інтерфейс користувача;конструктор ГІК;"
 
 #. To translators: AppData description first paragraph
 #: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:11
