@@ -205,8 +205,8 @@
 
     <AdwToolbarView>
       <children-types>
-        <type max-children="1">top</type>
-        <type max-children="1">bottom</type>
+        <type>top</type>
+        <type>bottom</type>
       </children-types>
     </AdwToolbarView>
 

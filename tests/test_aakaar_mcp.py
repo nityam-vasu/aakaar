@@ -691,3 +691,173 @@ def test_missing_folder(tmp_path, monkeypatch):
     # Anywhere else it is a mistake
     prepare_root(str(tmp_path / "elsewhere"))
     assert not (tmp_path / "elsewhere").exists()
+
+
+def test_accessible_names_are_kept(session):
+    session.call("object_add", {"type": "GtkWindow", "name": "window"})
+    session.call("object_add", {"type": "GtkTextView", "name": "text", "parent": "window"})
+    values = {"aakaar-a11y-property-label": "Synopsis", "aakaar-a11y-property-description": "What the book is about",
+              "aakaar-a11y-property-help-text": "At most a page"}
+    for name, value in values.items():
+        session.call("property_set", {"object": "text", "property": name, "value": value})
+    # Only a slider has one
+    session.call("property_set", {"object": "text", "property": "aakaar-a11y-property-value-now", "value": 5})
+    session.call("project_save", {})
+    session.call("project_open", {"path": "app/app.cmb"})
+
+    found = {node.get("name"): node.text for node in exported(session).iterfind(".//accessibility/property")}
+    assert found == {"label": "Synopsis", "description": "What the book is about", "help-text": "At most a page"}
+    problems = session.call("check_screen", {})["problems"]
+    assert [problem for problem in problems if "no name" in problem["problem"]] == []
+
+
+def test_saving_after_a_file_was_read_again(session):
+    build_window(session)
+    session.call("css_add", {"filename": "style.css", "content": "label { color: red; }"})
+    session.call("project_save", {})
+    folder = os.path.join(session.root, "app")
+
+    def write(name, old, new):
+        with open(os.path.join(folder, name)) as fd:
+            text = fd.read()
+        assert old in text
+        with open(os.path.join(folder, name), "w") as fd:
+            fd.write(text.replace(old, new))
+
+    write("main.ui", '"title"', '"heading"')
+    write("style.css", "red", "blue")
+    session.call("ui_remove", {"ui": "main.ui"})
+    session.call("import_ui", {"path": "app/main.ui"})
+    # The other one is still the one of the user
+    with pytest.raises(ToolError, match="the user changed .*style.css"):
+        session.call("project_save", {})
+    session.call("css_remove", {"css": "style.css"})
+    session.call("css_add", {"filename": "style.css"})
+    session.call("project_save", {})
+    assert "heading" in names(session) and "blue" in session.call("css_info", {"css": "style.css"})["content"]
+
+    # Taken out and brought back by undo is not reading it
+    session.call("ui_remove", {"ui": "main.ui"})
+    write("main.ui", '"heading"', '"mine"')
+    session.call("undo", {})
+    with pytest.raises(ToolError, match="the user changed .*main.ui"):
+        session.call("project_save", {})
+
+
+def test_place_of_a_child(session):
+    session.project.library_info["libadwaita"].enabled = True
+    session.call("object_add", {"type": "AdwWindow", "name": "window"})
+    session.call("object_add", {"type": "AdwToolbarView", "name": "view", "parent": "window"})
+    assert session.call("type_info", {"type": "AdwToolbarView", "query": "reveal"})["child_types"] == ["bottom", "top"]
+    assert "child_types" not in session.call("type_info", {"type": "GtkBox", "query": "spacing"})
+
+    # A title bar has a usual place, others can be told
+    assert session.call("object_add", {"type": "AdwHeaderBar", "name": "bar", "parent": "view"})["child_type"] == "top"
+    search = session.call("object_add", {"type": "GtkSearchBar", "name": "search", "parent": "view", "child_type": "top"})
+    assert search["child_type"] == "top"
+    assert "child_type" not in session.call("object_add", {"type": "GtkBox", "name": "box", "parent": "view"})
+    session.call("object_add", {"type": "GtkButton", "name": "menu", "parent": "bar", "child_type": "end"})
+    assert session.call("object_info", {"object": "menu"})["child_type"] == "end"
+    for arguments, message in [
+        ({"parent": "view", "child_type": "left"}, "it can be bottom, top"),
+        ({"parent": "box", "child_type": "top"}, "it has none"),
+        ({"child_type": "top"}, "needs a parent"),
+    ]:
+        with pytest.raises(ToolError, match=message):
+            session.call("object_add", {"type": "GtkButton", **arguments})
+
+    def places():
+        return {child.find("object").get("id"): child.get("type") for child in exported(session).iter("child")}
+
+    assert places() == {"view": None, "bar": "top", "search": "top", "box": None, "menu": "end"}
+
+    # To another place, and to a parent without places
+    assert session.call("object_reparent", {"object": "search", "parent": "view", "child_type": "bottom"}) == {
+        **search, "child_type": "bottom"
+    }
+    session.call("object_reparent", {"object": "menu", "parent": "box"})
+    assert places() == {"view": None, "bar": "top", "search": "bottom", "box": None, "menu": None}
+    session.call("undo", {})
+    session.call("undo", {})
+    assert places() == {"view": None, "bar": "top", "search": "top", "box": None, "menu": "end"}
+
+    # There is only one of some
+    session.call("object_add", {"type": "GtkCenterBox", "name": "center", "parent": "box"})
+    session.call("object_add", {"type": "GtkLabel", "name": "left", "parent": "center", "child_type": "start"})
+    with pytest.raises(ToolError, match="already has left as start"):
+        session.call("object_add", {"type": "GtkLabel", "parent": "center", "child_type": "start"})
+
+
+def test_element_as_the_value_of_a_property(session):
+    session.project.library_info["libadwaita"].enabled = True
+    session.call("object_add", {"type": "GtkWindow", "name": "window"})
+    session.call("object_add", {"type": "GtkBox", "name": "box", "parent": "window"})
+    session.call("object_add", {"type": "AdwComboRow", "name": "row", "parent": "box"})
+    entries = session.call("object_add", {"type": "GtkStringList", "name": "entries", "parent": "row"})
+    assert entries["property"] == "model"
+    assert exported(session).find('.//object[@id="row"]/property[@name="model"]/object').get("id") == "entries"
+    with pytest.raises(ToolError, match="model of row already has a value"):
+        session.call("object_add", {"type": "GtkStringList", "parent": "row"})
+
+    # It can be told, and has to be if there are several
+    session.call("object_add", {"type": "GtkScrolledWindow", "name": "scrolled", "parent": "box"})
+    with pytest.raises(ToolError, match="hadjustment, vadjustment"):
+        session.call("object_add", {"type": "GtkAdjustment", "parent": "scrolled"})
+    assert session.call("object_add", {"type": "GtkAdjustment", "parent": "scrolled", "property": "vadjustment"})["property"]
+    popover = session.call("object_add", {"type": "GtkMenuButton", "name": "more", "parent": "box"})
+    assert "property" not in popover
+    with pytest.raises(ToolError, match="needs a GListModel"):
+        session.call("object_add", {"type": "GtkLabel", "parent": "row", "property": "model"})
+    # These are children
+    assert "property" not in session.call("object_add", {"type": "GtkGestureClick", "parent": "box"})
+
+
+def get_colors(png):
+    from gi.repository import GdkPixbuf
+
+    loader = GdkPixbuf.PixbufLoader()
+    loader.write(base64.b64decode(png))
+    loader.close()
+    pixbuf = loader.get_pixbuf()
+    data, step = pixbuf.get_pixels(), pixbuf.get_n_channels()
+    rows = range(0, pixbuf.get_height() * pixbuf.get_rowstride() - step, pixbuf.get_rowstride())
+    return {tuple(data[row + x * step:row + x * step + 3]) for row in rows for x in range(pixbuf.get_width())}
+
+
+def test_picture_of_a_popover(session):
+    session.call("object_add", {"type": "GtkPopover", "name": "popover"})
+    session.call("object_add", {"type": "GtkBox", "name": "box", "parent": "popover"})
+    session.call("css_add", {"filename": "style.css", "content": "box.red { background: #ff0000; }", "is_global": True})
+    style = session.call("data_add", {"object": "box", "key": "style"})["data"]
+    session.call("data_add", {"object": "box", "key": "class", "parent": style, "args": {"name": "red"}})
+    for name, value in [("width-request", 80), ("height-request", 50)]:
+        session.call("property_set", {"object": "box", "property": name, "value": value})
+    text, image = session.call("screen_picture", {}).parts
+    assert text["text"].startswith("GtkPopover popover, ") and (255, 0, 0) in get_colors(image["data"])
+
+
+def test_dark_part_of_the_styles(session):
+    build_window(session)
+    session.call("css_add", {"filename": "style.css", "is_global": True, "content":
+                             "box { background: #ff0000; }\n"
+                             "@media (prefers-color-scheme: dark) { box { background: #0000ff; } }"})
+    light, dark = [get_colors(session.call("screen_picture", {"dark": dark}).parts[1]["data"]) for dark in (False, True)]
+    assert (255, 0, 0) in light and (0, 0, 255) not in light
+    assert (0, 0, 255) in dark and (255, 0, 0) not in dark
+
+
+def test_picture_files_which_are_not_there(session):
+    from gi.repository import GdkPixbuf
+
+    build_window(session)
+    session.call("object_add", {"type": "GtkPicture", "name": "photo", "parent": "box",
+                                "properties": {"file": "images/photo.png", "alternative-text": "A photo"}})
+    problems = {problem["name"]: problem for problem in session.call("check_screen", {})["problems"]}
+    assert "shows nothing" in problems["photo"]["problem"] and "images/photo.png" in problems["photo"]["detail"]
+
+    os.makedirs(os.path.join(session.root, "app", "images"))
+    pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 40, 40)
+    pixbuf.fill(0x00ff00ff)
+    pixbuf.savev(os.path.join(session.root, "app", "images", "photo.png"), "png", [], [])
+    assert "photo" not in [problem["name"] for problem in session.call("check_screen", {})["problems"]]
+    assert (0, 255, 0) in get_colors(session.call("screen_picture", {}).parts[1]["data"])

@@ -217,9 +217,14 @@ Agents in the terminal usually have a command to add a server, which takes the c
 | Discovery | `type_list`, `type_info` |
 | History | `undo`, `redo` |
 
+`object_add` finds the usual place of an element, `child_type` is for another one (`top`, `start`, `end`…, `type_info` of
+the parent lists them). A list or model becomes the value of the property which takes it, `property` says which one if
+there are several.
+
 Typical order: `project_create` → `ui_add` → `object_add` … → `signal_add` → `project_save`.
 Changes are only written to disk by `project_save`. It refuses when somebody else changed the files since they were read,
-so that nothing gets lost: call `project_open` again, or save with `overwrite` if the user wants that.
+so that nothing gets lost: call `project_open` again, or save with `overwrite` if the user wants that. A file which is
+removed from the project and added again counts as read.
 
 ### The connect screen and the agent panel
 
