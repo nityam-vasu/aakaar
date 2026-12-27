@@ -209,10 +209,10 @@ Agents in the terminal usually have a command to add a server, which takes the c
 | Custom data | `data_add`, `data_remove` (style classes, list items, filters), `answers_set` (the buttons of a question) |
 | Small screens | `breakpoint_set` (what is different while a window is narrow) |
 | Templates | `template_set` |
-| CSS | `css_add`, `css_set`, `css_info`, `css_remove` |
+| CSS | `css_add`, `css_set` (also to read a file again), `css_info`, `css_remove` |
 | GResource | `resource_add`, `resource_remove` |
 | Links | `link_add`, `link_remove` (a button opens a window, goes to a page…), `value_follow` (a label shows what is typed) |
-| Looking | `screen_picture` (a PNG of the windows of a screen, light or dark, in any size), `check_screen` (missing names, weak contrast, small buttons) |
+| Looking | `screen_picture` (a PNG of the windows of a screen or of a popover in one, light or dark, in any size), `check_screen` (missing names, weak contrast, small buttons) |
 | The user | `attached_picture` (the sketch or screenshot of a request), `note_done` (`project_tree` lists the notes), `suggestion_add` (one of several to choose from) |
 | Code | `starter_code` (a Python program which shows a screen and does what its links say) |
 | Discovery | `type_list`, `type_info` |
@@ -220,7 +220,8 @@ Agents in the terminal usually have a command to add a server, which takes the c
 
 `object_add` finds the usual place of an element, `child_type` is for another one (`top`, `start`, `end`…, `type_info` of
 the parent lists them). A list or model becomes the value of the property which takes it, `property` says which one if
-there are several. `children` adds a whole group in one call, all of it or nothing.
+there are several. `children` adds a whole group in one call, all of it or nothing. Properties which are another element,
+such as `activatable-widget`, can name one of the same call.
 
 `type_info` has all there is to know about the properties of the type itself. Of the inherited ones it only has the names,
 `query` tells more about them. Types of a library the project does not use yet, such as `GtkSourceView`, are found with
@@ -239,9 +240,9 @@ A screen which only scrolls has no size of its own, its picture is as large as w
 Typical order: `project_create` → `ui_add` → `object_add` … → `signal_add` → `project_save`.
 Changes are only written to disk by `project_save`. It refuses when somebody else changed the files since they were read,
 so that nothing gets lost: call `project_open` again, or save with `overwrite` if the user wants that. A file which is
-removed from the project and added again counts as read, and so does one after `import_ui` with `reload`, which keeps the
-unsaved changes in all the others. What the user saved while watching the agent work is no reason to
-refuse, the agent has all of it.
+removed from the project and added again counts as read, and so does one after `import_ui` with `reload`, or `css_set` with
+`reload` for a CSS file. Both keep the unsaved changes in all the others. What the user saved while watching the agent work
+is no reason to refuse, the agent has all of it.
 
 ### The connect screen and the agent panel
 

@@ -242,6 +242,15 @@ def _get_scrolled(widget):
     return [found for child in _get_children(widget) for found in _get_scrolled(child)]
 
 
+def _make_active(window):
+    """The desktop can say that a window is not the active one, at any time, and then its bars are pale"""
+    for _step in range(STEPS):
+        if not window.get_state_flags() & Gtk.StateFlags.BACKDROP:
+            return
+        window.unset_state_flags(Gtk.StateFlags.BACKDROP)
+        _settle()
+
+
 def _allocate(window, width, height):
     # GTK would go back to the size it had before
     window.set_default_size(width, height)
@@ -340,6 +349,7 @@ def _render(window, area):
     """The width, height and PNG of an area of a window"""
     from gi.repository import Graphene, Gsk
 
+    _make_active(window)
     x, y, width, height = area
     scale = min(1, MAX_SIZE / max(width, height, 1))
     snapshot = Gtk.Snapshot()
@@ -378,6 +388,7 @@ def _draw_gtk3(obj, size):
     window.set_size_request(*wanted)
     window.show()
     _settle()
+    _make_active(window)
 
     surface = window.get_surface()
     width, height = window.get_allocated_width(), window.get_allocated_height()

@@ -72,6 +72,10 @@ TYPE_NOTES = {
     "AdwAlertDialog": "answers_set sets its answers",
     "AdwMessageDialog": "answers_set sets its answers",
 }
+# What reads a file of the project again after somebody else changed it
+RELOAD_TOOLS = {
+    ".ui": "import_ui with reload", ".blp": "import_ui with reload", ".css": "css_set with reload",
+}
 CHILD_KEYS = ("type", "name", "properties", "child_type", "property", "children")
 MAX_COPIES = 50
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]*$")
@@ -565,9 +569,14 @@ class AakaarAgentSession:
         is_ours = on_disk is not None and on_disk.get_fingerprint() in self.known
         if changed and not is_ours and not overwrite:
             names = ", ".join(os.path.relpath(path, self.root) for path in changed)
+            again = {RELOAD_TOOLS.get(os.path.splitext(path)[1], None) for path in changed}
+            if None in again:
+                advice = "Use project_open to get that version and make your changes again"
+            else:
+                advice = f"Use {' and '.join(sorted(again))} to get that version, what you changed in other files stays"
             raise ToolError(
-                f"Not saved, the user changed {names} after you opened the project. Use project_open to get that version "
-                "and make your changes again. Or ask the user, and use overwrite if that version is not needed"
+                f"Not saved, the user changed {names} after you opened the project. {advice}. Or ask the user, and use "
+                "overwrite if that version is not needed"
             )
         # What is replaced is the one of the user then
         before = self.saved if is_ours else on_disk or self.saved
@@ -712,7 +721,8 @@ class AakaarAgentSession:
         return {"xml": xml}
 
     @tool("Get a picture of a screen as it looks now, to check your work. Without object you get every window in it. "
-          "It shows how things look, not what happens when they are used",
+          "What opens in a window is not in its picture, use object with the GtkPopover to see it. It shows how things look, "
+          "not what happens when they are used",
           ui=UI, object=OBJ, dark={"type": "boolean", "description": "With the dark style, default false"},
           width={"type": "integer", "description": "How wide the user made the window, such as 360 for a phone. Default is "
                                                    "its own size"},
@@ -720,8 +730,9 @@ class AakaarAgentSession:
     def screen_picture(self, ui=None, object=None, dark=False, width=None, height=None):
         ui_obj = self._ui(ui)
         obj = self._object(ui_obj, object) if object is not None else None
-        if obj and obj.parent_id:
-            raise ToolError("Only a window or something else without a parent can be drawn alone")
+        if obj and obj.parent_id and not obj.info.is_a("GtkPopover"):
+            raise ToolError("Only a window, a popover or something else without a parent can be drawn alone. Leave object out "
+                            "to see it in its window")
         for name, value in [("width", width), ("height", height)]:
             if value is not None and (not isinstance(value, int) or isinstance(value, bool)
                                       or not SIZES[0] <= value <= SIZES[1]):
@@ -817,8 +828,11 @@ class AakaarAgentSession:
                    property=None, children=None):
         ui_obj = self._ui(ui)
         parent_obj = self._object(ui_obj, parent) if parent is not None else None
+        links = []
         with self._libraries_for(type, children) as libraries, self._step(f"Add object {name or type}"):
-            obj = self._add(ui_obj, parent_obj, type, name, position, properties, child_type, property, children)
+            obj = self._add(ui_obj, parent_obj, type, name, position, properties, child_type, property, children, links)
+            for link in links:
+                self._set_link(ui_obj, *link)
         retval = self._describe(obj)
         if libraries:
             retval["new_library"] = f"The application needs {', '.join(libraries)} now"
@@ -826,8 +840,19 @@ class AakaarAgentSession:
             retval["children"] = self._tree(ui_obj, obj.object_id)
         return retval
 
+    def _set_link(self, ui, obj, property_id, value, place):
+        prop = self._property(obj, property_id)
+        try:
+            prop.value = self._value(prop.info, value, ui)
+        except ToolError as e:
+            raise ToolError(f"{' in '.join(place)}: {e}", place[0]) if place else e
+
     def _add(self, ui_obj, parent_obj, type, name=None, position=None, properties=None, child_type=None, property=None,
-             children=None):
+             children=None, links=None, place=()):
+        """
+        Properties which are another element are added to links, as the arguments of _set_link(). They can be about something
+        which is added later, so they have to be set at the end. place is what messages call it, and what it is in
+        """
         info = self._type(type)
         if not info.instantiable and not info.is_menu_builtin:
             raise ToolError(f"{type} can not be created, pick a concrete type")
@@ -856,7 +881,8 @@ class AakaarAgentSession:
         for property_id, value in (properties or {}).items():
             if property_id not in known:
                 raise ToolError(f"{type} has no property {property_id!r}, see type_info")
-            self._value(known[property_id], value, ui_obj)
+            if not known[property_id].is_object:
+                self._value(known[property_id], value, ui_obj)
         for child in children or []:
             self._check_child(child, name or type)
 
@@ -871,15 +897,18 @@ class AakaarAgentSession:
             parent_obj.reorder_child(obj, position)
         for property_id, value in (properties or {}).items():
             prop = self._property(obj, property_id)
-            prop.value = self._value(prop.info, value, ui_obj)
+            if prop.info.is_object:
+                links.append((obj, property_id, value, place))
+            else:
+                prop.value = self._value(prop.info, value, ui_obj)
         for i, child in enumerate(children or []):
+            inside = child.get("name") or f"{child['type']}, number {i + 1}", name or type
             try:
-                self._add(ui_obj, obj, **child)
+                self._add(ui_obj, obj, **child, links=links, place=inside)
             except ToolError as e:
                 if e.place:
                     raise
-                place = child.get("name") or f"{child['type']}, number {i + 1}"
-                raise ToolError(f"{place} in {name or type}: {e}", place)
+                raise ToolError(f"{' in '.join(inside)}: {e}", inside[0])
         return obj
 
     def _check_child(self, child, parent):
@@ -1427,11 +1456,23 @@ class AakaarAgentSession:
             self._css_apply(css, content, priority, is_global, uis)
         return {"css": css.filename}
 
-    @tool("Change the content or settings of a CSS file", required=["css"], css=STR, **CSS_ARGS)
-    def css_set(self, css, content=None, priority=None, is_global=None, uis=None):
+    @tool("Change the content or settings of a CSS file, or read it again", required=["css"], css=STR, **CSS_ARGS,
+          reload={"type": "boolean", "description": "Take the content from the file after it was changed on disk. What you "
+                                                    "changed in this one and did not save is lost, the others stay"})
+    def css_set(self, css, content=None, priority=None, is_global=None, uis=None, reload=False):
         provider = self._css(css)
         for name in uis or []:
             self._ui(name)
+        if reload:
+            if content is not None:
+                raise ToolError("Use content or reload, not both")
+            full = self._project_path(css)
+            try:
+                with open(full, encoding="utf-8") as fd:
+                    content = fd.read()
+            except (OSError, UnicodeDecodeError) as e:
+                raise ToolError(f"Could not read {css} again: {e}")
+            self._forget_file(full)
         with self._step("Change CSS"):
             self._css_apply(provider, content, priority, is_global, uis)
         return {"css": css}

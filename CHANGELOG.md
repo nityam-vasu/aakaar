@@ -23,11 +23,13 @@
   show them. Its heading and text can be translated
 - Pictures of a screen show alert dialogs, are large enough for what scrolls, and look like the real dialog
 - Agents can set the answers of a question and what is different on small screens, and see a screen in any size
-- Agents can read one file again which was changed on disk, without losing changes in the others
+- Agents can read one file again which was changed on disk, also a CSS file, without losing changes in the others
 - The menu and the search of your desktop show what Aakaar is for, below its name
 - Agents can use GtkSourceView and other libraries which are not switched on yet, set many properties at once, and are
   told which element of a group is wrong
-- “Check this screen” says when colors and sizes could not be checked
+- “Check this screen” says when colors and sizes could not be checked, and does not take the pale bars of a window which is
+  not the active one for a weak contrast
+- Agents can see what is in a popover of a window, and add a row together with the check button it switches
 - Agents can give an element its name for screen readers while adding it, and get a short overview of large projects
 
 ## 0.5

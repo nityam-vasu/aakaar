@@ -55,8 +55,12 @@ def prepare_measurements(project, ui, scheme="light"):
 
 
 def _prepare(project, ui, object_id, scheme, measure=False, size=(None, None)):
-    toplevels = [ui.get_item(i) for i in range(ui.get_n_items())]
-    toplevels = [obj for obj in toplevels if obj.info.is_a("GtkWidget") and object_id in [None, obj.object_id]]
+    if object_id is None:
+        toplevels = [ui.get_item(i) for i in range(ui.get_n_items())]
+    else:
+        # A popover can be in a window
+        toplevels = [project.get_object_by_id(ui.ui_id, object_id)]
+    toplevels = [obj for obj in toplevels if obj and obj.info.is_a("GtkWidget")]
     if not toplevels:
         raise PictureError("There is no window in it to draw")
 
