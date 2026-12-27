@@ -21,6 +21,7 @@ def describe(step):
     property_name = get_property_name(step.get("property", "")).lower()
     text = {
         "object_add": _("Added {kind} {name}").format(kind=kind, name=name),
+        "object_duplicate": _("Copied {name}").format(name=name),
         "object_remove": _("Removed {name}").format(name=name),
         "object_rename": _("Renamed {name}").format(name=name),
         "object_reparent": _("Moved {name}").format(name=name),

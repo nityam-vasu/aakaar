@@ -151,8 +151,29 @@ def test_discovery(session):
     assert "GtkButton" in session.call("type_list", {"query": "button"})["types"]
     assert "GtkWindow" not in session.call("type_list", {"parent_type": "GtkBox"})["types"]
     info = session.call("type_info", {"type": "GtkButton"})
-    assert "clicked" in info["signals"]
-    assert "center" in info["properties"]["halign"]["enum"]
+    # What is special about it comes first, and in full
+    assert info["signals"][:2] == ["activate", "clicked"] and "destroy" in info["signals"]
+    assert "label" in info["properties"] and all(prop["from"] == "GtkButton" for prop in info["properties"].values())
+    assert "halign" in info["inherited_properties"]["GtkWidget"] and "halign" not in info["properties"]
+    assert len(json.dumps(info)) < 4000
+    info = session.call("type_info", {"type": "GtkButton", "query": "halign"})
+    assert "center" in info["properties"]["halign"]["enum"] and "inherited_properties" not in info
+
+
+def test_menus_are_in_the_list(session):
+    menus = ["(item)", "(menu)", "(section)", "(submenu)"]
+    types = session.call("type_list", {"query": "menu"})["types"]
+    assert [name for name in types if name.startswith("(")] == menus and "GtkMenuButton" in types
+    assert [name for name in session.call("type_list", {})["types"] if name.startswith("(")] == menus
+    assert not [name for name in session.call("type_list", {"query": "button"})["types"] if name.startswith("(")]
+    assert "(item)" in session.call("type_list", {"parent_type": "(menu)"})["types"]
+
+    menu = session.call("object_add", {"type": "(menu)", "name": "menu", "children": [
+        {"type": "(section)", "children": [{"type": "(item)", "properties": {"label": "Open"}}]},
+        {"type": "(item)", "properties": {"label": "Quit", "action": "app.quit"}},
+    ]})
+    assert [child["type"] for child in menu["children"]] == ["(section)", "(item)"]
+    assert "app.quit" in session.call("export_ui", {})["xml"]
 
 
 def test_import(session):
@@ -861,3 +882,90 @@ def test_picture_files_which_are_not_there(session):
     pixbuf.savev(os.path.join(session.root, "app", "images", "photo.png"), "png", [], [])
     assert "photo" not in [problem["name"] for problem in session.call("check_screen", {})["problems"]]
     assert (0, 255, 0) in get_colors(session.call("screen_picture", {}).parts[1]["data"])
+
+
+CARD = {"type": "GtkBox", "name": "card", "parent": "box", "properties": {"orientation": "vertical"}, "children": [
+    {"type": "GtkLabel", "name": "title", "properties": {"label": "Title"}},
+    {"type": "GtkButton", "name": "open", "properties": {"label": "Open"}},
+]}
+
+
+@pytest.fixture
+def shelf(session):
+    session.call("object_add", {"type": "GtkWindow", "name": "win", "children": [{"type": "GtkBox", "name": "box"}]})
+    return session
+
+
+def test_add_several_at_once(shelf):
+    steps = shelf.project.history_index
+    card = shelf.call("object_add", CARD)
+    assert [child["name"] for child in card["children"]] == ["title", "open"]
+    assert names(shelf) == ["win", "box", "card", "title", "open"]
+    shelf.call("undo", {})
+    assert names(shelf) == ["win", "box"] and shelf.project.history_index == steps
+
+
+@pytest.mark.parametrize("child, message", [
+    ({"type": "GtkLabel", "properties": {"bogus": 1}}, "no property 'bogus'"),
+    ({"type": "GtkLabel", "name": "title"}, "title"),
+    ({"type": "GtkWindow"}, "can not be a child"),
+    ({"type": "GtkLabel", "text": "Hello"}, "Unknown arguments of a GtkLabel in card: text"),
+    ({"type": "GtkLabel", "children": "Hello"}, "children an array"),
+    ({"name": "nothing"}, "an object with a type"),
+    ("GtkLabel", "an object with a type"),
+])
+def test_all_of_it_or_nothing(shelf, child, message):
+    before = shelf.call("export_ui", {})
+    # The first ones are fine, and what is wrong is deep inside
+    card = {**CARD, "children": [*CARD["children"], {"type": "GtkBox", "children": [child]}]}
+    with pytest.raises(ToolError) as error:
+        shelf.call("object_add", card)
+    if message != "Unknown arguments of a GtkLabel in card: text":
+        assert message in str(error.value)
+    else:
+        assert "Unknown arguments of a GtkLabel in GtkBox: text" in str(error.value)
+    assert shelf.call("export_ui", {}) == before
+
+
+def test_duplicate(shelf):
+    shelf.call("object_add", CARD)
+    shelf.call("object_add", {"type": "GtkLabel", "name": "last", "parent": "box"})
+    steps = shelf.project.history_index
+    copies = shelf.call("object_duplicate", {"object": "card", "count": 3})["copies"]
+    assert len(copies) == 3 and len({copy["name"] for copy in copies} | {"card"}) == 4
+    assert [child["type"] for copy in copies for child in copy["children"]] == ["GtkLabel", "GtkButton"] * 3
+    # Right after it, in the order of the answer
+    box = shelf.call("project_tree", {})["uis"][0]["objects"][0]["children"][0]
+    assert [child["name"] for child in box["children"]] == ["card", *(copy["name"] for copy in copies), "last"]
+    shelf.call("property_set", {"object": copies[1]["children"][0]["name"], "property": "label", "value": "Second"})
+    assert shelf.call("export_ui", {})["xml"].count(">Title<") == 3
+
+    shelf.call("undo", {})
+    shelf.call("undo", {})
+    assert shelf.project.history_index == steps and len(names(shelf)) == 6
+
+
+def test_duplicate_needs_room(shelf):
+    before = shelf.call("export_ui", {})
+    # A window has only one
+    with pytest.raises(ToolError, match="no room next to box"):
+        shelf.call("object_duplicate", {"object": "box"})
+    for count in (0, 51, True, "2"):
+        with pytest.raises(ToolError, match="between 1 and 50"):
+            shelf.call("object_duplicate", {"object": "win", "count": count})
+    assert shelf.call("export_ui", {}) == before
+    assert shelf.call("object_duplicate", {"object": "win"})["copies"][0]["type"] == "GtkWindow"
+
+
+def test_missing_fonts(shelf):
+    css = """/* font-family: "Commented Out"; */
+    window { font-family: "No Such Font", sans-serif; } label { font: bold 12px 'Neither This'; }
+    button { font-family: Monospace; font: 14px sans; }
+    entry { font-family: var(--font); font-size: 12px; font-weight: 700; }"""
+    shelf.call("css_add", {"filename": "style.css", "content": css})
+    fonts = shelf.call("check_screen", {})["fonts"]
+    assert len(fonts) == 2 and "No Such Font of style.css" in fonts[0] and "Neither This of style.css" in fonts[1]
+    texts = [part["text"] for part in shelf.call("screen_picture", {}).parts if part["type"] == "text"]
+    assert texts[-2:] == fonts
+    shelf.call("css_set", {"css": "style.css", "content": "label { font-family: monospace; }"})
+    assert "fonts" not in shelf.call("check_screen", {})

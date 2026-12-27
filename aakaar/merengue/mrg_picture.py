@@ -267,8 +267,10 @@ def _measure(builder, window):
         size = font.get_size() / Pango.SCALE
         if not font.get_size_is_absolute():
             size = size * 96 / 72
+        color = obj.get_color() if GTK4 else obj.get_style_context().get_color(obj.get_state_flags())
         elements[name] = {
-            "area": area, "size": size, "bold": int(font.get_weight()) >= 700, "sensitive": obj.is_sensitive()
+            "area": area, "size": size, "bold": int(font.get_weight()) >= 700, "sensitive": obj.is_sensitive(),
+            "color": color.to_string(),
         }
     return elements
 

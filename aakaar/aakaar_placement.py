@@ -867,6 +867,31 @@ def add_part(project, item, name, target=None, place=None):
     return objects[0] if objects else None
 
 
+def duplicate_object(obj, count=1):
+    """
+    Add copies of obj right after it, in the same parent. Returns them, or None if there is no room for that many, the
+    caller has to undo what was added until then.
+    """
+    project, parent, last, copies = obj.project, obj.parent, obj, []
+    item = project.db.copy_object(obj.ui_id, obj.object_id)
+
+    for _i in range(count):
+        args = {}
+        if parent:
+            place = _find_place_beside(last, item, obj.info)
+            if place is None or place[0] is not parent or place[1] is None:
+                return None
+            args = place[1]
+        copy = project.paste_object(item, obj.ui_id, parent.object_id if parent else None, **args)
+        if copy is None:
+            return None
+        if parent and _get_kind(parent.info, ROOM) != "GtkGrid":
+            parent.reorder_child(copy, last.position + 1)
+        copies.append(copy)
+        last = copy
+    return copies
+
+
 def duplicate_elements(project):
     """Add a copy of what is selected right after it. Returns the new objects"""
     originals = [obj for obj in project.get_selected_objects() if not obj.internal]

@@ -36,14 +36,14 @@ from gi.repository import Gdk
 
 from . import aakaar_attachment, constants
 from .aakaar_blueprint import aakaar_blueprint_compile, aakaar_blueprint_decompile
-from .aakaar_checks import find_problems, prepare_drawings
+from .aakaar_checks import find_problems, get_missing_fonts, prepare_drawings
 from .aakaar_compare import get_changes
 from .aakaar_db import AakaarDB
 from .aakaar_links import add_link, get_actions, get_links, get_link_problem, get_targets, get_triggers, remove_link
 from .aakaar_links import resolve_target
 from .aakaar_notes import get_notes, remove_note
 from .aakaar_picture import PictureError, get_pictures
-from .aakaar_placement import get_room
+from .aakaar_placement import duplicate_object, get_room
 from .aakaar_plain_events import get_signal_name
 from .aakaar_project import AakaarProject
 from .aakaar_starters import fill_screen, get_starters
@@ -56,6 +56,9 @@ from .utils import file_digest, get_place
 TARGETS = {"gtk4": "gtk-4.0", "gtk-4.0": "gtk-4.0", "gtk3": "gtk+-3.0", "gtk+-3.0": "gtk+-3.0"}
 
 INTEGER_TYPES = {"gchar", "guchar", "gint", "guint", "glong", "gulong", "gint64", "guint64"}
+# What something in children of object_add can have
+CHILD_KEYS = ("type", "name", "properties", "child_type", "property", "children")
+MAX_COPIES = 50
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]*$")
 
 
@@ -633,7 +636,14 @@ class AakaarAgentSession:
             obj = self.project.get_object_by_id(ui_obj.ui_id, object_id)
             text = f"{obj.type_id} {obj.name or object_id}, {width} × {height} pixels"
             parts += [{"type": "text", "text": text}, {"type": "image", "data": png, "mimeType": "image/png"}]
+        parts += [{"type": "text", "text": text} for text in self._describe_fonts().get("fonts", [])]
         return ToolContent(parts)
+
+    def _describe_fonts(self):
+        """Nothing else says that a picture has another font than the styles"""
+        fonts = get_missing_fonts(self.project)
+        texts = [f"The font {name} of {css} is not installed here, another one is used instead" for name, css in fonts]
+        return {"fonts": texts} if texts else {}
 
     @tool("Look for what makes a screen hard to use: missing names for screen readers, weak contrast in light and dark "
           "colors, buttons which are too small, pictures which are not there", ui=UI)
@@ -644,7 +654,7 @@ class AakaarAgentSession:
             problems = find_problems(ui_obj, drawings)
             return {"problems": [
                 {**self._describe(problem.object), "problem": problem.title, "detail": problem.detail} for problem in problems
-            ]}
+            ], **self._describe_fonts()}
 
         return ToolWork(prepare_drawings(ui_obj), finish)
 
@@ -686,21 +696,33 @@ class AakaarAgentSession:
 
     # Objects
 
-    @tool("Add an element. properties is an object of property name to value", required=["type"], ui=UI,
+    @tool("Add an element, also with others in it. properties is an object of property name to value", required=["type"], ui=UI,
           type={"type": "string", "description": "Type name such as GtkButton, see type_list"},
           parent=OBJ, name=STR, position={"type": "integer", "description": "Among the elements in parent, starting at 0. "
                                                                             "Default is the end"},
           properties={"type": "object"}, child_type=CHILD_TYPE,
           property={"type": "string", "description": "It is the value of this property of parent and not a child, such as "
-                                                     "model for the entries of a drop-down"})
+                                                     "model for the entries of a drop-down"},
+          children={"type": "array", "items": {"type": "object"}, "description":
+                    "Elements to add in it, each an object with type and the others from here: name, properties, child_type, "
+                    "property, children"})
     def object_add(self, type, ui=None, parent=None, name=None, position=None, properties=None, child_type=None,
-                   property=None):
+                   property=None, children=None):
         ui_obj = self._ui(ui)
+        parent_obj = self._object(ui_obj, parent) if parent is not None else None
+        with self._step(f"Add object {name or type}"):
+            obj = self._add(ui_obj, parent_obj, type, name, position, properties, child_type, property, children)
+        retval = self._describe(obj)
+        if children:
+            retval["children"] = self._tree(ui_obj, obj.object_id)
+        return retval
+
+    def _add(self, ui_obj, parent_obj, type, name=None, position=None, properties=None, child_type=None, property=None,
+             children=None):
         info = self._type(type)
-        if not info.instantiable:
+        if not info.instantiable and not info.is_menu_builtin:
             raise ToolError(f"{type} can not be created, pick a concrete type")
 
-        parent_obj = self._object(ui_obj, parent) if parent is not None else None
         if parent_obj and not self.project._check_can_add(type, parent_obj.type_id):
             raise ToolError(f"{type} can not be a child of {parent_obj.type_id}")
         if parent_obj is None and (child_type or property):
@@ -726,21 +748,52 @@ class AakaarAgentSession:
             if property_id not in known:
                 raise ToolError(f"{type} has no property {property_id!r}, see type_info")
             self._value(known[property_id], value, ui_obj)
+        for child in children or []:
+            self._check_child(child, name or type)
 
-        with self._step(f"Add object {name or type}"):
-            obj = self.project.add_object(
-                ui_obj.ui_id, type, name, parent_obj.object_id if parent_obj else None, child_type=child_type,
-                inline_property=property,
-            )
-            if obj is None:
-                raise ToolError(f"Could not add {type}")
-            # The others make room for it
-            if position is not None and position != obj.position:
-                parent_obj.reorder_child(obj, position)
-            for property_id, value in (properties or {}).items():
-                prop = self._property(obj, property_id)
-                prop.value = self._value(prop.info, value, ui_obj)
-        return self._describe(obj)
+        obj = self.project.add_object(
+            ui_obj.ui_id, type, name, parent_obj.object_id if parent_obj else None, child_type=child_type,
+            inline_property=property,
+        )
+        if obj is None:
+            raise ToolError(f"Could not add {type}")
+        # The others make room for it
+        if position is not None and position != obj.position:
+            parent_obj.reorder_child(obj, position)
+        for property_id, value in (properties or {}).items():
+            prop = self._property(obj, property_id)
+            prop.value = self._value(prop.info, value, ui_obj)
+        for child in children or []:
+            self._add(ui_obj, obj, **child)
+        return obj
+
+    def _check_child(self, child, parent):
+        if not isinstance(child, dict) or not isinstance(child.get("type"), str):
+            raise ToolError(f"Each of the children of {parent} has to be an object with a type")
+        if unknown := [key for key in child if key not in CHILD_KEYS]:
+            raise ToolError(f"Unknown arguments of a {child['type']} in {parent}: {', '.join(unknown)}")
+        if not isinstance(child.get("properties") or {}, dict) or not isinstance(child.get("children") or [], list):
+            raise ToolError(f"properties of a {child['type']} in {parent} has to be an object, and children an array")
+
+    @tool("Copy an element with everything in it, to right after it. Names in the copies are new, the answer has them",
+          required=["object"], ui=UI, object=OBJ,
+          count={"type": "integer", "description": f"How many copies, default 1, at most {MAX_COPIES}"})
+    def object_duplicate(self, object, ui=None, count=1):
+        ui_obj = self._ui(ui)
+        obj = self._object(ui_obj, object)
+        if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= MAX_COPIES:
+            raise ToolError(f"count must be between 1 and {MAX_COPIES}")
+        if obj.internal:
+            raise ToolError("Internal objects can not be copied")
+        with self._step(f"Duplicate {object}"):
+            copies = None if obj.inline_property_id else duplicate_object(obj, count)
+            if copies is None:
+                raise ToolError(f"There is no room next to {object} in its parent, put it in a GtkBox or similar first")
+        retval = []
+        for copy in copies:
+            children = self._tree(ui_obj, copy.object_id)
+            retval.append({**self._describe(copy), **({"children": children} if children else {})})
+        return {"copies": retval}
 
     @tool("Remove an element and its children", required=["object"], ui=UI, object=OBJ)
     def object_remove(self, object, ui=None):
@@ -1262,7 +1315,11 @@ class AakaarAgentSession:
             self._type(parent_type)
         retval = []
         for type_id, info in project.type_info.items():
-            if not info.instantiable or info.is_builtin or query.lower() not in type_id.lower():
+            # What is in a menu is not a widget, and only (menu) has it in its name
+            if info.is_menu_builtin:
+                if query.lower() not in type_id.lower() and not "menu".startswith(query.lower()):
+                    continue
+            elif not info.instantiable or info.is_builtin or query.lower() not in type_id.lower():
                 continue
             library = project.library_info.get(info.library_id, None)
             if library and library.third_party and not library.enabled:
@@ -1272,13 +1329,23 @@ class AakaarAgentSession:
             retval.append(type_id)
         return {"types": sorted(retval)}
 
-    @tool("Describe the properties, signals and custom data of a type", required=["type"], type=STR,
-          query={"type": "string", "description": "Only members whose name contains this"})
+    @tool("Describe the properties, signals and custom data of a type. Of the inherited properties you get only the names, "
+          "use query to know more about them", required=["type"], type=STR,
+          query={"type": "string", "description": "Only members whose name contains this, also inherited ones"})
     def type_info(self, type, query=""):
         info = self._type(type)
-        properties = {}
-        for key, prop in sorted(self._type_members(info, "properties").items()):
+        properties, inherited = {}, {}
+        # The ones of the type itself first, then up to GObject
+        order = {type_id: i for i, type_id in enumerate([type, *info.hierarchy])}
+
+        def get_order(item):
+            return order.get(item[1].owner_id, len(order)), item[0]
+
+        for key, prop in sorted(self._type_members(info, "properties").items(), key=get_order):
             if query not in key or prop.disabled:
+                continue
+            if not query and prop.owner_id != type:
+                inherited.setdefault(prop.owner_id, []).append(key)
                 continue
             data = {"type": prop.type_id, "default": prop.default_value, "from": prop.owner_id}
             kind, rows = self._choices(prop.type_id)
@@ -1289,7 +1356,7 @@ class AakaarAgentSession:
             if prop.version:
                 data["since"] = prop.version
             properties[key] = data
-        signals = sorted(key for key in self._type_members(info, "signals") if query in key)
+        signals = [key for key, _signal in sorted(self._type_members(info, "signals").items(), key=get_order) if query in key]
         data = {key: self._describe_spec(spec) for key, spec in self._data_specs(info).items() if query in key}
         places = sorted(self._type_members(info, "child_types"))
         return {
@@ -1297,6 +1364,7 @@ class AakaarAgentSession:
             "parents": list(info.hierarchy),
             **({"child_types": places} if places else {}),
             "properties": properties,
+            **({"inherited_properties": inherited} if inherited else {}),
             "signals": signals,
             "data": data,
         }
