@@ -190,8 +190,9 @@ def main(site):
     home, n = SOURCE_SCRIPT.subn("", home)
     assert n == 1
     # Made by flatpak_remote.sh, it knows which channels there are. Without it the published one is as good
-    channels = os.path.join(site, "channels.html")
-    if not os.path.exists(channels):
+    channels = os.path.join(os.path.abspath(site), "channels.md")
+    has_channels = os.path.exists(channels)
+    if not has_channels:
         home = home.replace('"channels.html"', f'"{WEBSITE}/channels.html"')
     with open(path, "w") as fd:
         fd.write(home)
@@ -200,13 +201,7 @@ def main(site):
     header = re.search(r'<header class="bar">.*?</header>', home, re.S)[0].replace('href="#', 'href="index.html#')
     footer = re.search(r"<footer>.*?</footer>", home, re.S)[0]
 
-    if os.path.exists(channels):
-        with open(channels) as fd:
-            text = fd.read()
-        with open(channels, "w") as fd:
-            fd.write(text.replace("<!-- header -->", header).replace("<!-- footer -->", footer))
-
-    for name, source, title in PAGES:
+    for name, source, title in PAGES + ([("channels", channels, None)] if has_channels else []):
         side = [
             f'<a href="{other}.html"{" aria-current=page" if other == name else ""}>{label}</a>'
             for other, file, label in PAGES if label
@@ -223,6 +218,9 @@ def main(site):
                 body=text,
                 footer=footer,
             ))
+
+    if has_channels:
+        os.unlink(channels)
 
 
 if __name__ == "__main__":
