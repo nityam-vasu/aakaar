@@ -21,9 +21,11 @@
 #
 
 
+import os
+
 from gi.repository import GLib, GObject, Gio
 
-from .utils import file_digest
+from .utils import file_digest, is_in_shared_folder
 
 
 class AakaarProjectWatch(GObject.Object):
@@ -40,12 +42,16 @@ class AakaarProjectWatch(GObject.Object):
 
     # An agent saving a project writes several files in a row
     SETTLE_MS = 500
+    # How often to look at files whose changes are not always reported
+    LOOK_MS = 1500
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.__digests = {}
         self.__monitors = []
         self.__timeout = None
+        self.__stamps = {}
+        self.__look = None
 
     def watch(self, paths):
         """Take the current content of paths as the known one, [] stops watching"""
@@ -64,12 +70,36 @@ class AakaarProjectWatch(GObject.Object):
             monitor.connect("changed", self.__on_file_changed)
             self.__monitors.append(monitor)
 
+        # Nothing says when a file in a folder the system shares with the sandbox was written from outside of it
+        shared = [path for path in paths if is_in_shared_folder(path)]
+        self.__stamps = {path: self.__get_stamp(path) for path in shared}
+        if self.__look:
+            GLib.source_remove(self.__look)
+        self.__look = GLib.timeout_add(self.LOOK_MS, self.__on_look) if shared else None
+
         self.emit("changed", False)
 
     def is_changed(self):
         return any(file_digest(path) != digest for path, digest in self.__digests.items())
 
+    def __get_stamp(self, path):
+        try:
+            info = os.stat(path)
+        except OSError:
+            return None
+        return info.st_mtime_ns, info.st_size
+
+    def __on_look(self):
+        stamps = {path: self.__get_stamp(path) for path in self.__stamps}
+        if stamps != self.__stamps:
+            self.__stamps = stamps
+            self.__wait()
+        return GLib.SOURCE_CONTINUE
+
     def __on_file_changed(self, monitor, file, other_file, event_type):
+        self.__wait()
+
+    def __wait(self):
         if self.__timeout:
             GLib.source_remove(self.__timeout)
 

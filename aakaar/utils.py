@@ -188,6 +188,12 @@ def file_digest(path):
         return None
 
 
+def is_in_shared_folder(path):
+    """If the path is one of those a sandbox gets for a file or folder it can not see otherwise"""
+    path = os.path.abspath(path)
+    return path.startswith((f"/run/user/{os.getuid()}/doc/", "/run/flatpak/doc/"))
+
+
 def _write_next_to(path, data):
     """Write data in a temporary file which can take the place of path, None if there can not be one"""
     dirname, basename = os.path.split(path)
