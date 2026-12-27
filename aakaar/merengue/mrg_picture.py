@@ -28,7 +28,7 @@ import time
 from xml.etree import ElementTree
 
 import gi
-from gi.repository import GLib, Gdk, Gtk, Pango
+from gi.repository import GLib, GObject, Gdk, Gtk, Pango
 
 from . import utils
 from .mrg_placeholder import MrgPlaceholder
@@ -58,7 +58,8 @@ if GTK4:
     _create_hidden(Gtk.Window, "MrgHiddenWindow")
 
 
-def _load_libraries(libraries, scheme):
+def _load_libraries(libraries, scheme, types):
+    """types are the names of what is used, GTK only finds those of a library which were loaded before"""
     managed = False
     for namespace, version in libraries:
         try:
@@ -70,6 +71,9 @@ def _load_libraries(libraries, scheme):
 
         if namespace in ["Adw", "Adap", "Handy"]:
             library.init()
+        for name in types:
+            if name.startswith(namespace) and (kind := getattr(library, name.removeprefix(namespace), None)):
+                GObject.type_ensure(kind.__gtype__)
         if namespace in ["Adw", "Adap"]:
             styles = library.ColorScheme
             dark = scheme == "dark"
@@ -393,7 +397,7 @@ def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme
 
     # Nothing moves in a picture, and dialogs are open at once
     Gtk.Settings.get_default().props.gtk_enable_animations = False
-    _load_libraries(libraries, scheme)
+    _load_libraries(libraries, scheme, {node.get("class") or "" for node in ElementTree.fromstring(xml).iter("object")})
     if GTK4:
         xml = _hide_windows(xml)
     _add_styles(css, icon_paths)

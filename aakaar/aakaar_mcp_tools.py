@@ -58,6 +58,7 @@ TARGETS = {"gtk4": "gtk-4.0", "gtk-4.0": "gtk-4.0", "gtk3": "gtk+-3.0", "gtk+-3.
 
 INTEGER_TYPES = {"gchar", "guchar", "gint", "guint", "glong", "gulong", "gint64", "guint64"}
 # What something in children of object_add can have
+RIVALS = ("libadwaita", "libadapta")
 # Projects with more elements than this are described without them, the answer would be too long to read
 MAX_ELEMENTS = 150
 SIZES = (100, 3000)
@@ -77,7 +78,11 @@ NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]*$")
 
 
 class ToolError(Exception):
-    """An error meant to be read by the agent"""
+    """An error meant to be read by the agent. place is the element it is about, if the message says it"""
+
+    def __init__(self, message, place=None):
+        super().__init__(message)
+        self.place = place
 
 
 class ToolContent:
@@ -253,8 +258,43 @@ class AakaarAgentSession:
             raise ToolError(f"Object {ref!r} not found in {self._ui_name(ui)}, see project_tree")
         return obj
 
+    def _find_type(self, type_id):
+        """Also in the libraries which are not switched on"""
+        project = self._project()
+        if info := project.type_info.get(type_id, None):
+            return info
+        return next((lib.type_info[type_id] for lib in project.library_info.values() if type_id in lib.type_info), None)
+
+    @contextmanager
+    def _libraries_for(self, type, children):
+        """Switches on what an element with others in it needs, if it can be added. Returns the names of new libraries"""
+        project = self.project
+        types, waiting = [type], list(children or [])
+        while waiting:
+            child = waiting.pop()
+            if isinstance(child, dict):
+                types.append(child.get("type"))
+                waiting += child["children"] if isinstance(child.get("children"), list) else []
+        before = {library_id: bool(info.enabled) for library_id, info in project.library_info.items()}
+        added = [library_id for library_id, info in project.library_info.items()
+                 if not before[library_id] and any(isinstance(t, str) and t in info.type_info for t in types)]
+        try:
+            for library_id in added:
+                project.library_info[library_id].enabled = True
+            if all(project.library_info[name].enabled for name in RIVALS if name in project.library_info) and \
+                    any(name in added for name in RIVALS):
+                raise ToolError(f"{' and '.join(RIVALS)} can not be in one project, both style the whole application")
+            yield added
+        except Exception:
+            for library_id in added:
+                project.library_info[library_id].enabled = False
+            for library_id, enabled in before.items():
+                if enabled:
+                    project.library_info[library_id].enabled = True
+            raise
+
     def _type(self, type_id):
-        info = self._project().type_info.get(type_id, None)
+        info = self._find_type(type_id)
         if info is None or type_id in (constants.EXTERNAL_TYPE, constants.CUSTOM_TYPE):
             raise ToolError(f"Unknown type {type_id!r} for {self.project.target_tk}, see type_list")
         return info
@@ -272,7 +312,7 @@ class AakaarAgentSession:
         """Properties or signals of a type including the inherited ones"""
         retval = {}
         for type_id in [info.type_id] + list(info.hierarchy):
-            parent = self.project.type_info.get(type_id, None)
+            parent = self._find_type(type_id)
             if parent is None:
                 continue
             for key, value in getattr(parent, attribute).items():
@@ -292,7 +332,7 @@ class AakaarAgentSession:
 
     def _choices(self, type_id):
         """Return (kind, rows) for enum and flags types"""
-        info = self.project.type_info.get(type_id, None)
+        info = self._find_type(type_id)
         if info is None or info.parent_id not in ("enum", "flags"):
             return None, []
         kind = info.parent_id
@@ -311,7 +351,10 @@ class AakaarAgentSession:
         if info.is_object:
             if ui is None:
                 return text
-            target = self._object(ui, value)
+            try:
+                target = self._object(ui, value)
+            except ToolError as e:
+                raise ToolError(f"The {where} needs an element: {e}")
             target_info = self.project.type_info.get(target.type_id, None)
             if info.type_id != "GObject" and target_info and not target_info.is_a(info.type_id):
                 raise ToolError(f"The {where} needs a {info.type_id}, {value!r} is a {target.type_id}")
@@ -711,14 +754,16 @@ class AakaarAgentSession:
           "colors, buttons which are too small, pictures which are not there", ui=UI)
     def check_screen(self, ui=None):
         ui_obj = self._ui(ui)
+        errors = []
 
         def finish(drawings):
             problems = find_problems(ui_obj, drawings)
             return {"problems": [
                 {**self._describe(problem.object), "problem": problem.title, "detail": problem.detail} for problem in problems
-            ], **self._describe_fonts()}
+            ], **({"not_checked": f"Contrast and sizes, because there is no picture: {errors[0]}"} if errors else {}),
+                **self._describe_fonts()}
 
-        return ToolWork(prepare_drawings(ui_obj), finish)
+        return ToolWork(prepare_drawings(ui_obj, errors), finish)
 
     @tool("The sketch or screenshot the user gave with a request, which says its id", required=["id"], id=STR)
     def attached_picture(self, id):
@@ -772,9 +817,11 @@ class AakaarAgentSession:
                    property=None, children=None):
         ui_obj = self._ui(ui)
         parent_obj = self._object(ui_obj, parent) if parent is not None else None
-        with self._step(f"Add object {name or type}"):
+        with self._libraries_for(type, children) as libraries, self._step(f"Add object {name or type}"):
             obj = self._add(ui_obj, parent_obj, type, name, position, properties, child_type, property, children)
         retval = self._describe(obj)
+        if libraries:
+            retval["new_library"] = f"The application needs {', '.join(libraries)} now"
         if children:
             retval["children"] = self._tree(ui_obj, obj.object_id)
         return retval
@@ -825,8 +872,14 @@ class AakaarAgentSession:
         for property_id, value in (properties or {}).items():
             prop = self._property(obj, property_id)
             prop.value = self._value(prop.info, value, ui_obj)
-        for child in children or []:
-            self._add(ui_obj, obj, **child)
+        for i, child in enumerate(children or []):
+            try:
+                self._add(ui_obj, obj, **child)
+            except ToolError as e:
+                if e.place:
+                    raise
+                place = child.get("name") or f"{child['type']}, number {i + 1}"
+                raise ToolError(f"{place} in {name or type}: {e}", place)
         return obj
 
     def _check_child(self, child, parent):
@@ -952,22 +1005,53 @@ class AakaarAgentSession:
 
     # Properties and signals
 
-    @tool("Set a property of an element", required=["object", "property", "value"], ui=UI, object=OBJ,
-          property=STR, value=VALUE, translatable=BOOL)
-    def property_set(self, object, property, value, ui=None, translatable=None):
+    @tool("Set a property of an element: object, property and value are needed. Or set several of one or more elements "
+          "with changes, all of them or none", ui=UI, object=OBJ, property=STR, value=VALUE, translatable=BOOL,
+          changes={"type": "array", "items": {"type": "object"}, "description":
+                   "Each an object with object, property and value, and translatable if needed"})
+    def property_set(self, object=None, property=None, value=None, ui=None, translatable=None, changes=None):
         ui_obj = self._ui(ui)
-        prop = self._property(self._object(ui_obj, object), property)
-        text = self._value(prop.info, value, ui_obj)
+        single = {"object": object, "property": property, "value": value}
+        if changes is None:
+            if missing := [key for key, given in single.items() if given is None]:
+                raise ToolError(f"Missing arguments: {', '.join(missing)}")
+            prop, text = self._check_property(ui_obj, **single, translatable=translatable)
+            with self._step(f"Set {property}"):
+                self._apply_property(prop, text, translatable)
+            retval = {"property": property, "value": text}
+            if prop.version_warning:
+                retval["warning"] = prop.version_warning
+            return retval
+
+        if any(given is not None for given in (*single.values(), translatable)):
+            raise ToolError("Use changes alone, each of them has its own object, property and value")
+        self._check_entries("changes", changes, (*SETTER_KEYS, "translatable"), SETTER_KEYS)
+        if not changes:
+            raise ToolError("changes is empty")
+        checked = []
+        for change in changes:
+            try:
+                checked.append((*self._check_property(ui_obj, **change), change.get("translatable")))
+            except ToolError as e:
+                raise ToolError(f"Nothing was changed. {change['property']} of {change['object']}: {e}")
+        with self._step(f"Set {len(changes)} properties"):
+            for prop, text, can_be_translated in checked:
+                self._apply_property(prop, text, can_be_translated)
+        warnings = [f"{prop.object.name or prop.object.object_id}: {prop.version_warning}"
+                    for prop, _text, _translatable in checked if prop.version_warning]
+        return {"changed": len(changes), **({"warnings": warnings} if warnings else {})}
+
+    def _check_property(self, ui, object, property, value, translatable=None):
+        prop = self._property(self._object(ui, object), property)
+        text = self._value(prop.info, value, ui)
         if translatable and not prop.info.translatable:
             raise ToolError(f"{property} is not translatable")
-        with self._step(f"Set {property}"):
-            prop.value = text
-            if translatable is not None:
-                prop.translatable = translatable
-        retval = {"property": property, "value": text}
-        if prop.version_warning:
-            retval["warning"] = prop.version_warning
-        return retval
+        return prop, text
+
+    def _apply_property(self, prop, text, translatable):
+        prop.value = text
+        if translatable is not None:
+            prop.translatable = translatable
 
     @tool("Restore a property to its default", required=["object", "property"], ui=UI, object=OBJ, property=STR)
     def property_unset(self, object, property, ui=None):
@@ -1455,7 +1539,8 @@ class AakaarAgentSession:
 
     # Discovery
 
-    @tool("List the element types that can be created", query={"type": "string", "description": "Name filter"},
+    @tool("List the element types that can be created. Of libraries the project does not use yet only what fits query, "
+          "object_add switches them on", query={"type": "string", "description": "Name filter"},
           parent_type={"type": "string", "description": "Only types that can go inside this type"})
     def type_list(self, query="", parent_type=None):
         project = self._project()
@@ -1475,7 +1560,18 @@ class AakaarAgentSession:
             if parent_type and not project._check_can_add(type_id, parent_type):
                 continue
             retval.append(type_id)
-        return {"types": sorted(retval)}
+
+        others = {}
+        for library_id, library in project.library_info.items():
+            if not query or library.enabled:
+                continue
+            names = sorted(
+                type_id for type_id, info in library.type_info.items() if query.lower() in type_id.lower()
+                and info.instantiable and not info.is_builtin
+            )
+            if names:
+                others[library_id] = names
+        return {"types": sorted(retval), **({"in_other_libraries": others} if others else {})}
 
     @tool("Describe the properties, signals and custom data of a type. Of the inherited properties you get only the names, "
           "use query to know more about them", required=["type"], type=STR,

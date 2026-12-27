@@ -301,3 +301,114 @@ def test_overview_of_a_large_project(session):
     assert "line199" in json.dumps(session.call("project_tree", {"ui": "main.ui"}))
     with pytest.raises(ToolError, match="not found"):
         session.call("project_tree", {"ui": "nothing.ui"})
+
+
+def test_element_of_a_library_which_is_off(session, tmp_path):
+    session.call("object_add", {"type": "GtkWindow", "name": "win"})
+    found = session.call("type_list", {"query": "sourceview"})
+    assert found == {"types": [], "in_other_libraries": {"gtksourceview": ["GtkSourceView"]}}
+    info = session.call("type_info", {"type": "GtkSourceView"})
+    assert "show-line-numbers" in info["properties"] and "GtkTextView" in info["parents"]
+    assert "GtkTextView" in info["inherited_properties"]
+    libraries = session.project.library_info
+    assert not libraries["gtksourceview"].enabled
+
+    # What can not be added needs no library
+    for arguments in [{"properties": {"nothing": 1}}, {"parent": "nobody"}, {"children": [{"type": "GtkWindow"}]}]:
+        with pytest.raises(ToolError):
+            session.call("object_add", {"type": "GtkSourceView", "parent": "win", **arguments})
+        assert not libraries["gtksourceview"].enabled and libraries["libadwaita"].enabled
+
+    added = session.call("object_add", {"type": "GtkScrolledWindow", "parent": "win", "children": [
+        {"type": "GtkSourceView", "name": "editor", "properties": {"show-line-numbers": True}}]})
+    assert "gtksourceview" in added["new_library"]
+    assert session.call("type_list", {"query": "sourceview"}) == {"types": ["GtkSourceView"]}
+    get_picture(session)
+    session.call("project_save", {})
+    assert '<requires lib="gtksourceview" version="5.' in (tmp_path / "main.ui").read_text()
+    session.call("project_open", {"path": "app.aakaar"})
+    assert "new_library" not in session.call("object_add", {"type": "GtkSourceView", "name": "second"})
+
+
+def test_two_looks_do_not_mix(session):
+    if "libadapta" not in session.project.library_info:
+        pytest.skip("Needs libadapta")
+    session.call("object_add", {"type": "AdwWindow", "name": "win"})
+    with pytest.raises(ToolError, match="can not be in one project"):
+        session.call("object_add", {"type": "AdapWindow", "name": "other"})
+    libraries = session.project.library_info
+    assert libraries["libadwaita"].enabled and not libraries["libadapta"].enabled
+
+
+def test_many_properties_at_once(session):
+    session.call("object_add", {"type": "GtkBox", "name": "box", "children": [
+        {"type": "GtkLabel", "name": name, "properties": {"label": name}} for name in ["one", "two", "three"]]})
+    hide = [{"object": name, "property": "visible", "value": False} for name in ["one", "two"]]
+    name = {"object": "three", "property": "aakaar-a11y-property-label", "value": "Third"}
+    text = {"object": "three", "property": "label", "value": "3", "translatable": True}
+    assert session.call("property_set", {"changes": [*hide, name, text]}) == {"changed": 4}
+    after = session.call("export_ui", {})["xml"]
+    assert after.count('<property name="visible">False</property>') == 2 and ">Third<" in after
+    assert '<property name="label" translatable="yes">3</property>' in after
+
+    # One step, and nothing at all if one is wrong
+    session.call("undo", {})
+    assert "False" not in (before := session.call("export_ui", {})["xml"]) and "Third" not in before
+    for wrong, message in [
+        ({"object": "two", "property": "visible", "value": "maybe"}, "visible of two: .*true or false"),
+        ({"object": "nobody", "property": "visible", "value": True}, "of nobody"),
+        ({"object": "two", "property": "visible"}, "needs value"), ({**text, "more": 1}, "Unknown"),
+    ]:
+        with pytest.raises(ToolError, match=message):
+            session.call("property_set", {"changes": [*hide, wrong]})
+        assert session.call("export_ui", {})["xml"] == before
+    for arguments, message in [
+        ({"changes": hide, "object": "one"}, "changes alone"), ({"changes": []}, "empty"),
+        ({"object": "one", "property": "visible"}, "Missing arguments: value"), ({}, "Missing arguments: object, property"),
+    ]:
+        with pytest.raises(ToolError, match=message):
+            session.call("property_set", arguments)
+
+    from aakaar import aakaar_mcp_state as state
+    from aakaar.app.aakaar_agent_common import describe
+    assert "2" in describe(state.summarize("property_set", {"changes": hide}))
+
+
+def test_message_says_which_element_is_wrong(session):
+    def add(*rows):
+        session.call("object_add", {"type": "AdwPreferencesGroup", "name": "group", "children": [
+            {"type": "AdwActionRow", "name": "fine"}, *rows]})
+
+    with pytest.raises(ToolError) as error:
+        add({"type": "AdwActionRow", "properties": {"activatable-widget": ""}})
+    message = str(error.value)
+    assert message.startswith("AdwActionRow, number 2 in group: ") and "activatable-widget" in message
+    with pytest.raises(ToolError, match="^bad in row: .*no property 'x'"):
+        add({"type": "AdwActionRow", "name": "row", "children": [{"type": "GtkLabel", "name": "bad", "properties": {"x": 1}}]})
+    assert "group" not in session.call("export_ui", {})["xml"]
+    with pytest.raises(ToolError, match="^The property child .*not found"):
+        session.call("object_add", {"type": "GtkFrame", "properties": {"child": "nobody"}})
+
+
+def test_check_says_what_it_did_not_do(session, monkeypatch):
+    session.call("object_add", {"type": "GtkWindow", "name": "win", "children": [{"type": "GtkEntry", "name": "field"}]})
+    assert "not_checked" not in session.call("check_screen", {})
+
+    from aakaar import aakaar_checks, aakaar_picture
+
+    def fail(*args, **kwargs):
+        raise aakaar_picture.PictureError("GTK stopped working")
+
+    monkeypatch.setattr(aakaar_checks, "prepare_measurements", lambda *args: fail)
+    result = session.call("check_screen", {})
+    assert "GTK stopped working" in result["not_checked"] and result["problems"][0]["name"] == "field"
+
+    from aakaar.app.aakaar_checks_dialog import AakaarChecksDialog
+    dialog = AakaarChecksDialog(session.project.get_ui_list()[0])
+    for _i in range(100):
+        utils.process_all_pending_gtk_events()
+        if dialog.problems is not None:
+            break
+    assert dialog.stack.get_visible_child_name() == "list"
+    assert dialog.list.get_row_at_index(1).get_subtitle() == "GTK stopped working"
+    assert "could not" in dialog.nothing_page.get_title()

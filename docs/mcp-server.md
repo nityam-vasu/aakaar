@@ -223,11 +223,15 @@ the parent lists them). A list or model becomes the value of the property which 
 there are several. `children` adds a whole group in one call, all of it or nothing.
 
 `type_info` has all there is to know about the properties of the type itself. Of the inherited ones it only has the names,
-`query` tells more about them. `for_screen_readers` lists the names of accessible properties, which `object_add` and
+`query` tells more about them. Types of a library the project does not use yet, such as `GtkSourceView`, are found with
+`query` in `type_list`, and `object_add` switches the library on. `for_screen_readers` lists the names of accessible properties, which `object_add` and
 `property_set` take like any other.
 
 `project_tree` has everything of a small project. With more than 150 elements it only lists the files, and what is at the
 top of each, `ui` shows all of one. `project_open`, `undo` and `redo` answer the same.
+
+`property_set` takes `changes`, a list with `object`, `property` and `value`, to set many properties in one step. If one
+is wrong, nothing changes. Messages about an element in a group say which one it is.
 
 A screen which only scrolls has no size of its own, its picture is as large as what is in it, up to 800 × 600. With
 `width` and `height` a window is drawn as if the user made it that large, with its breakpoints.

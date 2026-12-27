@@ -45,6 +45,8 @@ def describe(step):
         "project_open": _("Opened {name}").format(name=step.get("path", "")),
         "project_save": _("Saved the project"),
     }.get(tool)
+    if tool == "property_set" and step.get("count"):
+        text = _("Changed several properties: {count}").format(count=step["count"])
 
     return " ".join((text or tool.replace("_", " ").capitalize()).split())
 

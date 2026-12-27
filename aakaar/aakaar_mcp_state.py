@@ -88,6 +88,8 @@ def summarize(tool, arguments):
     for key in ("name", "object", "source", "type", "property", "filename", "path", "ui", "signal"):
         if isinstance(value := arguments.get(key), str):
             step[key] = value[:60]
+    if isinstance(changes := arguments.get("changes"), list):
+        step["count"] = len(changes)
     return step
 
 

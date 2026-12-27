@@ -332,15 +332,25 @@ def _check_sizes(objects, window):
         )
 
 
-def prepare_drawings(ui):
-    """A function which returns the drawings for find_problems(). It takes a moment and can be called in a thread"""
+def prepare_drawings(ui, errors=None):
+    """
+    A function which returns the drawings for find_problems(). It takes a moment and can be called in a thread.
+    Why something could not be drawn, and so not be checked, is added to the list errors.
+    """
     prepared = []
+    errors = [] if errors is None else errors
+
+    def add_error(error):
+        # Light and dark have the same one
+        if str(error) not in errors:
+            errors.append(str(error))
+
     for scheme in ["light", "dark"]:
         try:
             prepared.append((scheme, prepare_measurements(ui.project, ui, scheme)))
-        except PictureError:
+        except PictureError as e:
             # Without a window there are still names
-            pass
+            add_error(e)
 
     def draw_all():
         results = {}
@@ -348,8 +358,8 @@ def prepare_drawings(ui):
         def draw(scheme, function):
             try:
                 results[scheme] = function()
-            except PictureError:
-                pass
+            except PictureError as e:
+                add_error(e)
 
         threads = [threading.Thread(target=draw, args=item) for item in prepared]
         for thread in threads:
