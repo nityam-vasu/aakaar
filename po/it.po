@@ -1,5 +1,6 @@
 # Italian translations for aakaar package.
-# Copyright (C) 2022 THE aakaars'S COPYRIGHT HOLDER
+# Copyright (C) 2022 THE cambalaches'S COPYRIGHT HOLDER
+# Copyright (C) 2026 Aakaar developers
 # This file is distributed under the same license as the aakaar package.
 # Lorenzo Capalbo <capalbo.lorenzo@tutanota.com>, 2022-2023.
 #

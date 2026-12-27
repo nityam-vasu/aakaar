@@ -7,10 +7,31 @@ development version in 2026 and has been changed since, among other things
 renamed, packaged as a Flatpak and given an MCP server. The git history records
 every change and its date.
 
+Changed files say so at their top. These can not, or would not work with it. All
+of them were changed in 2026, most only to replace names:
+  tests/gtk+-3.0/, tests/gtk-4.0/ and the .cmb files in tests/ and aakaar/
+  data/*.dtd, po/POTFILES, io.github.nityam_vasu.Aakaar.json
+  the .svg files and other pictures
+  README.md, CHANGELOG.md, po/README.md
+
 Licenses
 --------
-Application: GNU LGPL version 2.1 only, see COPYING.
-Tools (tools/): GNU GPL version 2 only, see COPYING.GPL.
+Application: GNU LGPL version 2.1 only, see COPYING. In it, two files with styles
+are GNU GPL version 2 or later, see COPYING.GPL:
+  aakaar/aakaar.css
+  aakaar/app/aakaar.css
+
+Tools: run-dev.py and tools/ are GNU GPL version 2 only, see COPYING.GPL, except
+for these, which are GNU LGPL version 2.1 only:
+  tools/aakaar_mcp_server.py
+  tools/build_branding.py
+  tools/build_element_pictures.py
+  tools/build_website.py
+  tools/flatpak_remote.sh
+  tools/flatpak_test.sh
+  tools/publish_release.sh
+
+The header of each file has the last word.
 
 Widget catalogs (catalogs/) describe the types, properties and signals of other
 libraries and are generated from their introspection data. The descriptive data

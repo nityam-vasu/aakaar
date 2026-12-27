@@ -50,6 +50,7 @@ CATALOG_NOTICE = """
  Names and descriptions come from the introspection data of the library this
  catalog describes and stay under the license of that library, see NOTICE.
 
+ Copyright (C) 2026 Aakaar developers
  SPDX-License-Identifier: LGPL-2.1-only
 """
 

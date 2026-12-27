@@ -1,5 +1,6 @@
 # Spanish translations for aakaar package.
-# Copyright (C) 2025 THE aakaar'S COPYRIGHT HOLDER
+# Copyright (C) 2025 THE cambalache'S COPYRIGHT HOLDER
+# Copyright (C) 2026 Aakaar developers
 # This file is distributed under the same license as the aakaar package.
 #
 # Erwinjitsu <erwinjitsu@proton.me>, 2025.

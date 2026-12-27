@@ -1,4 +1,6 @@
 #!/usr/bin/pytest
+# SPDX-FileCopyrightText: Aakaar developers
+# SPDX-License-Identifier: LGPL-2.1-only
 
 """
 Copy, paste and duplicate

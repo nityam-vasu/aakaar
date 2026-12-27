@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 application_id = 'io.github.nityam_vasu.Aakaar'
 
 # Scalable app icon

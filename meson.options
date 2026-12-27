@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 option('with-gtk-3', type: 'feature', value: 'auto')
 option('with-adapta', type: 'feature', value: 'auto')
 option('with-handy', type: 'feature', value: 'auto')

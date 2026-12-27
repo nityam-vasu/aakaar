@@ -1,5 +1,6 @@
 # Czech translations for aakaar package.
-# Copyright (C) 2021 THE aakaar'S COPYRIGHT HOLDER
+# Copyright (C) 2021 THE cambalache'S COPYRIGHT HOLDER
+# Copyright (C) 2026 Aakaar developers
 # This file is distributed under the same license as the aakaar package.
 # Vojtěch Perník <translations@pervoj.cz>, 2021-2022.
 # Juan Pablo Ugarte <juanpablougarte@gmail.com>, 2022.
