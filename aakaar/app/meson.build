@@ -44,6 +44,8 @@ install_data([
     'aakaar_agent_panel.py',
     'aakaar_application.py',
     'aakaar_changes_view.py',
+    'aakaar_choice_page.py',
+    'aakaar_service_button.py',
     'aakaar_code_editor.py',
     'aakaar_elements_panel.py',
     'aakaar_help_window.py',

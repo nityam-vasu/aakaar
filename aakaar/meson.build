@@ -70,6 +70,7 @@ install_data([
     'aakaar_mcp_server.py',
     'aakaar_mcp_state.py',
     'aakaar_mcp_tools.py',
+    'aakaar_messages.py',
     'aakaar_message_notification_view.py',
     'aakaar_notes.py',
     'aakaar_notification.py',
@@ -105,6 +106,7 @@ install_data([
     'aakaar_property.py',
     'aakaar_property_info.py',
     'aakaar_property_label.py',
+    'aakaar_providers.py',
     'aakaar_signal_editor.py',
     'aakaar_starter_code.py',
     'aakaar_starters.py',
@@ -138,7 +140,8 @@ install_data([
     'aakaar_zoom.py',
     'constants.py',
     'utils.py',
-    ],
+      'providers.json',
+  ],
     install_dir: moduledir)
 
 install_subdir('../templates', install_dir: pkgdatadir)

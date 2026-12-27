@@ -252,9 +252,9 @@ use (`--root`).
 
 The **Agent** button of an open project shows a panel in place of the properties:
 
-- With a custom API (any OpenAI compatible chat completions address, the model has to support tool calls), typing what
-  should change does it on the open project. **Show changes** compares
-  it with before, **Undo request** takes all of it back. Saving stays with you.
+- With a custom API (any address with OpenAI-compatible chat completions or Anthropic-compatible messages, the model has
+  to support tool calls), typing what should change does it on the open project. **Show changes** compares it with before,
+  **Undo request** takes all of it back. Saving stays with you.
 - With only a connected agent, the text is copied with the project and selected element, to paste into the agent. MCP
   gives Aakaar no way to send it by itself.
 

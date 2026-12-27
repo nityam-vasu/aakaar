@@ -38,6 +38,7 @@ from aakaar.utils import Later
 from .aakaar_agent_common import Activity, AgentStatus
 from .aakaar_note_dialog import AakaarNoteDialog, get_title
 from .aakaar_review_dialog import AakaarReviewDialog
+from .aakaar_service_button import AakaarServiceButton
 from .aakaar_suggestions_dialog import AakaarSuggestionsDialog
 
 WORK_ON_NOTES = (
@@ -138,10 +139,14 @@ class AakaarAgentPanel(Gtk.Box):
 
         self.activity = Activity()
         self.answer = Gtk.Label(xalign=0, wrap=True, wrap_mode=2, selectable=True, visible=False)
+        # Not every service tells it
+        self.thinking = Gtk.Label(xalign=0, wrap=True, wrap_mode=2, selectable=True, margin_top=6, css_classes=["dim-label"])
+        self.thinking_expander = Gtk.Expander(label=_("What it thought"), child=self.thinking, visible=False)
         self.conversation = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         history = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, valign=Gtk.Align.START)
         history.append(self.conversation)
         history.append(self.activity)
+        history.append(self.thinking_expander)
         history.append(self.answer)
         self.suggestions_button = Gtk.Button(css_classes=["suggested-action"], visible=False)
         self.suggestions_button.connect("clicked", lambda b: self.show_suggestions())
@@ -155,7 +160,12 @@ class AakaarAgentPanel(Gtk.Box):
 
         self.append(self.__create_notes())
 
-        self.append(Gtk.Label(label=_("What should change?"), xalign=0, css_classes=["heading"]))
+        self.service_button = AakaarServiceButton()
+        self.service_button.connect("changed", self.__on_service_changed)
+        heading = Gtk.Box(spacing=6)
+        heading.append(Gtk.Label(label=_("What should change?"), xalign=0, hexpand=True, css_classes=["heading"]))
+        heading.append(self.service_button)
+        self.append(heading)
         self.about = Gtk.Label(xalign=0, ellipsize=3, css_classes=["dim-label", "caption"])
         self.append(self.about)
         self.ideas = Adw.WrapBox(child_spacing=6, line_spacing=6, natural_line_length=276)
@@ -327,6 +337,7 @@ class AakaarAgentPanel(Gtk.Box):
         status = AgentStatus()
         mode = self.__mode(status)
         self.title.set_label(status.text)
+        self.service_button.update()
         self.activity.set_steps(status.get_steps(self.__project and self.__project.filename or "", self.steps), limit=12)
 
         obj = self.__selected()
@@ -360,7 +371,7 @@ class AakaarAgentPanel(Gtk.Box):
         mode = mode or self.__mode()
         self.send_button.set_sensitive(has_text or mode in ["none", "paused"])
         self.copy_button.set_sensitive(has_text)
-        for widget in [self.ideas, self.notes_button, self.suggestions_check]:
+        for widget in [self.ideas, self.notes_button, self.suggestions_check, self.service_button]:
             widget.set_sensitive(not running)
         self.forget_button.set_visible(bool(self.exchanges) and not running)
 
@@ -373,9 +384,16 @@ class AakaarAgentPanel(Gtk.Box):
             _("Goes back to your last change") if request and request.interrupted else _("Goes back to before the request")
         )
 
-    def __show_answer(self, text):
+    def __on_service_changed(self, button):
+        assistant.check_service(10)
+        self.update()
+
+    def __show_answer(self, text, thinking=""):
         self.answer.set_label(text)
         self.answer.set_visible(bool(text))
+        self.thinking.set_label(thinking)
+        self.thinking_expander.set_visible(bool(thinking))
+        self.thinking_expander.set_expanded(False)
 
     def send(self):
         self.ask(self.__get_request_text())
@@ -432,8 +450,9 @@ class AakaarAgentPanel(Gtk.Box):
                 return
             finish(error)
             exchange.answer = error or answer
+            exchange.thinking = "\n\n".join(running.thinking)
             self.__finish(running, exchange)
-            self.__show_answer(exchange.answer)
+            self.__show_answer(exchange.answer, exchange.thinking)
             self.update()
 
         def on_suggestion_step(name, arguments):
@@ -469,6 +488,7 @@ class AakaarAgentPanel(Gtk.Box):
         self.steps = []
         self.__request = None
         self.__before = project.get_contents()
+        exchange.conversation = running.conversation
         self.exchanges.append(exchange)
         self.__update_conversation()
         self.__show_answer(_("Working…"))

@@ -30,16 +30,19 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import uuid
 from urllib.parse import urlparse
 
 import gi
 from gi.repository import GLib
 
-from . import _
+from . import _, config
 from . import aakaar_mcp_state as state
+from . import aakaar_messages
 from .aakaar_attachment import get_data_url
 from .aakaar_mcp_tools import TOOLS, AakaarAgentSession, ToolError, ToolWork
 from .aakaar_project import AakaarProject
+from .aakaar_providers import PROTOCOLS, get_blank, read_models
 from .aakaar_suggestions import MAX_SUGGESTIONS, AakaarSuggestion
 
 try:
@@ -57,6 +60,8 @@ ALLOWED_TOOLS = (
     "link_remove", "value_follow", "type_list", "type_info", "check_screen", "note_done",
 )
 MAX_ROUNDS = 30
+# Models which think a lot take minutes for an answer, and the user can stop it
+TIMEOUT = 600
 # How many requests before this one it remembers
 MAX_REMEMBERED = 8
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
@@ -80,11 +85,14 @@ WAYS = (
     "Make a bolder one: one thing is large and clearly the most important, the rest is quiet and out of the way.",
 )
 
-_session_key = ""
+# By the address of the service
+_session_keys = {}
 
 
 class ServiceError(Exception):
-    """An error meant to be read by the user"""
+    """An error meant to be read by the user. code is the one of HTTP, None if the service did not answer"""
+
+    code = None
 
 
 def _path():
@@ -92,13 +100,91 @@ def _path():
     return os.path.join(base, "aakaar", "ai.json")
 
 
-def load_settings():
+# What is known about a service which was set up. The model can be at another address of the same server, model_url
+SERVICE = {
+    "name": "", "url": "", "model": "", "protocol": "chat", "effort": "", "efforts": None, "model_url": "", "max_tokens": 0,
+    "shows_thinking": False,
+}
+
+
+def _read_service(data):
+    """None if it can not be used"""
+    if not isinstance(data, dict) or not all(isinstance(data.get(name), str) for name in ["url", "model"]):
+        return None
+    service = {**SERVICE, **{name: value for name, value in data.items() if name in SERVICE}}
+    for name in ["name", "protocol", "effort", "model_url"]:
+        if not isinstance(service[name], str):
+            service[name] = SERVICE[name]
+    if service["protocol"] not in PROTOCOLS:
+        service["protocol"] = "chat"
+    if not isinstance(service["efforts"], (list, tuple)):
+        service["efforts"] = None
+    if not isinstance(service["max_tokens"], int):
+        service["max_tokens"] = 0
+    return service if service["url"] and service["model"] else None
+
+
+def _load():
+    """The services which were set up, and which of them is used"""
     try:
         with open(_path()) as fd:
             data = json.load(fd)
-        return {"url": str(data["url"]), "model": str(data["model"])}
-    except (OSError, ValueError, KeyError, TypeError):
-        return {"url": "", "model": ""}
+        # Older versions only had one
+        services = data.get("services", [data])
+        used = data.get("used", 0)
+    except (OSError, ValueError, AttributeError):
+        return [], 0
+    found = [service for service in map(_read_service, services if isinstance(services, list) else []) if service]
+    return found, used if isinstance(used, int) and 0 <= used < len(found) else 0
+
+
+def _save(services, used):
+    os.makedirs(os.path.dirname(_path()), exist_ok=True)
+    # Older versions of Aakaar read the first two
+    first = {name: services[used][name] for name in ["url", "model"]}
+    with open(_path(), "w") as fd:
+        json.dump({**first, "used": used, "services": services}, fd, indent=1)
+
+
+def list_services():
+    return _load()[0]
+
+
+def load_settings():
+    """The service which is used, with empty texts if there is none"""
+    services, used = _load()
+    return services[used] if services else dict(SERVICE)
+
+
+def _find(services, url, model):
+    return next((i for i, service in enumerate(services) if (service["url"], service["model"]) == (url, model)), None)
+
+
+def use_service(url, model):
+    services, _used = _load()
+    if (i := _find(services, url, model)) is not None:
+        _save(services, i)
+
+
+def set_effort(effort):
+    """How much the model which is used thinks, one of EFFORTS or empty for what it does by itself"""
+    services, used = _load()
+    if services:
+        services[used]["effort"] = effort
+        _save(services, used)
+
+
+def remove_service(url, model):
+    services, used = _load()
+    if (i := _find(services, url, model)) is None:
+        return
+    del services[i]
+    if not any(service["url"] == url for service in services):
+        store_key(url, "")
+    if services:
+        _save(services, max(used - (i < used), 0) if i != used else 0)
+    else:
+        os.unlink(_path())
 
 
 def is_configured():
@@ -115,6 +201,8 @@ def check_url(url, key):
         raise ServiceError(_("This is not a valid address"))
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise ServiceError(_("The address has to start with https:// or http://"))
+    if blank := get_blank(url):
+        raise ServiceError(_("Write your own instead of {name} in the address").format(name=blank))
     if key and parts.scheme == "http" and parts.hostname not in LOCAL_HOSTS:
         raise ServiceError(_("Use an https:// address, a key must not cross the network unprotected"))
 
@@ -127,8 +215,10 @@ def _schema():
 
 def store_key(url, key):
     """Keep the key in the password store, return False when it only lasts until Aakaar is closed"""
-    global _session_key
-    _session_key = key
+    if key:
+        _session_keys[url] = key
+    else:
+        _session_keys.pop(url, None)
     if Secret is None:
         return not key
     try:
@@ -148,24 +238,28 @@ def load_key(url):
                 return key
         except GLib.Error:
             pass
-    return _session_key
+    return _session_keys.get(url, "")
 
 
-def save_settings(url, model, key):
-    url = url.strip().rstrip("/")
+def save_settings(url, model, key, **details):
+    """Adds a service and uses it, or changes the one with this address and model. details are the ones of SERVICE"""
+    url, model = url.strip().rstrip("/"), model.strip()
     check_url(url, key)
-    before = load_settings()["url"]
-    if before and before != url:
-        # Nobody would find it to remove it
-        store_key(before, "")
-    os.makedirs(os.path.dirname(_path()), exist_ok=True)
-    with open(_path(), "w") as fd:
-        json.dump({"url": url, "model": model.strip()}, fd)
+    service = {**SERVICE, **details, "url": url, "model": model}
+    services, _used = _load()
+    i = _find(services, url, model)
+    if i is None:
+        i = len(services)
+        services.append(service)
+    else:
+        services[i] = service
+    _save(services, i)
     return store_key(url, key)
 
 
 def forget_settings():
-    store_key(load_settings()["url"], "")
+    for service in list_services():
+        store_key(service["url"], "")
     if Secret is not None:
         try:
             # Also the ones of addresses used before
@@ -185,12 +279,32 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _request(url, key, path, body=None, timeout=180):
-    """Return the bytes the service answers with. Without a body it only asks for something"""
-    check_url(url, key)
-    headers = {"Content-Type": "application/json"}
-    if key:
+def _get_headers(url, key, path, conversation, protocol):
+    # Some services turn away what does not say its name
+    headers = {"Content-Type": "application/json", "User-Agent": f"Aakaar/{config.VERSION}"}
+    host = urlparse(url).hostname
+    # Its list of models is not a part of its OpenAI compatible interface
+    is_anthropic = host == "api.anthropic.com" and (protocol == "messages" or path.startswith("/models"))
+    if protocol == "messages" or is_anthropic:
+        headers["anthropic-version"] = "2023-06-01"
+        if key:
+            headers["x-api-key"] = key
+    if key and not is_anthropic:
+        # Others with the same interface can want either of them
         headers["Authorization"] = f"Bearer {key}"
+    if host == "opencode.ai":
+        # Without it there is no answer
+        headers["x-opencode-session"] = conversation or uuid.uuid4().hex
+    return headers
+
+
+def _request(url, key, path, body=None, timeout=180, conversation=None, protocol="chat"):
+    """
+    Return the bytes the service answers with. Without a body it only asks for something. conversation is the same for
+    requests which belong together
+    """
+    check_url(url, key)
+    headers = _get_headers(url, key, path, conversation, protocol)
 
     try:
         request = urllib.request.Request(url + path, json.dumps(body).encode() if body else None, headers)
@@ -216,19 +330,25 @@ def _request(url, key, path, body=None, timeout=180):
 _reached = {"url": None, "value": None, "time": 0}
 
 
+def _get_server(url):
+    # Models can be at different addresses of the same one
+    return url.split("/")[:3]
+
+
 def _set_reached(url, value):
-    _reached.update(url=url, value=value, time=time.monotonic())
+    _reached.update(url=_get_server(url), value=value, time=time.monotonic())
 
 
 def is_reached():
-    return _reached["value"] if _reached["url"] == load_settings()["url"] else None
+    return _reached["value"] if _reached["url"] == _get_server(load_settings()["url"]) else None
 
 
 def check_service(max_age=60):
     """Find out in a thread if the service is there, without sending anything of the project"""
     settings = load_settings()
     url = settings["url"]
-    if not (url and settings["model"]) or (_reached["url"] == url and time.monotonic() - _reached["time"] < max_age):
+    is_known = _reached["url"] == _get_server(url) and time.monotonic() - _reached["time"] < max_age
+    if is_known or not (url and settings["model"]):
         return
 
     # Once is enough, also while it is being asked
@@ -237,41 +357,103 @@ def check_service(max_age=60):
 
     def run():
         try:
-            _request(url, key, "/models", timeout=8)
+            _request(url, key, "/models", timeout=8, protocol=settings["protocol"])
             value = True
         except ServiceError as e:
             # Not every service has this list, but one that answers is there
-            code = getattr(e, "code", None)
-            value = code is not None and code < 500 and code not in (401, 403)
+            value = e.code is not None and e.code < 500 and e.code not in (401, 403)
         except Exception:
             value = False
-        if _reached["url"] == url:
+        if _reached["url"] == _get_server(url):
             _set_reached(url, value)
 
     threading.Thread(target=run, daemon=True).start()
 
 
-def chat(url, key, model, messages, tools=None, timeout=180):
-    """Return the message the service answers with"""
-    body = {"model": model, "messages": messages}
-    if tools:
-        body["tools"] = tools
+def get_models(url, key, protocol="chat", timeout=30):
+    """The models of a service as a list of AakaarModel, None if it has no list of them"""
+    path = "/models?limit=1000" if protocol == "messages" else "/models"
+    try:
+        return read_models(_request(url, key, path, timeout=timeout, protocol=protocol), url) or None
+    except ServiceError as e:
+        if e.code in (404, 405, 501):
+            return None
+        raise
+    except ValueError:
+        return None
+
+
+def find_local_models(providers, on_found):
+    """
+    Look for servers which run on this computer, without waiting for them. on_found gets a provider and its models in the
+    main loop, for those which are there
+    """
+    def run(provider):
+        try:
+            models = get_models(provider.url, "", provider.protocol, timeout=3)
+        except ServiceError as e:
+            # It is there, but wants a key
+            models = [] if e.code in (401, 403) else None
+        except Exception:
+            models = None
+        if models is not None:
+            GLib.idle_add(on_found, provider, models)
+
+    for provider in providers:
+        threading.Thread(target=run, args=(provider,), daemon=True).start()
+
+
+def chat(url, key, model, messages, tools=None, timeout=180, conversation=None, protocol="chat", effort="", max_tokens=0,
+         shows_thinking=False):
+    """Return the message the service answers with, as in chat completions"""
+    if protocol == "messages":
+        path = "/messages"
+        body = aakaar_messages.get_body(model, messages, tools, effort, max_tokens, shows_thinking)
+    else:
+        path = "/chat/completions"
+        body = {"model": model, "messages": messages}
+        if tools:
+            body["tools"] = tools
+        if effort:
+            body["reasoning_effort"] = effort
 
     try:
-        data = _request(url, key, "/chat/completions", body, timeout)
-    except ServiceError:
+        data = _request(url, key, path, body, timeout, conversation, protocol)
+    except ServiceError as e:
         _set_reached(url, False)
+        if effort and e.code in (400, 422):
+            error = ServiceError(f"{e}\n" + _("If the model does not know this effort, set it to “Default”."))
+            error.code = e.code
+            raise error
         raise
     _set_reached(url, True)
 
     try:
-        message = json.loads(data)["choices"][0]["message"]
+        if protocol == "messages":
+            message = aakaar_messages.read_answer(data)
+        else:
+            choice = json.loads(data)["choices"][0]
+            message = choice["message"]
     except (ValueError, KeyError, IndexError, TypeError):
         raise ServiceError(_("The answer of the service was not understood"))
 
     if not isinstance(message, dict):
         raise ServiceError(_("The answer of the service was not understood"))
+    if message.get("is_cut"):
+        # The last call is not complete
+        raise ServiceError(_("The answer was too long. Ask for less at once, or choose a lower effort."))
     return message
+
+
+def get_chat_arguments(service):
+    """What chat() needs to know about a service, after its address, key and model"""
+    return {name: service[name] for name in ["protocol", "effort", "max_tokens", "shows_thinking"]}
+
+
+def get_thinking(message):
+    """What the model says it thought, if the service tells"""
+    text = message.get("reasoning") or message.get("reasoning_content")
+    return text.strip() if isinstance(text, str) else ""
 
 
 def tool_definitions():
@@ -291,6 +473,9 @@ class Exchange:
         self.content = content
         self.picture = None
         self.answer = ""
+        self.thinking = ""
+        # The same for all which belong together
+        self.conversation = None
         # The elements it was about
         self.names = []
         self.is_undone = False
@@ -347,6 +532,9 @@ class AakaarAssistant:
             *get_memory(exchanges),
             {"role": "user", "content": content},
         ]
+        self.conversation = (exchanges[-1].conversation if exchanges else None) or uuid.uuid4().hex
+        # What the model says it thought, one text for each answer
+        self.thinking = []
         self.on_step = on_step
         self.on_done = on_done
         self.cancelled = threading.Event()
@@ -431,10 +619,13 @@ class AakaarAssistant:
                     error = _("Agents were turned off")
                     break
                 message = chat(
-                    self.settings["url"], self.key, self.settings["model"], self.messages, tool_definitions()
+                    self.settings["model_url"] or self.settings["url"], self.key, self.settings["model"], self.messages,
+                    tool_definitions(), TIMEOUT, self.conversation, **get_chat_arguments(self.settings),
                 )
                 if self.cancelled.is_set():
                     break
+                if thinking := get_thinking(message):
+                    self.thinking.append(thinking)
 
                 calls = message.get("tool_calls") or []
                 if not calls:
@@ -490,6 +681,10 @@ class AakaarSuggestionRun:
     def cancel(self):
         for run in self.runs:
             run.cancel()
+
+    @property
+    def conversation(self):
+        return self.runs[0].conversation
 
     @property
     def n_done(self):

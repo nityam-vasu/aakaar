@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7
+
+- “Custom API” has a list of more than 300 providers with a search, such as OpenCode Go, OpenAI, Anthropic, Google Gemini,
+  Amazon Bedrock, DeepSeek and OpenRouter. Enter your key, and choose one of the models the provider has
+- Models on your own computer are found by themselves: Ollama, LM Studio, vLLM, llama.cpp and Jan
+- “Custom” is for every other address, with an OpenAI-compatible or an Anthropic-compatible interface
+- Set up several models and change between them in the Agent panel, also in the middle of a conversation
+- Choose how much a model thinks, and read what it thought if the service tells it
+- “Agent changes” does not flicker any more, and the pictures of before and after appear much faster in large projects.
+  Large projects also open faster
+
 ## 0.6
 
 - GtkSourceView: a code editor with line numbers is one of the elements, once it is switched on in the project settings
@@ -18,8 +29,6 @@
   told which element of a group is wrong
 - “Check this screen” says when colors and sizes could not be checked
 - Agents can give an element its name for screen readers while adding it, and get a short overview of large projects
-- “Agent changes” does not flicker any more, and the pictures of before and after appear much faster in large projects.
-  Large projects also open faster
 
 ## 0.5
 
