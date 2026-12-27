@@ -51,7 +51,8 @@ FIELDS = [
 ]
 TARGETS = [*BUTTONS, "GtkEntry", "GtkSpinButton", "GtkSwitch", "GtkDropDown", "GtkComboBox"]
 TEXTS = ["GtkLabel", "GtkButton", "GtkMenuButton", "GtkCheckButton"]
-NAMES = ["tooltip-text", "tooltip-markup", "aakaar-a11y-properties-label", "aakaar-a11y-relations-labelled-by"]
+NAMES = ["tooltip-text", "tooltip-markup", "aakaar-a11y-property-label", "aakaar-a11y-property-name",
+         "aakaar-a11y-relation-labelled-by"]
 ICON_CATEGORIES = [
     "document", "edit", "list", "go", "view", "window", "media-playback", "media", "mail", "folder", "dialog", "object",
     "system", "user", "application", "format", "insert", "open", "x-office", "face", "network", "preferences"

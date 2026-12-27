@@ -295,6 +295,11 @@ def test_check_names(tmp_path, target_tk):
 
     problems = {problem.object: problem for problem in find_problems(ui)}
     assert set(problems) == {icon, entry, switch} and named not in problems
+    # A name which is only for screen readers is one too
+    name = "aakaar-a11y-property-label" if target_tk == "gtk-4.0" else "aakaar-a11y-property-name"
+    switch.properties_dict[name].value = "Bluetooth"
+    assert switch not in [problem.object for problem in find_problems(ui)]
+    switch.properties_dict[name].value = None
     assert problems[switch].fix is None and "Save" in problems[icon].fix_title and "Your name" in problems[entry].fix_title
     index = project.history_index
     problems[icon].fix()

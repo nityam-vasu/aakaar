@@ -40,6 +40,7 @@ from . import utils
 from . import constants
 from .constants import EXTERNAL_TYPE, CUSTOM_TYPE, GMENU_TYPE, GMENU_SECTION_TYPE, GMENU_SUBMENU_TYPE, GMENU_ITEM_TYPE
 from .aakaar_db_profile import AakaarProfileConnection
+from .aakaar_property_info import AakaarPropertyInfo
 
 logger = getLogger(__name__)
 
@@ -717,6 +718,15 @@ class AakaarDB(GObject.GObject):
             metadata = data
 
         self.accessibility_metadata = metadata
+
+    def is_accessible_allowed(self, role, owner_id, name):
+        """If an element with role can have the accessible property or state name, which is without its prefix"""
+        kind = {"AakaarAccessibleProperty": "properties", "AakaarAccessibleState": "states"}.get(owner_id, None)
+        role_data = self.accessibility_metadata.get(role, None)
+        if kind is None or role_data is None or name in role_data[kind]:
+            return True
+        # Some are for every role, like description, and no role mentions them
+        return not any(name in data[kind] for data in self.accessibility_metadata.values())
 
     def load_catalog(self, name_version, path=None, tree=None, third_party=False):
         if path is None:
@@ -2982,7 +2992,6 @@ class AakaarDB(GObject.GObject):
 
         # For Gtk 4
         accessible_role = None
-        a11y_data = {}
 
         if target_gtk3:
             atk_object = E.object()
@@ -3001,13 +3010,6 @@ class AakaarDB(GObject.GObject):
                 accessible_role = pinfo.default_value if pinfo else 'none'
             else:
                 accessible_role = r[0]
-
-            if accessible_role in self.accessibility_metadata:
-                role_data = self.accessibility_metadata.get(accessible_role)
-                a11y_data = {
-                    "AakaarAccessibleProperty": (len("aakaar-a11y-properties"), role_data["properties"]),
-                    "AakaarAccessibleState": (len("aakaar-a11y-states"), role_data["states"]),
-                }
 
         if accessible_role is None or accessible_role not in ["none", "presentation"]:
             for row in c.execute(
@@ -3040,8 +3042,8 @@ class AakaarDB(GObject.GObject):
 
                 # Ignore properties depending on metadata (Gtk4)
                 if atk_object is None:
-                    prefix_len, allowed_ids = a11y_data.get(owner_id, (None, None))
-                    if prefix_len and allowed_ids is not None and property_id[prefix_len:] not in allowed_ids:
+                    name = AakaarPropertyInfo.accessible_property_remove_prefix(owner_id, property_id)
+                    if not self.is_accessible_allowed(accessible_role, owner_id, name):
                         continue
 
                 if is_object:
