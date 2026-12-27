@@ -64,6 +64,7 @@ def getLogger(name):
 from .aakaar_base_objects import AakaarBaseObject
 from .aakaar_base_file_monitor import AakaarBaseFileMonitor
 from .aakaar_project_watch import AakaarProjectWatch
+from .aakaar_live_watch import AakaarLiveWatch
 from .aakaar_css import AakaarCSS
 from .aakaar_ui import AakaarUI
 from .aakaar_object import AakaarObject

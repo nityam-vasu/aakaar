@@ -19,6 +19,7 @@
 #
 
 import copy
+import hashlib
 import re
 
 from lxml import etree
@@ -95,6 +96,12 @@ class AakaarContents:
         for content in node.findall("content"):
             node.remove(content)
         return get_node_text(node)
+
+    def get_fingerprint(self):
+        """A short text which is the same for two of them if is_same_design() says so"""
+        parts = [(tag, str(name), self.__get_settings(node), data) for (tag, name), (node, data) in self.get_parts().items()]
+        everything = self.target_tk, self.get_icon_paths(), sorted(parts, key=lambda part: part[:2])
+        return hashlib.sha256(repr(everything).encode()).hexdigest()[:32]
 
     def __eq__(self, other):
         if not isinstance(other, AakaarContents) or self.files.keys() != other.files.keys():

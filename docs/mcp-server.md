@@ -224,7 +224,8 @@ there are several.
 Typical order: `project_create` → `ui_add` → `object_add` … → `signal_add` → `project_save`.
 Changes are only written to disk by `project_save`. It refuses when somebody else changed the files since they were read,
 so that nothing gets lost: call `project_open` again, or save with `overwrite` if the user wants that. A file which is
-removed from the project and added again counts as read.
+removed from the project and added again counts as read. What the user saved while watching the agent work is no reason to
+refuse, the agent has all of it.
 
 ### The connect screen and the agent panel
 

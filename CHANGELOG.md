@@ -2,6 +2,8 @@
 
 ## 0.5 Dev
 
+- Watch your agent work: what it does appears in the open project right away, elements and links, before it is saved.
+  You can turn it off, then Aakaar asks each time the agent saves
 - Names, descriptions and other accessible properties are saved again, and the accessibility page shows all of them
 - “Check this screen” knows names which are only for screen readers, and finds pictures whose file is not there
 - A project outside of your home folder notices when another application changes its files (Flatpak)

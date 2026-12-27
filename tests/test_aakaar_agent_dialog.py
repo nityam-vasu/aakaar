@@ -55,11 +55,11 @@ def test_ready_without_choosing_a_folder(tmp_path, monkeypatch):
 def test_keep_changes_without_asking():
     dialog = AakaarAgentDialog()
     settings = Gio.Settings(schema_id="io.github.nityam_vasu.Aakaar")
-    assert not dialog.keep_switch.get_active() and dialog.keep_switch.get_sensitive()
-    dialog.keep_switch.set_active(True)
-    assert settings.get_boolean("keep-changes")
+    assert dialog.keep_switch.get_active() and dialog.keep_switch.get_sensitive()
+    dialog.keep_switch.set_active(False)
+    assert not settings.get_boolean("keep-changes")
     settings.reset("keep-changes")
-    assert not dialog.keep_switch.get_active()
+    assert dialog.keep_switch.get_active()
 
     # It is about agents which can change something
     dialog.enabled_switch.set_active(False)

@@ -376,7 +376,10 @@ def project(tmp_path):
     window.project = AakaarProject(filename=path, target_tk="gtk-4.0")
     window.project.add_ui("app.ui")
     window.project.save()
+    # Most of these are about the question
+    window.settings.set_boolean("keep-changes", False)
     yield path
+    window.settings.reset("keep-changes")
     window.project = None
 
 
@@ -501,7 +504,6 @@ def without_asking(project):
     window.save_project()
     window.settings.set_boolean("keep-changes", True)
     yield project
-    window.settings.reset("keep-changes")
 
 
 def test_changes_are_kept_without_asking(without_asking):
@@ -657,7 +659,7 @@ def test_stop_asking(project):
     # Also for what is waiting
     window.settings.set_boolean("keep-changes", True)
     assert objects() == ["from_agent"] and not window.disk_banner.get_revealed()
-    window.settings.reset("keep-changes")
+    window.settings.set_boolean("keep-changes", False)
 
     window.project.undo()
     window.save_project()
@@ -665,7 +667,7 @@ def test_stop_asking(project):
     dialog.always_button.set_active(True)
     dialog.keep_button.emit("clicked")
     assert window.settings.get_boolean("keep-changes") and objects() == ["from_agent"]
-    window.settings.reset("keep-changes")
+    window.settings.set_boolean("keep-changes", False)
 
 
 def test_reload_keeps_the_place(project):

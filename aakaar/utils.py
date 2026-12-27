@@ -194,6 +194,18 @@ def is_in_shared_folder(path):
     return path.startswith((f"/run/user/{os.getuid()}/doc/", "/run/flatpak/doc/"))
 
 
+def get_place(path):
+    """Where a file really is. In a sandbox a shared one has another path, which only that sandbox knows"""
+    path = os.path.realpath(path)
+    if is_in_shared_folder(path):
+        try:
+            return os.getxattr(path, "user.document-portal.host-path").rstrip(b"\0").decode()
+        except (OSError, AttributeError, ValueError):
+            # An older system does not tell
+            pass
+    return path
+
+
 def _write_next_to(path, data):
     """Write data in a temporary file which can take the place of path, None if there can not be one"""
     dirname, basename = os.path.split(path)

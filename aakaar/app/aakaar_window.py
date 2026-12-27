@@ -30,6 +30,7 @@ import tempfile
 
 from gi.repository import GLib, GObject, Gio, Gdk, Gtk, Pango, Adw, GtkSource
 from .aakaar_tutor import AakaarTutor, AakaarTutorState
+from .aakaar_agent_common import describe
 from .aakaar_agent_dialog import AakaarAgentDialog
 from .aakaar_agent_changes_dialog import AakaarAgentChangesDialog
 from .aakaar_note_dialog import AakaarNoteDialog
@@ -39,6 +40,7 @@ from .aakaar_template_dialogs import AakaarAddScreenDialog, AakaarSaveTemplateDi
 from .aakaar_review_dialog import AakaarReviewDialog
 from .aakaar_error_dialog import AakaarErrorDialog, get_error_text
 from .aakaar_np_dialog import AakaarNewProjectDialog
+from aakaar.aakaar_contents import AakaarContents
 from aakaar.aakaar_own_templates import PARTS
 from aakaar.aakaar_starters import DEMO, fill_screen
 from aakaar.aakaar_steps import get_undo_redo_text
@@ -49,6 +51,7 @@ from aakaar import (
     AakaarBaseFileMonitor,
     AakaarCSS,
     AakaarGResource,
+    AakaarLiveWatch,
     AakaarObject,
     AakaarProject,
     AakaarProjectWatch,
@@ -173,6 +176,13 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.__backup = AakaarBackup(self.__needs_saving)
         self.__watch = AakaarProjectWatch()
         self.__watch.connect("changed", self.__on_disk_changed)
+        # What an agent does is shown while it works. Where in the history the last of it is, None if all of it is saved
+        self.__live = AakaarLiveWatch()
+        self.__live.connect("changed", self.__show_live)
+        self.__live_position = None
+        self.__live_time = 0
+        self.__live_known = []
+        self.__live_selection = None
         self.review_dialog = None
 
         self.gtk4_import_filters = Gio.ListStore()
@@ -450,7 +460,10 @@ class AakaarWindow(Adw.ApplicationWindow):
             self.__project.connect("changed", self.__on_project_changed)
             self.__on_project_selection_changed(project)
 
+        self.__live_position = self.__live_selection = None
+        self.__live_time = 0
         self.__watch.watch(project.get_files() if project else [])
+        self.__live.watch(project.filename if project else None)
         self.__backup.watch(project)
         self.__update_window_title()
         self.__update_actions()
@@ -460,6 +473,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.__backup.clear()
 
     def __on_project_saved(self, project):
+        self.__live_position = None
         self.__watch.watch(project.get_files())
 
     @Gtk.Template.Callback("on_disk_banner_button_clicked")
@@ -468,21 +482,109 @@ class AakaarWindow(Adw.ApplicationWindow):
 
     def __on_disk_changed(self, watch, changed):
         self.disk_banner.set_revealed(changed and not self.__keep_changes())
+        if changed:
+            self.__show_live()
 
     def __check_disk(self, *args):
         """Something which decides whether to ask is different now"""
         if self.disk_banner.get_revealed() and self.__keep_changes():
             self.disk_banner.set_revealed(False)
+        self.__show_live()
+
+    def __get_position(self):
+        return self.project.history_index, self.project.history_index_version
+
+    def __has_own_changes(self):
+        """If the user did something which is not saved. What an agent did and is shown already is not theirs"""
+        if self.__live_position is None or self.workbench and self.workbench.code_editor.changed:
+            return self.__needs_saving()
+        return self.__get_position() != self.__live_position
+
+    def __is_reading(self):
+        """The user tries the windows or reads what changed, nothing should change meanwhile"""
+        return bool(self.workbench and self.workbench.preview or self.review_dialog and self.review_dialog.get_mapped())
+
+    def __show_live(self, *args):
+        """
+        Show what an agent did and did not save yet, each time as one step which can be undone. Only if it goes on from
+        what is open here, otherwise the user decides once it is saved.
+        """
+        if self.project is None or not self.settings.get_boolean("keep-changes") or self.__is_reading():
+            return
+        if (draft := self.__live.get_draft()) is None or draft.get("time", 0) <= self.__live_time:
+            return
+
+        try:
+            contents, known, step = AakaarContents.from_dict(draft["contents"]), draft["known"], draft["step"]
+            current = self.project.get_contents()
+            if current.is_same_design(contents):
+                self.__live_time = draft["time"]
+                return
+            agent = draft.get("client") or _("The agent")
+            if self.__has_own_changes():
+                self.__show_live_text(_("You changed something too. You see what {agent} does once it is saved").format(agent=agent))
+                return
+            if current.get_fingerprint() not in known:
+                # It started with something else, or it was saved and is about to be read from there
+                return
+
+            objects = self.__get_object_keys()
+            text = describe(step)
+            if not update_project(self.project, contents, text):
+                self.__show_live_text(_("You see what {agent} does once it is saved").format(agent=agent))
+                return
+        except Exception:
+            # It could be from another version
+            logger.warning("Could not show what an agent does", exc_info=True)
+            self.__live_time = draft["time"]
+            return
+
+        self.__live_time, self.__live_known = draft["time"], known
+        self.__live_position = self.__get_position()
+        self.__update_actions()
+        self.__follow(step, objects)
+        self.__show_live_text(f"{agent}: {text}")
+
+    def __show_live_text(self, text):
+        if self.workbench:
+            self.workbench.show_live(text)
+        else:
+            self._show_message(text)
+
+    def __get_object_keys(self):
+        return set(self.project.db.execute("SELECT ui_id, object_id FROM object;").fetchall())
+
+    def __get_selection_keys(self):
+        return [(type(item), getattr(item, "ui_id", None), getattr(item, "object_id", None)) for item in self.project.get_selection()]
+
+    def __follow(self, step, before):
+        """Select what the agent works on, unless the user selected something else"""
+        project = self.project
+        if any(isinstance(item, AakaarObject) for item in project.get_selection()):
+            if self.__get_selection_keys() != self.__live_selection:
+                return
+
+        new = [project.get_object_by_id(*key) for key in sorted(self.__get_object_keys() - before)]
+        # The outermost one of what is new
+        found = next((obj for obj in new if obj and (obj.ui_id, obj.parent_id) not in
+                      {(other.ui_id, other.object_id) for other in new if other}), None)
+        if found is None and (name := step.get("name") or step.get("object") or step.get("source")):
+            uis = [ui for ui in project.get_ui_list() if step.get("ui") in (None, ui.filename)]
+            found = next((obj for ui in uis if (obj := project.get_object_by_name(ui.ui_id, name))), None)
+        if found is None and (filename := step.get("filename")):
+            found = next((ui for ui in project.get_ui_list() if ui.filename == filename), None)
+        if found:
+            project.set_selection([found])
+            self.__live_selection = self.__get_selection_keys()
 
     def __keep_changes(self):
         """
         Take what another application changed without asking. Returns False if the user has to decide: it was not
         turned on, it would replace something of theirs, or it could not be undone
         """
-        if not self.settings.get_boolean("keep-changes") or self.project is None or self.__needs_saving():
+        if not self.settings.get_boolean("keep-changes") or self.project is None or self.__has_own_changes():
             return False
-        # Not while the user tries the windows or reads what changed
-        if self.workbench and self.workbench.preview or self.review_dialog and self.review_dialog.get_mapped():
+        if self.__is_reading():
             return False
         if (loaded := self.__load_again(quiet=True)) is None:
             return False
@@ -492,8 +594,15 @@ class AakaarWindow(Adw.ApplicationWindow):
             # Still being written
             return False
 
-        changes = get_changes(self.project.get_contents(), fresh.get_contents())
-        if not self.__update_in_place(fresh):
+        current, contents = self.project.get_contents(), fresh.get_contents()
+        changes = get_changes(self.__saved_contents if self.__live_position and self.__saved_contents else current, contents)
+        if self.__live_position and contents.get_fingerprint() in self.__live_known and not contents.is_same_design(current):
+            # The agent saved it and went on already, that is what is shown
+            self.project.take_file_state(fresh)
+            self.__saved_contents = contents
+            self.__last_saved_index = -1
+            self.__watch.watch(self.project.get_files())
+        elif not self.__update_in_place(fresh):
             return False
 
         if n := len(changes):
@@ -593,6 +702,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         return True
 
     def __on_files_taken(self):
+        self.__live_position = None
         self.__last_saved_index = self.project.history_index
         self.__last_saved_index_version = self.project.history_index_version
         self.forget_backup()

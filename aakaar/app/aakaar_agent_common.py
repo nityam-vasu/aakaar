@@ -15,7 +15,7 @@ from aakaar.aakaar_plain_names import get_property_name
 def describe(step):
     """One change in plain words, from the summary of a tool call"""
     tool = step.get("tool", "")
-    name = step.get("name") or step.get("object") or ""
+    name = step.get("name") or step.get("object") or step.get("source") or ""
     kind = (step.get("type") or "").removeprefix("Gtk").removeprefix("Adw")
 
     property_name = get_property_name(step.get("property", "")).lower()

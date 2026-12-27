@@ -68,6 +68,19 @@ Right-click an element → **Add a note…**, and write what should change. Note
 marks the element in **Layers**. **Work on the notes** lets the agent do them one after the other. What is done disappears.
 Notes are saved in the project file, not in the `.ui` file.
 
+### Watch it work
+
+Open the project in Aakaar while the agent works on it. What it does shows up on the canvas right away, and links under
+**Links**, before the agent saves anything. A note at the top says what it did last.
+
+- The selection follows the agent, until you select something yourself.
+- Each step is one in your history, **Ctrl+Z** takes it back.
+- If you change something too, Aakaar stops showing what the agent does, so that nothing of yours gets lost. You decide
+  once the agent saves. The same goes for a step you took back.
+- Nothing changes while you try the windows in the preview.
+
+Would you rather look at the changes first? Turn off **Show their changes while they work** in **Connect your agent**.
+
 ### Review changes
 
 ![Review changes](../data/screenshots/review.png)
@@ -78,9 +91,9 @@ The list on the left says what changed in plain words. Before and after are next
 - **Reject changes** writes your version back to the files.
 - Close the window to decide later.
 
-Do you not want to be asked every time? Tick **Keep without asking from now on** there, or turn on **Keep their changes
-without asking** in **Connect your agent**. A short message then says that something is new, and **Show** opens **Agent
-changes**. Aakaar asks anyway while you have changes which are not saved.
+Aakaar asks while you have changes which are not saved, or each time if you turned off **Show their changes while they
+work**. Tick **Keep without asking from now on** to turn it on again. A short message then says that something is new, and
+**Show** opens **Agent changes**.
 
 ### Take back some of it later
 

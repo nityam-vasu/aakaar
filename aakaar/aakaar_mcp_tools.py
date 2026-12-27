@@ -27,6 +27,7 @@ import base64
 import math
 import os
 import re
+import time
 from contextlib import contextmanager
 from types import SimpleNamespace
 
@@ -50,7 +51,7 @@ from .aakaar_starter_code import get_starter_code
 from .aakaar_suggestions import AakaarSuggestion, add_suggestion
 from .aakaar_value_links import get_linked_properties, get_sources, link_value
 from .aakaar_versions import add_version
-from .utils import file_digest
+from .utils import file_digest, get_place
 
 TARGETS = {"gtk4": "gtk-4.0", "gtk-4.0": "gtk-4.0", "gtk3": "gtk+-3.0", "gtk+-3.0": "gtk+-3.0"}
 
@@ -118,6 +119,8 @@ class AakaarAgentSession:
         self.digests = {}
         # The same as an AakaarContents, to remember what changed
         self.saved = None
+        # How the project was since then, the user could see and save each of them. Fingerprints of AakaarContents
+        self.known = []
         # Who calls it does what a ToolWork is about
         self.returns_work = False
 
@@ -166,7 +169,25 @@ class AakaarAgentSession:
             return AakaarProject(filename=self.project.filename).get_contents()
         except Exception:
             # The user can have left it broken
-            return self.saved
+            return None
+
+    def _set_saved(self):
+        """The project is the same as its files now"""
+        self.saved = self.project.get_contents()
+        self.known = [self.saved.get_fingerprint()]
+        self._remember_files(again=True)
+
+    def get_draft(self):
+        """The open project as it is now, for the application to show, and how it was before since it was saved"""
+        if self.project is None:
+            return None
+        contents = self.project.get_contents()
+        if (fingerprint := contents.get_fingerprint()) not in self.known:
+            self.known.append(fingerprint)
+        return {
+            "place": get_place(self.project.filename), "time": time.time(), "client": self.client,
+            "known": self.known, "contents": contents.to_dict(),
+        }
 
     def _path(self, path):
         full = os.path.realpath(os.path.join(self.root, os.path.expanduser(path)))
@@ -429,8 +450,7 @@ class AakaarAgentSession:
             raise
 
         project.history_enabled = True
-        self.saved = project.get_contents()
-        self._remember_files(again=True)
+        self._set_saved()
 
     def _check_blueprint(self):
         if self._project().target_tk != "gtk-4.0":
@@ -452,8 +472,7 @@ class AakaarAgentSession:
         self._open(full, TARGETS[target])
         self.project.use_modern_look()
         self.project.save()
-        self.saved = self.project.get_contents()
-        self._remember_files(again=True)
+        self._set_saved()
         return {"project": full, "target": TARGETS[target]}
 
     @tool("Open an existing .aakaar or .cmb project. Unsaved changes of the current project are lost",
@@ -469,21 +488,24 @@ class AakaarAgentSession:
           overwrite={"type": "boolean", "description": "Replace what the user saved. Only after asking the user"})
     def project_save(self, overwrite=False):
         project = self._project()
-        if (changed := self._get_changed_files()) and not overwrite:
+        changed = self._get_changed_files()
+        on_disk = self._get_contents_on_disk() if changed else None
+        # The user can save what they see while the agent works, nothing of it is missing here
+        is_ours = on_disk is not None and on_disk.get_fingerprint() in self.known
+        if changed and not is_ours and not overwrite:
             names = ", ".join(os.path.relpath(path, self.root) for path in changed)
             raise ToolError(
                 f"Not saved, the user changed {names} after you opened the project. Use project_open to get that version "
                 "and make your changes again. Or ask the user, and use overwrite if that version is not needed"
             )
         # What is replaced is the one of the user then
-        before = self._get_contents_on_disk() if changed else self.saved
+        before = self.saved if is_ours else on_disk or self.saved
         files = [self._project_path(self._ui_name(ui)) for ui in project.get_ui_list()]
         for filename in files:
             os.makedirs(os.path.dirname(filename), exist_ok=True)
         if not project.save():
             raise ToolError("The project could not be saved")
-        self._remember_files(again=True)
-        self.saved = project.get_contents()
+        self._set_saved()
         add_version(project.filename, before, self.saved, author=self.client)
         return {"saved": [project.filename] + files}
 
