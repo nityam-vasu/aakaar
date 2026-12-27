@@ -60,6 +60,7 @@ Icon=$icon
 GPGKey=$public
 EOF
 
+source=https://github.com/nityam-vasu/aakaar
 links=""
 for branch in stable nightly experiments; do
     # Only stable has the plain id, the others are applications of their own
@@ -91,17 +92,20 @@ EOF
 \`\`\`bash
 flatpak install --user $url/aakaar-$branch.flatpakref
 \`\`\`
+
+[Source code of $label]($source/tree/$(test $branch = stable && echo main || echo $branch))
 "
     fi
 done
 
 # build_website.py makes a page of it, like the ones of the guides
 cat > "$site/channels.md" <<EOF
-# Channels
+# Source and channels
 
 Stable is for your work. Nightly is the next release, experiments has what is being tried. They are separate applications,
 you can have all of them.
 $links
+<!-- cycle -->
 EOF
 
 # The website of the project
