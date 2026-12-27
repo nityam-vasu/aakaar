@@ -133,6 +133,93 @@ footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: cente
 .page th, .page td { text-align: left; vertical-align: top; padding: .55rem .9rem; border: 1px solid var(--border); }
 .page th { background: var(--card); }
 
+/* The release cycle, on the page of the channels */
+.cycle { container-type: inline-size; }
+.moons { position: absolute; }
+.moon { width: 1.5rem; height: 1.5rem; flex: none; }
+.lit, .dark, .red { stroke: light-dark(#9a9996, #77767b); stroke-width: 1.5; }
+.lit { fill: light-dark(#ffffff, #f6f5f4); }
+.dark { fill: light-dark(#3d3846, #17171a); }
+.red { fill: #c64600; }
+.spots { fill: #00000024; }
+.sun { fill: #f8e45c; }
+.glow { fill: #f5c21166; }
+.shade { fill: #17171a; }
+.note { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: .8rem 1.1rem; }
+
+.loop { display: grid; grid-template: ". a ." "d ring b" ". c ." / 1fr 15rem 1fr; gap: .75rem 1.25rem; align-items: center;
+  margin: 2rem 0; }
+.loop ol { display: contents; list-style: none; }
+.loop .ring { grid-area: ring; }
+.loop li { text-align: center; }
+.loop li:nth-child(1) { grid-area: a; }
+.loop li:nth-child(2) { grid-area: b; text-align: left; }
+.loop li:nth-child(3) { grid-area: c; }
+.loop li:nth-child(4) { grid-area: d; text-align: right; }
+.loop li:nth-child(odd) { margin: 0 -6rem; }
+.loop li > .moon { display: none; }
+.loop h3 { margin: 0 0 .25rem; }
+.loop p { margin: 0; color: var(--dim); font-size: .95rem; line-height: 1.45; }
+.loop strong { color: var(--text); }
+.loop .extra { display: inline-flex; align-items: center; gap: .5rem; margin-top: .4rem; color: var(--text); }
+.ring .line { fill: none; stroke: var(--dim); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+.ring .arrows { fill: none; stroke: var(--dim); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ring text { fill: var(--dim); font-size: 15px; text-anchor: middle; }
+
+.years { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: 1.5rem 0; }
+.years[hidden] { display: none; }
+.years label { font-weight: 700; }
+.stepper { display: flex; }
+.stepper * { height: 2.75rem; border: 1px solid var(--border); background: var(--card); color: var(--text);
+  font: inherit; }
+.stepper button { width: 2.75rem; padding: 0; cursor: pointer; font-size: 1.25rem; }
+.stepper button:disabled { color: var(--dim); opacity: .5; cursor: default; }
+.stepper button:first-child { border-radius: 9px 0 0 9px; }
+.stepper button:last-child { border-radius: 0 9px 9px 0; }
+.stepper input { width: 5rem; border-width: 1px 0; border-radius: 0; text-align: center; appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { display: none; }
+.stepper input:invalid { color: light-dark(#c01c28, #ff938c); }
+.stepper :focus-visible { z-index: 1; }
+
+#dates details { background: var(--card); border: 1px solid var(--border); border-radius: 15px; margin-bottom: .75rem;
+  overflow: hidden; }
+#dates summary { margin: 0; padding: .9rem 1.1rem; font-size: 1.15rem; }
+#dates summary span { margin-left: .5rem; color: var(--dim); font-size: .95rem; font-weight: 400; }
+#dates table { display: table; width: 100%; margin: 0; }
+#dates th, #dates td { border: 0; border-top: 1px solid var(--border); padding: .5rem 1.1rem; vertical-align: middle; }
+#dates thead th { color: var(--dim); font-size: .9rem; }
+#dates th { background: none; font-weight: 600; white-space: nowrap; }
+#dates td div { display: flex; align-items: center; gap: .6rem; }
+#dates .eclipse { background: light-dark(#3584e414, #3584e426); }
+.badge { display: inline-block; padding: .05rem .7rem; border-radius: 999px; background: #1c71d8; color: #fff; font-weight: 700;
+  font-size: .9rem; }
+
+/* Not enough room for a circle: the same one after the other, along a line */
+@container (max-width: 40rem) {
+  .loop { display: block; }
+  .loop .ring { display: none; }
+  .loop ol { display: block; margin: 0; padding: 0; }
+  .loop li:nth-child(n) { position: relative; margin: 0; padding: 0 0 1.5rem 3.75rem; text-align: left; }
+  .loop li > .moon { display: block; position: absolute; left: 0; top: -.35rem; width: 2.5rem; height: 2.5rem; }
+  .loop li::before { content: ""; position: absolute; left: 1.2rem; top: 2.6rem; bottom: .8rem; border-left: 2px dashed var(--dim); }
+  .loop li:last-child::after { content: "↻ Then again, from the full moon"; display: block; margin-top: .75rem; color: var(--dim);
+    font-size: .95rem; }
+  .loop li:last-child { padding-bottom: 0; }
+  #dates summary span { display: block; margin-left: 0; }
+  #dates th, #dates td { padding: .5rem .4rem; font-size: .9rem; }
+  #dates th:first-child { padding-left: 1rem; }
+  #dates td div { gap: .4rem; }
+}
+/* The picture of the moon says it, readers of the screen still get the words */
+@container (max-width: 26rem) {
+  #dates td div span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container (max-width: 20rem) {
+  #dates th, #dates td { padding: .5rem .2rem; font-size: .84rem; }
+  #dates th:first-child { padding-left: .75rem; }
+  #dates .badge { padding: .05rem .5rem; font-size: inherit; }
+}
+
 @media (max-width: 48rem) {
   .docs { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .side { position: static; flex-direction: row; flex-wrap: wrap; }
