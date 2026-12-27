@@ -73,7 +73,7 @@ from aakaar.app import (
 from aakaar.aakaar_backup import AakaarBackup, list_lost_work
 from aakaar.aakaar_blueprint import AakaarBlueprintError
 from aakaar.aakaar_compare import get_changes
-from aakaar.aakaar_export import export_zip
+from aakaar.aakaar_export import export_zip, import_zip
 from aakaar.aakaar_look import can_take_look, give_look, take_look
 from aakaar.aakaar_mcp_state import APP_ID, RELEASE_ID
 from aakaar.aakaar_placement import (
@@ -1395,7 +1395,34 @@ class AakaarWindow(Adw.ApplicationWindow):
             )
             return
 
+        if filename.lower().endswith(".zip"):
+            self.__choose_folder_for_zip(filename)
+            return
+
         self.props.application.activate_action("open", GLib.Variant("(ss)", (filename, target_tk or "")))
+
+    def __choose_folder_for_zip(self, filename):
+        def dialog_callback(dialog, res):
+            try:
+                folder = dialog.select_folder_finish(res)
+            except GLib.Error:
+                # They changed their mind
+                return
+            self.open_zip(filename, folder.get_path())
+
+        dialog = self.__file_open_dialog_new(_("Choose where to put the project"), accept_label=_("Put it here"))
+        dialog.set_initial_folder(Gio.File.new_for_path(os.path.dirname(filename)))
+        dialog.select_folder(self, None, dialog_callback)
+
+    def open_zip(self, filename, folder):
+        """Unpack an exported project into folder and open it"""
+        try:
+            path = import_zip(filename, folder)
+        except Exception as e:
+            logger.warning(f"Error opening {filename}", exc_info=True)
+            self.present_error_to_user(_("Error opening {filename}").format(filename=os.path.basename(filename)), e)
+            return
+        self.__app_activate_open(path)
 
     def _on_open_activate(self, action, data):
         def dialog_callback(dialog, res):
@@ -1592,7 +1619,7 @@ class AakaarWindow(Adw.ApplicationWindow):
 
     def __get_export_name(self):
         name = os.path.basename(self.project.filename) if self.project.filename else _("Untitled")
-        return os.path.splitext(name)[0] + "-ui"
+        return os.path.splitext(name)[0]
 
     def __on_export_dialog_done(self, dialog, res):
         try:

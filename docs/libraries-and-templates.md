@@ -12,6 +12,19 @@ Choose it when you make a project. The canvas draws each with its own GTK.
 - **libadapta** has the same kind of elements and follows the desktop theme, as used by Linux Mint.
 - Both style the whole application, so turning one on turns the other off, unless the project already uses it.
 
+## A code editor
+
+**GtkSourceView** in the same place adds **Code editor** to the elements, with line numbers and room for more in its
+properties. Nothing has to be downloaded. Your app chooses the language to color in its code, with
+`GtkSource.LanguageManager`.
+
+## Versions
+
+Next to each library is the version Aakaar draws it with. New versions come with updates of Aakaar and of the GNOME
+runtime it uses. What your app needs can be older, it is under **Your app needs** in the same window.
+
+## Themes
+
 The Flatpak can not see the themes of your system, so a libadapta project is drawn in the default look on the canvas.
 Your own app follows the theme as usual.
 

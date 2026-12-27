@@ -33,6 +33,7 @@ CATALOG_FILES = \
 	gnome/libadwaita-1.xml \
 	gnome/libadapta-1.xml \
 	gnome/casilda-1.0.xml \
+	gnome/gtksourceview-5.xml \
 	$(NULL)
 
 
@@ -188,6 +189,16 @@ gnome/casilda-1.0.xml: gtk/gtk-4.0.xml
 		--dependencies gtk-4.0 \
 		--gir /app/share/gir-1.0/Casilda-1.0.gir \
 		--external-catalogs ${GTK4_DEPS} gtk/gtk-4.0.xml \
+		--output $@
+
+gnome/gtksourceview-5.xml: gtk/gtk-4.0.xml
+	${AAKAAR_CATALOG_GEN} \
+		--gtk-version=4 \
+		--dependencies gtk-4.0 \
+		--gir /usr/share/gir-1.0/GtkSource-5.gir \
+		--external-catalogs ${GTK4_DEPS} gtk/gtk-4.0.xml \
+		--types GtkSourceView GtkSourceMap GtkSourceBuffer GtkSourceStyleSchemeChooserWidget GtkSourceStyleSchemeChooserButton \
+		--extra-data gnome/GtkSource.xml \
 		--output $@
 
 .PHONY: all clean

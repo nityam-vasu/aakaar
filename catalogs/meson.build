@@ -7,6 +7,7 @@ install_data([
     'gtk/gsk-4.0.xml',
     'gtk/gtk-4.0.xml',
     'gnome/casilda-1.0.xml',
+    'gnome/gtksourceview-5.xml',
     'gnome/libadwaita-1.xml'
     ],
     install_dir: catalogsdir)

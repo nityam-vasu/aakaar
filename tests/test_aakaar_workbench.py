@@ -1434,9 +1434,11 @@ def test_export_ui(project, tmp_path):
 
     with zipfile.ZipFile(path) as archive:
         names = set(archive.namelist())
-        assert names == {f"test-ui/{n}" for n in ["main.ui", "style.css", "app.gresource.xml", "images/logo.png"]}
-        assert b"Not saved" in archive.read("test-ui/main.ui")
-        assert archive.read("test-ui/images/logo.png") == b"png"
+        assert names == {f"test/{n}" for n in [
+            "main.ui", "style.css", "app.gresource.xml", "images/logo.png", "test.aakaar", "DEPENDENCIES.txt"
+        ]}
+        assert b"Not saved" in archive.read("test/main.ui")
+        assert archive.read("test/images/logo.png") == b"png"
     assert "Not saved" not in (tmp_path / "main.ui").read_text()
 
     # Nothing from outside of the project
@@ -1446,6 +1448,40 @@ def test_export_ui(project, tmp_path):
     assert message.call_args.kwargs["details"] == ["../../secret"]
     with zipfile.ZipFile(path) as archive:
         assert set(archive.namelist()) == names
+
+    # It is a project again somewhere else
+    (tmp_path / "other").mkdir()
+    with mock.patch.object(window.props.application, "activate_action") as activate:
+        window.open_zip(str(path), str(tmp_path / "other"))
+    assert activate.call_args.args[1].unpack() == (str(tmp_path / "other" / "test" / "test.aakaar"), "")
+
+    path.write_bytes(b"something else")
+    window.open_zip(str(path), str(tmp_path / "other"))
+    assert "not a zip file" in window.error_dialog.get_body()
+    window.error_dialog.force_close()
+
+
+def test_libraries_and_what_the_app_needs(project):
+    from aakaar.aakaar_project_settings import AakaarProjectSettings
+
+    dialog = AakaarProjectSettings(project=project)
+    dialog.present(window)
+    utils.process_all_pending_gtk_events()
+    rows = {row.info.library_id: row for row in utils.find_all(dialog, "AakaarLibraryRow")}
+    needs = dialog.needs_label.get_text()
+    if project.target_tk == "gtk-4.0":
+        assert rows["gtksourceview"].label.get_text() == "GtkSourceView, a code editor"
+        assert rows["gtksourceview"].description.get_text().startswith("5.")
+        assert needs.startswith("gtk4 >= 4.") and "gtksourceview" not in needs
+
+        rows["gtksourceview"].switch.set_active(True)
+        project.add_object(project.get_ui_list()[0].ui_id, "GtkSourceView", "code")
+        utils.process_all_pending_gtk_events()
+        assert "gtksourceview >= 5.0" in dialog.needs_label.get_text()
+    else:
+        assert "gtksourceview" not in rows and needs.startswith("gtk3 >= 3.")
+    dialog.force_close()
+    utils.process_all_pending_gtk_events()
 
 
 def test_zoom(project):

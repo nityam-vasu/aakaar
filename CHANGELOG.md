@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6 Dev
+
+- GtkSourceView: a code editor with line numbers is one of the elements, once it is switched on in the project settings
+- The project settings show the versions of the libraries, and what your app needs
+- “Export UI…” has everything in one zip file: also the project, and `DEPENDENCIES.txt` with what your app needs. The zip
+  file can be opened again
+- Fixed: `.ui` files asked for a newer GTK than they needed, so they did not open on older systems. Projects of older
+  versions are repaired when they are opened and saved
+
 ## 0.5
 
 - Watch your agent work: what it does appears in the open project right away, elements and links, before it is saved.

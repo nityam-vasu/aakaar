@@ -28,6 +28,7 @@ import os
 
 from gi.repository import GObject, Gtk, Adw, Gio
 from .aakaar_project import AakaarProject
+from .aakaar_dependencies import get_dependencies_text
 from .aakaar_library_info import AakaarLibraryInfo
 from .aakaar_library_row import AakaarLibraryRow
 from aakaar import _, getLogger
@@ -42,6 +43,7 @@ class AakaarProjectSettings(Adw.PreferencesDialog):
 
     catalog_group = Gtk.Template.Child()
     icontheme_group = Gtk.Template.Child()
+    needs_label = Gtk.Template.Child()
 
     def __init__(self, **kwargs):
         self._project = None
@@ -72,6 +74,18 @@ class AakaarProjectSettings(Adw.PreferencesDialog):
 
         self.catalog_group.bind_model(third_party_catalogs, self.__catalog_create_row, None)
         self.icontheme_group.bind_model(project.icontheme_search_paths, self.__icontheme_create_row, None)
+
+        # Objects of a library can be removed here
+        handler = project.connect("changed", lambda p: self.__update_needs())
+        self.connect("closed", lambda dialog: project.disconnect(handler))
+        self.__update_needs()
+
+    def __update_needs(self):
+        self.needs_label.props.label = get_dependencies_text(self.project).strip()
+
+    @Gtk.Template.Callback("on_needs_copy_button_clicked")
+    def __on_needs_copy_button_clicked(self, button):
+        self.get_clipboard().set(get_dependencies_text(self.project))
 
     def __catalog_create_row(self, item, data):
         return AakaarLibraryRow(info=item)

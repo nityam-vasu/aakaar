@@ -190,6 +190,11 @@ def get_elements():
             _("paragraph lines editor write"), {"height-request": "96"}
         ),
         AakaarElement(
+            controls, _("Code editor"), _("Several lines of code, with line numbers"), ["GtkSourceView"],
+            _("source program text syntax gtksourceview"),
+            {"height-request": "96", "monospace": "True", "show-line-numbers": "True"}
+        ),
+        AakaarElement(
             controls, _("On / off switch"), _("Turns something on or off"), ["GtkSwitch"],
             _("toggle"), {"halign": "start", "valign": "center"}
         ),
