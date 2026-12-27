@@ -17,11 +17,19 @@ from . import utils
 
 app = None
 window = None
+# What the agent did when the window looked last
+looked_at = None
 
 
 def setup_module(module):
     global app, window
     app, window = utils.aakaar_create_app(layout="simple")
+    window._AakaarWindow__live.connect("changed", on_looked)
+
+
+def on_looked(watch):
+    global looked_at
+    looked_at = watch.get_draft()
 
 
 def teardown_module(module):
@@ -81,11 +89,13 @@ def objects():
 
 
 def show():
-    """Until what the agent did is shown, however slow the computer is. Files are read again later than that"""
+    """
+    Until the window looked at the last thing the agent did, however long that takes: the system tells about files up to
+    0.1 s later when others were written just before. Saved files are read again later than that
+    """
     watch = window._AakaarWindow__live
-    utils.process_all_pending_gtk_events(1)
     end = time.monotonic() + 20
-    while watch._AakaarLiveWatch__timeout and time.monotonic() < end:
+    while (looked_at != watch.get_draft() or watch._AakaarLiveWatch__timeout) and time.monotonic() < end:
         utils.process_all_pending_gtk_events(1)
     utils.process_all_pending_gtk_events(1)
 
