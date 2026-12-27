@@ -66,9 +66,9 @@ for branch in stable nightly experiments; do
     name=$(ostree --repo="$site/repo" refs --list | sed -n "s#^app/\(${app}[^/]*\)/[^/]*/$branch\$#\1#p" | head -n 1)
     if [ -n "$name" ]; then
         case "$branch" in
-        stable) title="Aakaar" about="" ;;
-        nightly) title="Aakaar (Nightly)" about=" This is the next release, to try it early." ;;
-        *) title="Aakaar (Experiments)" about=" This has what is being tried, expect breakage." ;;
+        stable) label="Stable" title="Aakaar" about="" ;;
+        nightly) label="Nightly" title="Aakaar (Nightly)" about=" This is the next release, to try it early." ;;
+        *) label="Experiments" title="Aakaar (Experiments)" about=" This has what is being tried, expect breakage." ;;
         esac
         cat > "$site/aakaar-$branch.flatpakref" <<EOF
 [Flatpak Ref]
@@ -86,35 +86,22 @@ RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
 GPGKey=$public
 EOF
         links="$links
-<h2>$branch</h2>
-<pre>flatpak install --user $url/aakaar-$branch.flatpakref</pre>"
+## $label
+
+\`\`\`bash
+flatpak install --user $url/aakaar-$branch.flatpakref
+\`\`\`
+"
     fi
 done
 
-cat > "$site/channels.html" <<EOF
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<title>Channels · Aakaar</title>
-<link rel="icon" href="images/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<script src="theme.js"></script>
-</head>
-<body>
-<!-- header -->
-<div class="wrap docs">
-<main class="page">
-<h1>Channels</h1>
-<p>Stable is for your work. Nightly is the next release, experiments has what is being tried.</p>$links
-<p>Signing key: <code>$key</code></p>
-</main>
-</div>
-<!-- footer -->
-</body>
-</html>
+# build_website.py makes a page of it, like the ones of the guides
+cat > "$site/channels.md" <<EOF
+# Channels
+
+Stable is for your work. Nightly is the next release, experiments has what is being tried. They are separate applications,
+you can have all of them.
+$links
 EOF
 
 # The website of the project
