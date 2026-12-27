@@ -34,6 +34,7 @@ from . import config
 gi.require_version("GIRepository", "3.0")
 gi.require_version("Gdk", "4.0")
 gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
 
 # flake8: noqa: E402,F401
 from gi.repository import Gio

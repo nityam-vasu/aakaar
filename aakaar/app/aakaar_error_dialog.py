@@ -21,6 +21,7 @@
 #
 
 import errno
+import zipfile
 
 from gi.repository import Adw, Gtk, Pango
 
@@ -44,6 +45,8 @@ def get_error_text(error):
         return _("The disk can only be read. Try another folder."), details
     elif isinstance(error, UnicodeDecodeError):
         return _("The file is not text, it could be damaged or of another kind."), details
+    elif isinstance(error, zipfile.BadZipFile):
+        return _("The file is damaged, or it is not a zip file."), details
     elif isinstance(error, SyntaxError):
         # What the XML parser raises
         if line := getattr(error, "lineno", None):

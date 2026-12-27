@@ -506,7 +506,8 @@ class AakaarObject(AakaarBaseObject, Gio.ListModel):
             id=id,
         )
         self.__add_data_object(data)
-        return data
+        # Reading the others for the first time already found this one
+        return self.__data_dict[data.get_id_string()]
 
     def add_data(self, data_key, value=None, comment=None):
         try:

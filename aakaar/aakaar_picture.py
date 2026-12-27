@@ -31,17 +31,18 @@ class PictureError(Exception):
     """An error meant to be read by the user or the agent"""
 
 
-def get_pictures(project, ui, object_id=None, scheme="light"):
+def get_pictures(project, ui, object_id=None, scheme="light", size=(None, None)):
     """
     Draw the windows of ui, or only one of them, in a process of its own: it needs the version of GTK of the project and
-    a design can make GTK crash. Returns a list of (object_id, width, height, PNG in base64).
+    a design can make GTK crash. Returns a list of (object_id, width, height, PNG in base64). size is the width and height
+    the user could give them, None is their own.
     """
-    return prepare_pictures(project, ui, object_id, scheme)()
+    return prepare_pictures(project, ui, object_id, scheme, size)()
 
 
-def prepare_pictures(project, ui, object_id=None, scheme="light"):
+def prepare_pictures(project, ui, object_id=None, scheme="light", size=(None, None)):
     """Like get_pictures(), but returns a function to call for them, which can be done in another thread"""
-    draw = _prepare(project, ui, object_id, scheme)
+    draw = _prepare(project, ui, object_id, scheme, size=size)
     return lambda: [(p["object_id"], p["width"], p["height"], p["png"]) for p in draw()]
 
 
@@ -53,9 +54,13 @@ def prepare_measurements(project, ui, scheme="light"):
     return _prepare(project, ui, None, scheme, True)
 
 
-def _prepare(project, ui, object_id, scheme, measure=False):
-    toplevels = [ui.get_item(i) for i in range(ui.get_n_items())]
-    toplevels = [obj for obj in toplevels if obj.info.is_a("GtkWidget") and object_id in [None, obj.object_id]]
+def _prepare(project, ui, object_id, scheme, measure=False, size=(None, None)):
+    if object_id is None:
+        toplevels = [ui.get_item(i) for i in range(ui.get_n_items())]
+    else:
+        # A popover can be in a window
+        toplevels = [project.get_object_by_id(ui.ui_id, object_id)]
+    toplevels = [obj for obj in toplevels if obj and obj.info.is_a("GtkWidget")]
     if not toplevels:
         raise PictureError("There is no window in it to draw")
 
@@ -79,6 +84,7 @@ def _prepare(project, ui, object_id, scheme, measure=False):
         "icon_paths": [os.path.join(dirname, path.props.string) for path in project.icontheme_search_paths],
         "scheme": scheme,
         "measure": measure,
+        "size": size,
     }
 
     environ = dict(os.environ)

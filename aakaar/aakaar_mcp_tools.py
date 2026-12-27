@@ -45,7 +45,8 @@ from .aakaar_notes import get_notes, remove_note
 from .aakaar_picture import PictureError, get_pictures
 from .aakaar_placement import duplicate_object, get_room
 from .aakaar_plain_events import get_signal_name
-from .aakaar_project import AakaarProject
+from .aakaar_project import AakaarCodeError, AakaarProject
+from .aakaar_small_screens import can_have_rules, describe_rule, get_missing, is_condition, set_rule
 from .aakaar_starters import fill_screen, get_starters
 from .aakaar_starter_code import get_starter_code
 from .aakaar_suggestions import AakaarSuggestion, add_suggestion
@@ -57,13 +58,35 @@ TARGETS = {"gtk4": "gtk-4.0", "gtk-4.0": "gtk-4.0", "gtk3": "gtk+-3.0", "gtk+-3.
 
 INTEGER_TYPES = {"gchar", "guchar", "gint", "guint", "glong", "gulong", "gint64", "guint64"}
 # What something in children of object_add can have
+RIVALS = ("libadwaita", "libadapta")
+# Projects with more elements than this are described without them, the answer would be too long to read
+MAX_ELEMENTS = 150
+SIZES = (100, 3000)
+ANSWER_KEYS = ("id", "label", "appearance", "enabled")
+SETTER_KEYS = ("object", "property", "value")
+# What screen readers say is the same for every widget
+ACCESSIBLE_TYPES = ("AakaarAccessibleProperty", "AakaarAccessibleRelation", "AakaarAccessibleState")
+# How to set what is no property
+TYPE_NOTES = {
+    "AdwBreakpoint": "breakpoint_set sets its condition and what is different then",
+    "AdwAlertDialog": "answers_set sets its answers",
+    "AdwMessageDialog": "answers_set sets its answers",
+}
+# What reads a file of the project again after somebody else changed it
+RELOAD_TOOLS = {
+    ".ui": "import_ui with reload", ".blp": "import_ui with reload", ".css": "css_set with reload",
+}
 CHILD_KEYS = ("type", "name", "properties", "child_type", "property", "children")
 MAX_COPIES = 50
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]*$")
 
 
 class ToolError(Exception):
-    """An error meant to be read by the agent"""
+    """An error meant to be read by the agent. place is the element it is about, if the message says it"""
+
+    def __init__(self, message, place=None):
+        super().__init__(message)
+        self.place = place
 
 
 class ToolContent:
@@ -239,8 +262,43 @@ class AakaarAgentSession:
             raise ToolError(f"Object {ref!r} not found in {self._ui_name(ui)}, see project_tree")
         return obj
 
+    def _find_type(self, type_id):
+        """Also in the libraries which are not switched on"""
+        project = self._project()
+        if info := project.type_info.get(type_id, None):
+            return info
+        return next((lib.type_info[type_id] for lib in project.library_info.values() if type_id in lib.type_info), None)
+
+    @contextmanager
+    def _libraries_for(self, type, children):
+        """Switches on what an element with others in it needs, if it can be added. Returns the names of new libraries"""
+        project = self.project
+        types, waiting = [type], list(children or [])
+        while waiting:
+            child = waiting.pop()
+            if isinstance(child, dict):
+                types.append(child.get("type"))
+                waiting += child["children"] if isinstance(child.get("children"), list) else []
+        before = {library_id: bool(info.enabled) for library_id, info in project.library_info.items()}
+        added = [library_id for library_id, info in project.library_info.items()
+                 if not before[library_id] and any(isinstance(t, str) and t in info.type_info for t in types)]
+        try:
+            for library_id in added:
+                project.library_info[library_id].enabled = True
+            if all(project.library_info[name].enabled for name in RIVALS if name in project.library_info) and \
+                    any(name in added for name in RIVALS):
+                raise ToolError(f"{' and '.join(RIVALS)} can not be in one project, both style the whole application")
+            yield added
+        except Exception:
+            for library_id in added:
+                project.library_info[library_id].enabled = False
+            for library_id, enabled in before.items():
+                if enabled:
+                    project.library_info[library_id].enabled = True
+            raise
+
     def _type(self, type_id):
-        info = self._project().type_info.get(type_id, None)
+        info = self._find_type(type_id)
         if info is None or type_id in (constants.EXTERNAL_TYPE, constants.CUSTOM_TYPE):
             raise ToolError(f"Unknown type {type_id!r} for {self.project.target_tk}, see type_list")
         return info
@@ -258,16 +316,27 @@ class AakaarAgentSession:
         """Properties or signals of a type including the inherited ones"""
         retval = {}
         for type_id in [info.type_id] + list(info.hierarchy):
-            parent = self.project.type_info.get(type_id, None)
+            parent = self._find_type(type_id)
             if parent is None:
                 continue
             for key, value in getattr(parent, attribute).items():
                 retval.setdefault(key, value)
         return retval
 
+    def _accessible_members(self, info):
+        """What can be set for screen readers"""
+        if not info.is_a("GtkWidget"):
+            return {}
+        types = [self.project.type_info.get(type_id, None) for type_id in ACCESSIBLE_TYPES]
+        role = self._type_members(info, "properties").get("accessible-role", None)
+        return {
+            key: prop for accessible in types if accessible for key, prop in accessible.properties.items()
+            if not role or self.project.db.is_accessible_allowed(role.default_value, prop.owner_id, prop.a11y_property_id)
+        }
+
     def _choices(self, type_id):
         """Return (kind, rows) for enum and flags types"""
-        info = self.project.type_info.get(type_id, None)
+        info = self._find_type(type_id)
         if info is None or info.parent_id not in ("enum", "flags"):
             return None, []
         kind = info.parent_id
@@ -286,7 +355,10 @@ class AakaarAgentSession:
         if info.is_object:
             if ui is None:
                 return text
-            target = self._object(ui, value)
+            try:
+                target = self._object(ui, value)
+            except ToolError as e:
+                raise ToolError(f"The {where} needs an element: {e}")
             target_info = self.project.type_info.get(target.type_id, None)
             if info.type_id != "GObject" and target_info and not target_info.is_a(info.type_id):
                 raise ToolError(f"The {where} needs a {info.type_id}, {value!r} is a {target.type_id}")
@@ -497,9 +569,14 @@ class AakaarAgentSession:
         is_ours = on_disk is not None and on_disk.get_fingerprint() in self.known
         if changed and not is_ours and not overwrite:
             names = ", ".join(os.path.relpath(path, self.root) for path in changed)
+            again = {RELOAD_TOOLS.get(os.path.splitext(path)[1], None) for path in changed}
+            if None in again:
+                advice = "Use project_open to get that version and make your changes again"
+            else:
+                advice = f"Use {' and '.join(sorted(again))} to get that version, what you changed in other files stays"
             raise ToolError(
-                f"Not saved, the user changed {names} after you opened the project. Use project_open to get that version "
-                "and make your changes again. Or ask the user, and use overwrite if that version is not needed"
+                f"Not saved, the user changed {names} after you opened the project. {advice}. Or ask the user, and use "
+                "overwrite if that version is not needed"
             )
         # What is replaced is the one of the user then
         before = self.saved if is_ours else on_disk or self.saved
@@ -512,20 +589,35 @@ class AakaarAgentSession:
         add_version(project.filename, before, self.saved, author=self.client)
         return {"saved": [project.filename] + files}
 
-    @tool("Show every UI file and its object tree")
-    def project_tree(self):
+    @tool("Show the UI files with their elements, links and notes. Of a large project you get only the files and what is at "
+          "the top of each, use ui to see everything in one", ui={"type": "string", "description": "Only this UI file"})
+    def project_tree(self, ui=None):
         project = self._project()
+        if ui is not None:
+            return self._describe_ui(self._ui(ui))
+
+        uis = project.get_ui_list()
+        is_large = len(uis) > 1 and sum(map(self._count_elements, uis)) > MAX_ELEMENTS
         return {
             "project": project.filename,
             "target": project.target_tk,
-            "uis": [self._describe_ui(ui) for ui in project.get_ui_list()],
+            "uis": [self._describe_ui(ui, not is_large) for ui in uis],
+            **({"more": "Use project_tree with ui to see all elements of one of them"} if is_large else {}),
             "css": [css.filename for css in project.get_css_providers()],
             "resources": self._gresource_tree(),
         }
 
-    def _describe_ui(self, ui):
-        retval = {"ui": self._ui_name(ui), "objects": self._tree(ui, None)}
-        if links := get_links(self.project, ui.ui_id):
+    def _count_elements(self, ui):
+        return self.project.db.execute("SELECT count(*) FROM object WHERE ui_id=?;", (ui.ui_id,)).fetchone()[0]
+
+    def _describe_ui(self, ui, with_elements=True):
+        retval = {"ui": self._ui_name(ui)}
+        if with_elements:
+            retval["objects"] = self._tree(ui, None)
+        else:
+            retval["elements"] = self._count_elements(ui)
+            retval["at_the_top"] = [self._describe(ui.get_item(i)) for i in range(ui.get_n_items())]
+        if with_elements and (links := get_links(self.project, ui.ui_id)):
             retval["links"] = [self._describe_link(link) for link in links]
         if notes := get_notes(self.project, ui.ui_id):
             retval["notes_of_the_user"] = [
@@ -571,8 +663,10 @@ class AakaarAgentSession:
         return {"removed": ui}
 
     @tool("Import an existing .ui or .blp file into the project and report what was not understood",
-          required=["path"], path=STR)
-    def import_ui(self, path):
+          required=["path"], path=STR,
+          reload={"type": "boolean", "description": "Read a file of the project again after it was changed on disk. What you "
+                                                    "changed in this one and did not save is lost, the others stay"})
+    def import_ui(self, path, reload=False):
         full = self._path(path)
         project = self._project()
         if not os.path.isfile(full):
@@ -581,8 +675,9 @@ class AakaarAgentSession:
             raise ToolError("Only .ui and .blp files can be imported")
         if full.endswith(".blp"):
             self._check_blueprint()
-        if project.get_ui_by_filename(full):
-            raise ToolError(f"{path} is already part of the project")
+        known = project.get_ui_by_filename(full)
+        if known and not reload:
+            raise ToolError(f"{path} is already part of the project, use reload to read it again")
 
         # Check syntax first, the importer can not recover from a broken file
         try:
@@ -600,6 +695,14 @@ class AakaarAgentSession:
                 raise ToolError(f"{path} is a {target} file, this project targets {project.target_tk}")
 
         self._forget_file(full)
+        if known:
+            try:
+                project.set_ui_code(known, data.decode())
+            except AakaarCodeError as e:
+                raise ToolError(f"Could not read {path} again: {e}")
+            project.db.commit()
+            return {"ui": self._ui_name(known), "elements": self._count_elements(known)}
+
         with self._step(f"Import {path}"):
             ui, messages, detail = project.import_file(full)
         return {"ui": self._ui_name(ui), "warnings": list(messages or []), "details": list(detail or [])}
@@ -618,23 +721,36 @@ class AakaarAgentSession:
         return {"xml": xml}
 
     @tool("Get a picture of a screen as it looks now, to check your work. Without object you get every window in it. "
-          "It shows how things look, not what happens when they are used",
-          ui=UI, object=OBJ, dark={"type": "boolean", "description": "With the dark style, default false"})
-    def screen_picture(self, ui=None, object=None, dark=False):
+          "What opens in a window is not in its picture, use object with the GtkPopover to see it. It shows how things look, "
+          "not what happens when they are used",
+          ui=UI, object=OBJ, dark={"type": "boolean", "description": "With the dark style, default false"},
+          width={"type": "integer", "description": "How wide the user made the window, such as 360 for a phone. Default is "
+                                                   "its own size"},
+          height={"type": "integer", "description": "The same for the height"})
+    def screen_picture(self, ui=None, object=None, dark=False, width=None, height=None):
         ui_obj = self._ui(ui)
         obj = self._object(ui_obj, object) if object is not None else None
-        if obj and obj.parent_id:
-            raise ToolError("Only a window or something else without a parent can be drawn alone")
+        if obj and obj.parent_id and not obj.info.is_a("GtkPopover"):
+            raise ToolError("Only a window, a popover or something else without a parent can be drawn alone. Leave object out "
+                            "to see it in its window")
+        for name, value in [("width", width), ("height", height)]:
+            if value is not None and (not isinstance(value, int) or isinstance(value, bool)
+                                      or not SIZES[0] <= value <= SIZES[1]):
+                raise ToolError(f"{name} must be between {SIZES[0]} and {SIZES[1]}")
 
         try:
-            pictures = get_pictures(self.project, ui_obj, obj.object_id if obj else None, "dark" if dark else "light")
+            pictures = get_pictures(
+                self.project, ui_obj, obj.object_id if obj else None, "dark" if dark else "light", (width, height)
+            )
         except PictureError as e:
             raise ToolError(str(e))
 
         parts = []
-        for object_id, width, height, png in pictures:
+        for object_id, real_width, real_height, png in pictures:
             obj = self.project.get_object_by_id(ui_obj.ui_id, object_id)
-            text = f"{obj.type_id} {obj.name or object_id}, {width} × {height} pixels"
+            text = f"{obj.type_id} {obj.name or object_id}, {real_width} × {real_height} pixels"
+            if real_width > (width or real_width) or real_height > (height or real_height):
+                text += ". It can not be smaller, because of what is in it or its width-request and height-request"
             parts += [{"type": "text", "text": text}, {"type": "image", "data": png, "mimeType": "image/png"}]
         parts += [{"type": "text", "text": text} for text in self._describe_fonts().get("fonts", [])]
         return ToolContent(parts)
@@ -649,14 +765,16 @@ class AakaarAgentSession:
           "colors, buttons which are too small, pictures which are not there", ui=UI)
     def check_screen(self, ui=None):
         ui_obj = self._ui(ui)
+        errors = []
 
         def finish(drawings):
             problems = find_problems(ui_obj, drawings)
             return {"problems": [
                 {**self._describe(problem.object), "problem": problem.title, "detail": problem.detail} for problem in problems
-            ], **self._describe_fonts()}
+            ], **({"not_checked": f"Contrast and sizes, because there is no picture: {errors[0]}"} if errors else {}),
+                **self._describe_fonts()}
 
-        return ToolWork(prepare_drawings(ui_obj), finish)
+        return ToolWork(prepare_drawings(ui_obj, errors), finish)
 
     @tool("The sketch or screenshot the user gave with a request, which says its id", required=["id"], id=STR)
     def attached_picture(self, id):
@@ -696,8 +814,8 @@ class AakaarAgentSession:
 
     # Objects
 
-    @tool("Add an element, also with others in it. properties is an object of property name to value", required=["type"], ui=UI,
-          type={"type": "string", "description": "Type name such as GtkButton, see type_list"},
+    @tool("Add an element, also with others in it. properties is an object of property name to value", required=["type"],
+          ui=UI, type={"type": "string", "description": "Type name such as GtkButton, see type_list"},
           parent=OBJ, name=STR, position={"type": "integer", "description": "Among the elements in parent, starting at 0. "
                                                                             "Default is the end"},
           properties={"type": "object"}, child_type=CHILD_TYPE,
@@ -710,15 +828,31 @@ class AakaarAgentSession:
                    property=None, children=None):
         ui_obj = self._ui(ui)
         parent_obj = self._object(ui_obj, parent) if parent is not None else None
-        with self._step(f"Add object {name or type}"):
-            obj = self._add(ui_obj, parent_obj, type, name, position, properties, child_type, property, children)
+        links = []
+        with self._libraries_for(type, children) as libraries, self._step(f"Add object {name or type}"):
+            obj = self._add(ui_obj, parent_obj, type, name, position, properties, child_type, property, children, links)
+            for link in links:
+                self._set_link(ui_obj, *link)
         retval = self._describe(obj)
+        if libraries:
+            retval["new_library"] = f"The application needs {', '.join(libraries)} now"
         if children:
             retval["children"] = self._tree(ui_obj, obj.object_id)
         return retval
 
+    def _set_link(self, ui, obj, property_id, value, place):
+        prop = self._property(obj, property_id)
+        try:
+            prop.value = self._value(prop.info, value, ui)
+        except ToolError as e:
+            raise ToolError(f"{' in '.join(place)}: {e}", place[0]) if place else e
+
     def _add(self, ui_obj, parent_obj, type, name=None, position=None, properties=None, child_type=None, property=None,
-             children=None):
+             children=None, links=None, place=()):
+        """
+        Properties which are another element are added to links, as the arguments of _set_link(). They can be about something
+        which is added later, so they have to be set at the end. place is what messages call it, and what it is in
+        """
         info = self._type(type)
         if not info.instantiable and not info.is_menu_builtin:
             raise ToolError(f"{type} can not be created, pick a concrete type")
@@ -743,11 +877,12 @@ class AakaarAgentSession:
                 raise ToolError(f"position must be between 0 and {parent_obj.n_items}")
 
         # Validate every property before changing anything
-        known = self._type_members(info, "properties")
+        known = {**self._accessible_members(info), **self._type_members(info, "properties")}
         for property_id, value in (properties or {}).items():
             if property_id not in known:
                 raise ToolError(f"{type} has no property {property_id!r}, see type_info")
-            self._value(known[property_id], value, ui_obj)
+            if not known[property_id].is_object:
+                self._value(known[property_id], value, ui_obj)
         for child in children or []:
             self._check_child(child, name or type)
 
@@ -762,9 +897,18 @@ class AakaarAgentSession:
             parent_obj.reorder_child(obj, position)
         for property_id, value in (properties or {}).items():
             prop = self._property(obj, property_id)
-            prop.value = self._value(prop.info, value, ui_obj)
-        for child in children or []:
-            self._add(ui_obj, obj, **child)
+            if prop.info.is_object:
+                links.append((obj, property_id, value, place))
+            else:
+                prop.value = self._value(prop.info, value, ui_obj)
+        for i, child in enumerate(children or []):
+            inside = child.get("name") or f"{child['type']}, number {i + 1}", name or type
+            try:
+                self._add(ui_obj, obj, **child, links=links, place=inside)
+            except ToolError as e:
+                if e.place:
+                    raise
+                raise ToolError(f"{' in '.join(inside)}: {e}", inside[0])
         return obj
 
     def _check_child(self, child, parent):
@@ -869,6 +1013,10 @@ class AakaarAgentSession:
             for s in obj.signals
         ]
         retval["data"] = [self._describe_data(d) for d in obj.data]
+        if obj.type_id == "AdwBreakpoint":
+            retval.update(describe_rule(obj))
+        elif obj.custom_fragment:
+            retval["extra_code"] = obj.custom_fragment
         if links := get_links(self.project, ui_obj.ui_id, obj):
             retval["links"] = [self._describe_link(link) for link in links]
         if follows := [prop for prop in get_linked_properties(obj) if prop.bind_property]:
@@ -886,22 +1034,53 @@ class AakaarAgentSession:
 
     # Properties and signals
 
-    @tool("Set a property of an element", required=["object", "property", "value"], ui=UI, object=OBJ,
-          property=STR, value=VALUE, translatable=BOOL)
-    def property_set(self, object, property, value, ui=None, translatable=None):
+    @tool("Set a property of an element: object, property and value are needed. Or set several of one or more elements "
+          "with changes, all of them or none", ui=UI, object=OBJ, property=STR, value=VALUE, translatable=BOOL,
+          changes={"type": "array", "items": {"type": "object"}, "description":
+                   "Each an object with object, property and value, and translatable if needed"})
+    def property_set(self, object=None, property=None, value=None, ui=None, translatable=None, changes=None):
         ui_obj = self._ui(ui)
-        prop = self._property(self._object(ui_obj, object), property)
-        text = self._value(prop.info, value, ui_obj)
+        single = {"object": object, "property": property, "value": value}
+        if changes is None:
+            if missing := [key for key, given in single.items() if given is None]:
+                raise ToolError(f"Missing arguments: {', '.join(missing)}")
+            prop, text = self._check_property(ui_obj, **single, translatable=translatable)
+            with self._step(f"Set {property}"):
+                self._apply_property(prop, text, translatable)
+            retval = {"property": property, "value": text}
+            if prop.version_warning:
+                retval["warning"] = prop.version_warning
+            return retval
+
+        if any(given is not None for given in (*single.values(), translatable)):
+            raise ToolError("Use changes alone, each of them has its own object, property and value")
+        self._check_entries("changes", changes, (*SETTER_KEYS, "translatable"), SETTER_KEYS)
+        if not changes:
+            raise ToolError("changes is empty")
+        checked = []
+        for change in changes:
+            try:
+                checked.append((*self._check_property(ui_obj, **change), change.get("translatable")))
+            except ToolError as e:
+                raise ToolError(f"Nothing was changed. {change['property']} of {change['object']}: {e}")
+        with self._step(f"Set {len(changes)} properties"):
+            for prop, text, can_be_translated in checked:
+                self._apply_property(prop, text, can_be_translated)
+        warnings = [f"{prop.object.name or prop.object.object_id}: {prop.version_warning}"
+                    for prop, _text, _translatable in checked if prop.version_warning]
+        return {"changed": len(changes), **({"warnings": warnings} if warnings else {})}
+
+    def _check_property(self, ui, object, property, value, translatable=None):
+        prop = self._property(self._object(ui, object), property)
+        text = self._value(prop.info, value, ui)
         if translatable and not prop.info.translatable:
             raise ToolError(f"{property} is not translatable")
-        with self._step(f"Set {property}"):
-            prop.value = text
-            if translatable is not None:
-                prop.translatable = translatable
-        retval = {"property": property, "value": text}
-        if prop.version_warning:
-            retval["warning"] = prop.version_warning
-        return retval
+        return prop, text
+
+    def _apply_property(self, prop, text, translatable):
+        prop.value = text
+        if translatable is not None:
+            prop.translatable = translatable
 
     @tool("Restore a property to its default", required=["object", "property"], ui=UI, object=OBJ, property=STR)
     def property_unset(self, object, property, ui=None):
@@ -1126,6 +1305,88 @@ class AakaarAgentSession:
                 raise ToolError(f"Could not remove {data}")
         return {"removed": data}
 
+    def _check_entries(self, name, entries, keys, required):
+        if not isinstance(entries, list):
+            raise ToolError(f"{name} has to be an array")
+        for entry in entries:
+            if not isinstance(entry, dict):
+                raise ToolError(f"Each of {name} has to be an object with {', '.join(keys)}")
+            if missing := [key for key in required if entry.get(key) is None]:
+                raise ToolError(f"Each of {name} needs {', '.join(missing)}")
+            if unknown := [key for key in entry if key not in keys]:
+                raise ToolError(f"Unknown in {name}: {', '.join(unknown)}")
+
+    @tool("Set the answers of a question such as an AdwAlertDialog, the buttons at its bottom. They replace the ones it has. "
+          "The application gets the id of what the user chose", required=["object", "answers"], ui=UI, object=OBJ,
+          answers={"type": "array", "items": {"type": "object"}, "description":
+                   "Each an object with id and label, and if needed appearance (suggested or destructive) and enabled"},
+          translatable={"type": "boolean", "description": "The labels can be translated, default true"})
+    def answers_set(self, object, answers, ui=None, translatable=True):
+        obj = self._object(self._ui(ui), object)
+        spec = self._data_specs(self._type(obj.type_id)).get("responses", None)
+        if spec is None:
+            raise ToolError(f"{obj.type_id} has no answers, use an AdwAlertDialog")
+        self._check_entries("answers", answers, ANSWER_KEYS, ("id", "label"))
+        ids = [str(answer["id"]) for answer in answers]
+        if len(set(ids)) != len(ids) or "" in ids:
+            raise ToolError("Each of the answers needs an id of its own")
+        args = spec.children["response"].args
+        values = [
+            {key: self._data_value(key, args[key].type_id, answer[key]) for key in args if answer.get(key) is not None}
+            for answer in answers
+        ]
+
+        with self._step(f"Set answers of {object}"):
+            for data in [data for data in obj.data if data.info.key == "responses"]:
+                obj.remove_data(data)
+            container = obj.add_data("responses") if answers else None
+            for answer, value in zip(answers, values):
+                data = container.add_data("response", str(answer["label"]))
+                for key, text in value.items():
+                    data.set_arg(key, text)
+                data.translatable = translatable
+        return {**self._describe(obj), "answers": answers}
+
+    @tool("Make elements different while a window or dialog is small or large, with an AdwBreakpoint of Libadwaita. It works "
+          "without code. screen_picture with a width shows it, and object_remove of the breakpoint takes it away",
+          required=["object", "condition", "setters"], ui=UI,
+          object={**OBJ, "description": "The window or dialog for a new one, or a breakpoint which is there to change it"},
+          condition={"type": "string", "description": "When, such as max-width: 500sp. Also min-width, max-height, "
+                                                      "min-height, max-aspect-ratio: 4/3, and several with and, or"},
+          setters={"type": "array", "items": {"type": "object"}, "description":
+                   "What is different then, each an object with object, property and value"})
+    def breakpoint_set(self, object, condition, setters, ui=None):
+        ui_obj = self._ui(ui)
+        obj = self._object(ui_obj, object)
+        is_there = obj.type_id == "AdwBreakpoint"
+        if missing := get_missing(obj):
+            raise ToolError({
+                "gtk4": "It needs GTK 4", "libadwaita": "It needs Libadwaita, which this project does not use",
+                "window": "It is for what is in a window or dialog",
+            }[missing])
+        if not is_there and not can_have_rules(obj):
+            raise ToolError(f"{object!r} has to be a window or dialog with something in it, or an AdwBreakpointBin")
+        if not is_condition(condition):
+            raise ToolError(f"{condition!r} is not a condition like max-width: 500sp")
+
+        self._check_entries("setters", setters, SETTER_KEYS, SETTER_KEYS)
+        changes = []
+        for setter in setters:
+            target = self._object(ui_obj, setter["object"])
+            prop = self._property(target, setter["property"])
+            if prop.info.construct_only:
+                raise ToolError(f"{setter['property']} can not change later")
+            value = self._value(prop.info, setter["value"], ui_obj)
+            if prop.info.is_object:
+                value = self._object(ui_obj, value).name
+                if not value:
+                    raise ToolError(f"{setter['value']!r} needs a name first, see object_rename")
+            changes.append((target, prop.property_id, value))
+
+        with self._step(f"Set breakpoint of {object}"):
+            rule = set_rule(obj, condition.strip(), changes)
+        return {**self._describe(rule), **describe_rule(rule)}
+
     # Templates
 
     @tool("Make a toplevel object a composite widget template, its name becomes the new type name. "
@@ -1195,11 +1456,23 @@ class AakaarAgentSession:
             self._css_apply(css, content, priority, is_global, uis)
         return {"css": css.filename}
 
-    @tool("Change the content or settings of a CSS file", required=["css"], css=STR, **CSS_ARGS)
-    def css_set(self, css, content=None, priority=None, is_global=None, uis=None):
+    @tool("Change the content or settings of a CSS file, or read it again", required=["css"], css=STR, **CSS_ARGS,
+          reload={"type": "boolean", "description": "Take the content from the file after it was changed on disk. What you "
+                                                    "changed in this one and did not save is lost, the others stay"})
+    def css_set(self, css, content=None, priority=None, is_global=None, uis=None, reload=False):
         provider = self._css(css)
         for name in uis or []:
             self._ui(name)
+        if reload:
+            if content is not None:
+                raise ToolError("Use content or reload, not both")
+            full = self._project_path(css)
+            try:
+                with open(full, encoding="utf-8") as fd:
+                    content = fd.read()
+            except (OSError, UnicodeDecodeError) as e:
+                raise ToolError(f"Could not read {css} again: {e}")
+            self._forget_file(full)
         with self._step("Change CSS"):
             self._css_apply(provider, content, priority, is_global, uis)
         return {"css": css}
@@ -1307,7 +1580,8 @@ class AakaarAgentSession:
 
     # Discovery
 
-    @tool("List the element types that can be created", query={"type": "string", "description": "Name filter"},
+    @tool("List the element types that can be created. Of libraries the project does not use yet only what fits query, "
+          "object_add switches them on", query={"type": "string", "description": "Name filter"},
           parent_type={"type": "string", "description": "Only types that can go inside this type"})
     def type_list(self, query="", parent_type=None):
         project = self._project()
@@ -1327,7 +1601,18 @@ class AakaarAgentSession:
             if parent_type and not project._check_can_add(type_id, parent_type):
                 continue
             retval.append(type_id)
-        return {"types": sorted(retval)}
+
+        others = {}
+        for library_id, library in project.library_info.items():
+            if not query or library.enabled:
+                continue
+            names = sorted(
+                type_id for type_id, info in library.type_info.items() if query.lower() in type_id.lower()
+                and info.instantiable and not info.is_builtin
+            )
+            if names:
+                others[library_id] = names
+        return {"types": sorted(retval), **({"in_other_libraries": others} if others else {})}
 
     @tool("Describe the properties, signals and custom data of a type. Of the inherited properties you get only the names, "
           "use query to know more about them", required=["type"], type=STR,
@@ -1341,7 +1626,9 @@ class AakaarAgentSession:
         def get_order(item):
             return order.get(item[1].owner_id, len(order)), item[0]
 
-        for key, prop in sorted(self._type_members(info, "properties").items(), key=get_order):
+        accessible = self._accessible_members(info)
+        members = {**self._type_members(info, "properties"), **(accessible if query else {})}
+        for key, prop in sorted(members.items(), key=get_order):
             if query not in key or prop.disabled:
                 continue
             if not query and prop.owner_id != type:
@@ -1365,6 +1652,8 @@ class AakaarAgentSession:
             **({"child_types": places} if places else {}),
             "properties": properties,
             **({"inherited_properties": inherited} if inherited else {}),
+            **({"for_screen_readers": sorted(accessible)} if accessible and not query else {}),
+            **({"note": TYPE_NOTES[type]} if type in TYPE_NOTES else {}),
             "signals": signals,
             "data": data,
         }

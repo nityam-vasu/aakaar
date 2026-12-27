@@ -757,6 +757,19 @@ def test_saving_after_a_file_was_read_again(session):
     session.call("project_save", {})
     assert "heading" in names(session) and "blue" in session.call("css_info", {"css": "style.css"})["content"]
 
+    # In one step, and without losing what was not saved yet
+    session.call("object_rename", {"object": "heading", "name": "headline"})
+    write("style.css", "blue", "green")
+    with pytest.raises(ToolError, match="Use css_set with reload to get that version, what you changed in other files stays"):
+        session.call("project_save", {})
+    with pytest.raises(ToolError, match="content or reload"):
+        session.call("css_set", {"css": "style.css", "content": "", "reload": True})
+    session.call("css_set", {"css": "style.css", "reload": True})
+    assert "green" in session.call("css_info", {"css": "style.css"})["content"] and "headline" in names(session)
+    session.call("project_save", {})
+    session.call("object_rename", {"object": "headline", "name": "heading"})
+    session.call("project_save", {})
+
     # Taken out and brought back by undo is not reading it
     session.call("ui_remove", {"ui": "main.ui"})
     write("main.ui", '"heading"', '"mine"')
@@ -857,6 +870,68 @@ def test_picture_of_a_popover(session):
     assert text["text"].startswith("GtkPopover popover, ") and (255, 0, 0) in get_colors(image["data"])
 
 
+def test_picture_of_a_popover_in_a_window(session):
+    build_window(session)
+    session.call("css_add", {"filename": "style.css", "content": "label { background: #ff0000; }", "is_global": True})
+    session.call("object_add", {"type": "GtkMenuButton", "name": "more", "parent": "box", "children": [
+        {"type": "GtkPopover", "name": "popover", "property": "popover", "children": [
+            {"type": "GtkLabel", "name": "inside", "properties": {"label": "Inside", "width-request": 90}},
+        ]},
+    ]})
+    text, image = session.call("screen_picture", {"object": "popover"}).parts
+    assert text["text"].startswith("GtkPopover popover, ") and (255, 0, 0) in get_colors(image["data"])
+    # The others stay in their window
+    with pytest.raises(ToolError, match="Only a window, a popover"):
+        session.call("screen_picture", {"object": "box"})
+    assert [part["type"] for part in session.call("screen_picture", {}).parts] == ["text", "image"]
+
+
+# A desktop which says while the windows are drawn that none of them is the active one
+DESKTOP = """#!{python}
+import sys
+sys.path.insert(1, {merenguedir!r})
+import gi
+gi.require_version("Gdk", sys.argv[1])
+gi.require_version("Gtk", sys.argv[1])
+from gi.repository import Gtk
+from merengue import mrg_picture
+
+settle, times = mrg_picture._settle, []
+
+
+def settle_and_leave():
+    settle()
+    times.append(1)
+    if len(times) < 9:
+        for window in list(Gtk.Window.get_toplevels() if mrg_picture.GTK4 else Gtk.Window.list_toplevels()):
+            window.set_state_flags(Gtk.StateFlags.BACKDROP, False)
+        settle()
+
+
+mrg_picture._settle = settle_and_leave
+mrg_picture.main()
+"""
+
+
+@pytest.mark.parametrize("kind", ["AdwDialog", "AdwWindow"])
+def test_bars_of_a_window_which_is_not_active(session, tmp_path, monkeypatch, kind):
+    bar = {"type": "GtkBox", "child_type": "bottom", "children": [
+        {"type": "GtkLabel", "name": "note", "properties": {"label": "The file is not locked", "hexpand": True}},
+        {"type": "GtkButton", "name": "export", "properties": {"label": "Export"}},
+    ]}
+    session.call("object_add", {"type": kind, "name": "window", "children": [
+        {"type": "AdwToolbarView", "children": [{"type": "GtkLabel", "properties": {"label": "Contents"}}, bar]},
+    ]})
+    picture = session.call("screen_picture", {}).parts[1]["data"]
+    program = tmp_path / "merengue" / "merengue"
+    program.parent.mkdir()
+    program.write_text(DESKTOP.format(python=sys.executable, merenguedir=config.merenguedir))
+    program.chmod(0o755)
+    monkeypatch.setattr(config, "merenguedir", str(tmp_path))
+    assert session.call("check_screen", {})["problems"] == []
+    assert get_colors(session.call("screen_picture", {}).parts[1]["data"]) == get_colors(picture)
+
+
 def test_dark_part_of_the_styles(session):
     build_window(session)
     session.call("css_add", {"filename": "style.css", "is_global": True, "content":
@@ -925,6 +1000,34 @@ def test_all_of_it_or_nothing(shelf, child, message):
     else:
         assert "Unknown arguments of a GtkLabel in GtkBox: text" in str(error.value)
     assert shelf.call("export_ui", {}) == before
+
+
+def test_links_to_what_is_added_later(shelf):
+    def add_row(target, **more):
+        return shelf.call("object_add", {"type": "AdwActionRow", "name": "row", "parent": "box", **more, "properties": {
+            "title": "Word", "activatable-widget": target,
+        }, "children": [
+            {"type": "GtkCheckButton", "name": "first", "child_type": "prefix", "properties": {"group": "second"}},
+            {"type": "GtkCheckButton", "name": "second", "child_type": "suffix"},
+        ]})
+
+    before, steps = shelf.call("export_ui", {}), shelf.project.history_index
+    for target, message in [("nothing", "'nothing' not found"), ("title", "'title' not found")]:
+        with pytest.raises(ToolError, match=message):
+            add_row(target)
+    # The place is in the message if it is inside
+    with pytest.raises(ToolError, match="^first in card: .*needs a GtkCheckButton, 'box' is a GtkBox"):
+        shelf.call("object_add", {**CARD, "children": [
+            {"type": "GtkCheckButton", "name": "first", "properties": {"group": "box"}},
+        ]})
+    assert shelf.call("export_ui", {}) == before
+
+    add_row("second")
+    root = exported(shelf)
+    assert root.findtext(".//object[@id='row']/property[@name='activatable-widget']") == "second"
+    assert root.findtext(".//object[@id='first']/property[@name='group']") == "second"
+    shelf.call("undo", {})
+    assert shelf.call("export_ui", {}) == before and shelf.project.history_index == steps
 
 
 def test_duplicate(shelf):

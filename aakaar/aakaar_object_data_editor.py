@@ -168,7 +168,13 @@ class AakaarObjectDataEditor(Gtk.Box):
     def __on_child_button_clicked(self, button, info):
         msg = _("Add {key}").format(key=info.key)
         history_pushed = self.__ensure_object_data(msg)
-        self.data.add_data(info.key)
+        if info.key == "response" and "id" in info.args:
+            self.object.project.history_push(msg)
+            answer_id = self.data.get_new_answer_id()
+            self.data.add_data(info.key).set_arg("id", answer_id)
+            self.object.project.history_pop()
+        else:
+            self.data.add_data(info.key)
         if history_pushed:
             self.object.project.history_pop()
 

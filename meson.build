@@ -1,6 +1,6 @@
 project(
     'aakaar', 'c',
-    version: '0.5',
+    version: '0.6',
     meson_version: '>= 1.1.0',
     default_options: [
         'c_std=c11',

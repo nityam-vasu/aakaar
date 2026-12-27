@@ -10,9 +10,28 @@
 | `name.ui` | One for each screen, this is what your app loads |
 | `.css`, `.gresource.xml` | Only if you added styles or a resource bundle |
 
-To send everything to somebody, choose **Main menu → Export UI…**. It makes one `.zip` with the screens, styles, resource
-bundles and the pictures in them, as they are on screen, saved or not. The `.aakaar` project is not in it. Pictures
-outside of the folder of the project are left out, Aakaar lists them.
+To open the project again, double-click `name.aakaar`. It says which files belong to the project, the screens stay normal
+GTK files next to it.
+
+## Everything in one file
+
+To send everything to somebody, or to keep it, choose **Main menu → Export UI…** and a place for it. It makes one `.zip`
+with the project, the screens, styles, resource bundles and the pictures in them, as they are on screen, saved or not.
+Pictures outside of the folder of the project are left out, Aakaar lists them.
+
+`DEPENDENCIES.txt` in it has what your app needs, with the oldest version which has everything you use:
+
+```
+gtk4 >= 4.14
+gtksourceview >= 5.0
+libadwaita >= 1.5
+```
+
+The same list is in **Main menu → Project settings**.
+
+To go on with it, open the `.zip` like a project and choose a folder. Aakaar puts it in a new folder there.
+
+## Copy the code
 
 To copy the code instead, open **Code** at the top. You can edit there too, design and code are the same screen.
 

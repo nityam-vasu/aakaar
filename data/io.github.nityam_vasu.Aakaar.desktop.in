@@ -1,6 +1,7 @@
 [Desktop Entry]
 Name=Aakaar
 GenericName=UI Maker
+Comment=Design user interfaces for GTK apps
 Exec=aakaar %f
 Terminal=false
 Type=Application

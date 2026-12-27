@@ -9,7 +9,7 @@
 
  SPDX-License-Identifier: LGPL-2.1-only
 -->
-<meta>
+<meta xmlns:Aakaar="aakaar">
   <types>
 
     <AdwBanner>
@@ -31,11 +31,28 @@
       </properties>
     </AdwNavigationPage>
 
+    <AdwAlertDialog>
+      <properties>
+        <property id="heading" translatable="True"/>
+        <property id="body" translatable="True"/>
+      </properties>
+      <data>
+        <responses>
+          <response id="gchararray" appearance="AdwResponseAppearance" enabled="gboolean" Aakaar:translatable="True">gchararray</response>
+        </responses>
+      </data>
+    </AdwAlertDialog>
+
     <AdwMessageDialog>
       <properties>
         <property id="heading" translatable="True"/>
         <property id="body" translatable="True"/>
       </properties>
+      <data>
+        <responses>
+          <response id="gchararray" appearance="AdwResponseAppearance" enabled="gboolean" Aakaar:translatable="True">gchararray</response>
+        </responses>
+      </data>
     </AdwMessageDialog>
 
     <AdwHeaderBar>

@@ -50,7 +50,8 @@ except (ValueError, ImportError):
 
 # What changes the open project. Opening, saving and reading other files stay with the user
 ALLOWED_TOOLS = (
-    "project_tree", "ui_add", "object_add", "object_duplicate", "object_remove", "object_reparent", "object_reorder", "object_rename",
+    "project_tree", "ui_add", "object_add", "object_duplicate", "object_remove", "object_reparent", "object_reorder",
+    "object_rename", "answers_set", "breakpoint_set",
     "object_info", "property_set", "property_unset", "layout_property_set", "signal_add", "signal_remove",
     "data_add", "data_remove", "template_set", "css_add", "css_set", "css_info", "css_remove", "link_add",
     "link_remove", "value_follow", "type_list", "type_info", "check_screen", "note_done",

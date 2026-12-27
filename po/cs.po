@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: aakaar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 05:14+0000\n"
+"POT-Creation-Date: 2026-12-27 08:44+0000\n"
 "PO-Revision-Date: 2024-02-13 00:06+0100\n"
 "Last-Translator: Daniel Rusek <mail@asciiwolf.com>\n"
 "Language-Team: Czech <gnome-cs-list@gnome.org>\n"
@@ -184,7 +184,7 @@ msgid "Change the look of the app"
 msgstr ""
 
 #: aakaar/aakaar_app_style_editor.py:86 aakaar/app/aakaar_help_window.ui:428
-#: aakaar/app/aakaar_template_dialogs.py:173 aakaar/app/aakaar_window.py:2137
+#: aakaar/app/aakaar_template_dialogs.py:173 aakaar/app/aakaar_window.py:2164
 #: aakaar/app/aakaar_window.ui:46 aakaar/app/aakaar_workbench.py:751
 #: aakaar/app/aakaar_workbench.py:1263 aakaar/app/starters/gtk4/notes.ui:252
 msgid "Save"
@@ -237,52 +237,52 @@ msgstr "Vyberte soubor k importu"
 msgid "Font: {name}"
 msgstr "Přidat objekt {name}"
 
-#: aakaar/aakaar_assistant.py:114
+#: aakaar/aakaar_assistant.py:115
 msgid "This is not a valid address"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:116
+#: aakaar/aakaar_assistant.py:117
 msgid "The address has to start with https:// or http://"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:118
+#: aakaar/aakaar_assistant.py:119
 msgid "Use an https:// address, a key must not cross the network unprotected"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:203
+#: aakaar/aakaar_assistant.py:204
 #, python-brace-format
 msgid "The service answered {code}: {detail}"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:208
+#: aakaar/aakaar_assistant.py:209
 #, python-brace-format
 msgid "Can not reach the service: {error}"
 msgstr ""
 
 #. Such as a key with characters that can not be sent
-#: aakaar/aakaar_assistant.py:211
+#: aakaar/aakaar_assistant.py:212
 msgid "The address or the key has characters which can not be used"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:269 aakaar/aakaar_assistant.py:272
+#: aakaar/aakaar_assistant.py:270 aakaar/aakaar_assistant.py:273
 msgid "The answer of the service was not understood"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:430
+#: aakaar/aakaar_assistant.py:431
 msgid "Agents were turned off"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:449
+#: aakaar/aakaar_assistant.py:450
 #, python-brace-format
 msgid "Stopped after {n} rounds, the request may be only partly done"
 msgstr ""
 
-#: aakaar/aakaar_assistant.py:504
+#: aakaar/aakaar_assistant.py:505
 #, fuzzy, python-brace-format
 msgid "Suggestion {n}"
 msgstr "Popis:"
 
-#: aakaar/aakaar_assistant.py:511 aakaar/app/aakaar_agent_panel.py:722
+#: aakaar/aakaar_assistant.py:512 aakaar/app/aakaar_agent_panel.py:722
 msgid "The design is the same as before."
 msgstr ""
 
@@ -527,17 +527,17 @@ msgstr ""
 msgid "Make it larger"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:74 aakaar/aakaar_plain_names.py:468
+#: aakaar/aakaar_compare.py:74 aakaar/aakaar_plain_names.py:473
 #, python-brace-format
 msgid "Screen {n}, not named yet"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:75 aakaar/aakaar_plain_names.py:470
+#: aakaar/aakaar_compare.py:75 aakaar/aakaar_plain_names.py:475
 #, python-brace-format
 msgid "Styles {n}, not named yet"
 msgstr ""
 
-#: aakaar/aakaar_compare.py:76 aakaar/aakaar_plain_names.py:472
+#: aakaar/aakaar_compare.py:76 aakaar/aakaar_plain_names.py:477
 #, python-brace-format
 msgid "Bundle {n}, not named yet"
 msgstr ""
@@ -548,13 +548,13 @@ msgid "the value of {name}"
 msgstr "Odebrat objekt {name}"
 
 #: aakaar/aakaar_compare.py:157 aakaar/aakaar_plain_names.py:79
-#: aakaar/aakaar_plain_names.py:396 aakaar/aakaar_plain_names.py:415
+#: aakaar/aakaar_plain_names.py:401 aakaar/aakaar_plain_names.py:420
 #: aakaar/app/aakaar_help_window.ui:203
 msgid "Column"
 msgstr ""
 
 #: aakaar/aakaar_compare.py:157 aakaar/aakaar_plain_names.py:83
-#: aakaar/aakaar_plain_names.py:396 aakaar/aakaar_plain_names.py:415
+#: aakaar/aakaar_plain_names.py:401 aakaar/aakaar_plain_names.py:420
 #: aakaar/app/aakaar_help_window.ui:249
 msgid "Row"
 msgstr ""
@@ -863,13 +863,13 @@ msgstr ""
 msgid "<small>Note: CSS files need to be loaded at runtime</small>"
 msgstr ""
 
-#: aakaar/aakaar_db.py:2137 aakaar/aakaar_db.py:2394
+#: aakaar/aakaar_db.py:2141 aakaar/aakaar_db.py:2417
 #, fuzzy, python-brace-format
 msgid "Unknown root tag {tag}"
 msgstr "jeden neznámý tag '{detail}'"
 
 #. Translators: This text will be used in the next two string as {convert}
-#: aakaar/aakaar_db.py:2146
+#: aakaar/aakaar_db.py:2150
 msgid ""
 "\n"
 "Use gtk4-builder-tool first to convert file."
@@ -877,7 +877,7 @@ msgstr ""
 "\n"
 "Prvně použijte gtk4-builder-tool pro konvertování souboru."
 
-#: aakaar/aakaar_db.py:2151
+#: aakaar/aakaar_db.py:2155
 #, python-brace-format
 msgid ""
 "Can not import what looks like a {lib}-{ver} file in a {target_tk} project."
@@ -886,7 +886,7 @@ msgstr ""
 "Nepodařilo se importovat něco, co vypadá jako soubor {lib}-{ver} v projektu "
 "{target_tk}.{convert}"
 
-#: aakaar/aakaar_db.py:2158
+#: aakaar/aakaar_db.py:2162
 #, python-brace-format
 msgid "Can not import a {lib}-{ver} file in a {target_tk} project.{convert}"
 msgstr ""
@@ -920,7 +920,7 @@ msgid "Normal"
 msgstr ""
 
 #: aakaar/aakaar_design_editor.py:312 aakaar/aakaar_design_editor.py:412
-#: aakaar/aakaar_plain_names.py:503
+#: aakaar/aakaar_plain_names.py:508
 msgid "Style"
 msgstr ""
 
@@ -932,7 +932,7 @@ msgstr ""
 #. Nothing is around a window, and the visible one of GTK 3 is a trap
 #: aakaar/aakaar_design_editor.py:326 aakaar/aakaar_look.py:192
 #: aakaar/aakaar_plain_names.py:127 aakaar/aakaar_plain_names.py:128
-#: aakaar/aakaar_plain_names.py:490 aakaar/aakaar_plain_names.py:496
+#: aakaar/aakaar_plain_names.py:495 aakaar/aakaar_plain_names.py:501
 #: aakaar/app/aakaar_help_window.ui:137
 #, fuzzy
 msgid "Text"
@@ -961,6 +961,19 @@ msgstr ""
 
 #: aakaar/aakaar_design_editor.py:437
 msgid "They are not the same. Click to use this for all of them"
+msgstr ""
+
+#: aakaar/aakaar_export.py:168
+#, python-brace-format
+msgid "{name} in the zip file can not be used"
+msgstr ""
+
+#: aakaar/aakaar_export.py:181
+msgid "There is no Aakaar project in the zip file"
+msgstr ""
+
+#: aakaar/aakaar_export.py:183
+msgid "The zip file is too large"
 msgstr ""
 
 #: aakaar/aakaar_file_status_bar.py:99
@@ -1075,8 +1088,8 @@ msgid "Option {n}"
 msgstr "Akce"
 
 #: aakaar/aakaar_fill.py:556 aakaar/aakaar_plain_names.py:74
-#: aakaar/aakaar_plain_names.py:252 aakaar/aakaar_plain_names.py:285
-#: aakaar/aakaar_plain_names.py:290
+#: aakaar/aakaar_plain_names.py:257 aakaar/aakaar_plain_names.py:290
+#: aakaar/aakaar_plain_names.py:295
 msgid "Settings"
 msgstr ""
 
@@ -1174,7 +1187,7 @@ msgstr ""
 msgid "Shortcut"
 msgstr ""
 
-#: aakaar/aakaar_fill_editor.py:322 aakaar/aakaar_plain_names.py:499
+#: aakaar/aakaar_fill_editor.py:322 aakaar/aakaar_plain_names.py:504
 msgid "Icon"
 msgstr ""
 
@@ -1256,7 +1269,11 @@ msgstr ""
 msgid "Alias"
 msgstr ""
 
-#: aakaar/aakaar_library_row.py:62
+#: aakaar/aakaar_library_row.py:53
+msgid "The version Aakaar draws it with"
+msgstr ""
+
+#: aakaar/aakaar_library_row.py:67
 #, python-brace-format
 msgid "<b>{catalog}-{version}</b> <small>(used by {n} object)</small>"
 msgid_plural "<b>{catalog}-{version}</b> <small>(used by {n} objects)</small>"
@@ -1264,15 +1281,19 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: aakaar/aakaar_library_row.py:72
+#: aakaar/aakaar_library_row.py:78
 msgid "libadwaita, the modern GNOME look"
 msgstr ""
 
-#: aakaar/aakaar_library_row.py:72
+#: aakaar/aakaar_library_row.py:79
 msgid "Casilda, windows inside yours"
 msgstr ""
 
 #: aakaar/aakaar_library_row.py:80
+msgid "GtkSourceView, a code editor"
+msgstr ""
+
+#: aakaar/aakaar_library_row.py:89
 #, fuzzy, python-brace-format
 msgid "Delete {n} object?"
 msgid_plural "Delete {n} objects?"
@@ -1280,7 +1301,7 @@ msgstr[0] "Zavřít projekt"
 msgstr[1] "Zavřít projekt"
 msgstr[2] "Zavřít projekt"
 
-#: aakaar/aakaar_library_row.py:85
+#: aakaar/aakaar_library_row.py:94
 #, python-brace-format
 msgid "This project contains {n} object from {catalog}"
 msgid_plural "This project contains {n} objects from {catalog}"
@@ -1332,7 +1353,7 @@ msgstr ""
 msgid "No other element has a value for it"
 msgstr ""
 
-#: aakaar/aakaar_linked_values.py:94 aakaar/aakaar_plain_names.py:233
+#: aakaar/aakaar_linked_values.py:94 aakaar/aakaar_plain_names.py:238
 #: aakaar/app/aakaar_help_window.ui:501
 msgid "Link"
 msgstr ""
@@ -1371,7 +1392,7 @@ msgstr ""
 msgid "Open"
 msgstr "_Otevřít"
 
-#: aakaar/aakaar_links.py:52 aakaar/app/aakaar_error_dialog.py:75
+#: aakaar/aakaar_links.py:52 aakaar/app/aakaar_error_dialog.py:78
 #: aakaar/app/aakaar_window.py:1179
 msgid "Close"
 msgstr ""
@@ -1625,47 +1646,47 @@ msgstr "Odebrat UI \"{name}\""
 msgid "Remove link of {name}"
 msgstr "Odebrat objekt {name}"
 
-#: aakaar/aakaar_object.py:539 aakaar/aakaar_object_data.py:203
+#: aakaar/aakaar_object.py:540 aakaar/aakaar_object_data.py:208
 #, fuzzy, python-brace-format
 msgid "Remove {key} from {name}"
 msgstr "Odebrat objekt {name}"
 
-#: aakaar/aakaar_object.py:571
+#: aakaar/aakaar_object.py:572
 #, python-brace-format
 msgid "Reorder object {name} from position {old} to {new}"
 msgstr "Přemístit objekt {name} z pozice {old} na {new}"
 
-#: aakaar/aakaar_object.py:640
+#: aakaar/aakaar_object.py:641
 #, python-brace-format
 msgid "Clear object {name} properties"
 msgstr "Vymazat vlastnosti objektu {name}"
 
 #. Translators: This is used for Template classes in the object tree
-#: aakaar/aakaar_object.py:683
+#: aakaar/aakaar_object.py:684
 #, fuzzy, python-brace-format
 msgid "{name} (template)"
 msgstr "(šablona)"
 
 #: aakaar/aakaar_object_data_editor.py:169
-#: aakaar/aakaar_object_data_editor.py:183
-#: aakaar/aakaar_object_data_editor.py:244
+#: aakaar/aakaar_object_data_editor.py:189
+#: aakaar/aakaar_object_data_editor.py:250
 #, python-brace-format
 msgid "Add {key}"
 msgstr ""
 
-#: aakaar/aakaar_object_data_editor.py:192
+#: aakaar/aakaar_object_data_editor.py:198
 #, fuzzy, python-brace-format
 msgid "Set {key} to {value}"
 msgstr "Aktualizovat {data} objektu {obj} na hodnotu {value}"
 
-#: aakaar/aakaar_object_data_editor.py:236
+#: aakaar/aakaar_object_data_editor.py:242
 #, fuzzy, python-brace-format
 msgid "Remove {key}"
 msgstr "Odebrat UI {ui}"
 
 #. Widget group for container widgets like GtkBox grid
 #: aakaar/aakaar_object_editor.ui:50 aakaar/aakaar_plain_names.py:73
-#: aakaar/aakaar_plain_names.py:511 aakaar/aakaar_type_chooser.ui:85
+#: aakaar/aakaar_plain_names.py:516 aakaar/aakaar_type_chooser.ui:85
 #: aakaar/aakaar_type_chooser_widget.py:186
 msgid "Layout"
 msgstr "Kontejnery"
@@ -1773,7 +1794,7 @@ msgstr ""
 msgid "This window already has a header bar"
 msgstr ""
 
-#: aakaar/aakaar_placement.py:333 aakaar/app/aakaar_window.py:1754
+#: aakaar/aakaar_placement.py:333 aakaar/app/aakaar_window.py:1781
 msgid "There is no room for it here, select another element"
 msgstr ""
 
@@ -2123,7 +2144,7 @@ msgid "box group border"
 msgstr ""
 
 #: aakaar/aakaar_plain_names.py:116 aakaar/aakaar_plain_names.py:153
-#: aakaar/aakaar_plain_names.py:493 aakaar/app/starters/gtk4/notes.ui:221
+#: aakaar/aakaar_plain_names.py:498 aakaar/app/starters/gtk4/notes.ui:221
 #: aakaar/app/starters/gtk4/notes.ui:223
 #, fuzzy
 msgid "Title"
@@ -2221,7 +2242,7 @@ msgstr ""
 msgid "rows items"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:152 aakaar/aakaar_plain_names.py:358
+#: aakaar/aakaar_plain_names.py:152 aakaar/aakaar_plain_names.py:363
 msgid "List row"
 msgstr ""
 
@@ -2336,7 +2357,7 @@ msgstr ""
 msgid "Hides what is typed in it"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:186 aakaar/aakaar_plain_names.py:268
+#: aakaar/aakaar_plain_names.py:186 aakaar/aakaar_plain_names.py:273
 msgid "entry secret login"
 msgstr ""
 
@@ -2353,638 +2374,651 @@ msgid "paragraph lines editor write"
 msgstr ""
 
 #: aakaar/aakaar_plain_names.py:193
-msgid "On / off switch"
-msgstr ""
+#, fuzzy
+msgid "Code editor"
+msgstr "Editor CSS"
 
 #: aakaar/aakaar_plain_names.py:193
-msgid "Turns something on or off"
+msgid "Several lines of code, with line numbers"
 msgstr ""
 
 #: aakaar/aakaar_plain_names.py:194
-msgid "toggle"
-msgstr ""
-
-#: aakaar/aakaar_plain_names.py:197
-msgid "Check box"
-msgstr ""
-
-#: aakaar/aakaar_plain_names.py:197
-msgid "Picks an option, or several of them"
+msgid "source program text syntax gtksourceview"
 msgstr ""
 
 #: aakaar/aakaar_plain_names.py:198
+msgid "On / off switch"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:198
+msgid "Turns something on or off"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:199
+msgid "toggle"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:202
+msgid "Check box"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:202
+msgid "Picks an option, or several of them"
+msgstr ""
+
+#: aakaar/aakaar_plain_names.py:203
 msgid "tick option"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:198 aakaar/aakaar_plain_names.py:222
+#: aakaar/aakaar_plain_names.py:203 aakaar/aakaar_plain_names.py:227
 #, fuzzy
 msgid "Option"
 msgstr "Akce"
 
-#: aakaar/aakaar_plain_names.py:201
+#: aakaar/aakaar_plain_names.py:206
 msgid "Number field"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:201
+#: aakaar/aakaar_plain_names.py:206
 msgid "A number to type or change in steps"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:202 aakaar/aakaar_plain_names.py:272
+#: aakaar/aakaar_plain_names.py:207 aakaar/aakaar_plain_names.py:277
 msgid "spin count"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:205
+#: aakaar/aakaar_plain_names.py:210
 msgid "Slider"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:205
+#: aakaar/aakaar_plain_names.py:210
 msgid "Picks a value by dragging"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:206
+#: aakaar/aakaar_plain_names.py:211
 msgid "scale range volume"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:209
+#: aakaar/aakaar_plain_names.py:214
 msgid "Drop-down"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:209
+#: aakaar/aakaar_plain_names.py:214
 msgid "Picks one option from a list"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:210
+#: aakaar/aakaar_plain_names.py:215
 msgid "select choose combo menu"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:213
+#: aakaar/aakaar_plain_names.py:218
 msgid "Calendar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:213
+#: aakaar/aakaar_plain_names.py:218
 msgid "Picks a day"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:214
+#: aakaar/aakaar_plain_names.py:219
 msgid "date month year"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:217 aakaar/aakaar_plain_names.py:218
-#: aakaar/aakaar_plain_names.py:230 aakaar/aakaar_plain_names.py:280
+#: aakaar/aakaar_plain_names.py:222 aakaar/aakaar_plain_names.py:223
+#: aakaar/aakaar_plain_names.py:235 aakaar/aakaar_plain_names.py:285
 #: aakaar/app/aakaar_help_window.ui:157 aakaar/app/aakaar_links_view.py:286
 msgid "Button"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:217 aakaar/aakaar_plain_names.py:279
+#: aakaar/aakaar_plain_names.py:222 aakaar/aakaar_plain_names.py:284
 msgid "Does something when it is clicked"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:218 aakaar/aakaar_plain_names.py:280
+#: aakaar/aakaar_plain_names.py:223 aakaar/aakaar_plain_names.py:285
 msgid "click press"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:221
+#: aakaar/aakaar_plain_names.py:226
 msgid "Toggle button"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:221
+#: aakaar/aakaar_plain_names.py:226
 msgid "A button which stays pressed"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:222
+#: aakaar/aakaar_plain_names.py:227
 msgid "on off press"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:225
+#: aakaar/aakaar_plain_names.py:230
 #, fuzzy
 msgid "Menu button"
 msgstr "a tlačítko"
 
-#: aakaar/aakaar_plain_names.py:225
+#: aakaar/aakaar_plain_names.py:230
 #, fuzzy
 msgid "Opens a menu"
 msgstr "Otevřít projekt"
 
-#: aakaar/aakaar_plain_names.py:226
+#: aakaar/aakaar_plain_names.py:231
 msgid "hamburger more options popover"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:229
+#: aakaar/aakaar_plain_names.py:234
 msgid "Button with menu"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:229
+#: aakaar/aakaar_plain_names.py:234
 msgid "A button with more choices next to it"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:230
+#: aakaar/aakaar_plain_names.py:235
 msgid "split more options"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:233
+#: aakaar/aakaar_plain_names.py:238
 #, fuzzy
 msgid "Opens a website"
 msgstr "Otevřít projekt"
 
-#: aakaar/aakaar_plain_names.py:234
+#: aakaar/aakaar_plain_names.py:239
 msgid "url address web page"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:234
+#: aakaar/aakaar_plain_names.py:239
 msgid "Website"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:237
+#: aakaar/aakaar_plain_names.py:242
 #, fuzzy
 msgid "File chooser"
 msgstr "Výběr typu zobrazení"
 
-#: aakaar/aakaar_plain_names.py:237
+#: aakaar/aakaar_plain_names.py:242
 msgid "Asks which file to open or save"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:239
+#: aakaar/aakaar_plain_names.py:244
 msgid "open save folder document browse upload"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:239
+#: aakaar/aakaar_plain_names.py:244
 #, fuzzy
 msgid "Open a file"
 msgstr "Otevřít projekt"
 
-#: aakaar/aakaar_plain_names.py:242
+#: aakaar/aakaar_plain_names.py:247
 msgid "Color chooser"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:242
+#: aakaar/aakaar_plain_names.py:247
 msgid "Asks for a color"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:243
+#: aakaar/aakaar_plain_names.py:248
 msgid "picker paint"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:246
+#: aakaar/aakaar_plain_names.py:251
 msgid "Font chooser"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:246
+#: aakaar/aakaar_plain_names.py:251
 msgid "Asks for a font"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:247
+#: aakaar/aakaar_plain_names.py:252
 msgid "picker letters text"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:250
+#: aakaar/aakaar_plain_names.py:255
 msgid "Settings group"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:250
+#: aakaar/aakaar_plain_names.py:255
 msgid "A titled group of rows for settings"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:252
+#: aakaar/aakaar_plain_names.py:257
 msgid "preferences card"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:255
+#: aakaar/aakaar_plain_names.py:260
 msgid "Switch row"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:255
+#: aakaar/aakaar_plain_names.py:260
 msgid "A setting to turn on or off"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:256
+#: aakaar/aakaar_plain_names.py:261
 msgid "toggle option"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:256 aakaar/aakaar_plain_names.py:260
-#: aakaar/aakaar_plain_names.py:272
+#: aakaar/aakaar_plain_names.py:261 aakaar/aakaar_plain_names.py:265
+#: aakaar/aakaar_plain_names.py:277
 #, fuzzy
 msgid "Setting"
 msgstr "Zobrazení projektu"
 
-#: aakaar/aakaar_plain_names.py:259
+#: aakaar/aakaar_plain_names.py:264
 #, fuzzy
 msgid "Choice row"
 msgstr "Odebrat řádek"
 
-#: aakaar/aakaar_plain_names.py:259
+#: aakaar/aakaar_plain_names.py:264
 msgid "A setting with one option from a list"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:260
+#: aakaar/aakaar_plain_names.py:265
 msgid "combo drop-down select"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:263
+#: aakaar/aakaar_plain_names.py:268
 #, fuzzy
 msgid "Text row"
 msgstr "Text:"
 
-#: aakaar/aakaar_plain_names.py:263
+#: aakaar/aakaar_plain_names.py:268
 msgid "A setting to type in"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:264
+#: aakaar/aakaar_plain_names.py:269
 msgid "entry field input"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:264 aakaar/app/aakaar_np_dialog.ui:18
+#: aakaar/aakaar_plain_names.py:269 aakaar/app/aakaar_np_dialog.ui:18
 #: aakaar/app/aakaar_template_dialogs.py:130
 msgid "Name"
 msgstr "Jméno"
 
-#: aakaar/aakaar_plain_names.py:267
+#: aakaar/aakaar_plain_names.py:272
 msgid "Password row"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:267
+#: aakaar/aakaar_plain_names.py:272
 msgid "A setting which hides what is typed"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:268
+#: aakaar/aakaar_plain_names.py:273
 msgid "Password"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:271
+#: aakaar/aakaar_plain_names.py:276
 #, fuzzy
 msgid "Number row"
 msgstr "Odebrat řádek"
 
-#: aakaar/aakaar_plain_names.py:271
+#: aakaar/aakaar_plain_names.py:276
 msgid "A setting with a number"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:275
+#: aakaar/aakaar_plain_names.py:280
 msgid "Fold-out row"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:275
+#: aakaar/aakaar_plain_names.py:280
 msgid "A setting with more rows in it"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:276
+#: aakaar/aakaar_plain_names.py:281
 msgid "expander collapse more details"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:276
+#: aakaar/aakaar_plain_names.py:281
 #, fuzzy
 msgid "More settings"
 msgstr "Zobrazení projektu"
 
-#: aakaar/aakaar_plain_names.py:279
+#: aakaar/aakaar_plain_names.py:284
 msgid "Button row"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:283
+#: aakaar/aakaar_plain_names.py:288
 msgid "Settings page"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:283
+#: aakaar/aakaar_plain_names.py:288
 msgid "Several groups of settings that scroll"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:285
+#: aakaar/aakaar_plain_names.py:290
 msgid "preferences"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:288
+#: aakaar/aakaar_plain_names.py:293
 #, fuzzy
 msgid "Settings window"
 msgstr "Okno s klávesovými zkratkami"
 
-#: aakaar/aakaar_plain_names.py:288
+#: aakaar/aakaar_plain_names.py:293
 msgid "A window with pages of settings"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:290
+#: aakaar/aakaar_plain_names.py:295
 msgid "preferences dialog"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:293 aakaar/aakaar_plain_names.py:359
-#: aakaar/aakaar_plain_names.py:360 aakaar/aakaar_plain_names.py:361
+#: aakaar/aakaar_plain_names.py:298 aakaar/aakaar_plain_names.py:364
+#: aakaar/aakaar_plain_names.py:365 aakaar/aakaar_plain_names.py:366
 #: aakaar/app/aakaar_export_picture_dialog.py:52
 #: aakaar/app/aakaar_help_window.ui:86 aakaar/app/aakaar_shortcuts.ui:170
 msgid "Window"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:293
+#: aakaar/aakaar_plain_names.py:298
 msgid "Everything else goes in one"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:294
+#: aakaar/aakaar_plain_names.py:299
 msgid "screen app"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:297 aakaar/aakaar_starters.py:104
+#: aakaar/aakaar_plain_names.py:302 aakaar/aakaar_starters.py:104
 msgid "Dialog"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:297 aakaar/aakaar_starters.py:104
+#: aakaar/aakaar_plain_names.py:302 aakaar/aakaar_starters.py:104
 msgid "A small window which asks something"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:298
+#: aakaar/aakaar_plain_names.py:303
 msgid "popup"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:301
+#: aakaar/aakaar_plain_names.py:306
 #, fuzzy
 msgid "Question"
 msgstr "Popis:"
 
-#: aakaar/aakaar_plain_names.py:301
+#: aakaar/aakaar_plain_names.py:306
 msgid "Asks something before going on"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:302
+#: aakaar/aakaar_plain_names.py:307
 msgid "alert message confirm warning popup"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:304 aakaar/aakaar_plain_names.py:306
+#: aakaar/aakaar_plain_names.py:309 aakaar/aakaar_plain_names.py:311
 msgid "Are you sure?"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:305 aakaar/aakaar_plain_names.py:307
+#: aakaar/aakaar_plain_names.py:310 aakaar/aakaar_plain_names.py:312
 msgid "This can not be undone."
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:312
+#: aakaar/aakaar_plain_names.py:317
 #, fuzzy
 msgid "About window"
 msgstr "Okno s klávesovými zkratkami"
 
-#: aakaar/aakaar_plain_names.py:312
+#: aakaar/aakaar_plain_names.py:317
 msgid "Tells who made the app"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:313
+#: aakaar/aakaar_plain_names.py:318
 #, fuzzy
 msgid "credits version license"
 msgstr "Vypsat verzi"
 
-#: aakaar/aakaar_plain_names.py:315 aakaar/aakaar_plain_names.py:316
+#: aakaar/aakaar_plain_names.py:320 aakaar/aakaar_plain_names.py:321
 msgid "My app"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:321
+#: aakaar/aakaar_plain_names.py:326
 msgid "Header bar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:321
+#: aakaar/aakaar_plain_names.py:326
 msgid "The bar at the top with the title and buttons"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:323
+#: aakaar/aakaar_plain_names.py:328
 msgid "title top toolbar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:326
+#: aakaar/aakaar_plain_names.py:331
 msgid "Bottom bar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:326
+#: aakaar/aakaar_plain_names.py:331
 msgid "A bar at the bottom with buttons"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:327
+#: aakaar/aakaar_plain_names.py:332
 msgid "action toolbar footer"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:330
+#: aakaar/aakaar_plain_names.py:335
 msgid "Message bar"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:330
+#: aakaar/aakaar_plain_names.py:335
 msgid "Tells something important at the top"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:331
+#: aakaar/aakaar_plain_names.py:336
 msgid "banner notice warning"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:331
+#: aakaar/aakaar_plain_names.py:336
 msgid "You are offline"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:334
+#: aakaar/aakaar_plain_names.py:339
 #, fuzzy
 msgid "Bars and content"
 msgstr "Kontext překladu:"
 
-#: aakaar/aakaar_plain_names.py:334
+#: aakaar/aakaar_plain_names.py:339
 msgid "Keeps bars at the top and the bottom of the content"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:335
+#: aakaar/aakaar_plain_names.py:340
 msgid "toolbar view header"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:362
+#: aakaar/aakaar_plain_names.py:367
 #, fuzzy
 msgid "File button"
 msgstr "a tlačítko"
 
-#: aakaar/aakaar_plain_names.py:492
+#: aakaar/aakaar_plain_names.py:497
 msgid "Text on screen"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:494
+#: aakaar/aakaar_plain_names.py:499
 #, fuzzy
 msgid "Subtitle"
 msgstr "Bez názvu"
 
-#: aakaar/aakaar_plain_names.py:495 aakaar/app/aakaar_workbench.py:457
+#: aakaar/aakaar_plain_names.py:500 aakaar/app/aakaar_workbench.py:457
 #, fuzzy
 msgid "Description"
 msgstr "Popis:"
 
-#: aakaar/aakaar_plain_names.py:497
+#: aakaar/aakaar_plain_names.py:502
 msgid "Hint text"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:498
+#: aakaar/aakaar_plain_names.py:503
 msgid "Tooltip"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:505
+#: aakaar/aakaar_plain_names.py:510
 msgid "Opacity"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:506
+#: aakaar/aakaar_plain_names.py:511
 msgid "Visible"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:507
+#: aakaar/aakaar_plain_names.py:512
 msgid "Can be used"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:513
+#: aakaar/aakaar_plain_names.py:518
 #, fuzzy
 msgid "Direction"
 msgstr "Popis:"
 
-#: aakaar/aakaar_plain_names.py:514
+#: aakaar/aakaar_plain_names.py:519
 msgid "Space between"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:515
+#: aakaar/aakaar_plain_names.py:520
 msgid "Space between rows"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:516
+#: aakaar/aakaar_plain_names.py:521
 msgid "Space between columns"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:517
+#: aakaar/aakaar_plain_names.py:522
 msgid "Align left / right"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:518
+#: aakaar/aakaar_plain_names.py:523
 msgid "Align top / bottom"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:519
+#: aakaar/aakaar_plain_names.py:524
 msgid "Fill width"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:520
+#: aakaar/aakaar_plain_names.py:525
 msgid "Fill height"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:521
+#: aakaar/aakaar_plain_names.py:526
 msgid "Window width"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:522
+#: aakaar/aakaar_plain_names.py:527
 msgid "Window height"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:523
+#: aakaar/aakaar_plain_names.py:528
 msgid "Minimum width"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:524
+#: aakaar/aakaar_plain_names.py:529
 msgid "Minimum height"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:525
+#: aakaar/aakaar_plain_names.py:530
 msgid "Margin top"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:526
+#: aakaar/aakaar_plain_names.py:531
 msgid "Margin bottom"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:527
+#: aakaar/aakaar_plain_names.py:532
 msgid "Margin start"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:528
+#: aakaar/aakaar_plain_names.py:533
 msgid "Margin end"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:536
+#: aakaar/aakaar_plain_names.py:541
 msgid "On"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:536
+#: aakaar/aakaar_plain_names.py:541
 msgid "Value"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:536
+#: aakaar/aakaar_plain_names.py:541
 msgid "Chosen option"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:545
+#: aakaar/aakaar_plain_names.py:550
 msgid "position center middle"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:545
+#: aakaar/aakaar_plain_names.py:550
 msgid "position center"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:546
+#: aakaar/aakaar_plain_names.py:551
 msgid "size stretch wide grow"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:546
+#: aakaar/aakaar_plain_names.py:551
 msgid "size stretch tall grow"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:547 aakaar/aakaar_plain_names.py:548
+#: aakaar/aakaar_plain_names.py:552 aakaar/aakaar_plain_names.py:553
 msgid "size wide"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:547 aakaar/aakaar_plain_names.py:548
+#: aakaar/aakaar_plain_names.py:552 aakaar/aakaar_plain_names.py:553
 msgid "size tall"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:549
+#: aakaar/aakaar_plain_names.py:554
 msgid "gap distance"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:550
+#: aakaar/aakaar_plain_names.py:555
 msgid "transparent see through"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:550
+#: aakaar/aakaar_plain_names.py:555
 msgid "hide show"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:550
+#: aakaar/aakaar_plain_names.py:555
 msgid "disable enable gray"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:551
+#: aakaar/aakaar_plain_names.py:556
 msgid "font bold size color"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:551
+#: aakaar/aakaar_plain_names.py:556
 msgid "lines long text"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:551
+#: aakaar/aakaar_plain_names.py:556
 msgid "cut long text dots"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:552
+#: aakaar/aakaar_plain_names.py:557
 msgid "center lines"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:552
+#: aakaar/aakaar_plain_names.py:557
 msgid "example"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:552
+#: aakaar/aakaar_plain_names.py:557
 msgid "help hover"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:553
+#: aakaar/aakaar_plain_names.py:558
 msgid "picture symbol"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:553
+#: aakaar/aakaar_plain_names.py:558
 msgid "picture"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:553
+#: aakaar/aakaar_plain_names.py:558
 msgid "vertical horizontal"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:554
+#: aakaar/aakaar_plain_names.py:559
 #, fuzzy
 msgid "name title"
 msgstr "Bez názvu"
 
-#: aakaar/aakaar_plain_names.py:554
+#: aakaar/aakaar_plain_names.py:559
 msgid "same size equal"
 msgstr ""
 
-#: aakaar/aakaar_plain_names.py:557
+#: aakaar/aakaar_plain_names.py:562
 msgid "space around padding gap distance"
 msgstr ""
 
@@ -3468,7 +3502,7 @@ msgstr ""
 msgid "Remove parent of {name}"
 msgstr "Odebrat objekt {name}"
 
-#: aakaar/aakaar_project_settings.py:97
+#: aakaar/aakaar_project_settings.py:111
 msgid "Select icon path search directory"
 msgstr ""
 
@@ -3487,15 +3521,27 @@ msgid "Libraries"
 msgstr ""
 
 #: aakaar/aakaar_project_settings.ui:22
-msgid "Where to look for the icons of your application"
+msgid "The oldest versions which have everything you use"
 msgstr ""
 
 #: aakaar/aakaar_project_settings.ui:27
+msgid "Copy the list"
+msgstr ""
+
+#: aakaar/aakaar_project_settings.ui:32 aakaar/aakaar_project_settings.ui:47
+msgid "Your app needs"
+msgstr ""
+
+#: aakaar/aakaar_project_settings.ui:54
+msgid "Where to look for the icons of your application"
+msgstr ""
+
+#: aakaar/aakaar_project_settings.ui:59
 #, fuzzy
 msgid "Add a folder"
 msgstr "přidat nový soubor UI"
 
-#: aakaar/aakaar_project_settings.ui:34
+#: aakaar/aakaar_project_settings.ui:66
 msgid "Icon folders"
 msgstr ""
 
@@ -3589,28 +3635,28 @@ msgstr ""
 msgid "Narrow is less than"
 msgstr ""
 
-#: aakaar/aakaar_small_screens.py:48
+#: aakaar/aakaar_small_screens.py:49
 msgid "Same as always"
 msgstr ""
 
-#: aakaar/aakaar_small_screens.py:49
+#: aakaar/aakaar_small_screens.py:50
 msgid "Hide it"
 msgstr ""
 
-#: aakaar/aakaar_small_screens.py:50
+#: aakaar/aakaar_small_screens.py:51
 msgid "Put what is in it below each other"
 msgstr ""
 
-#: aakaar/aakaar_small_screens.py:51
+#: aakaar/aakaar_small_screens.py:52
 msgid "Show one side at a time"
 msgstr ""
 
-#: aakaar/aakaar_small_screens.py:211
+#: aakaar/aakaar_small_screens.py:212
 #, python-brace-format
 msgid "Change {name} on small screens"
 msgstr ""
 
-#: aakaar/aakaar_small_screens.py:239
+#: aakaar/aakaar_small_screens.py:240
 msgid "Change what a small screen is"
 msgstr ""
 
@@ -3893,8 +3939,8 @@ msgstr "Stará stabilní verze"
 msgid "Error exporting project"
 msgstr "Chyba při importování {filename}"
 
-#: aakaar/aakaar_view.py:382 aakaar/app/aakaar_window.py:1613
-#: aakaar/app/aakaar_window.py:2034
+#: aakaar/aakaar_view.py:382 aakaar/app/aakaar_window.py:1640
+#: aakaar/app/aakaar_window.py:2061
 #, fuzzy
 msgid "blueprintcompiler found the following error:"
 msgid_plural "blueprintcompiler found the following errors:"
@@ -4036,8 +4082,8 @@ msgstr ""
 #: aakaar/app/aakaar_agent_changes_dialog.py:196
 #: aakaar/app/aakaar_links_view.py:558 aakaar/app/aakaar_note_dialog.py:52
 #: aakaar/app/aakaar_template_dialogs.py:31 aakaar/app/aakaar_window.py:667
-#: aakaar/app/aakaar_window.py:1317 aakaar/app/aakaar_window.py:2119
-#: aakaar/app/aakaar_window.py:2135 aakaar/app/starters/gtk4/notes.ui:247
+#: aakaar/app/aakaar_window.py:1317 aakaar/app/aakaar_window.py:2146
+#: aakaar/app/aakaar_window.py:2162 aakaar/app/starters/gtk4/notes.ui:247
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -4136,74 +4182,94 @@ msgstr "Přidat objekt {name}"
 
 #: aakaar/app/aakaar_agent_common.py:36
 #, fuzzy, python-brace-format
-msgid "Connected an event of {name}"
+msgid "Changed the answers of {name}"
 msgstr "Odebrat objekt {name}"
 
 #: aakaar/app/aakaar_agent_common.py:37
 #, python-brace-format
-msgid "Linked {name}"
+msgid "Changed {name} on small screens"
 msgstr ""
 
 #: aakaar/app/aakaar_agent_common.py:38
+#, fuzzy, python-brace-format
+msgid "Read the file {name}"
+msgstr "Přidat objekt {name}"
+
+#: aakaar/app/aakaar_agent_common.py:39
+#, fuzzy, python-brace-format
+msgid "Connected an event of {name}"
+msgstr "Odebrat objekt {name}"
+
+#: aakaar/app/aakaar_agent_common.py:40
+#, python-brace-format
+msgid "Linked {name}"
+msgstr ""
+
+#: aakaar/app/aakaar_agent_common.py:41
 #, python-brace-format
 msgid "Made {name} show a value"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:39
+#: aakaar/app/aakaar_agent_common.py:42
 msgid "Did what a note says"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:40
+#: aakaar/app/aakaar_agent_common.py:43
 msgid "Made a suggestion"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:41
+#: aakaar/app/aakaar_agent_common.py:44
 #, fuzzy, python-brace-format
 msgid "Created the project {name}"
 msgstr "Vytvořit nový projekt"
 
-#: aakaar/app/aakaar_agent_common.py:42
+#: aakaar/app/aakaar_agent_common.py:45
 #, python-brace-format
 msgid "Opened {name}"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:43
+#: aakaar/app/aakaar_agent_common.py:46
 #, fuzzy
 msgid "Saved the project"
 msgstr "Uložit projekt"
 
+#: aakaar/app/aakaar_agent_common.py:49
+#, fuzzy, python-brace-format
+msgid "Changed several properties: {count}"
+msgstr "Odebrat objekt {name}"
+
 #. The same agent can have several sessions
-#: aakaar/app/aakaar_agent_common.py:55
+#: aakaar/app/aakaar_agent_common.py:60
 #, fuzzy
 msgid "Unknown agent"
 msgstr "jeden neznámý tag '{detail}'"
 
-#: aakaar/app/aakaar_agent_common.py:62
+#: aakaar/app/aakaar_agent_common.py:67
 msgid "Agents paused"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:64
+#: aakaar/app/aakaar_agent_common.py:69
 #, fuzzy, python-brace-format
 msgid "Connected to {name}"
 msgstr "Vyjmout objekt {name}"
 
-#: aakaar/app/aakaar_agent_common.py:66
+#: aakaar/app/aakaar_agent_common.py:71
 #, fuzzy, python-brace-format
 msgid "Can not reach {name}"
 msgstr "Vyjmout objekt {name}"
 
 #. Nobody asked it anything until now
-#: aakaar/app/aakaar_agent_common.py:69
+#: aakaar/app/aakaar_agent_common.py:74
 #, python-brace-format
 msgid "{name} is set up"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_common.py:71
+#: aakaar/app/aakaar_agent_common.py:76
 msgid "No agent connected"
 msgstr ""
 
 #: aakaar/app/aakaar_agent_dialog.py:63 aakaar/app/aakaar_agent_dialog.py:401
-#: aakaar/app/aakaar_error_dialog.py:106
+#: aakaar/app/aakaar_error_dialog.py:109
 #: aakaar/app/aakaar_export_picture_dialog.py:162
 msgid "Copied"
 msgstr ""
@@ -4320,7 +4386,7 @@ msgstr ""
 msgid "API Key (optional for local servers)"
 msgstr ""
 
-#: aakaar/app/aakaar_agent_dialog.py:305 aakaar/app/aakaar_window.py:1742
+#: aakaar/app/aakaar_agent_dialog.py:305 aakaar/app/aakaar_window.py:1769
 #, fuzzy
 msgid "Remove"
 msgstr "Odebrat řádek"
@@ -4691,19 +4757,24 @@ msgid ""
 "find more than this."
 msgstr ""
 
-#: aakaar/app/aakaar_checks_dialog.py:59
+#: aakaar/app/aakaar_checks_dialog.py:60
 msgid "What was found"
 msgstr ""
 
-#: aakaar/app/aakaar_checks_dialog.py:94
-msgid "Go to it"
-msgstr ""
-
-#: aakaar/app/aakaar_checks_dialog.py:103
-msgid "Done"
+#. Names need no drawing, everything else does
+#: aakaar/app/aakaar_checks_dialog.py:87
+msgid "Colors and sizes could not be checked"
 msgstr ""
 
 #: aakaar/app/aakaar_checks_dialog.py:105
+msgid "Go to it"
+msgstr ""
+
+#: aakaar/app/aakaar_checks_dialog.py:114
+msgid "Done"
+msgstr ""
+
+#: aakaar/app/aakaar_checks_dialog.py:116
 #, fuzzy
 msgid "Undo takes it back"
 msgstr "Funkce zpět / znovu"
@@ -4779,48 +4850,52 @@ msgstr ""
 msgid "Every element, also the technical ones"
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:36
+#: aakaar/app/aakaar_error_dialog.py:37
 msgid "You are not allowed to use that file. Try another folder."
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:38
+#: aakaar/app/aakaar_error_dialog.py:39
 msgid "The file or its folder is not there anymore."
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:40
+#: aakaar/app/aakaar_error_dialog.py:41
 msgid "That is a folder, choose a file."
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:42
+#: aakaar/app/aakaar_error_dialog.py:43
 msgid "There is no space left on the disk."
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:44
+#: aakaar/app/aakaar_error_dialog.py:45
 msgid "The disk can only be read. Try another folder."
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:46
+#: aakaar/app/aakaar_error_dialog.py:47
 msgid "The file is not text, it could be damaged or of another kind."
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:50
+#: aakaar/app/aakaar_error_dialog.py:49
+msgid "The file is damaged, or it is not a zip file."
+msgstr ""
+
+#: aakaar/app/aakaar_error_dialog.py:53
 #, python-brace-format
 msgid "There is a mistake in the code of the file, near line {line}."
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:51 aakaar/app/aakaar_error_dialog.py:53
+#: aakaar/app/aakaar_error_dialog.py:54 aakaar/app/aakaar_error_dialog.py:56
 msgid "There is a mistake in the code of the file."
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:58
+#: aakaar/app/aakaar_error_dialog.py:61
 msgid "Something unexpected happened. What you have open is still here."
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:95
+#: aakaar/app/aakaar_error_dialog.py:98
 msgid "Copy details"
 msgstr ""
 
-#: aakaar/app/aakaar_error_dialog.py:100
+#: aakaar/app/aakaar_error_dialog.py:103
 msgid "Show details"
 msgstr ""
 
@@ -4882,7 +4957,7 @@ msgid "It could not be saved: {error}"
 msgstr ""
 
 #: aakaar/app/aakaar_export_picture_dialog.py:192
-#: aakaar/app/aakaar_window.py:2048
+#: aakaar/app/aakaar_window.py:2075
 #, fuzzy
 msgid "Saved"
 msgstr "Uložit"
@@ -5243,7 +5318,7 @@ msgid ""
 "possible types to create."
 msgstr ""
 
-#: aakaar/app/aakaar_help_window.ui:955 aakaar/app/aakaar_window.ui:381
+#: aakaar/app/aakaar_help_window.ui:955 aakaar/app/aakaar_window.ui:382
 msgid "Object Editor"
 msgstr "Editor objektů"
 
@@ -5628,7 +5703,7 @@ msgstr ""
 msgid "Nothing found, try another word"
 msgstr ""
 
-#: aakaar/app/aakaar_review_dialog.py:40 aakaar/app/aakaar_window.ui:270
+#: aakaar/app/aakaar_review_dialog.py:40 aakaar/app/aakaar_window.ui:271
 msgid "Review changes"
 msgstr ""
 
@@ -5771,7 +5846,7 @@ msgstr "Vyberte jméno souboru  pro nové UI"
 msgid "Remove what is selected"
 msgstr ""
 
-#: aakaar/app/aakaar_shortcuts.ui:140 aakaar/app/aakaar_window.ui:516
+#: aakaar/app/aakaar_shortcuts.ui:140 aakaar/app/aakaar_window.ui:517
 msgid "Canvas"
 msgstr ""
 
@@ -5956,8 +6031,8 @@ msgstr "Smazat"
 msgid "What was made from it stays as it is."
 msgstr ""
 
-#: aakaar/app/aakaar_template_dialogs.py:92 aakaar/app/aakaar_window.py:1658
-#: aakaar/app/aakaar_window.py:1668 aakaar/app/aakaar_window.ui:191
+#: aakaar/app/aakaar_template_dialogs.py:92 aakaar/app/aakaar_window.py:1685
+#: aakaar/app/aakaar_window.py:1695 aakaar/app/aakaar_window.ui:192
 #: aakaar/app/aakaar_workbench.py:1269
 msgid "Add a screen"
 msgstr ""
@@ -5990,8 +6065,8 @@ msgstr "Odebrat objekt {name}"
 msgid "New screens and projects can start with it"
 msgstr ""
 
-#: aakaar/app/aakaar_template_dialogs.py:173 aakaar/app/aakaar_window.py:1472
-#: aakaar/app/aakaar_window.py:1568
+#: aakaar/app/aakaar_template_dialogs.py:173 aakaar/app/aakaar_window.py:1499
+#: aakaar/app/aakaar_window.py:1595
 #, fuzzy
 msgid "Replace"
 msgstr "Místa"
@@ -6041,8 +6116,8 @@ msgstr "Nový projekt"
 msgid "Import UI files"
 msgstr "Importovat soubor \"{filename}\""
 
-#: aakaar/app/aakaar_tutorial.py:46 aakaar/app/aakaar_window.py:1430
-#: aakaar/app/aakaar_window.py:1898
+#: aakaar/app/aakaar_tutorial.py:46 aakaar/app/aakaar_window.py:1457
+#: aakaar/app/aakaar_window.py:1925
 msgid "Import"
 msgstr "Importovat"
 
@@ -6130,7 +6205,7 @@ msgid ""
 "to the host directory."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:347 aakaar/app/aakaar_window.ui:166
+#: aakaar/app/aakaar_window.py:347 aakaar/app/aakaar_window.ui:167
 #, fuzzy
 msgid "Main menu"
 msgstr "hlavní menu"
@@ -6214,8 +6289,8 @@ msgstr ""
 msgid "They were never saved, there is no other copy of them."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:813 aakaar/app/aakaar_window.py:1594
-#: aakaar/app/aakaar_window.py:1638
+#: aakaar/app/aakaar_window.py:813 aakaar/app/aakaar_window.py:1621
+#: aakaar/app/aakaar_window.py:1665
 msgid "Untitled"
 msgstr "Bez názvu"
 
@@ -6239,7 +6314,7 @@ msgstr ""
 msgid "Redo: {action}"
 msgstr "Aplikace"
 
-#: aakaar/app/aakaar_window.py:1051 aakaar/app/aakaar_window.ui:203
+#: aakaar/app/aakaar_window.py:1051 aakaar/app/aakaar_window.ui:204
 msgid "Start interactive introduction"
 msgstr "Spustit interaktivní prohlídku"
 
@@ -6248,7 +6323,7 @@ msgid "Copy to clipboard"
 msgstr ""
 
 #: aakaar/app/aakaar_window.py:1264 aakaar/app/aakaar_window.py:1299
-#: aakaar/app/aakaar_window.py:1854
+#: aakaar/app/aakaar_window.py:1881
 #, python-brace-format
 msgid "Error importing {filename}"
 msgstr "Chyba při importování {filename}"
@@ -6296,102 +6371,111 @@ msgstr ""
 msgid "Unknown file type {content_type}"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1393
+#: aakaar/app/aakaar_window.py:1393 aakaar/app/aakaar_window.py:1423
 #, fuzzy, python-brace-format
 msgid "Error opening {filename}"
 msgstr "Chyba při načítání {filename}"
 
-#: aakaar/app/aakaar_window.py:1408
+#: aakaar/app/aakaar_window.py:1413
+#, fuzzy
+msgid "Choose where to put the project"
+msgstr "Vyberte soubor k uložení projektu"
+
+#: aakaar/app/aakaar_window.py:1413
+msgid "Put it here"
+msgstr ""
+
+#: aakaar/app/aakaar_window.py:1435
 msgid "Choose project to open"
 msgstr "Vyberte projekt k otevření"
 
-#: aakaar/app/aakaar_window.py:1429
+#: aakaar/app/aakaar_window.py:1456
 msgid "Screens (.ui, .glade)"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1430
+#: aakaar/app/aakaar_window.py:1457
 msgid "Choose a screen"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1445
+#: aakaar/app/aakaar_window.py:1472
 msgid "Cambalache projects (.cmb)"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1446
+#: aakaar/app/aakaar_window.py:1473
 #, fuzzy
 msgid "Choose a project to convert"
 msgstr "Vyberte projekt k otevření"
 
-#: aakaar/app/aakaar_window.py:1446
+#: aakaar/app/aakaar_window.py:1473
 msgid "Convert"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1470
+#: aakaar/app/aakaar_window.py:1497
 msgid "Replace the file?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1471
+#: aakaar/app/aakaar_window.py:1498
 #, python-brace-format
 msgid "There is already a {name} in the folder."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1509 aakaar/app/aakaar_window.py:2208
+#: aakaar/app/aakaar_window.py:1536 aakaar/app/aakaar_window.py:2235
 msgid "Undo did not work"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1509
+#: aakaar/app/aakaar_window.py:1536
 msgid "Redo did not work"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1513
+#: aakaar/app/aakaar_window.py:1540
 #, fuzzy
 msgid "Undo/Redo stack got corrupted"
 msgstr "Funkce zpět / znovu"
 
-#: aakaar/app/aakaar_window.py:1514
+#: aakaar/app/aakaar_window.py:1541
 #, python-brace-format
 msgid ""
 "Please try to reproduce and file an issue\n"
 " Error: {msg}"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1566
+#: aakaar/app/aakaar_window.py:1593
 msgid "Replace files in the folder?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1567
+#: aakaar/app/aakaar_window.py:1594
 #, python-brace-format
 msgid "It already has {names}. Saving here replaces what is in them."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1576
+#: aakaar/app/aakaar_window.py:1603
 #, fuzzy, python-brace-format
 msgid "Error saving {filename}"
 msgstr "Chyba při načítání {filename}"
 
-#: aakaar/app/aakaar_window.py:1589
+#: aakaar/app/aakaar_window.py:1616
 msgid "Export the code"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1589
+#: aakaar/app/aakaar_window.py:1616
 msgid "Export"
 msgstr "Exportovat"
 
-#: aakaar/app/aakaar_window.py:1612 aakaar/app/aakaar_window.py:1619
+#: aakaar/app/aakaar_window.py:1639 aakaar/app/aakaar_window.py:1646
 #, fuzzy
 msgid "Error exporting the code"
 msgstr "Chyba při importování {filename}"
 
-#: aakaar/app/aakaar_window.py:1624
+#: aakaar/app/aakaar_window.py:1651
 msgid "Some files are not in the zip file"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1625
+#: aakaar/app/aakaar_window.py:1652
 msgid ""
 "The resource bundles have files which are not in the folder of the project."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1630
+#: aakaar/app/aakaar_window.py:1657
 #, fuzzy, python-brace-format
 msgid "Exported {n} file"
 msgid_plural "Exported {n} files"
@@ -6399,103 +6483,103 @@ msgstr[0] "Importovat soubor \"{filename}\""
 msgstr[1] "Importovat soubor \"{filename}\""
 msgstr[2] "Importovat soubor \"{filename}\""
 
-#: aakaar/app/aakaar_window.py:1639
+#: aakaar/app/aakaar_window.py:1666
 msgid "Choose a file to save the project"
 msgstr "Vyberte soubor k uložení projektu"
 
-#: aakaar/app/aakaar_window.py:1706
+#: aakaar/app/aakaar_window.py:1733
 #, python-brace-format
 msgid "“{name}” is with the elements now, under My parts"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1708
+#: aakaar/app/aakaar_window.py:1735
 #, python-brace-format
 msgid "“{name}” is with the templates now"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1727 aakaar/app/aakaar_workbench.py:1273
+#: aakaar/app/aakaar_window.py:1754 aakaar/app/aakaar_workbench.py:1273
 #, fuzzy
 msgid "Add styles"
 msgstr "přidat nový soubor UI"
 
-#: aakaar/app/aakaar_window.py:1740
+#: aakaar/app/aakaar_window.py:1767
 #, fuzzy, python-brace-format
 msgid "Remove {name} from the project?"
 msgstr "Doporučeno pro nové projekty"
 
-#: aakaar/app/aakaar_window.py:1741
+#: aakaar/app/aakaar_window.py:1768
 msgid "The file stays in its folder."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1759
+#: aakaar/app/aakaar_window.py:1786
 msgid "There is no room for another one here"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1765
+#: aakaar/app/aakaar_window.py:1792
 #, python-brace-format
 msgid "Copied the look of {name}. Select others and paste it"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1798
+#: aakaar/app/aakaar_window.py:1825
 #, fuzzy, python-brace-format
 msgid "Remove {n} elements"
 msgstr "Odebrat objekt {name}"
 
-#: aakaar/app/aakaar_window.py:1811
+#: aakaar/app/aakaar_window.py:1838
 #, fuzzy, python-brace-format
 msgid "Error deleting {name}"
 msgstr "Chyba při načítání {filename}"
 
-#: aakaar/app/aakaar_window.py:1816
+#: aakaar/app/aakaar_window.py:1843
 #, fuzzy, python-brace-format
 msgid "{name} removed"
 msgstr "(šablona)"
 
-#: aakaar/app/aakaar_window.py:1816
+#: aakaar/app/aakaar_window.py:1843
 msgid "Elements removed"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1863
+#: aakaar/app/aakaar_window.py:1890
 msgid ""
 "Only screens (.ui), styles (.css) and resource bundles (.gresource.xml) can "
 "be imported."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1896
+#: aakaar/app/aakaar_window.py:1923
 msgid "Choose file to import"
 msgstr "Vyberte soubor k importu"
 
-#: aakaar/app/aakaar_window.py:1904
+#: aakaar/app/aakaar_window.py:1931
 #, fuzzy
 msgid "Importing folder"
 msgstr "Importovat soubor \"{filename}\""
 
-#: aakaar/app/aakaar_window.py:1906
+#: aakaar/app/aakaar_window.py:1933
 #, fuzzy
 msgid "Looking for files"
 msgstr "přidat nový soubor UI"
 
-#: aakaar/app/aakaar_window.py:1940
+#: aakaar/app/aakaar_window.py:1967
 #, fuzzy, python-brace-format
 msgid "Import {n} files from {name}"
 msgstr "Importovat soubor \"{filename}\""
 
-#: aakaar/app/aakaar_window.py:1950
+#: aakaar/app/aakaar_window.py:1977
 #, fuzzy, python-brace-format
 msgid "Error importing {name}"
 msgstr "Chyba při importování {filename}"
 
-#: aakaar/app/aakaar_window.py:1957
+#: aakaar/app/aakaar_window.py:1984
 #, python-brace-format
 msgid "Some files of {name} could not be imported completely"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1958
+#: aakaar/app/aakaar_window.py:1985
 #, python-brace-format
 msgid "{errors} of {n} files had problems."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1964
+#: aakaar/app/aakaar_window.py:1991
 #, fuzzy, python-brace-format
 msgid "{n} file imported"
 msgid_plural "{n} files imported"
@@ -6503,47 +6587,47 @@ msgstr[0] "Exportováno {n} souborů"
 msgstr[1] "Exportováno {n} souborů"
 msgstr[2] "Exportováno {n} souborů"
 
-#: aakaar/app/aakaar_window.py:1966
+#: aakaar/app/aakaar_window.py:1993
 msgid "There are no screens, styles or resource bundles in the folder"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:1987
+#: aakaar/app/aakaar_window.py:2014
 #, fuzzy
 msgid "Choose a folder to import"
 msgstr "Vyberte soubor k importu"
 
-#: aakaar/app/aakaar_window.py:1988
+#: aakaar/app/aakaar_window.py:2015
 #, fuzzy
 msgid "Import folder"
 msgstr "Importovat soubor \"{filename}\""
 
-#: aakaar/app/aakaar_window.py:2004 aakaar/app/aakaar_workbench.py:1280
+#: aakaar/app/aakaar_window.py:2031 aakaar/app/aakaar_workbench.py:1280
 #, fuzzy
 msgid "Add a resource bundle"
 msgstr "Přidat UI {basename}"
 
-#: aakaar/app/aakaar_window.py:2033 aakaar/app/aakaar_window.py:2039
+#: aakaar/app/aakaar_window.py:2060 aakaar/app/aakaar_window.py:2066
 #, fuzzy
 msgid "Error saving project"
 msgstr "Uložit projekt"
 
-#: aakaar/app/aakaar_window.py:2087
+#: aakaar/app/aakaar_window.py:2114
 msgid "Overwrite changes on disk?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2088
+#: aakaar/app/aakaar_window.py:2115
 msgid "Another application changed the project since you opened it."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2089
+#: aakaar/app/aakaar_window.py:2116
 msgid "Overwrite"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2109
+#: aakaar/app/aakaar_window.py:2136
 msgid "Switch to the .aakaar format?"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2111
+#: aakaar/app/aakaar_window.py:2138
 msgid ""
 "This project is a .cmb file, the format of Cambalache. The modern .aakaar "
 "format is made for what Aakaar adds, such as links between elements and AI "
@@ -6553,31 +6637,31 @@ msgid ""
 "links when it saves. Your .cmb file is not deleted if you switch."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2120
+#: aakaar/app/aakaar_window.py:2147
 msgid "Keep .cmb"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2121
+#: aakaar/app/aakaar_window.py:2148
 msgid "Save as .aakaar"
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2129
+#: aakaar/app/aakaar_window.py:2156
 msgid "Save changes before closing?"
 msgstr "Uložit změny před zavřením?"
 
-#: aakaar/app/aakaar_window.py:2130
+#: aakaar/app/aakaar_window.py:2157
 msgid "Your changes are lost if you do not save them."
 msgstr ""
 
-#: aakaar/app/aakaar_window.py:2136
+#: aakaar/app/aakaar_window.py:2163
 msgid "Close without Saving"
 msgstr "Zavřít bez uložení"
 
-#: aakaar/app/aakaar_window.py:2442
+#: aakaar/app/aakaar_window.py:2469
 msgid "<Ctrl>+Ins/Del to add/remove placeholders"
 msgstr "<Ctrl>+Ins/Del pro přidání/odstranění zástupných ploch"
 
-#: aakaar/app/aakaar_window.py:2444
+#: aakaar/app/aakaar_window.py:2471
 msgid ""
 "<Ctrl>+Ins/Del to add/remove columns\n"
 "<Shift>+<Ctrl>+Ins/Del to add/remove rows"
@@ -6585,11 +6669,11 @@ msgstr ""
 "<Ctrl>+Ins/Del pro přidání/odstranění sloupců\n"
 "<Shift>+<Ctrl>+Ins/Del pro přidání/odstranění řádků"
 
-#: aakaar/app/aakaar_window.py:2446
+#: aakaar/app/aakaar_window.py:2473
 msgid "<Ctrl>+Ins/Del to add/remove pages"
 msgstr "<Ctrl>+Ins/Del pro přidání/odstranění stránek"
 
-#: aakaar/app/aakaar_window.py:2458
+#: aakaar/app/aakaar_window.py:2485
 #, fuzzy, python-brace-format
 msgid "{type} can not be added here"
 msgstr "{type} není odvoditelný."
@@ -6649,39 +6733,39 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
-#: aakaar/app/aakaar_window.ui:128
+#: aakaar/app/aakaar_window.ui:129
 #, fuzzy
 msgid "Recent projects"
 msgstr "Nový projekt"
 
-#: aakaar/app/aakaar_window.ui:129
+#: aakaar/app/aakaar_window.ui:130
 msgid "_Open"
 msgstr "_Otevřít"
 
-#: aakaar/app/aakaar_window.ui:179
+#: aakaar/app/aakaar_window.ui:180
 msgid "Edit project settings"
 msgstr ""
 
-#: aakaar/app/aakaar_window.ui:227 aakaar/app/aakaar_window.ui:254
+#: aakaar/app/aakaar_window.ui:228 aakaar/app/aakaar_window.ui:255
 #, fuzzy
 msgid "Notifications"
 msgstr "Umístění"
 
-#: aakaar/app/aakaar_window.ui:271
+#: aakaar/app/aakaar_window.ui:272
 msgid "The project was changed by another application"
 msgstr ""
 
-#: aakaar/app/aakaar_window.ui:351
+#: aakaar/app/aakaar_window.ui:352
 #: data/io.github.nityam_vasu.Aakaar.desktop.in:2
 #: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:6
 msgid "Aakaar"
 msgstr "Aakaar"
 
-#: aakaar/app/aakaar_window.ui:393
+#: aakaar/app/aakaar_window.ui:394
 msgid "UI Editor"
 msgstr "Editor UI"
 
-#: aakaar/app/aakaar_window.ui:405
+#: aakaar/app/aakaar_window.ui:406
 msgid "CSS Editor"
 msgstr "Editor CSS"
 
@@ -7551,14 +7635,15 @@ msgstr "Stav"
 msgid "UI Maker"
 msgstr "Tvorba UI"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/io.github.nityam_vasu.Aakaar.desktop.in:13
-msgid "UI Maker;GUI designer;user interface;ui builder;"
-msgstr "tvorba UI;GUI designer;uživatelské rozhraní;tvořič ui;"
-
+#: data/io.github.nityam_vasu.Aakaar.desktop.in:4
 #: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:7
 msgid "Design user interfaces for GTK apps"
 msgstr ""
+
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#: data/io.github.nityam_vasu.Aakaar.desktop.in:14
+msgid "UI Maker;GUI designer;user interface;ui builder;"
+msgstr "tvorba UI;GUI designer;uživatelské rozhraní;tvořič ui;"
 
 #. To translators: AppData description first paragraph
 #: data/io.github.nityam_vasu.Aakaar.metainfo.xml.in:11

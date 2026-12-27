@@ -59,6 +59,18 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-27" version="0.6">
+      <description translate="no">
+        <ul>
+          <li>A code editor with line numbers is one of the elements</li>
+          <li>The project settings show library versions and what your app needs</li>
+          <li>Export everything in one zip file, which can be opened again</li>
+          <li>Your screens no longer ask for a newer GTK than they need</li>
+          <li>The answers of a question can be edited, and the canvas shows them</li>
+          <li>Agents can see a screen in any size, set what is different on small screens, and change many things at once</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-27" version="0.5">
       <description translate="no">
         <ul>

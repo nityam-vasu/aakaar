@@ -109,6 +109,7 @@
     <patterns>
       <pattern>*.aakaar</pattern>
       <pattern>*.cmb</pattern>
+      <pattern>*.zip</pattern>
     </patterns>
   </object>
   <template class="AakaarWindow" parent="AdwApplicationWindow">

@@ -33,6 +33,9 @@ def describe(step):
         "css_add": _("Added styles"),
         "css_set": _("Changed styles"),
         "data_add": _("Added a detail to {name}").format(name=name),
+        "answers_set": _("Changed the answers of {name}").format(name=name),
+        "breakpoint_set": _("Changed {name} on small screens").format(name=name),
+        "import_ui": _("Read the file {name}").format(name=step.get("path", "")),
         "signal_add": _("Connected an event of {name}").format(name=name),
         "link_add": _("Linked {name}").format(name=name),
         "value_follow": _("Made {name} show a value").format(name=name),
@@ -42,6 +45,8 @@ def describe(step):
         "project_open": _("Opened {name}").format(name=step.get("path", "")),
         "project_save": _("Saved the project"),
     }.get(tool)
+    if tool == "property_set" and step.get("count"):
+        text = _("Changed several properties: {count}").format(count=step["count"])
 
     return " ".join((text or tool.replace("_", " ").capitalize()).split())
 

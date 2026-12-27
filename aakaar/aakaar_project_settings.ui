@@ -18,6 +18,38 @@
           </object>
         </child>
         <child>
+          <object class="AdwPreferencesGroup" id="needs_group">
+            <property name="description" translatable="yes">The oldest versions which have everything you use</property>
+            <property name="header-suffix">
+              <object class="GtkButton">
+                <property name="has-frame">False</property>
+                <property name="icon-name">edit-copy-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Copy the list</property>
+                <property name="valign">center</property>
+                <signal name="clicked" handler="on_needs_copy_button_clicked"/>
+              </object>
+            </property>
+            <property name="title" translatable="yes">Your app needs</property>
+            <child>
+              <object class="AdwPreferencesRow">
+                <property name="activatable">False</property>
+                <property name="child">
+                  <object class="GtkLabel" id="needs_label">
+                    <property name="css-classes">monospace</property>
+                    <property name="halign">start</property>
+                    <property name="margin-bottom">12</property>
+                    <property name="margin-end">12</property>
+                    <property name="margin-start">12</property>
+                    <property name="margin-top">12</property>
+                    <property name="selectable">True</property>
+                  </object>
+                </property>
+                <property name="title" translatable="yes">Your app needs</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
           <object class="AdwPreferencesGroup" id="icontheme_group">
             <property name="description" translatable="yes">Where to look for the icons of your application</property>
             <property name="header-suffix">

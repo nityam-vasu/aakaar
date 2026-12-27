@@ -48,10 +48,11 @@ class AakaarChecksDialog(Adw.Dialog):
         waiting = Adw.StatusPage(title=_("Looking at the screen…"))
         waiting.set_paintable(Adw.SpinnerPaintable(widget=waiting))
         self.stack.add_named(waiting, "waiting")
-        self.stack.add_named(Adw.StatusPage(
+        self.nothing_page = Adw.StatusPage(
             icon_name="object-select-symbolic", title=_("Nothing found"),
             description=_("Everything has a name, can be read and is large enough. People can still find more than this."),
-        ), "nothing")
+        )
+        self.stack.add_named(self.nothing_page, "nothing")
         self.list = Gtk.ListBox(
             selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"], valign=Gtk.Align.START,
             margin_top=12, margin_bottom=24, margin_start=12, margin_end=12
@@ -69,16 +70,26 @@ class AakaarChecksDialog(Adw.Dialog):
         self.__closed = True
 
     def __start(self):
-        draw = prepare_drawings(self.ui)
-        threading.Thread(target=lambda: GLib.idle_add(self.__show, draw()), daemon=True).start()
+        errors = []
+        draw = prepare_drawings(self.ui, errors)
+        threading.Thread(target=lambda: GLib.idle_add(self.__show, draw(), errors), daemon=True).start()
 
-    def __show(self, drawings):
+    def __show(self, drawings, errors):
         if self.__closed:
             return GLib.SOURCE_REMOVE
         self.problems = find_problems(self.ui, drawings)
         for problem in self.problems:
             row = self.__create_row(problem)
             self.rows.append(row)
+            self.list.append(row)
+        if errors:
+            # Names need no drawing, everything else does
+            title = _("Colors and sizes could not be checked")
+            self.nothing_page.set_icon_name("dialog-warning-symbolic")
+            self.nothing_page.set_title(title)
+            self.nothing_page.set_description(errors[0])
+            row = Adw.ActionRow(title=title, subtitle=errors[0], use_markup=False)
+            row.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic"))
             self.list.append(row)
         self.stack.set_visible_child_name("list" if self.problems else "nothing")
         return GLib.SOURCE_REMOVE

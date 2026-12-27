@@ -203,15 +203,16 @@ Agents in the terminal usually have a command to add a server, which takes the c
 | Group | Tools |
 |---|---|
 | Project | `project_create`, `project_open`, `project_save`, `project_tree` |
-| UI files | `ui_add` (empty or from a template), `ui_remove`, `import_ui` (`.ui`/`.blp`), `export_ui` (XML or Blueprint) |
+| UI files | `ui_add` (empty or from a template), `ui_remove`, `import_ui` (`.ui`/`.blp`, also to read one again), `export_ui` (XML or Blueprint) |
 | Elements | `object_add` (also with others in it), `object_duplicate`, `object_remove`, `object_reparent`, `object_reorder`, `object_rename`, `object_info` |
 | Settings | `property_set`, `property_unset`, `layout_property_set`, `signal_add`, `signal_remove` |
-| Custom data | `data_add`, `data_remove` (style classes, list items, filters) |
+| Custom data | `data_add`, `data_remove` (style classes, list items, filters), `answers_set` (the buttons of a question) |
+| Small screens | `breakpoint_set` (what is different while a window is narrow) |
 | Templates | `template_set` |
-| CSS | `css_add`, `css_set`, `css_info`, `css_remove` |
+| CSS | `css_add`, `css_set` (also to read a file again), `css_info`, `css_remove` |
 | GResource | `resource_add`, `resource_remove` |
 | Links | `link_add`, `link_remove` (a button opens a window, goes to a page…), `value_follow` (a label shows what is typed) |
-| Looking | `screen_picture` (a PNG of the windows of a screen, light or dark), `check_screen` (missing names, weak contrast, small buttons) |
+| Looking | `screen_picture` (a PNG of the windows of a screen or of a popover in one, light or dark, in any size), `check_screen` (missing names, weak contrast, small buttons) |
 | The user | `attached_picture` (the sketch or screenshot of a request), `note_done` (`project_tree` lists the notes), `suggestion_add` (one of several to choose from) |
 | Code | `starter_code` (a Python program which shows a screen and does what its links say) |
 | Discovery | `type_list`, `type_info` |
@@ -219,16 +220,29 @@ Agents in the terminal usually have a command to add a server, which takes the c
 
 `object_add` finds the usual place of an element, `child_type` is for another one (`top`, `start`, `end`…, `type_info` of
 the parent lists them). A list or model becomes the value of the property which takes it, `property` says which one if
-there are several. `children` adds a whole group in one call, all of it or nothing.
+there are several. `children` adds a whole group in one call, all of it or nothing. Properties which are another element,
+such as `activatable-widget`, can name one of the same call.
 
 `type_info` has all there is to know about the properties of the type itself. Of the inherited ones it only has the names,
-`query` tells more about them.
+`query` tells more about them. Types of a library the project does not use yet, such as `GtkSourceView`, are found with
+`query` in `type_list`, and `object_add` switches the library on. `for_screen_readers` lists the names of accessible properties, which `object_add` and
+`property_set` take like any other.
+
+`project_tree` has everything of a small project. With more than 150 elements it only lists the files, and what is at the
+top of each, `ui` shows all of one. `project_open`, `undo` and `redo` answer the same.
+
+`property_set` takes `changes`, a list with `object`, `property` and `value`, to set many properties in one step. If one
+is wrong, nothing changes. Messages about an element in a group say which one it is.
+
+A screen which only scrolls has no size of its own, its picture is as large as what is in it, up to 800 × 600. With
+`width` and `height` a window is drawn as if the user made it that large, with its breakpoints.
 
 Typical order: `project_create` → `ui_add` → `object_add` … → `signal_add` → `project_save`.
 Changes are only written to disk by `project_save`. It refuses when somebody else changed the files since they were read,
 so that nothing gets lost: call `project_open` again, or save with `overwrite` if the user wants that. A file which is
-removed from the project and added again counts as read. What the user saved while watching the agent work is no reason to
-refuse, the agent has all of it.
+removed from the project and added again counts as read, and so does one after `import_ui` with `reload`, or `css_set` with
+`reload` for a CSS file. Both keep the unsaved changes in all the others. What the user saved while watching the agent work
+is no reason to refuse, the agent has all of it.
 
 ### The connect screen and the agent panel
 

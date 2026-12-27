@@ -56,6 +56,7 @@ install_data([
     'aakaar_file_status_bar.py',
     'aakaar_fill.py',
     'aakaar_fill_editor.py',
+    'aakaar_dependencies.py',
     'aakaar_export.py',
     'aakaar_fragment_editor.py',
     'aakaar_graphics_offload.py',
