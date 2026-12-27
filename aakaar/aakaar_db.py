@@ -25,6 +25,7 @@
 #
 
 import os
+import re
 import sys
 import sqlite3
 import ast
@@ -2164,6 +2165,8 @@ class AakaarDB(GObject.GObject):
 
         # Update interface comment
         comment = self.__node_get_comment(root)
+        # Not what somebody types
+        has_high_versions = not replace and bool(comment and re.match(r"\s*Created with Aakaar 0\.[1-5]\b", comment))
         if comment and comment.strip().startswith(("Created with Aakaar", "Created with Cambalache")):
             comment = None
 
@@ -2233,6 +2236,8 @@ class AakaarDB(GObject.GObject):
         # Fix object references!
         self.__fix_object_references(ui_id)
 
+        self.__forget_needed_versions(ui_id, has_high_versions)
+
         fragment = self.__custom_fragments_tostring(custom_fragments)
         if fragment or replace:
             c.execute("UPDATE ui SET custom_fragment=? WHERE ui_id=?", (fragment, ui_id))
@@ -2252,6 +2257,21 @@ class AakaarDB(GObject.GObject):
         self.foreign_keys = True
 
         return ui_id
+
+    def __forget_needed_versions(self, ui_id, has_high_versions):
+        """
+        Versions which are only in the file because we wrote what was needed then. They have to follow what is used, only
+        the ones somebody chose stay
+        """
+        needed = self.get_needed_versions(ui_id)
+        # Until 0.5 it was the newest one of all that these types have, used or not
+        before = self.get_needed_versions(ui_id, only_used=False) if has_high_versions else {}
+
+        for library_id, version in self.execute(
+            "SELECT library_id, version FROM ui_library WHERE ui_id=? AND comment IS NULL;", (ui_id,)
+        ).fetchall():
+            if version in (needed.get(library_id), before.get(library_id)):
+                self.execute("DELETE FROM ui_library WHERE ui_id=? AND library_id=?;", (ui_id, library_id))
 
     def __update_ui(self, ui_id, requirements, domain, comment):
         # Glade data comes from comments, these are the ones that are not there anymore
@@ -3294,6 +3314,49 @@ class AakaarDB(GObject.GObject):
             for child in root:
                 node.append(child)
 
+    def get_needed_versions(self, ui_id, only_used=True):
+        """
+        The oldest version of every library which has all that is used in a UI, by library id. What somebody chose for
+        the UI does not matter here
+        """
+        same_property, same_signal = "p.property_id = o.property_id", "s.signal_id = o.signal_id"
+        if not only_used:
+            same_property = same_signal = "1"
+        rows = self.execute(
+            f"""
+            SELECT t.library_id, t.version
+              FROM object AS o JOIN type AS t ON t.type_id = o.type_id
+              WHERE o.ui_id=:ui_id AND t.version IS NOT NULL
+            UNION
+            -- One which was taken over from another type has the version of the library it comes from
+            SELECT t.library_id, p.version
+              FROM object_property AS o
+                JOIN property AS p ON p.owner_id = o.owner_id AND {same_property}
+                JOIN type AS t ON t.type_id = COALESCE(p.original_owner_id, p.owner_id)
+              WHERE o.ui_id=:ui_id AND p.version IS NOT NULL
+            UNION
+            SELECT t.library_id, s.version
+              FROM object_signal AS o
+                JOIN signal AS s ON s.owner_id = o.owner_id AND {same_signal}
+                JOIN type AS t ON t.type_id = s.owner_id
+              WHERE o.ui_id=:ui_id AND s.version IS NOT NULL
+            UNION
+            SELECT library_id, MIN_VERSION(version)
+              FROM library_version
+              WHERE library_id IN
+                (SELECT t.library_id FROM object AS o JOIN type AS t ON t.type_id = o.type_id WHERE o.ui_id=:ui_id)
+              GROUP BY library_id;
+            """,
+            {"ui_id": ui_id},
+        ).fetchall()
+
+        versions = {}
+        for library_id, version in rows:
+            newest = versions.get(library_id, version)
+            if library_id and utils.parse_version(version) >= utils.parse_version(newest):
+                versions[library_id] = version
+        return dict(sorted(versions.items()))
+
     def export_ui(self, ui_id, merengue=False):
         c = self.conn.cursor()
 
@@ -3323,53 +3386,22 @@ class AakaarDB(GObject.GObject):
                 node.append(etree.Comment(f" interface-{key} {value} "))
 
         # Requires selected by the user
-        for row in c.execute("SELECT library_id, version, comment FROM ui_library WHERE ui_id=?;", (ui_id,)):
-            library_id, version, comment = row
-            req = E.requires(lib=library_id, version=version)
-            self.__node_add_comment(req, comment)
-            node.append(req)
+        requires = {
+            library_id: (version, comment) for library_id, version, comment in c.execute(
+                "SELECT library_id, version, comment FROM ui_library WHERE ui_id=?;", (ui_id,)
+            )
+        }
 
         # Ensure we output a requires lib for every used module
         # If the user did not specify a requirement version we use the minimum that meets the requirements
         if not merengue:
-            for row in c.execute(
-                """
-                WITH lib_version(library_id, version) AS (
-                    SELECT t.library_id, t.version
-                      FROM (SELECT DISTINCT type_id FROM object WHERE ui_id=?) AS o, type AS t
-                      WHERE o.type_id = t.type_id AND t.version IS NOT NULL
-                    UNION
-                    SELECT t.library_id, p.version
-                      FROM (SELECT DISTINCT owner_id FROM object_property WHERE ui_id=?) AS o, property AS p, type AS t
-                      WHERE o.owner_id = t.type_id AND o.owner_id = p.owner_id AND p.version IS NOT NULL AND
-                        p.original_owner_id IS NULL
-                    UNION
-                    SELECT t.library_id, p.version
-                      FROM (SELECT DISTINCT owner_id FROM object_property WHERE ui_id=?) AS o, property AS p, type AS t
-                      WHERE o.owner_id = t.type_id AND o.owner_id = p.original_owner_id AND
-                        p.version IS NOT NULL AND p.original_owner_id IS NOT NULL
-                    UNION
-                    SELECT t.library_id, s.version
-                      FROM (SELECT DISTINCT owner_id FROM object_signal WHERE ui_id=?) AS o, signal AS s, type AS t
-                      WHERE o.owner_id = t.type_id AND o.owner_id = s.owner_id AND s.version IS NOT NULL
-                    UNION
-                    SELECT library_id, MIN_VERSION(version)
-                      FROM library_version
-                      WHERE library_id IN
-                        (SELECT DISTINCT t.library_id FROM object AS o, type AS t WHERE o.ui_id=? AND o.type_id = t.type_id)
-                    GROUP BY library_id
-                )
-                SELECT library_id, MAX_VERSION(version)
-                FROM lib_version
-                WHERE library_id NOT IN (SELECT library_id FROM ui_library WHERE ui_id=?)
-                GROUP BY library_id
-                ORDER BY library_id;
-                """,
-                (ui_id, ui_id, ui_id, ui_id, ui_id, ui_id),
-            ):
-                library_id, version = row
-                req = E.requires(lib=library_id, version=version)
-                node.append(req)
+            for library_id, version in self.get_needed_versions(ui_id).items():
+                requires.setdefault(library_id, (version, None))
+
+        for library_id, (version, comment) in sorted(requires.items()):
+            req = E.requires(lib=library_id, version=version)
+            node.append(req)
+            self.__node_add_comment(req, comment)
 
         # Iterate over toplevel objects
         for row in c.execute(
