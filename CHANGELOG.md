@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6 Dev
+## 0.6
 
 - GtkSourceView: a code editor with line numbers is one of the elements, once it is switched on in the project settings
 - The project settings show the versions of the libraries, and what your app needs
