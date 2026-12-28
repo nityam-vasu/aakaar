@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 moduledir = join_paths(merenguedir, 'merengue')
 
 gnome.compile_resources('merengue',

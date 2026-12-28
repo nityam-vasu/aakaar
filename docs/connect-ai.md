@@ -39,9 +39,50 @@ Press **Copy JSON** and paste it into the MCP settings (it has your folder fille
 
 ## Custom API
 
-Enter the base URL of a service with an OpenAI compatible interface, such as `http://localhost:11434/v1`, the model and
-the key if it needs one, then **Test & Save**. The model has to support tool calls, and pictures if you want to send some. A key is only sent over `https`,
-or to your own computer, and is kept in the password store when there is one. **Remove** forgets all of it.
+1. **Provider**: choose the service you have an account with, such as OpenCode Go, DeepSeek or OpenRouter, or a server on
+   your own computer. The search finds it by its name or address.
+2. **API Key**: paste the key the service gave you. Servers on your own computer need none.
+3. **Model**: Aakaar asks the service which models it has, and you choose one. If your service does not say it, type the
+   name of the model.
+4. **Thinking**: how much the model thinks before it answers. **Default** leaves it to the service. More takes longer, and
+   can cost more. The choices are the ones the service names for this model. If it names none, they are low, medium and
+   high, and a model which does not think is without this row.
+5. **Test & Save**.
+
+The model has to support tool calls, and pictures if you want to send some. Models of which the service says that they can
+not work with Aakaar are not in the list, but you can still type their name.
+
+### Models on your own computer
+
+Start Ollama, LM Studio, vLLM, llama.cpp or Jan, and open the list of providers. Those which run come first, with the
+number of their models. Aakaar looks for them at their usual addresses. If yours has another one, use **Custom**.
+
+### Any other address
+
+**Custom**, the first of the providers, is for everything else. Choose if its interface is **OpenAI-compatible** or
+**Anthropic-compatible**, and enter the base URL, such as `http://localhost:11434/v1`. It is what comes before
+`/chat/completions` or `/messages`.
+
+A few providers have your account or region in their address. Write it in place of the words in capital letters:
+
+- **Amazon Bedrock**: `YOUR_REGION` is a region such as `us-east-1`. The key is a Bedrock API key.
+- **Microsoft Azure**: `YOUR_RESOURCE` is the name of your resource.
+- **Google Vertex AI**: `YOUR_PROJECT` is the ID of your project. The key is an access token, `gcloud auth
+  print-access-token` prints one. It only works for an hour. With **Google Gemini** you get a key which stays.
+
+### Several models
+
+Every model you test and save is added to the list at the top. The one which is marked does your requests. In the **Agent**
+panel, the button with the name of the model changes to another one or to another **Thinking**, also in the middle of a
+conversation. The new model then gets the conversation so far.
+
+The bin removes a model from the list, and its key with the last model of the same service.
+
+A key is only sent to the service it was entered for, over `https` or to your own computer, and is kept in the password
+store when there is one.
+
+The names and addresses of the providers come from [models.dev](https://models.dev). Being in the list is not a
+recommendation: read what a service does with your data before you use it.
 
 ## Ask for changes
 
@@ -51,6 +92,13 @@ Press **Agent** at the top of an open project and write what should change.
   shows how the screens looked before, **Undo request** takes all of it back. Saving stays with you.
 - With a connected agent, **Copy for my agent** copies your text with the project and selection. Paste it into the
   agent. When the agent saves, a bar at the top offers **Review changes**.
+
+With a custom API you see the answer while it is written, and the line below says what the model does right now. **Stop**
+ends it at once, also at the service. What was changed until then stays, and **Undo request** takes it back.
+
+Some services tell what the model thinks. **What it thought**, above the answer, shows it. It is open while the model works
+and closes when it is done. If you close it yourself, it stays closed. Some services only send the whole answer at once, then
+it appears when it is complete.
 
 The next request can be about the last one: "make it bigger" works. The button at the top right starts a new
 conversation, the design stays as it is.

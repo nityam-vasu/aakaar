@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 
 sources = [
   'aakaar_private.c',

@@ -1,5 +1,5 @@
 #!/bin/python3
-# SPDX-License-Identifier: LGPL-2.1-only
+# SPDX-License-Identifier: GPL-2.0-only
 #
 # run-dev - Script to run Aakaar from sources
 #

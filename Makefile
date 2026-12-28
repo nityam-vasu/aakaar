@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 SDK_VERSION=51
 
 aakaar.flatpak: repo

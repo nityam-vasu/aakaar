@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 FROM debian:sid-slim
 
 RUN apt-get update && apt-get install -y \

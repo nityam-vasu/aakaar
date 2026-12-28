@@ -19,6 +19,7 @@
 #
 
 import base64
+import ctypes
 import importlib
 import io
 import json
@@ -56,6 +57,44 @@ def _create_hidden(base, name):
 
 if GTK4:
     _create_hidden(Gtk.Window, "MrgHiddenWindow")
+
+
+def _show_hidden(window):
+    """
+    Everything in the window is as on screen after this, but it is not there. GTK shows a window again by itself when its
+    size changes, so that nobody sees it has to be made sure of outside of GTK.
+    """
+    # Before it is visible: it would be on screen for a moment
+    window.realize()
+    surface = window.get_surface()
+    # Without it nothing is drawn in the window, and only what is drawn gets shown on Wayland
+    render = GObject.signal_lookup("render", Gdk.Surface)
+    GObject.signal_handlers_disconnect_matched(surface, GObject.SignalMatchType.ID, render, 0, None, None, None)
+    if surface.__gtype__.name.startswith("GdkX11"):
+        _hide_from_x11(surface)
+    window.set_visible(True)
+    window.map()
+
+
+def _hide_from_x11(surface):
+    """What is in a window which is not shown itself can not be seen either"""
+    surface.get_display().sync()
+    try:
+        x11 = ctypes.CDLL("libX11.so.6")
+        x11.XOpenDisplay.restype = ctypes.c_void_p
+        x11.XDefaultRootWindow.restype = x11.XCreateSimpleWindow.restype = ctypes.c_ulong
+        display = ctypes.c_void_p(x11.XOpenDisplay(None))
+        if not display:
+            return
+        root = ctypes.c_ulong(x11.XDefaultRootWindow(display))
+        zero = ctypes.c_ulong(0)
+        parent = ctypes.c_ulong(x11.XCreateSimpleWindow(display, root, 0, 0, 1, 1, 0, zero, zero))
+        x11.XReparentWindow(display, ctypes.c_ulong(surface.get_xid()), parent, 0, 0)
+        # The connection stays open, the window would come back without it
+        x11.XSync(display, 0)
+    except (OSError, AttributeError) as e:
+        # The picture is still right
+        print(e, file=sys.stderr)
 
 
 def _load_libraries(libraries, scheme, types):
@@ -260,9 +299,7 @@ def _open_dialog(dialog, size):
     window = HIDDEN[f"MrgHidden{name.replace('Dialog', 'Window')}"](content=Gtk.Box())
     size = [value or room for value, room in zip(size, ROOM)]
     window.set_default_size(*size)
-    window.set_visible(True)
-    window.realize()
-    window.map()
+    _show_hidden(window)
     dialog.present(window)
 
     # Its frame opens when the window is on screen, and is another one in a narrow window
@@ -296,11 +333,9 @@ def _draw_gtk4(obj, size):
             window.set_title(obj.get_title() or "")
             for name in obj.get_css_classes():
                 window.add_css_class(name)
-    window.set_visible(True)
-    window.realize()
+    _show_hidden(window)
     # A border for desktops which do not draw shadows
     window.remove_css_class("solid-csd")
-    window.map()
 
     if min(wanted) <= 0 and (good := _get_scrolled_size(obj, lambda: _get_size(window, wanted))):
         wanted = [value if value > 0 else good_value for value, good_value in zip(wanted, good)]

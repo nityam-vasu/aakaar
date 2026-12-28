@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Aakaar developers
+# SPDX-License-Identifier: LGPL-2.1-only
 """What an agent does is shown in the open project while it works"""
 
 import json

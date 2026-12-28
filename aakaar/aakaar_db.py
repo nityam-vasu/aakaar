@@ -2055,7 +2055,8 @@ class AakaarDB(GObject.GObject):
             """
             WITH RECURSIVE ancestor(type_id, generation, parent_id) AS (
               SELECT type_id, 1, parent_id FROM type
-                WHERE parent_id IS NOT NULL AND
+                WHERE type_id IN (SELECT bind_owner_id FROM object_property WHERE ui_id=?) AND
+                      parent_id IS NOT NULL AND
                       parent_id != 'interface' AND
                       parent_id != 'enum' AND
                       parent_id != 'flags'
@@ -2073,29 +2074,19 @@ class AakaarDB(GObject.GObject):
                 op.bind_owner_id = a.type_id AND
                 p.owner_id = a.parent_id
             """,
-            (ui_id,),
+            (ui_id, ui_id),
         )
 
         # Fix data references to objects
         self.conn.execute(
             """
-            WITH RECURSIVE ancestor(type_id, generation, parent_id) AS (
-              SELECT type_id, 1, parent_id FROM type
-                WHERE parent_id IS NOT NULL AND
-                      parent_id != 'enum' AND
-                      parent_id != 'flags'
-              UNION ALL
-              SELECT ancestor.type_id, generation + 1, type.parent_id
-                FROM type JOIN ancestor ON type.type_id = ancestor.parent_id
-                WHERE type.parent_id IS NOT NULL
-            )
             UPDATE object_data AS od SET value=o.object_id
-            FROM object AS o, type_data AS td, type AS t, ancestor AS a
+            FROM object AS o, type_data AS td, type AS t
             WHERE
                 od.ui_id=? AND od.ui_id=o.ui_id AND od.value=o.name AND
                 od.owner_id=td.owner_id AND od.data_id=td.data_id AND
                 td.type_id=t.type_id AND
-                t.type_id=a.type_id AND a.generation=1 AND a.parent_id IN ('GObject', 'interface')
+                t.parent_id IN ('GObject', 'interface')
             """,
             (ui_id,),
         )
@@ -2103,23 +2094,13 @@ class AakaarDB(GObject.GObject):
         # Fix data arg references to objects
         self.conn.execute(
             """
-            WITH RECURSIVE ancestor(type_id, generation, parent_id) AS (
-              SELECT type_id, 1, parent_id FROM type
-                WHERE parent_id IS NOT NULL AND
-                      parent_id != 'enum' AND
-                      parent_id != 'flags'
-              UNION ALL
-              SELECT ancestor.type_id, generation + 1, type.parent_id
-                FROM type JOIN ancestor ON type.type_id = ancestor.parent_id
-                WHERE type.parent_id IS NOT NULL
-            )
             UPDATE object_data_arg AS oda SET value=o.object_id
-            FROM object AS o, type_data_arg AS tda, type AS t, ancestor AS a
+            FROM object AS o, type_data_arg AS tda, type AS t
             WHERE
                 oda.ui_id=? AND oda.ui_id=o.ui_id AND oda.value=o.name AND
                 oda.owner_id=tda.owner_id AND oda.data_id=tda.data_id AND oda.key=tda.key AND
                 tda.type_id=t.type_id AND
-                t.type_id=a.type_id AND a.generation=1 AND a.parent_id IN ('GObject', 'interface')
+                t.parent_id IN ('GObject', 'interface')
             """,
             (ui_id,),
         )

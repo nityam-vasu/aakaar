@@ -51,6 +51,27 @@ def describe(step):
     return " ".join((text or tool.replace("_", " ").capitalize()).split())
 
 
+def get_effort_name(effort):
+    return {
+        "none": _("Off"),
+        "minimal": _("Minimal"),
+        "low": _("Low"),
+        "medium": _("Medium"),
+        "high": _("High"),
+        "xhigh": _("Very high"),
+        "max": _("Maximum"),
+    }.get(effort) or _("Default")
+
+
+def get_effort_choices(efforts):
+    """What to offer for the efforts of a model, see AakaarModel. Empty if there is nothing to choose"""
+    return ["", *(["low", "medium", "high"] if efforts is None else efforts)] if efforts is None or efforts else []
+
+
+def get_service_name(service):
+    return service["name"] or service["url"].split("/")[2]
+
+
 class AgentStatus:
     """Who can work on a project now. Everything that shows it uses this, so it is the same everywhere"""
 

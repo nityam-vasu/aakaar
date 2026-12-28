@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 moduledir = join_paths(modulesdir, 'aakaar_catalog_gen')
 
 conf = configuration_data()

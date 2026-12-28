@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 AAKAAR_CATALOG_GEN=flatpak run --devel \
 	--command=aakaar-catalog-gen \
 	io.github.nityam_vasu.Aakaar

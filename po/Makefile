@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 FILES=\
     data/io.github.nityam_vasu.Aakaar.metainfo.xml.in \
     data/io.github.nityam_vasu.Aakaar.desktop.in \
