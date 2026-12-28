@@ -329,3 +329,19 @@ def xml_node_get_comment(node):
 def xml_node_set(node, attr, val):
     if val is not None:
         node.set(attr, str(val))
+
+
+def get_icon_name(filename):
+    """The name an application uses for the icon in this file, None if it is no icon"""
+    return next((filename[:-len(end)] for end in (".symbolic.png", ".png", ".svg") if filename.endswith(end)), None)
+
+
+def find_icon_files(folder):
+    """The files in an icon folder GTK looks at: the ones right in it, and the ones in a theme such as hicolor"""
+    for path, folders, files in os.walk(folder):
+        if path == folder:
+            folders[:] = [
+                name for name in folders if name == "hicolor" or os.path.isfile(os.path.join(folder, name, "index.theme"))
+            ]
+        folders.sort()
+        yield from (os.path.join(path, name) for name in sorted(files) if get_icon_name(name) or name == "index.theme")

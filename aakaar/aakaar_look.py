@@ -27,7 +27,7 @@ from aakaar import _
 LOOK_PROPERTIES = [
     "opacity", "halign", "valign", "hexpand", "vexpand", "width-request", "height-request", "margin-top", "margin-bottom",
     "margin-start", "margin-end", "spacing", "row-spacing", "column-spacing", "homogeneous", "wrap", "justify", "xalign",
-    "yalign", "ellipsize", "pixel-size", "icon-size", "css-classes", "has-frame", "relief", "attributes",
+    "yalign", "ellipsize", "pixel-size", "icon-size", "has-frame", "relief", "attributes",
 ]
 MARGINS = ["margin-top", "margin-bottom", "margin-start", "margin-end"]
 
@@ -69,9 +69,36 @@ def _find_classes(obj):
     ]
 
 
+def _get_property_classes(obj):
+    """The ones in a property, which is the other way to have them. Agents use it, and some .ui files"""
+    prop = obj.properties_dict.get("css-classes", None)
+    return [name for name in (prop.value or "").split("\n") if name] if prop and prop.has_value() else []
+
+
+def _remove_classes(obj, names):
+    for style, child in _find_classes(obj):
+        if child.get_arg("name") in names:
+            style.remove_data(child)
+
+    before = _get_property_classes(obj)
+    after = [name for name in before if name not in names]
+    if after != before:
+        prop = obj.properties_dict["css-classes"]
+        if after:
+            prop.value = "\n".join(after)
+        else:
+            prop.reset()
+
+
+def _remove_empty_styles(obj):
+    for style in [data for data in obj.data if data.info.key == "style"]:
+        if not style.children:
+            obj.remove_data(style)
+
+
 def get_look(obj):
     known = [name for name, title in get_looks(obj)]
-    return next((child.get_arg("name") for style, child in _find_classes(obj) if child.get_arg("name") in known), None)
+    return next((name for name in get_style_classes(obj) if name in known), None)
 
 
 def set_look(obj, name):
@@ -82,20 +109,16 @@ def set_look(obj, name):
         return
 
     with history_group(obj.project, _("Change look")):
-        for style, child in _find_classes(obj):
-            if child.get_arg("name") in known:
-                style.remove_data(child)
-
+        _remove_classes(obj, known)
         if name:
             _add_class(obj, name)
         else:
-            for style in [data for data in obj.data if data.info.key == "style"]:
-                if not style.children:
-                    obj.remove_data(style)
+            _remove_empty_styles(obj)
 
 
 def get_style_classes(obj):
-    return [child.get_arg("name") for style, child in _find_classes(obj) if child.get_arg("name")]
+    names = [child.get_arg("name") for style, child in _find_classes(obj) if child.get_arg("name")]
+    return list(dict.fromkeys([*_get_property_classes(obj), *names]))
 
 
 def _add_class(obj, name):
@@ -119,13 +142,8 @@ def add_style_class(obj, name):
 
 def remove_style_class(obj, name):
     with history_group(obj.project, _("Remove style {name}").format(name=name)):
-        for style, child in _find_classes(obj):
-            if child.get_arg("name") == name:
-                style.remove_data(child)
-
-        for style in [data for data in obj.data if data.info.key == "style"]:
-            if not style.children:
-                obj.remove_data(style)
+        _remove_classes(obj, [name])
+        _remove_empty_styles(obj)
 
 
 # Copying a look

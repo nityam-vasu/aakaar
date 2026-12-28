@@ -11,8 +11,8 @@ from gi.repository import Gtk
 from aakaar import AakaarProject
 from aakaar.aakaar_design_editor import AakaarDesignEditor, find_properties
 from aakaar.aakaar_look import (
-    add_style_class, get_shared_looks, get_shared_properties, get_shared_value, get_style_classes, give_look, set_look,
-    set_values, take_look,
+    add_style_class, get_look, get_shared_looks, get_shared_properties, get_shared_value, get_style_classes, give_look,
+    remove_style_class, set_look, set_values, take_look,
 )
 from . import utils
 
@@ -207,6 +207,29 @@ def test_copy_the_look(project):
     assert code(project) == before
     project.redo()
     assert code(project) == after
+
+
+def test_styles_in_the_property(project):
+    """Agents and other .ui files can have them there instead of in <style>"""
+    if project.target_tk == "gtk+-3.0":
+        pytest.skip("GTK 3 has no such property")
+    one, two = get(project, "one", "two")
+    prop = one.properties_dict["css-classes"]
+    prop.value = "suggested-action\nmy-style"
+    add_style_class(one, "more")
+    assert get_style_classes(one) == ["suggested-action", "my-style", "more"] and get_look(one) == "suggested-action"
+    give_look(take_look(one), [two])
+    assert set(get_style_classes(two)) == {"suggested-action", "my-style", "more"}
+
+    # Another look replaces the one there
+    set_look(one, "destructive-action")
+    assert prop.value == "my-style" and get_look(one) == "destructive-action"
+    project.undo()
+    assert prop.value == "suggested-action\nmy-style" and get_look(one) == "suggested-action"
+    set_look(one, None)
+    remove_style_class(one, "my-style")
+    assert get_style_classes(one) == ["more"] and not prop.has_value()
+    assert "css-classes" not in code(project)
 
 
 def test_copy_the_look_with_actions(project):

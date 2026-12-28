@@ -618,32 +618,13 @@ class AakaarDB(GObject.GObject):
 
     @staticmethod
     def get_target_from_file(filename):
-        def get_target_from_line(line, tag):
-            if not line.endswith("/>"):
-                line = line + f"</{tag}>"
-
-            root = etree.fromstring(line)
-            return root.get("target_tk", None)
-
-        retval = None
         try:
-            f = open(filename, "r")
-            for line in f:
-                line = line.strip()
-
-                # FIXME: find a robust way of doing this without parsing the
-                # whole file
-                if line.startswith(tuple(f"<{tag}" for tag in constants.PROJECT_TAGS)):
-                    retval = get_target_from_line(line, line[1:].split()[0])
-                    break
-                elif line.startswith("<project"):
-                    retval = get_target_from_line(line, "project")
-                    break
-            f.close()
-        except Exception:
+            # Only the first element is needed, however it is written
+            for _event, node in etree.iterparse(filename, events=("start",)):
+                return node.get("target_tk", None) if node.tag in (*constants.PROJECT_TAGS, "project") else None
+        except (OSError, etree.XMLSyntaxError):
             pass
-
-        return retval
+        return None
 
     def get_data(self, key):
         c = self.execute("SELECT value FROM global WHERE key=?;", (key,))

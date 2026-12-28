@@ -32,6 +32,8 @@ def describe(step):
         "ui_add": _("Added the screen {name}").format(name=step.get("filename", "")),
         "css_add": _("Added styles"),
         "css_set": _("Changed styles"),
+        "icons_add": _("Added a folder with icons"),
+        "icons_remove": _("Removed a folder with icons"),
         "data_add": _("Added a detail to {name}").format(name=name),
         "answers_set": _("Changed the answers of {name}").format(name=name),
         "breakpoint_set": _("Changed {name} on small screens").format(name=name),

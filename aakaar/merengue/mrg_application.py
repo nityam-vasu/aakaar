@@ -69,6 +69,8 @@ class MrgApplication(Gtk.Application, MrgCommand):
 
         # Dict of CSS providers
         self.css_providers = {}
+        # Where icons are without the ones of the project
+        self.icon_paths = None
 
         # Current UI ID
         self.ui_id = None
@@ -453,14 +455,18 @@ class MrgApplication(Gtk.Application, MrgCommand):
         if css:
             css.set_property(field, value)
 
-    def set_icontheme_search_paths(self, paths):
+    def set_icontheme_search_paths(self, paths, resources):
         if Gtk.MAJOR_VERSION == 4:
             theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
         else:
             theme = Gtk.IconTheme.get_for_screen(Gdk.Screen.get_default())
 
-        for path in paths:
-            theme.add_search_path(path)
+        # A folder can be taken out again
+        if self.icon_paths is None:
+            self.icon_paths = theme.get_search_path()
+        theme.set_search_path([*self.icon_paths, *paths])
+        for path in resources:
+            theme.add_resource_path(path)
 
     def set_interactive_debugging(self, enable):
         Gtk.Window.set_interactive_debugging(enable)

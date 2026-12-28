@@ -122,7 +122,7 @@ def _update(project, contents):
             raise _NotPossible(f"Unknown library {library_id}")
         project.library_info[library_id].enabled = True
 
-    if (paths := contents.get_icon_paths()) != [path.props.string for path in project.icontheme_search_paths]:
+    if (paths := contents.get_icon_paths()) != project.get_icon_folders():
         project.icontheme_search_paths.splice(0, len(project.icontheme_search_paths), paths)
 
     # Numbers are only good as long as nothing is taken out before them

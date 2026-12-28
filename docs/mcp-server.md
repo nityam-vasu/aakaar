@@ -211,8 +211,9 @@ Agents in the terminal usually have a command to add a server, which takes the c
 | Templates | `template_set` |
 | CSS | `css_add`, `css_set` (also to read a file again), `css_info`, `css_remove` |
 | GResource | `resource_add`, `resource_remove` |
+| Icons | `icons_add`, `icons_remove` (a folder of the project with your own icons, `project_tree` lists them) |
 | Links | `link_add`, `link_remove` (a button opens a window, goes to a page…), `value_follow` (a label shows what is typed) |
-| Looking | `screen_picture` (a PNG of the windows of a screen or of a popover in one, light or dark, in any size), `check_screen` (missing names, weak contrast, small buttons) |
+| Looking | `screen_picture` (a PNG of the windows of a screen or of a popover in one, light or dark, in any size), `check_screen` (missing names, weak contrast, small buttons, pictures and icons which are not there) |
 | The user | `attached_picture` (the sketch or screenshot of a request), `note_done` (`project_tree` lists the notes), `suggestion_add` (one of several to choose from) |
 | Code | `starter_code` (a Python program which shows a screen and does what its links say) |
 | Discovery | `type_list`, `type_info` |

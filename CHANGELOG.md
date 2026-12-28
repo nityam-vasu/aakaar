@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.1
+
+- “Check this screen” finds icons which are not there, and says in which folder of your project the file is
+- Agents can use the icons of your app: they add a folder with icons to the project, and a picture of a screen says which
+  icon is missing. Icons in a resource bundle are found by themselves, as in the finished app
+- An icon folder which you add in the project settings is shown on the canvas right away, can be saved, is part of
+  “Export UI…”, and is in the Python code to start with
+- Fixed: the check of a screen called one pale text hard to read and others with the same look not. It depended on how the
+  text got its style. “Copy look” and the looks in the Design tab also know both ways now
+- Agents are told how many texts are pale on purpose, and which ones could not be checked because they are on another page
+- Fixed: a project file which is written in another layout, such as everything in one line, could not be opened
+
 ## 0.7
 
 - “Custom API” has a list of more than 300 providers with a search, such as OpenCode Go, OpenAI, Anthropic, Google Gemini,

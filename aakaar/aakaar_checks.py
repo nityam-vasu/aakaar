@@ -19,6 +19,7 @@
 #
 
 import base64
+import itertools
 import os
 import re
 import sys
@@ -33,6 +34,7 @@ from .aakaar_placement import history_group
 from .aakaar_look import get_style_classes
 from .aakaar_picture import PictureError, prepare_measurements
 from .aakaar_plain_names import get_object_name, get_object_text
+from .utils import get_icon_name
 
 # The guidelines for accessible content (WCAG 2.2)
 TEXT_CONTRAST = 4.5
@@ -56,6 +58,8 @@ FIELDS = [
 ]
 TARGETS = [*BUTTONS, "GtkEntry", "GtkSpinButton", "GtkSwitch", "GtkDropDown", "GtkComboBox"]
 PICTURES = ["GtkImage", "GtkPicture", "GtkVideo"]
+# How many folders are looked at for icons
+MAX_FOLDERS = 200
 TEXTS = ["GtkLabel", "GtkButton", "GtkMenuButton", "GtkCheckButton"]
 NAMES = ["tooltip-text", "tooltip-markup", "aakaar-a11y-property-label", "aakaar-a11y-property-name",
          "aakaar-a11y-relation-labelled-by"]
@@ -206,6 +210,46 @@ def _check_files(widgets):
             )
 
 
+def find_icon_folders(project, icons):
+    """For the names of icons, the folder in the one of the project which has to be an icon folder to find it"""
+    wanted, found = set(icons), {}
+    if not project.filename:
+        return found
+
+    known = {os.path.normpath(folder) for folder in project.get_icon_folders()}
+    # The project can be in a folder with everything the user has
+    for path, folders, files in itertools.islice(os.walk(project.dirname), MAX_FOLDERS):
+        folders[:] = sorted(name for name in folders if not name.startswith("."))
+        parts = os.path.relpath(path, project.dirname).split(os.sep)
+        # A complete theme has a folder for each size in there
+        if "hicolor" in parts:
+            parts = parts[:parts.index("hicolor")] or ["."]
+        here = wanted.intersection(map(get_icon_name, files))
+        if (folder := os.path.join(*parts)) not in known:
+            found.update(dict.fromkeys(here, folder))
+        wanted -= here
+        if not wanted:
+            break
+    return found
+
+
+def _check_icons(objects, missing):
+    """missing has the names of icons by the id of the element"""
+    missing = {objects[object_id]: list(dict.fromkeys(icons)) for object_id, icons in missing.items() if object_id in objects}
+    if not missing:
+        return
+
+    folders = find_icon_folders(next(iter(missing)).project, itertools.chain(*missing.values()))
+    for obj, icons in missing.items():
+        for icon in icons:
+            if folder := folders.get(icon):
+                detail = _("It is in the folder {folder}. Add this folder to the icon folders in the project settings.")
+            else:
+                detail = _("There is no icon with this name here. Choose another one, or add the folder with your own icons to "
+                           "the icon folders in the project settings.")
+            yield Problem("file", obj, _("The icon {icon} is missing").format(icon=icon), detail.format(folder=folder))
+
+
 def get_missing_fonts(project):
     """(font, file with the styles) of the fonts which are wanted most but are not installed here"""
     installed, missing = None, {}
@@ -266,7 +310,8 @@ def _get_look(obj, element, background):
     return tuple(around), element.get("color"), element["size"], element["bold"], background.to_string()
 
 
-def _check_contrast(objects, window, scheme):
+def _check_contrast(objects, window, scheme, pale):
+    """Texts which are pale on purpose are added to pale, with their contrast"""
     loader = GdkPixbuf.PixbufLoader()
     loader.write(base64.b64decode(window["png"]))
     loader.close()
@@ -298,7 +343,8 @@ def _check_contrast(objects, window, scheme):
         is_large = element["size"] >= (LARGE_BOLD_TEXT if element["bold"] else LARGE_TEXT)
         # The main buttons of the system have white on blue, which is a bit less than what text needs
         # and its style for less important text is pale on purpose
-        is_from_system = _is_kind(obj, BUTTONS) or not PALE.isdisjoint(get_style_classes(obj))
+        is_pale = not PALE.isdisjoint(get_style_classes(obj))
+        is_from_system = is_pale or _is_kind(obj, BUTTONS)
         needed = LARGE_TEXT_CONTRAST if is_large or is_from_system else TEXT_CONTRAST
         # Pixels on the edge of a letter are a bit paler than its color
         if contrast < needed * 0.95:
@@ -309,6 +355,8 @@ def _check_contrast(objects, window, scheme):
                 _("Its contrast is {contrast} to 1 and should be {needed} to 1. Choose a darker or a lighter color for one of "
                   "the two.").format(contrast=f"{contrast:.1f}", needed=f"{needed:g}")
             )
+        elif is_pale and not is_large and contrast < TEXT_CONTRAST * 0.95:
+            pale[obj.object_id] = min(contrast, pale.get(obj.object_id, contrast))
 
 
 def _check_sizes(objects, window):
@@ -371,18 +419,22 @@ def prepare_drawings(ui, errors=None):
     return draw_all
 
 
-def find_problems(ui, drawings=()):
+def find_problems(ui, drawings=(), about=None):
     """
     Everything there is to say about a screen. drawings are (scheme, windows) with what prepare_measurements() returns,
-    without them it is only about names.
+    without them it is only about names. The dictionary about gets what is no problem but good to know: "pale", the
+    contrast of texts which are pale on purpose by their id, and "hidden", the texts which can not be seen in the drawings.
     """
     widgets = [obj for obj in _get_widgets(ui) if obj.info.is_a("GtkWidget")]
     objects = {obj.object_id: obj for obj in widgets}
     problems = [*_check_names(widgets), *_check_files(widgets)]
-    seen = set()
+    seen, pale, measured = set(), {}, set()
+    for _scheme, windows in drawings[:1]:
+        problems += _check_icons({obj.object_id: obj for obj in _get_widgets(ui)}, windows[0]["missing_icons"])
     for i, (scheme, windows) in enumerate(drawings):
         for window in windows:
-            found = list(_check_contrast(objects, window, scheme))
+            measured.update(map(int, window["elements"]))
+            found = list(_check_contrast(objects, window, scheme, pale))
             if i == 0:
                 found += _check_sizes(objects, window)
             for problem in found:
@@ -391,4 +443,7 @@ def find_problems(ui, drawings=()):
                 if key not in seen:
                     seen.add(key)
                     problems.append(problem)
+    if about is not None and drawings:
+        hidden = [obj for obj in widgets if obj.object_id not in measured and _is_kind(obj, TEXTS) and _has_text(obj)]
+        about.update(pale=pale, hidden=hidden)
     return problems

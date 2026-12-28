@@ -18,6 +18,7 @@
 # SPDX-License-Identifier: LGPL-2.1-only
 #
 
+import json
 import keyword
 import os
 import re
@@ -27,6 +28,11 @@ from .aakaar_links import get_links, is_window
 from .aakaar_plain_events import get_signal_name
 
 INDENT = "    "
+
+
+def _get_path(name):
+    """The code for a file or folder next to the program, whatever is in its name"""
+    return f"os.path.join(FOLDER, {json.dumps(name, ensure_ascii=False)})"
 
 
 class _Code:
@@ -209,13 +215,14 @@ class _Code:
         lines += ["import os", "", "import gi", "", f'gi.require_version("Gtk", "{gtk_version}")']
         lines += [f'gi.require_version("{name}", "{version}")' for name, version in libraries]
         dark = ["GObject"] if self.gtk4 and any(self.__has_dark_part(style) for style in styles) else []
-        names = sorted({"Gtk", *namespaces, *(["Gdk"] if styles else []), *(["Gio"] if menus else []), *dark})
+        gdk = ["Gdk"] if styles or self.project.get_icon_folders() else []
+        names = sorted({"Gtk", *namespaces, *gdk, *(["Gio"] if menus else []), *dark})
         lines += [f"from gi.repository import {', '.join(names)}", "", "FOLDER = os.path.dirname(os.path.abspath(__file__))"]
         lines += ["", ""]
 
         if self.template:
             name = self.template.name
-            lines += [f'@Gtk.Template(filename=os.path.join(FOLDER, "{filename}"))']
+            lines += [f"@Gtk.Template(filename={_get_path(filename)})"]
             lines += [f"class {name}({self.__get_class(self.template.type_id)}):", f'{INDENT}__gtype_name__ = "{name}"']
             for child, attribute in self.children.items():
                 argument = "" if attribute == child else f'"{child}"'
@@ -245,8 +252,14 @@ class _Code:
 
     def __get_activate_lines(self, filename, has_functions, keep, styles):
         lines = []
+        if folders := self.project.get_icon_folders():
+            place = "display(Gdk.Display" if self.gtk4 else "screen(Gdk.Screen"
+            lines = [f"icons = Gtk.IconTheme.get_for_{place}.get_default())"]
+            lines += [
+                f"icons.{'add' if self.gtk4 else 'append'}_search_path({_get_path(folder)})" for folder in folders
+            ]
         for style in styles:
-            lines += ["styles = Gtk.CssProvider()", f'styles.load_from_path(os.path.join(FOLDER, "{style}"))']
+            lines += ["styles = Gtk.CssProvider()", f"styles.load_from_path({_get_path(style)})"]
             if self.gtk4 and self.__has_dark_part(style):
                 lines += [
                     'if styles.find_property("prefers-color-scheme"):',
@@ -267,7 +280,7 @@ class _Code:
             scope = "functions" if has_functions and self.gtk4 else ""
             if has_functions:
                 lines.append("functions = Functions()")
-            lines += [f"builder = Gtk.Builder({scope})", f'builder.add_from_file(os.path.join(FOLDER, "{filename}"))']
+            lines += [f"builder = Gtk.Builder({scope})", f"builder.add_from_file({_get_path(filename)})"]
             if has_functions:
                 lines.append("functions.builder = builder")
                 if not self.gtk4:

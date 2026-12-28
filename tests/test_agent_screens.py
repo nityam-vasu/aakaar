@@ -390,6 +390,24 @@ def test_message_says_which_element_is_wrong(session):
         session.call("object_add", {"type": "GtkFrame", "properties": {"child": "nobody"}})
 
 
+def test_texts_which_are_pale_on_purpose(session):
+    """It does not matter how they got the style, and the check says that there are some"""
+    session.call("object_add", {"type": "GtkWindow", "name": "win", "children": [{"type": "GtkBox", "name": "box", "children": [
+        {"type": "GtkLabel", "name": "one", "properties": {"label": "Late", "css-classes": "dim-label"}},
+        {"type": "GtkLabel", "name": "two", "properties": {"label": "Late"}},
+        {"type": "GtkMenuButton", "name": "more", "properties": {"label": "More"}},
+    ]}]})
+    assert session.call("check_screen", {})["about_contrast"][0].startswith("1 text has the style dimmed")
+    style = session.call("data_add", {"object": "two", "key": "style"})["data"]
+    session.call("data_add", {"object": "two", "key": "class", "parent": style, "args": {"name": "dim-label"}})
+    session.call("object_add", {"type": "GtkPopover", "name": "menu", "parent": "more", "children": [
+        {"type": "GtkLabel", "name": "inside", "properties": {"label": "Closed"}}]})
+    result = session.call("check_screen", {})
+    assert [p for p in result["problems"] if p["type"] == "GtkLabel"] == []
+    pale, hidden = result["about_contrast"]
+    assert pale.startswith("2 texts have the style dimmed") and hidden.startswith("1 text can not be seen")
+
+
 def test_check_says_what_it_did_not_do(session, monkeypatch):
     session.call("object_add", {"type": "GtkWindow", "name": "win", "children": [{"type": "GtkEntry", "name": "field"}]})
     assert "not_checked" not in session.call("check_screen", {})

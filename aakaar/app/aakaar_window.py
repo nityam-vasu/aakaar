@@ -165,6 +165,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.__project = None
         self.__last_saved_index = None
         self.__last_saved_index_version = None
+        self.__last_saved_icon_folders = []
         self.workbench = None
 
         super().__init__(**kwargs)
@@ -492,7 +493,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         self.__show_live()
 
     def __get_position(self):
-        return self.project.history_index, self.project.history_index_version
+        return self.project.history_index, self.project.history_index_version, self.project.get_icon_folders()
 
     def __has_own_changes(self):
         """If the user did something which is not saved. What an agent did and is shown already is not theirs"""
@@ -703,8 +704,7 @@ class AakaarWindow(Adw.ApplicationWindow):
 
     def __on_files_taken(self):
         self.__live_position = None
-        self.__last_saved_index = self.project.history_index
-        self.__last_saved_index_version = self.project.history_index_version
+        self.__set_saved(self.project)
         self.forget_backup()
         self.__update_actions()
 
@@ -1082,6 +1082,13 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         self.actions["remove_parent"].set_enabled(False)
 
+    def __set_saved(self, project):
+        """The files are the same as the project now"""
+        self.__last_saved_index = project.history_index
+        self.__last_saved_index_version = project.history_index_version
+        # They are not in the history
+        self.__last_saved_icon_folders = project.get_icon_folders()
+
     def __needs_saving(self):
         if self.project is None:
             return False
@@ -1091,7 +1098,8 @@ class AakaarWindow(Adw.ApplicationWindow):
 
         return self.__is_project_visible() and (
             self.project.history_index != self.__last_saved_index or
-            self.project.history_index_version != self.__last_saved_index_version
+            self.project.history_index_version != self.__last_saved_index_version or
+            self.project.get_icon_folders() != self.__last_saved_icon_folders
         )
 
     def __update_action_save(self):
@@ -1332,8 +1340,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         project = AakaarProject(filename=filename, target_tk=target_tk)
         project.use_modern_look()
         # Not saved yet
-        self.__last_saved_index = project.history_index
-        self.__last_saved_index_version = project.history_index_version
+        self.__set_saved(project)
 
         # Create UI and select it
         ui = project.add_ui(uipath)
@@ -1347,8 +1354,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             # Closing it without changes should not ask anything
             ui.filename = "notes.ui"
             project.clear_history()
-            self.__last_saved_index = project.history_index
-            self.__last_saved_index_version = project.history_index_version
+            self.__set_saved(project)
 
         self.project = project
         project.set_selection([ui])
@@ -1376,8 +1382,7 @@ class AakaarWindow(Adw.ApplicationWindow):
             if self.project is None:
                 self.project = AakaarProject(filename=filename, target_tk=target_tk)
 
-            self.__last_saved_index = self.project.history_index
-            self.__last_saved_index_version = self.project.history_index_version
+            self.__set_saved(self.project)
             self.__set_page("workspace")
             self.__update_actions()
             if offer_lost_work and filename and self.project.filename == filename:
@@ -2067,8 +2072,7 @@ class AakaarWindow(Adw.ApplicationWindow):
         finally:
             if retval:
                 self.__remember_version()
-                self.__last_saved_index = self.project.history_index
-                self.__last_saved_index_version = self.project.history_index_version
+                self.__set_saved(self.project)
                 self.__update_action_save()
                 self.emit("project-saved", self.project)
                 if self.workbench:

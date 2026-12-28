@@ -72,6 +72,9 @@ def window_assert_screenshot(original_basename, target=None, ui_basename=None):
     else:
         original_path = os.path.join(imagedir, original_basename)
 
+    # The pictures to compare with were made with this version
+    window.version_label.props.label = "version 0.4 Dev"
+
     # Get Screenshot
     screenshot = utils.window_screenshot(window)
 

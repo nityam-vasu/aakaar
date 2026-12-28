@@ -711,6 +711,7 @@ class AakaarView(Gtk.Box):
             self.__project.disconnect_by_func(self.__on_css_removed)
             self.__project.disconnect_by_func(self.__on_css_changed)
             self.__project.disconnect_by_func(self.__on_library_info_changed)
+            self.__project.icontheme_search_paths.disconnect_by_func(self.__set_icontheme_search_paths)
             self.__merengue.disconnect_by_func(self.__on_merengue_handle_command)
 
             # It was for this project, not for the one which comes next
@@ -747,6 +748,7 @@ class AakaarView(Gtk.Box):
             project.connect("css-removed", self.__on_css_removed)
             project.connect("css-changed", self.__on_css_changed)
             project.connect("library-info-changed", self.__on_library_info_changed)
+            project.icontheme_search_paths.connect("items-changed", self.__set_icontheme_search_paths)
             self.__merengue.connect("handle-command", self.__on_merengue_handle_command)
 
             # Run view process
@@ -910,7 +912,7 @@ class AakaarView(Gtk.Box):
                 },
             )
 
-    def __set_icontheme_search_paths(self):
+    def __set_icontheme_search_paths(self, *args):
         if self.project is None or self.project.filename is None:
             return
 
@@ -918,7 +920,10 @@ class AakaarView(Gtk.Box):
 
         self.__merengue_command(
             "set_icontheme_search_paths",
-            args={"paths": [os.path.join(dirname, path.props.string) for path in self.project.icontheme_search_paths]}
+            args={
+                "paths": [os.path.join(dirname, path) for path in self.project.get_icon_folders()],
+                "resources": self.project.get_icon_resources(),
+            }
         )
 
     def __on_preview_notify(self, obj, pspec):

@@ -36,7 +36,7 @@ from gi.repository import Gdk
 
 from . import aakaar_attachment, constants
 from .aakaar_blueprint import aakaar_blueprint_compile, aakaar_blueprint_decompile
-from .aakaar_checks import find_problems, get_missing_fonts, prepare_drawings
+from .aakaar_checks import find_icon_folders, find_problems, get_missing_fonts, prepare_drawings
 from .aakaar_compare import get_changes
 from .aakaar_db import AakaarDB
 from .aakaar_links import add_link, get_actions, get_links, get_link_problem, get_targets, get_triggers, remove_link
@@ -52,7 +52,7 @@ from .aakaar_starter_code import get_starter_code
 from .aakaar_suggestions import AakaarSuggestion, add_suggestion
 from .aakaar_value_links import get_linked_properties, get_sources, link_value
 from .aakaar_versions import add_version
-from .utils import file_digest, get_place
+from .utils import file_digest, find_icon_files, get_icon_name, get_place
 
 TARGETS = {"gtk4": "gtk-4.0", "gtk-4.0": "gtk-4.0", "gtk3": "gtk+-3.0", "gtk+-3.0": "gtk+-3.0"}
 
@@ -78,6 +78,8 @@ RELOAD_TOOLS = {
 }
 CHILD_KEYS = ("type", "name", "properties", "child_type", "property", "children")
 MAX_COPIES = 50
+# How many names of icons an answer has
+MAX_ICONS = 100
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]*$")
 
 
@@ -605,6 +607,7 @@ class AakaarAgentSession:
             **({"more": "Use project_tree with ui to see all elements of one of them"} if is_large else {}),
             "css": [css.filename for css in project.get_css_providers()],
             "resources": self._gresource_tree(),
+            **({"icon_folders": folders} if (folders := project.get_icon_folders()) else {}),
         }
 
     def _count_elements(self, ui):
@@ -738,9 +741,11 @@ class AakaarAgentSession:
                                       or not SIZES[0] <= value <= SIZES[1]):
                 raise ToolError(f"{name} must be between {SIZES[0]} and {SIZES[1]}")
 
+        toplevel, missing_icons = obj, {}
         try:
             pictures = get_pictures(
-                self.project, ui_obj, obj.object_id if obj else None, "dark" if dark else "light", (width, height)
+                self.project, ui_obj, obj.object_id if obj else None, "dark" if dark else "light", (width, height),
+                missing_icons
             )
         except PictureError as e:
             raise ToolError(str(e))
@@ -752,7 +757,8 @@ class AakaarAgentSession:
             if real_width > (width or real_width) or real_height > (height or real_height):
                 text += ". It can not be smaller, because of what is in it or its width-request and height-request"
             parts += [{"type": "text", "text": text}, {"type": "image", "data": png, "mimeType": "image/png"}]
-        parts += [{"type": "text", "text": text} for text in self._describe_fonts().get("fonts", [])]
+        texts = [*self._describe_fonts().get("fonts", []), *self._describe_icons(ui_obj, missing_icons, toplevel)]
+        parts += [{"type": "text", "text": text} for text in texts]
         return ToolContent(parts)
 
     def _describe_fonts(self):
@@ -761,18 +767,52 @@ class AakaarAgentSession:
         texts = [f"The font {name} of {css} is not installed here, another one is used instead" for name, css in fonts]
         return {"fonts": texts} if texts else {}
 
+    def _describe_contrast(self, about):
+        """What check_screen does not call a problem, or could not look at"""
+        texts = []
+        if pale := about.get("pale"):
+            texts.append(
+                f"{len(pale)} {'text has' if len(pale) == 1 else 'texts have'} the style dimmed or dim-label and a contrast "
+                f"of {min(pale.values()):.1f} to 1. That is how the system shows less important text, so it is not in the "
+                "problems. Do not use this style for what everybody has to read"
+            )
+        if hidden := about.get("hidden"):
+            texts.append(
+                f"{len(hidden)} {'text' if len(hidden) == 1 else 'texts'} can not be seen when the screen opens, such as on "
+                "another page or in a popover, so contrast and size were not checked there"
+            )
+        return {"about_contrast": texts} if texts else {}
+
+    def _describe_icons(self, ui, missing, toplevel=None):
+        """The missing icons of what is in a picture"""
+        icons = []
+        for object_id, names in missing.items():
+            obj = self.project.get_object_by_id(ui.ui_id, object_id)
+            while toplevel and obj and obj is not toplevel:
+                obj = obj.parent
+            if obj:
+                icons += names
+        texts, folders = [], find_icon_folders(self.project, icons) if icons else {}
+        for icon in dict.fromkeys(icons):
+            if folder := folders.get(icon):
+                where = f"but it is in the folder {folder}. It has to be one of the icon folders of the project (icons_add)"
+            else:
+                where = "so the sign for a missing one is in the picture"
+            texts.append(f"The icon {icon} is not known here, {where}")
+        return texts
+
     @tool("Look for what makes a screen hard to use: missing names for screen readers, weak contrast in light and dark "
-          "colors, buttons which are too small, pictures which are not there", ui=UI)
+          "colors, buttons which are too small, pictures and icons which are not there", ui=UI)
     def check_screen(self, ui=None):
         ui_obj = self._ui(ui)
         errors = []
 
         def finish(drawings):
-            problems = find_problems(ui_obj, drawings)
+            problems = find_problems(ui_obj, drawings, about := {})
             return {"problems": [
                 {**self._describe(problem.object), "problem": problem.title, "detail": problem.detail} for problem in problems
             ], **({"not_checked": f"Contrast and sizes, because there is no picture: {errors[0]}"} if errors else {}),
-                **self._describe_fonts()}
+                **self._describe_fonts(), **self._describe_contrast(about)}
 
         return ToolWork(prepare_drawings(ui_obj, errors), finish)
 
@@ -1494,6 +1534,36 @@ class AakaarAgentSession:
         with self._step("Remove CSS"):
             self.project.remove_css(provider)
         return {"removed": css}
+
+    # Icons
+
+    @tool("Use the icons in a folder of the project by their names, such as app-heading-symbolic for "
+          "icons/app-heading-symbolic.svg. These are the icon folders in the project settings. The application needs the same "
+          "ones in its icon theme, starter_code shows how",
+          required=["folder"], folder={"type": "string", "description": "From the folder of the project, such as icons"})
+    def icons_add(self, folder):
+        project = self._project()
+        full = self._project_path(folder)
+        if not os.path.isdir(full):
+            raise ToolError(f"There is no folder {folder} beside the project")
+        relpath = os.path.relpath(full, os.path.realpath(project.dirname))
+        if relpath in project.get_icon_folders():
+            raise ToolError(f"{folder} is already one of the icon folders")
+        names = sorted(set(filter(None, (get_icon_name(os.path.basename(path)) for path in find_icon_files(full)))))
+        if not names:
+            raise ToolError(f"There are no icons in {folder}. They have to be SVG or PNG files right in it, or in a folder "
+                            "with the name hicolor in it")
+        project.icontheme_search_paths.append(relpath)
+        return {"icon_folder": relpath, "icons": names[:MAX_ICONS],
+                **({"more": f"{len(names) - MAX_ICONS} others"} if len(names) > MAX_ICONS else {})}
+
+    @tool("Do not look for icons in a folder anymore, its files stay on disk", required=["folder"], folder=STR)
+    def icons_remove(self, folder):
+        folders = self._project().get_icon_folders()
+        if folder not in folders:
+            raise ToolError(f"{folder} is not one of the icon folders: {', '.join(folders) or 'there are none'}")
+        self.project.icontheme_search_paths.remove(folders.index(folder))
+        return {"removed": folder}
 
     # GResource
 

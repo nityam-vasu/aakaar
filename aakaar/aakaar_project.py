@@ -185,6 +185,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
         self.__init_library_info()
         self.db.type_info = self.type_info
         self.__load()
+        self.icontheme_search_paths.connect("items-changed", lambda *args: self.emit("changed"))
 
     def __bool__(self):
         # Ensure that AakaarProject objects evaluates to True even if it does not have any ui or css
@@ -264,6 +265,17 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             overlays.append(f"{gresource_prefix}/{file_alias}={fullpath}/{file_filename}")
 
         return chr(GLib.SEARCHPATH_SEPARATOR).join(overlays) if overlays else None
+
+    def get_icon_folders(self):
+        """Where the icons of the application are, from the folder of the project"""
+        return [path.props.string for path in self.icontheme_search_paths]
+
+    def get_icon_resources(self):
+        """Where an application finds icons in its resource bundles by itself"""
+        prefixes = [row[0].rstrip("/") for row in self.db.execute(
+            "SELECT DISTINCT gresource_prefix FROM gresource WHERE resource_type='gresource' AND gresource_prefix IS NOT NULL;"
+        ).fetchall()]
+        return [prefix if prefix.endswith("/icons") else f"{prefix}/icons" for prefix in prefixes]
 
     def _get_table_data(self, table):
         c = self.db.cursor()
@@ -825,8 +837,8 @@ class AakaarProject(GObject.Object, Gio.ListModel):
             project.set("depends", ",".join(catalogs))
 
         # Save IconTheme search paths
-        for path in self.icontheme_search_paths:
-            project.append(E("icontheme-search-path", path.props.string))
+        for path in self.get_icon_folders():
+            project.append(E("icontheme-search-path", path))
 
         # Save GResources
         for row in c.execute("SELECT gresource_id, gresources_filename FROM gresource WHERE resource_type='gresources';"):

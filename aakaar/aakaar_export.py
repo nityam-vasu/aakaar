@@ -33,6 +33,7 @@ from . import constants
 from .aakaar_blueprint import aakaar_blueprint_decompile
 from .aakaar_dependencies import get_dependencies_text
 from .aakaar_fill import get_picture_files
+from .utils import find_icon_files
 from aakaar import _
 
 DEPENDENCIES = "DEPENDENCIES.txt"
@@ -137,6 +138,18 @@ def get_exported_files(project, name=None):
                 continue
 
             add_file(inside, os.path.join(project.dirname, os.path.dirname(filename or ""), path), path)
+
+    # The project looks for them in the same folders
+    for folder in project.get_icon_folders():
+        inside = os.path.normpath(folder)
+        top = os.path.join(project.dirname, inside)
+        if os.path.isabs(inside) or inside.split(os.sep)[0] == ".." or not os.path.isdir(top):
+            missing.append(folder)
+            continue
+        for source in find_icon_files(top):
+            name_inside = os.path.normpath(os.path.join(inside, os.path.relpath(source, top)))
+            if name_inside not in files:
+                add_file(name_inside, source, name_inside)
 
     if name:
         extension = os.path.splitext(project.filename or "")[1]

@@ -59,6 +59,16 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release date="2026-12-28" version="0.7.1">
+      <description translate="no">
+        <ul>
+          <li>The check of a screen finds icons which are not there, and says where the file is</li>
+          <li>Folders with your own icons are shown right away, and are part of the export and the Python code</li>
+          <li>The check treats all pale texts the same</li>
+          <li>Project files in any layout can be opened</li>
+        </ul>
+      </description>
+    </release>
     <release date="2026-12-27" version="0.7">
       <description translate="no">
         <ul>

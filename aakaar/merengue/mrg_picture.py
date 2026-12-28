@@ -136,7 +136,13 @@ def _hide_windows(xml):
     return ElementTree.tostring(root, encoding="unicode")
 
 
-def _add_styles(css, icon_paths):
+def _get_icon_theme():
+    if GTK4:
+        return Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
+    return Gtk.IconTheme.get_for_screen(Gdk.Screen.get_default())
+
+
+def _add_styles(css, icon_paths, icon_resources):
     display = Gdk.Display.get_default()
     screen = None if GTK4 else Gdk.Screen.get_default()
 
@@ -152,9 +158,39 @@ def _add_styles(css, icon_paths):
         else:
             Gtk.StyleContext.add_provider_for_screen(screen, provider, priority)
 
-    theme = Gtk.IconTheme.get_for_display(display) if GTK4 else Gtk.IconTheme.get_for_screen(screen)
+    theme = _get_icon_theme()
     for path in icon_paths:
         theme.add_search_path(path) if GTK4 else theme.append_search_path(path)
+    for path in icon_resources:
+        theme.add_resource_path(path)
+
+
+def _has_icon(theme, icon, use_fallback):
+    # has_icon() of GTK 3 does not know the ones which are in no theme, but only in a folder
+    if theme.has_icon(icon) if GTK4 else theme.lookup_icon(icon, 16, 0):
+        return True
+    # GTK leaves out the last part of the name then, again and again
+    end = "-symbolic" if icon.endswith("-symbolic") else ""
+    start = icon.removesuffix(end)
+    return use_fallback and "-" in start and _has_icon(theme, start.rsplit("-", 1)[0] + end, True)
+
+
+def _get_missing_icons(builder, names):
+    """The names of icons which are not there, for the names of the elements which have them"""
+    theme, missing = _get_icon_theme(), {}
+    for name in names:
+        obj = builder.get_object(name)
+        # The one of a window is the one of the application, which does not have to be installed yet
+        if obj is None or isinstance(obj, Gtk.Window):
+            continue
+        use_fallback = isinstance(obj, Gtk.Image) and obj.props.use_fallback
+        for prop in obj.list_properties():
+            if not prop.name.endswith("icon-name") or not prop.flags & GObject.ParamFlags.READABLE:
+                continue
+            icon = obj.get_property(prop.name)
+            if icon and not _has_icon(theme, icon, use_fallback):
+                missing.setdefault(name, []).append(icon)
+    return missing
 
 
 def _open_popover(obj):
@@ -434,10 +470,11 @@ def _measure(builder, window, picture_area):
     return elements
 
 
-def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme="light", measure=False, size=(None, None)):
+def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), icon_resources=(), scheme="light", measure=False,
+         size=(None, None)):
     """
-    windows are the names in xml of what to draw. Returns a list of pictures. size is a width and a height for the
-    windows, None stands for their own.
+    windows are the names in xml of what to draw. Returns a list of pictures, and the icons which are not there. size is
+    a width and a height for the windows, None stands for their own.
     """
     utils.change_directory(dirname)
 
@@ -446,10 +483,13 @@ def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme
     _load_libraries(libraries, scheme, {node.get("class") or "" for node in ElementTree.fromstring(xml).iter("object")})
     if GTK4:
         xml = _hide_windows(xml)
-    _add_styles(css, icon_paths)
+    _add_styles(css, icon_paths, icon_resources)
 
     builder = Gtk.Builder()
     builder.add_from_string(xml)
+    # Before the windows are taken apart
+    names = [node.get("id") for node in ElementTree.fromstring(xml).iter("object") if node.get("id")]
+    missing_icons = _get_missing_icons(builder, names)
 
     # They are for the designer
     for obj in builder.get_objects():
@@ -467,7 +507,7 @@ def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), scheme
             pictures.append({"name": name, "width": width, "height": height, "png": base64.b64encode(png).decode()})
             if measure:
                 pictures[-1]["elements"] = _measure(builder, window, area)
-    return pictures
+    return pictures, missing_icons
 
 
 def main():
@@ -480,7 +520,8 @@ def main():
         result = {"error": "no-display"}
     else:
         try:
-            result = {"pictures": draw(**json.load(sys.stdin))}
+            pictures, missing_icons = draw(**json.load(sys.stdin))
+            result = {"pictures": pictures, "missing_icons": missing_icons}
         except Exception as e:
             result = {"error": f"{type(e).__name__}: {e}"}
 

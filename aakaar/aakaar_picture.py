@@ -31,25 +31,34 @@ class PictureError(Exception):
     """An error meant to be read by the user or the agent"""
 
 
-def get_pictures(project, ui, object_id=None, scheme="light", size=(None, None)):
+def get_pictures(project, ui, object_id=None, scheme="light", size=(None, None), missing_icons=None):
     """
     Draw the windows of ui, or only one of them, in a process of its own: it needs the version of GTK of the project and
     a design can make GTK crash. Returns a list of (object_id, width, height, PNG in base64). size is the width and height
-    the user could give them, None is their own.
+    the user could give them, None is their own. The names of icons which are not there are added to the dictionary
+    missing_icons, by the id of the element.
     """
-    return prepare_pictures(project, ui, object_id, scheme, size)()
+    return prepare_pictures(project, ui, object_id, scheme, size, missing_icons)()
 
 
-def prepare_pictures(project, ui, object_id=None, scheme="light", size=(None, None)):
+def prepare_pictures(project, ui, object_id=None, scheme="light", size=(None, None), missing_icons=None):
     """Like get_pictures(), but returns a function to call for them, which can be done in another thread"""
     draw = _prepare(project, ui, object_id, scheme, size=size)
-    return lambda: [(p["object_id"], p["width"], p["height"], p["png"]) for p in draw()]
+
+    def draw_all():
+        pictures = draw()
+        if missing_icons is not None:
+            missing_icons.update(pictures[0]["missing_icons"])
+        return [(p["object_id"], p["width"], p["height"], p["png"]) for p in pictures]
+
+    return draw_all
 
 
 def prepare_measurements(project, ui, scheme="light"):
     """
-    The same with where everything is: a function which returns dictionaries with object_id, width, height, png and
-    elements, which has the area, the size of the text, bold and sensitive for the id of every element.
+    The same with where everything is: a function which returns dictionaries with object_id, width, height, png,
+    missing_icons of the whole screen, and elements, which has the area, the size of the text, bold and sensitive for the
+    id of every element.
     """
     return _prepare(project, ui, None, scheme, True)
 
@@ -81,7 +90,8 @@ def _prepare(project, ui, object_id, scheme, measure=False, size=(None, None)):
         "dirname": os.path.join(dirname, os.path.dirname(ui.filename or "")),
         "css": css,
         "libraries": libraries,
-        "icon_paths": [os.path.join(dirname, path.props.string) for path in project.icontheme_search_paths],
+        "icon_paths": [os.path.join(dirname, path) for path in project.get_icon_folders()],
+        "icon_resources": project.get_icon_resources(),
         "scheme": scheme,
         "measure": measure,
         "size": size,
@@ -117,11 +127,14 @@ def _draw(version, data, environ, names):
             raise PictureError("There is no desktop to draw with where this server runs, so there can not be a picture")
         raise PictureError(f"Could not draw it: {error}")
 
+    def by_id(found):
+        # __aakaar__1.5 is the element 5 of the screen 1
+        return {int(name.split(".")[1]): value for name, value in found.items() if name.startswith("__aakaar__")}
+
     pictures = [{**p, "object_id": names[p["name"]]} for p in result["pictures"]]
     for picture in pictures:
-        # __aakaar__1.5 is the element 5 of the screen 1
-        elements = picture.get("elements", {})
-        picture["elements"] = {int(n.split(".")[1]): e for n, e in elements.items() if n.startswith("__aakaar__")}
+        picture["elements"] = by_id(picture.get("elements", {}))
+        picture["missing_icons"] = by_id(result["missing_icons"])
     if not pictures:
         raise PictureError("There is nothing in the window yet")
     return pictures
