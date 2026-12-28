@@ -87,7 +87,8 @@ def _prepare(project, ui, object_id, scheme, measure=False, size=(None, None)):
         "size": size,
     }
 
-    environ = dict(os.environ)
+    # The graphics card has nothing to do for it, and takes longer to start than drawing does
+    environ = {**os.environ, "GSK_RENDERER": "cairo"}
     if project.gresource_overlays:
         environ["G_RESOURCE_OVERLAYS"] = project.gresource_overlays
 

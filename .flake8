@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 [flake8]
 max-line-length = 128
 extend-ignore = E203

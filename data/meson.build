@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 datadir = get_option('datadir')
 
 desktop_file = i18n.merge_file(

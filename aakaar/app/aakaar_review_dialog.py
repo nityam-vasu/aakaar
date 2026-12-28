@@ -35,8 +35,8 @@ class AakaarReviewDialog(Adw.Dialog):
         "decided": (GObject.SignalFlags.RUN_LAST, None, (bool,)),
     }
 
-    def __init__(self, before, after, changes, note="", can_stop_asking=False, **kwargs):
-        """before and after are projects, changes what get_changes() found between them"""
+    def __init__(self, before, after, changes, note="", can_stop_asking=False, filename=None, **kwargs):
+        """before, after, changes and filename are the ones of AakaarChangesView.show_changes()"""
         super().__init__(title=_("Review changes"), content_width=1040, content_height=640, **kwargs)
         self.view = AakaarChangesView()
         self.list = self.view.list
@@ -61,7 +61,7 @@ class AakaarReviewDialog(Adw.Dialog):
         self.set_default_widget(self.keep_button)
 
         self.connect("closed", lambda dialog: self.view.close())
-        self.view.show_changes(before, after, changes)
+        self.view.show_changes(before, after, changes, filename)
 
     def __decide(self, keep):
         self.close()

@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 install_data([
     'glib/gobject-2.0.xml',
     'glib/gio-2.0.xml',

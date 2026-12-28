@@ -21,16 +21,23 @@
 import os
 import re
 import threading
+from urllib.parse import urlparse
 
 from gi.repository import GLib, GObject, Gio, Gtk, Adw, Pango
 
-from aakaar import _, utils
+from aakaar import _, ngettext, utils
 from aakaar import aakaar_assistant as assistant
 from aakaar import aakaar_mcp_state as state
+from aakaar.aakaar_providers import PROTOCOLS, AakaarModel, AakaarProvider, find_provider, get_providers
 
-from .aakaar_agent_common import EXAMPLE, AgentStatus, describe, setup_message
+from .aakaar_agent_common import (
+    EXAMPLE, AgentStatus, describe, get_effort_choices, get_effort_name, get_service_name, setup_message
+)
+from .aakaar_choice_page import AakaarChoicePage, Choice
 
 WIDTH = 540
+# An address of the user
+CUSTOM = AakaarProvider("", "")
 STEPS = 6
 
 
@@ -89,15 +96,18 @@ class AakaarAgentDialog(Adw.Dialog):
         self._project = None
         self._timeout = None
 
-        self.toasts = Adw.ToastOverlay()
-        view = Adw.ToolbarView(content=self.toasts)
+        view = Adw.ToolbarView()
+        # Long lists to choose from are on a page of their own, which slides in
+        self.navigation = Adw.NavigationView(hhomogeneous=True, vhomogeneous=True)
+        self.navigation.add(Adw.NavigationPage(title=_("Connect your agent"), child=view))
+        self.toasts = Adw.ToastOverlay(child=self.navigation)
         view.add_top_bar(self._build_header())
         view.add_bottom_bar(self._build_footer(settings["enabled"]))
-        self.set_child(view)
+        self.set_child(self.toasts)
 
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14,
                             margin_top=12, margin_bottom=18, margin_start=20, margin_end=20)
-        self.toasts.set_child(Gtk.ScrolledWindow(
+        view.set_content(Gtk.ScrolledWindow(
             child=Adw.Clamp(child=self.body, maximum_size=WIDTH, tightening_threshold=WIDTH),
             hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True, propagate_natural_height=True,
         ))
@@ -274,19 +284,47 @@ class AakaarAgentDialog(Adw.Dialog):
         page.append(group)
 
     def _build_api(self):
-        settings = assistant.load_settings()
-        page = self._add_page("api", _("Custom API"), _("Any OpenAI-compatible service, hosted or local"))
+        page = self._add_page("api", _("Custom API"), _("A model of a provider, or one on your own computer"))
 
-        self.url_row = Adw.EntryRow(title=_("Base URL"), text=settings["url"], input_purpose=Gtk.InputPurpose.URL)
-        self.model_row = Adw.EntryRow(title=_("Model"), text=settings["model"])
-        self.key_row = Adw.PasswordEntryRow(title=_("API Key (optional for local servers)"))
-        if settings["url"]:
-            self.key_row.set_text(assistant.load_key(settings["url"]))
+        # Those which were set up, to change between them
+        self.services_group = Adw.PreferencesGroup()
+        self._service_rows = []
+        page.append(self.services_group)
+        self.form_caption = caption(_("Add another one, or change one of them"))
+        page.append(self.form_caption)
+
+        self.provider_row = self._create_choice_row(_("Provider"), self._show_providers)
+        self.protocol_row = Adw.ComboRow(
+            title=_("Interface"), model=Gtk.StringList.new([_("OpenAI-compatible"), _("Anthropic-compatible")])
+        )
+        self.url_row = Adw.EntryRow(title=_("Base URL"), input_purpose=Gtk.InputPurpose.URL)
+        self.key_row = Adw.PasswordEntryRow()
+        # Which models there are can depend on the key
+        self.key_row.connect("entry-activated", lambda row: self._show_models())
+        self.model_row = self._create_choice_row(_("Model"), self._show_models)
+        self.effort_row = Adw.ComboRow(title=_("Thinking"), subtitle=_("More takes longer, and can cost more"))
+        self._efforts = []
         group = Adw.PreferencesGroup()
-        for row in [self.url_row, self.model_row, self.key_row]:
-            row.connect("changed", lambda row: row.remove_css_class("error"))
+        for row in [self.provider_row, self.protocol_row, self.url_row, self.key_row, self.model_row, self.effort_row]:
             group.add(row)
+        for row in [self.url_row, self.key_row]:
+            row.connect("changed", lambda row: row.remove_css_class("error"))
         page.append(group)
+
+        self.provider_page = AakaarChoicePage(
+            _("Provider"), _("Search providers"), self._on_provider_chosen,
+            lambda text: Choice(_("Custom"), _("Any other service, by its address"), CUSTOM),
+        )
+        # The servers which run on this computer, and what their models are
+        self._local = {}
+        self._show_provider_choices()
+        self.model_page = AakaarChoicePage(
+            _("Model"), _("Search models, or type a name"), self._on_model_chosen,
+            lambda text: Choice(_("Use “{name}”").format(name=text), "", AakaarModel(text, text)) if text else None,
+        )
+        # The answers of the services, by address, key and interface
+        self._models = {}
+        self._asked = None
 
         self.result_spinner = Adw.Spinner()
         self.result_icon = Gtk.Image()
@@ -302,15 +340,75 @@ class AakaarAgentDialog(Adw.Dialog):
         self.keyring.append(self.keyring_label)
         self._show_keyring(assistant.Secret is not None)
 
-        self.remove_button = Gtk.Button(label=_("Remove"), visible=assistant.is_configured(),
-                                        css_classes=["destructive-action"])
-        self.remove_button.connect("clicked", self._on_remove_clicked)
         self.test_button = Gtk.Button(label=_("Test & Save"), css_classes=["suggested-action"])
         self.test_button.connect("clicked", self._on_test_clicked)
         buttons = Gtk.Box(spacing=8)
-        for widget in [self.keyring, self.remove_button, self.test_button]:
+        for widget in [self.keyring, self.test_button]:
             buttons.append(widget)
         page.append(buttons)
+
+        self._update_services()
+
+    # The services which were set up
+
+    def _update_services(self):
+        for row in self._service_rows:
+            self.services_group.remove(row)
+        self._service_rows = []
+        services, used = assistant.list_services(), assistant.load_settings()
+        # A single one could be turned off without it
+        group = Gtk.CheckButton()
+        for service in services:
+            check = Gtk.CheckButton(active=service == used, group=group, valign=Gtk.Align.CENTER)
+            row = Adw.ActionRow(title=service["model"], use_markup=False, activatable_widget=check, title_lines=1,
+                                subtitle=self._describe_service(service))
+            check.connect("toggled", self._on_service_toggled, service)
+            remove = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER, css_classes=["flat"],
+                                tooltip_text=_("Remove"))
+            remove.connect("clicked", lambda b, service: self._remove_service(service), service)
+            row.add_prefix(check)
+            row.add_suffix(remove)
+            row.check, row.remove, row.group = check, remove, group
+            self.services_group.add(row)
+            self._service_rows.append(row)
+        self.services_group.set_visible(bool(services))
+        self.form_caption.set_visible(bool(services))
+        self._show_service(used)
+
+    def _describe_service(self, service):
+        parts = [get_service_name(service)]
+        if service["effort"]:
+            parts.append(_("Thinking: {effort}").format(effort=get_effort_name(service["effort"])))
+        return " · ".join(parts)
+
+    def _on_service_toggled(self, check, service):
+        if check.get_active():
+            assistant.use_service(service["url"], service["model"])
+            self._show_service(service)
+            self.refresh_status()
+
+    def _remove_service(self, service):
+        assistant.remove_service(service["url"], service["model"])
+        self._models.clear()
+        self._update_services()
+        self.refresh_status()
+
+    def _show_service(self, service):
+        """Fills in the form"""
+        if not service["url"]:
+            self._set_provider(None)
+            return
+        provider = find_provider(service["url"])
+        # Older versions of Aakaar did not know the other interface
+        self._set_provider(provider if provider and provider.protocol == service["protocol"] else CUSTOM)
+        self.url_row.set_text(service["url"])
+        self.protocol_row.set_selected(PROTOCOLS.index(service["protocol"]))
+        self.key_row.set_text(assistant.load_key(service["url"]))
+        efforts = service["efforts"]
+        self._set_model(AakaarModel(
+            service["model"], service["model"], service["protocol"], service["model_url"],
+            None if efforts is None else tuple(efforts), service["max_tokens"], service["shows_thinking"],
+        ), service["effort"])
 
     def _show_keyring(self, kept):
         self.keyring_label.set_label(_("Stored in system keyring") if kept else _("Kept until Aakaar is closed"))
@@ -325,32 +423,189 @@ class AakaarAgentDialog(Adw.Dialog):
         self.result_label.set_label(text)
         self.result.set_visible(bool(text))
 
-    def _on_test_clicked(self, button):
-        url = self.url_row.get_text().strip().rstrip("/")
-        model = self.model_row.get_text().strip()
-        key = self.key_row.get_text().strip()
+    def _create_choice_row(self, title, on_activated):
+        row = Adw.ActionRow(title=title, activatable=True, use_markup=False, css_classes=["property"], subtitle_lines=1)
+        row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        row.connect("activated", lambda row: on_activated())
+        return row
 
-        for row, text in [(self.url_row, url), (self.model_row, model)]:
-            (row.remove_css_class if text else row.add_css_class)("error")
-        if not url:
-            self._show_result(_("Enter the base URL, such as http://localhost:11434/v1"), "error")
+    def _set_provider(self, provider):
+        """CUSTOM is for an address of the user, None if nothing was chosen yet"""
+        self.provider = provider
+        self.provider_row.set_subtitle(provider.name or _("Custom") if provider else _("Choose one"))
+        self.provider_row.remove_css_class("error")
+        self.protocol_row.set_visible(provider is not None and not provider.url)
+        self.protocol_row.set_selected(PROTOCOLS.index(provider.protocol) if provider else 0)
+        self.url_row.set_visible(provider is not None and (not provider.url or provider.blank is not None))
+        self.url_row.set_text(provider.url if provider else "")
+        self.url_row.remove_css_class("error")
+        needs_key = provider is None or (provider.url and not provider.is_local)
+        self.key_row.set_title(_("API Key") if needs_key else _("API Key (optional for local servers)"))
+        for row in [self.key_row, self.model_row]:
+            row.set_sensitive(provider is not None)
+        # The one before belongs to another service, and must not be sent to this one
+        is_known = provider and any(service["url"] == provider.url for service in assistant.list_services())
+        self.key_row.set_text(assistant.load_key(provider.url) if is_known else "")
+        self._set_model(None)
+        self._show_result("")
+
+    def _set_model(self, model, effort=""):
+        self.model = model
+        self.model_row.set_subtitle(model.id if model else _("Choose one"))
+        self.model_row.remove_css_class("error")
+        self._efforts = get_effort_choices(model.efforts) if model else []
+        self.effort_row.set_model(Gtk.StringList.new([get_effort_name(name) for name in self._efforts]))
+        self.effort_row.set_selected(self._efforts.index(effort) if effort in self._efforts else 0)
+        self.effort_row.set_visible(bool(self._efforts))
+
+    def _get_effort(self):
+        i = self.effort_row.get_selected()
+        return self._efforts[i] if i < len(self._efforts) else ""
+
+    def _show_provider_choices(self):
+        sections = {"popular": _("Popular"), "local": _("On this computer"), "more": _("More")}
+        choices = []
+        for provider in get_providers():
+            text = provider.host
+            if provider in self._local:
+                n = len(self._local[provider])
+                text += " · " + (ngettext("{n} model", "{n} models", n).format(n=n) if n else _("Running"))
+            choices.append(Choice(provider.name, text, provider, sections[provider.group]))
+        if self._local:
+            # What is there needs neither an account nor a key
+            choices.sort(key=lambda choice: not choice.value.is_local)
+        self.provider_page.show_choices(choices)
+
+    def _find_local(self):
+        def on_found(provider, models):
+            if self._local.get(provider) != models:
+                self._local[provider] = models
+                self._show_provider_choices()
+            return GLib.SOURCE_REMOVE
+
+        assistant.find_local_models([provider for provider in get_providers() if provider.is_local], on_found)
+
+    def _show_providers(self):
+        self.provider_page.search.set_text("")
+        self.navigation.push(self.provider_page)
+        self._find_local()
+
+    def _on_provider_chosen(self, provider):
+        self.navigation.pop()
+        if provider == self.provider:
             return
-        if not model:
-            self._show_result(_("Name the model to use"), "error")
+        self._set_provider(provider)
+        if self.url_row.get_visible():
+            self.url_row.grab_focus()
+        else:
+            (self.model_row if provider.is_local else self.key_row).grab_focus()
+
+    def _get_protocol(self):
+        return PROTOCOLS[self.protocol_row.get_selected()]
+
+    def _get_url(self):
+        return self.url_row.get_text().strip().rstrip("/")
+
+    def _check_address(self):
+        """If there is one which can be asked, and says what is wrong if not"""
+        url = self._get_url()
+        error = None
+        if self.provider is None:
+            self.provider_row.add_css_class("error")
+            error = _("Choose a provider first")
+        elif not url:
+            error = _("Enter the base URL, such as http://localhost:11434/v1")
+        else:
+            try:
+                assistant.check_url(url, self.key_row.get_text().strip())
+            except assistant.ServiceError as e:
+                error = str(e)
+        if error:
+            if self.provider:
+                self.url_row.add_css_class("error")
+            self._show_result(error, "error")
+        return error is None
+
+    def _show_models(self):
+        """Asks the service which models it has, and shows them"""
+        if not self._check_address():
             return
+        self._show_result("")
+        url, key, protocol = self._get_url(), self.key_row.get_text().strip(), self._get_protocol()
+        name = self.provider.name or urlparse(url).netloc
+        self.model_page.search.set_text("")
+        if self.navigation.get_visible_page() is not self.model_page:
+            self.navigation.push(self.model_page)
+
+        asked = self._asked = (url, key, protocol)
+        if asked in self._models:
+            self._show_model_choices(name, self._models[asked])
+            return
+        self.model_page.show_loading(_("Asking {name} for its models…").format(name=name))
+
+        def done(models, error):
+            if error is None:
+                self._models[asked] = models
+            # Another one can be asked by now
+            if asked == self._asked:
+                if error is None:
+                    self._show_model_choices(name, models)
+                else:
+                    self.model_page.show_message(error)
+            return GLib.SOURCE_REMOVE
+
+        def ask():
+            try:
+                GLib.idle_add(done, assistant.get_models(url, key, protocol), None)
+            except assistant.ServiceError as e:
+                text = _("{name} wants another key.").format(name=name) if key else _("{name} needs a key.").format(name=name)
+                GLib.idle_add(done, None, f"{text}\n{e}" if e.code in (401, 403) else str(e))
+            except Exception as e:
+                GLib.idle_add(done, None, f"{type(e).__name__}: {e}")
+
+        threading.Thread(target=ask, daemon=True).start()
+
+    def _show_model_choices(self, name, models):
+        if models:
+            self.model_page.show_choices([Choice(model.name, model.id, model) for model in models])
+        else:
+            self.model_page.show_message(
+                _("{name} does not say which models it has. Type the name of the one you want above.").format(name=name)
+            )
+
+    def _on_model_chosen(self, model):
+        self.navigation.pop()
+        self._set_model(model)
+        self._show_result("")
+        self.test_button.grab_focus()
+
+    def _on_test_clicked(self, button):
+        if not self._check_address():
+            return
+        url, key, model = self._get_url(), self.key_row.get_text().strip(), self.model
+        if model is None:
+            self.model_row.add_css_class("error")
+            self._show_result(_("Choose the model to use"), "error")
+            return
+
+        details = {
+            "name": self.provider.name, "protocol": model.protocol or self._get_protocol(), "effort": self._get_effort(),
+            "efforts": model.efforts, "model_url": model.url, "max_tokens": model.max_tokens,
+            "shows_thinking": model.shows_thinking,
+        }
 
         def done(error):
             kept = True
             if error is None:
                 try:
-                    kept = assistant.save_settings(url, model, key)
+                    kept = assistant.save_settings(url, model.id, key, **details)
                 except (OSError, assistant.ServiceError) as e:
                     error = str(e)
 
             self.test_button.set_sensitive(True)
-            self.remove_button.set_sensitive(True)
+            self.services_group.set_sensitive(True)
             if error is None:
-                self.remove_button.set_visible(True)
+                self._update_services()
                 text = _("It works, saved. Press Agent at the top of a project to use it.") if kept else _(
                     "It works. There is no password store, so the key is forgotten when Aakaar is closed."
                 )
@@ -363,7 +618,9 @@ class AakaarAgentDialog(Adw.Dialog):
 
         def test():
             try:
-                assistant.chat(url, key, model, [{"role": "user", "content": "Reply with OK."}], timeout=60)
+                messages = [{"role": "user", "content": "Reply with OK."}]
+                assistant.chat(model.url or url, key, model.id, messages, timeout=120,
+                               **assistant.get_chat_arguments(details))
             except assistant.ServiceError as e:
                 GLib.idle_add(done, str(e))
             except Exception as e:
@@ -373,17 +630,9 @@ class AakaarAgentDialog(Adw.Dialog):
                 GLib.idle_add(done, None)
 
         self.test_button.set_sensitive(False)
-        self.remove_button.set_sensitive(False)
+        self.services_group.set_sensitive(False)
         self._show_result(_("Trying…"))
         threading.Thread(target=test, daemon=True).start()
-
-    def _on_remove_clicked(self, button):
-        assistant.forget_settings()
-        for row in [self.url_row, self.model_row, self.key_row]:
-            row.set_text("")
-        button.set_visible(False)
-        self._show_result("")
-        self.refresh_status()
 
     # Copying and the folder
 
@@ -500,6 +749,7 @@ class AakaarAgentDialog(Adw.Dialog):
 
     def _on_map(self, widget):
         assistant.check_service(10)
+        self._find_local()
         if self._timeout is None:
             self._timeout = GLib.timeout_add_seconds(1, self._on_timeout)
 

@@ -1,3 +1,4 @@
+# Changed by the Aakaar developers, 2026
 pytests = [
     ['test_aakaar_headless.py', 30],
     ['test_aakaar_mcp.py', 180],

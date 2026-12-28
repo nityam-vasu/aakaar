@@ -94,7 +94,8 @@
                 "-Dvapi=false"
             ],
             "post-install" : [
-                "for lib in libappstream.so.5 libxmlb.so.2 libfyaml.so.0; do install -Dm755 $(pkg-config --variable=libdir appstream)/$lib /app/lib/$lib; done"
+                "for lib in libappstream.so.5 libxmlb.so.2 libfyaml.so.0; do install -Dm755 $(pkg-config --variable=libdir appstream)/$lib /app/lib/$lib; done",
+                "for name in appstream libxmlb libfyaml; do mkdir -p /app/share/licenses/$name && cp -rL /usr/share/licenses/freedesktop-sdk/$name/. /app/share/licenses/$name/; done"
             ],
             "cleanup" : [
                 "/bin/sassc",

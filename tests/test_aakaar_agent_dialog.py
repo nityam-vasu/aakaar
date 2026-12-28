@@ -12,14 +12,15 @@ from aakaar import utils
 from aakaar import aakaar_assistant as assistant
 from aakaar import aakaar_mcp_state as state
 from aakaar.app.aakaar_agent_common import setup_message
-from aakaar.app.aakaar_agent_dialog import AakaarAgentDialog
+from aakaar.aakaar_providers import AakaarModel
+from aakaar.app.aakaar_agent_dialog import CUSTOM, AakaarAgentDialog
 
 
 @pytest.fixture(autouse=True)
 def config_home(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     monkeypatch.setattr(assistant, "Secret", None)
-    monkeypatch.setattr(assistant, "_session_key", "")
+    monkeypatch.setattr(assistant, "_session_keys", {})
 
 
 def get_status(dialog):
@@ -167,7 +168,7 @@ def test_status_follows_the_server():
 def test_custom_api(monkeypatch):
     calls = []
 
-    def chat(url, key, model, messages, timeout):
+    def chat(url, key, model, messages, **kwargs):
         calls.append((url, key, model))
         if model == "broken":
             raise assistant.ServiceError("No such model")
@@ -178,40 +179,43 @@ def test_custom_api(monkeypatch):
     monkeypatch.setattr(assistant, "chat", chat)
     dialog = AakaarAgentDialog()
     assert dialog.stack.get_visible_child_name() == "terminal"
-    assert not dialog.remove_button.get_visible()
+    assert not dialog.services_group.get_visible()
 
     # Nothing is sent before both are filled in
     dialog.test_button.emit("clicked")
-    assert dialog.url_row.has_css_class("error") and dialog.model_row.has_css_class("error")
+    assert dialog.provider_row.has_css_class("error")
+    dialog._on_provider_chosen(CUSTOM)
+    dialog.test_button.emit("clicked")
+    assert dialog.url_row.has_css_class("error")
     dialog.url_row.set_text("http://localhost:1/v1/")
     assert not dialog.url_row.has_css_class("error")
     dialog.test_button.emit("clicked")
-    assert dialog.result.has_css_class("error") and not calls
+    assert dialog.model_row.has_css_class("error") and dialog.result.has_css_class("error") and not calls
 
-    dialog.model_row.set_text("broken")
+    dialog._on_model_chosen(AakaarModel("broken", "broken"))
     dialog.test_button.emit("clicked")
     assert dialog.result_spinner.get_visible() and not dialog.test_button.get_sensitive()
     wait_for(lambda: dialog.result.has_css_class("error"))
     assert dialog.result_label.get_label() == "No such model"
-    assert not assistant.is_configured() and not dialog.remove_button.get_visible()
+    assert not assistant.is_configured() and not dialog.services_group.get_visible()
 
     # Whatever happens, it can be tried again
-    dialog.model_row.set_text("crash")
+    dialog._on_model_chosen(AakaarModel("crash", "crash"))
     dialog.test_button.emit("clicked")
     wait_for(lambda: "Something else" in dialog.result_label.get_label())
     assert dialog.test_button.get_sensitive()
 
-    dialog.model_row.set_text("small")
+    dialog._on_model_chosen(AakaarModel("small", "small"))
     dialog.test_button.emit("clicked")
     wait_for(lambda: dialog.result.has_css_class("success"))
     assert calls[-1] == ("http://localhost:1/v1", "", "small")
     # The tests have no password store
     assert dialog.keyring_label.get_label() == "Kept until Aakaar is closed"
     assert get_status(dialog) == ("connected", "Connected to small")
-    assert dialog.remove_button.get_visible() and dialog.test_button.get_sensitive()
+    assert dialog.services_group.get_visible() and dialog.test_button.get_sensitive()
     assert AakaarAgentDialog().stack.get_visible_child_name() == "api"
 
-    dialog.remove_button.emit("clicked")
-    assert not assistant.is_configured() and not dialog.remove_button.get_visible()
-    assert not dialog.url_row.get_text() and not dialog.model_row.get_text()
+    dialog._service_rows[0].remove.emit("clicked")
+    assert not assistant.is_configured() and not dialog.services_group.get_visible()
+    assert not dialog.url_row.get_text() and not dialog.model and dialog.provider is None
     assert get_status(dialog)[0] == "listening"
