@@ -39,6 +39,7 @@ install_data([
   'mrg_links.py',
   'mrg_picture.py',
   'mrg_placeholder.py',
+  'mrg_stand_in.py',
   'utils.py',
   '__init__.py',
   ],

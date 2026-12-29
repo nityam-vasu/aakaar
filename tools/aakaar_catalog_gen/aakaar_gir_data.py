@@ -55,6 +55,7 @@ class AakaarGirData:
         skip_types=[],
         exclude_objects=False,
         external_types=None,
+        first_version=None,
     ):
         self._instances = {}
 
@@ -103,6 +104,8 @@ class AakaarGirData:
         # Use first prefix by default, add new option if needed.
         self.prefix = namespace.get(ns("c", "identifier-prefixes")).split(",")[0]
         self.version = namespace.get("version")
+        # What versions start with, Vte 3.91 comes with vte 0.70 and later
+        self.first_version = first_version or self.version
         self.shared_library = namespace.get("shared-library")
         self.accessibility_metadata = {}
 
@@ -969,10 +972,13 @@ class AakaarGirData:
 
             return (major, minor)
 
-        mod_major, mod_minor = major_minor_from_string(self.version)
+        mod_major, mod_minor = major_minor_from_string(self.first_version)
+        has_first_version = self.first_version != self.version
 
         def clean_ver(version):
             major, minor = major_minor_from_string(version)
+            if has_first_version:
+                return version if (major, minor) > (mod_major, mod_minor) else None
             return version if major >= mod_major else None
 
         def db_insert_enum_flags(conn, name, data):

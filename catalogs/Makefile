@@ -35,6 +35,8 @@ CATALOG_FILES = \
 	gnome/libadapta-1.xml \
 	gnome/casilda-1.0.xml \
 	gnome/gtksourceview-5.xml \
+	gnome/vte-3.91.xml \
+	gnome/libshumate-1.0.xml \
 	$(NULL)
 
 
@@ -200,6 +202,28 @@ gnome/gtksourceview-5.xml: gtk/gtk-4.0.xml
 		--external-catalogs ${GTK4_DEPS} gtk/gtk-4.0.xml \
 		--types GtkSourceView GtkSourceMap GtkSourceBuffer GtkSourceStyleSchemeChooserWidget GtkSourceStyleSchemeChooserButton \
 		--extra-data gnome/GtkSource.xml \
+		--output $@
+
+# These two are not in the Flatpak. They have to be installed to make their catalogs, using them does not need it
+gnome/vte-3.91.xml: gtk/gtk-4.0.xml gnome/Vte.xml
+	${AAKAAR_CATALOG_GEN} \
+		--gtk-version=4 \
+		--first-version=0.70 \
+		--dependencies gtk-4.0 \
+		--gir /usr/share/gir-1.0/Vte-3.91.gir \
+		--external-catalogs ${GTK4_DEPS} gtk/gtk-4.0.xml \
+		--types VteTerminal \
+		--extra-data gnome/Vte.xml \
+		--output $@
+
+gnome/libshumate-1.0.xml: gtk/gtk-4.0.xml gnome/Shumate.xml
+	${AAKAAR_CATALOG_GEN} \
+		--gtk-version=4 \
+		--dependencies gtk-4.0 \
+		--gir /usr/share/gir-1.0/Shumate-1.0.gir \
+		--external-catalogs ${GTK4_DEPS} gtk/gtk-4.0.xml \
+		--types ShumateSimpleMap ShumateMap ShumateMarker ShumateScale ShumateLicense ShumateCompass \
+		--extra-data gnome/Shumate.xml \
 		--output $@
 
 .PHONY: all clean

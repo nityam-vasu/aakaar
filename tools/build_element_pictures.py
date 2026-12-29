@@ -80,6 +80,9 @@ PICTURES = {
     "picture": [box(8, 5, 80, 46, 6), circle(28, 18, 5, ACCENT), path("M11 45L33 27L48 40L64 23L85 42")],
     "video": [box(12, 6, 72, 44, 6), circle(48, 25, 11, ACCENT), path("M45 20L53 25L45 30Z", "#ffffff", 1.5, "#ffffff"),
               full(20, 42, 56, 3, 1.5, GRAY, .4), full(20, 42, 22, 3, 1.5)],
+    "shumatesimplemap": [box(12, 6, 72, 44, 6), path("M12 38L34 26L52 34L84 16M34 26L28 6M52 34L58 50", width=1.5),
+                         path("M57 31Q47 21 47 16A10 10 0 0 1 67 16Q67 21 57 31Z", ACCENT, 1.5, ACCENT),
+                         circle(57, 16, 3.5, "#ffffff")],
     "avatar": [circle(48, 28, 21, GRAY, .22, GRAY), circle(48, 22, 7), path("M34.5 41Q36 32 48 32Q60 32 61.5 41Z", fill=GRAY)],
     "levelbar": [full(x, 22, 13, 12, 3, ACCENT if i < 3 else GRAY, 1 if i < 3 else .4) for i, x in
                  enumerate((11, 27, 43, 59, 75))],
@@ -101,6 +104,8 @@ PICTURES = {
     "sourceview": [box(12, 7, 72, 42, 6), path("M26 7V49", width=1.5), text(17, 15, 4), text(17, 24, 4), text(17, 33, 4),
                    text(32, 15, 16, fill=ACCENT), text(51, 15, 22), text(38, 24, 32), text(38, 33, 12, fill=ACCENT),
                    text(53, 33, 18)],
+    "vteterminal": [box(12, 7, 72, 42, 6, opacity=.4), path("M20 17L26 22L20 27", ACCENT, 2.5), text(32, 25, 14),
+                    text(20, 35, 30)],
     "switch": [full(28, 17, 40, 22, 11), circle(57, 28, 8.5, "#ffffff")],
     "checkbutton": [full(18, 19, 18, 18, 5), path("M22.5 28L26 31.5L32 24.5", "#ffffff", 2.5), text(44, 26, 32)],
     "spinbutton": field(text(18, 26, 14), path("M43 18V38M64.5 18V38", width=1.5), path("M49 28H59M70 28H80M75 23V33")),

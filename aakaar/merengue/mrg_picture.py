@@ -33,6 +33,7 @@ from gi.repository import GLib, GObject, Gdk, Gtk, Pango
 
 from . import utils
 from .mrg_placeholder import MrgPlaceholder
+from .mrg_stand_in import add_stand_ins
 
 # Pictures are for looking at, more pixels do not say more
 MAX_SIZE = 1200
@@ -470,8 +471,8 @@ def _measure(builder, window, picture_area):
     return elements
 
 
-def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), icon_resources=(), scheme="light", measure=False,
-         size=(None, None)):
+def draw(xml, windows, dirname=None, css=(), libraries=(), stand_ins=(), icon_paths=(), icon_resources=(), scheme="light",
+         measure=False, size=(None, None)):
     """
     windows are the names in xml of what to draw. Returns a list of pictures, and the icons which are not there. size is
     a width and a height for the windows, None stands for their own.
@@ -481,6 +482,7 @@ def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), icon_r
     # Nothing moves in a picture, and dialogs are open at once
     Gtk.Settings.get_default().props.gtk_enable_animations = False
     _load_libraries(libraries, scheme, {node.get("class") or "" for node in ElementTree.fromstring(xml).iter("object")})
+    add_stand_ins(stand_ins)
     if GTK4:
         xml = _hide_windows(xml)
     _add_styles(css, icon_paths, icon_resources)

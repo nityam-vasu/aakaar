@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8
+
+- Terminal and Map are two of the elements. On the canvas and in pictures they are a box with their name, your app shows
+  the real ones. Nothing has to be downloaded or switched on
+- A project with an element of a library which Aakaar does not have shows a box for it, and not an error
+- Agents can add both, and are told that a picture shows a box
+
 ## 0.7.1
 
 - “Check this screen” finds icons which are not there, and says in which folder of your project the file is

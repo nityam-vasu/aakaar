@@ -26,8 +26,15 @@
 
 from gi.repository import GObject
 from .aakaar_base_objects import AakaarBaseLibraryInfo
+from .aakaar_plain_names import get_type_name
 from .aakaar_type_info import AakaarTypeInfo
 from aakaar import _, AakaarObject
+
+
+# Adding one of their elements switches them on. They change nothing else in the project
+ON_DEMAND = {"vte", "libshumate"}
+# What the canvas shows for elements of a library which is not installed
+STAND_IN_ICONS = {"Vte": "utilities-terminal-symbolic", "Shumate": "mark-location-symbolic"}
 
 
 class AakaarLibraryInfo(AakaarBaseLibraryInfo):
@@ -75,6 +82,40 @@ class AakaarLibraryInfo(AakaarBaseLibraryInfo):
         ).fetchone()
 
         return row[0] if row is not None else None
+
+    @property
+    def is_on_demand(self):
+        return self.library_id in ON_DEMAND
+
+    def get_stand_ins(self):
+        """
+        What the canvas needs to show a box for each type if the library is not installed, a type after the one it is
+        made from. See mrg_stand_in.py
+        """
+        types = [info for info in self.type_info.values() if info.is_object]
+        return [
+            {
+                "type_id": info.type_id,
+                "parent_id": info.parent_id,
+                "is_widget": info.is_a("GtkWidget"),
+                "is_scrollable": info.is_a("GtkScrollable"),
+                "title": get_type_name(info.type_id),
+                "icon_name": STAND_IN_ICONS.get(self.namespace, "application-x-addon-symbolic"),
+                "properties": [
+                    (prop.property_id, prop.type_id, bool(prop.is_object))
+                    for owner in (info, *self.__get_own_interfaces(info)) for prop in owner.properties.values()
+                ],
+            }
+            for info in sorted(types, key=lambda info: len(info.hierarchy))
+        ]
+
+    def __get_own_interfaces(self, info):
+        """The ones not every widget has"""
+        known = self.project.type_info["GtkWidget"].interfaces
+        for name in info.interfaces:
+            interface = self.type_info.get(name) or self.project.type_info.get(name)
+            if name not in known and interface:
+                yield interface
 
     @GObject.Property(type=bool, default=False)
     def enabled(self):

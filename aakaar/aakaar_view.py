@@ -39,6 +39,7 @@ from .aakaar_ui import AakaarUI
 from .aakaar_long_texts import make_texts_longer
 from .aakaar_object import AakaarObject
 from .aakaar_context_menu import AakaarContextMenu
+from .aakaar_dependencies import is_installed
 from .aakaar_links import get_preview_data
 
 from gi.repository import GObject, GLib, Gdk, Gtk, Casilda
@@ -647,14 +648,7 @@ class AakaarView(Gtk.Box):
             return
 
         if info.enabled:
-            self.__merengue_command(
-                "load_namespace",
-                args={
-                    "namespace": info.namespace,
-                    "version": info.version,
-                    "object_types": info.object_types,
-                },
-            )
+            self.__load_namespace(info)
         else:
             # Restart workspace so unused namespaces are unloaded
             self.restart_workspace()
@@ -903,14 +897,18 @@ class AakaarView(Gtk.Box):
             if not info.third_party or not info.enabled:
                 continue
 
-            self.__merengue_command(
-                "load_namespace",
-                args={
-                    "namespace": info.namespace,
-                    "version": info.version,
-                    "object_types": info.object_types,
-                },
-            )
+            self.__load_namespace(info)
+
+    def __load_namespace(self, info):
+        self.__merengue_command(
+            "load_namespace",
+            args={
+                "namespace": info.namespace,
+                "version": info.version,
+                "object_types": info.object_types,
+                "stand_ins": [] if is_installed(info) else info.get_stand_ins(),
+            },
+        )
 
     def __set_icontheme_search_paths(self, *args):
         if self.project is None or self.project.filename is None:

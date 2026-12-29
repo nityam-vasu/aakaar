@@ -170,7 +170,7 @@ class AakaarPart(AakaarElement):
             return _("This is for another version of GTK")
         missing = {
             node.get("class") for node in self.item.node.getroottree().iter("object")
-            if node.get("class") and node.get("class") not in project.type_info
+            if node.get("class") and not project.find_type(node.get("class"))
         }
         if any(name.startswith("Adw") for name in missing):
             return _("This needs libadwaita. Turn it on in the project settings")

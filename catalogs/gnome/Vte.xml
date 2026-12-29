@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+ VTE Extra meta data
+
+ Copyright (C) 2026  Aakaar developers
+
+ Part of Aakaar, see COPYING and NOTICE.
+
+ SPDX-License-Identifier: LGPL-2.1-only
+-->
+<meta>
+  <categories>
+
+    <category name="display">
+      <VteTerminal/>
+    </category>
+
+  </categories>
+
+</meta>

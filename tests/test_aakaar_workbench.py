@@ -1066,6 +1066,29 @@ def test_canvas_starts_again_after_a_change(project):
     project.undo()
 
 
+def test_elements_which_switch_their_library_on(project):
+    if project.target_tk != "gtk-4.0":
+        assert get_row("Terminal") is None and get_row("Map") is None
+        return
+
+    row = get_row("Terminal")
+    assert row.get_sensitive() and get_row("Map") and get_row("Code editor") is None
+    assert not project.library_info["vte"].enabled
+    project.set_selection([get_button(project)])
+
+    terminal = add("Terminal")
+    assert terminal.type_id == "VteTerminal" and project.library_info["vte"].enabled
+    # The list stays as it is under the pointer
+    assert get_row("Terminal") is row
+    utils.process_all_pending_gtk_events(10)
+    wait_for(lambda: get_canvas_windows())
+    assert not window.view.error_box.get_visible(), window.view.error_message.props.label
+
+    # The others appear when they are switched on in the settings
+    project.library_info["gtksourceview"].enabled = True
+    assert get_row("Code editor")
+
+
 def test_element_groups_open_and_close(project):
     listbox = bench.elements.listbox
     bench.elements.searchentry.props.text = ""

@@ -23,6 +23,7 @@ import os
 import subprocess
 
 from . import config
+from .aakaar_dependencies import is_installed
 
 TIMEOUT = 30
 
@@ -79,9 +80,7 @@ def _prepare(project, ui, object_id, scheme, measure=False, size=(None, None)):
         for provider in project.get_css_providers()
         if provider.css and (provider.is_global or ui.ui_id in provider.provider_for)
     ]
-    libraries = [
-        (info.namespace, info.version) for info in project.library_info.values() if info.third_party and info.enabled
-    ]
+    libraries = [info for info in project.library_info.values() if info.third_party and info.enabled]
     names = {f"__aakaar__{ui.ui_id}.{obj.object_id}": obj.object_id for obj in toplevels}
     data = {
         "xml": project.db.tostring(ui.ui_id, merengue=True),
@@ -89,7 +88,8 @@ def _prepare(project, ui, object_id, scheme, measure=False, size=(None, None)):
         # Images are found from the file they are used in
         "dirname": os.path.join(dirname, os.path.dirname(ui.filename or "")),
         "css": css,
-        "libraries": libraries,
+        "libraries": [(info.namespace, info.version) for info in libraries if is_installed(info)],
+        "stand_ins": [data for info in libraries if not is_installed(info) for data in info.get_stand_ins()],
         "icon_paths": [os.path.join(dirname, path) for path in project.get_icon_folders()],
         "icon_resources": project.get_icon_resources(),
         "scheme": scheme,

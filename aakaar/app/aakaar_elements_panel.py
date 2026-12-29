@@ -65,6 +65,8 @@ class AakaarElementsPanel(Gtk.Box):
         self.__often = _("Often used")
         self.__parts = _("My parts")
         self.__open = {self.__often, self.__parts, get_elements()[0].category}
+        # What every element adds to this project
+        self.__infos = []
         # Keys in the first group, in the order they are shown
         self.__shown = []
         # One FlowBox and its title for every group
@@ -141,6 +143,12 @@ class AakaarElementsPanel(Gtk.Box):
         if info and not any(info.type_id in element.types for element in elements):
             return
 
+        # Some are there before their library is on, adding one of them changes nothing in the list
+        infos = [element.get_info(self.__project) for element in elements] if self.__project else []
+        if info and infos == self.__infos:
+            return
+        self.__infos = infos
+
         self.listbox.remove_all()
         self.__clear_cards()
         self.__shown = [element.key for element in self.__get_often()]
@@ -159,7 +167,7 @@ class AakaarElementsPanel(Gtk.Box):
         if self.__project is None:
             return []
 
-        elements = [element for element in get_elements() if element.get_type_id(self.__project)]
+        elements = [element for element in get_elements() if element.get_info(self.__project)]
         by_key = {element.key: element for element in elements}
         groups = {
             self.__often: [by_key[key] for key in self.__shown if key in by_key],
@@ -187,7 +195,7 @@ class AakaarElementsPanel(Gtk.Box):
         """The last ones used, and what everybody needs until there are enough of them"""
         if self.__project is None:
             return []
-        elements = {element.key: element for element in get_elements() if element.get_type_id(self.__project)}
+        elements = {element.key: element for element in get_elements() if element.get_info(self.__project)}
         keys = [key for key in dict.fromkeys([*(self.recent_elements or []), *OFTEN_USED]) if key in elements]
         return [elements[key] for key in keys[:len(OFTEN_USED)]]
 
@@ -231,7 +239,8 @@ class AakaarElementsPanel(Gtk.Box):
     def __set_up(self, item, element, category):
         item.element = element
         item.category = category
-        item.type_id = element.get_type_id(self.__project)
+        item.info = element.get_info(self.__project)
+        item.type_id = item.info.type_id if item.info else element.get_type_id(self.__project)
         item.tip = f"{element.purpose}\n{item.type_id}"
         item.set_tooltip_text(item.tip)
         item.add_controller(self.__new_drag_source(element))
@@ -355,7 +364,8 @@ class AakaarElementsPanel(Gtk.Box):
         problems = {}
         for item in items:
             if item.type_id not in problems:
-                problems[item.type_id] = get_add_problem(project, project.type_info[item.type_id])
+                # An own part can be made with something the project does not have
+                problems[item.type_id] = get_add_problem(project, item.info) if item.info else None
             problem = item.element.get_problem(project) or problems[item.type_id]
             tip = problem or item.tip
             if item.get_sensitive() != (problem is None):
@@ -442,7 +452,7 @@ class AakaarElementsPanel(Gtk.Box):
         if isinstance(row.element, own.AakaarPart):
             self.emit("part-selected", row.element)
         else:
-            self.emit("element-selected", self.__project.type_info[row.type_id], row.element)
+            self.emit("element-selected", row.info, row.element)
 
 
 Gtk.WidgetClass.set_css_name(AakaarElementsPanel, "AakaarElementsPanel")

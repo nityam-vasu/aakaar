@@ -53,6 +53,13 @@ if __name__ == "__main__":
     parser.add_argument("--gtk-version", type=int, help="Gtk version", default=None)
 
     parser.add_argument(
+        "--first-version",
+        type=str,
+        help="Oldest version of the library, if the one in the Gir file is only the version of its interface",
+        default=None,
+    )
+
+    parser.add_argument(
         "--dependencies", metavar="T", type=str, nargs="+", help="Catalog dependencies lib-ver (gtk-4.0)", default=[]
     )
 
@@ -103,6 +110,7 @@ if __name__ == "__main__":
         boxed_types=args.boxed_types,
         skip_types=args.skip_types,
         exclude_objects=args.exclude_objects,
+        first_version=args.first_version,
     )
 
     # Load custom type data from json file
