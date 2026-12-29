@@ -326,6 +326,9 @@ def _check_contrast(objects, window, scheme, pale):
         # What can not be used is pale on purpose
         if obj is None or not _is_kind(obj, TEXTS) or not _has_text(obj) or not element["sensitive"]:
             continue
+        # Nobody reads it now, it can be shown when the pointer is there
+        if element["transparent"]:
+            continue
         if not obj.info.is_a("GtkLabel") and obj.get_n_items():
             # The text in it is looked at itself
             continue
@@ -433,7 +436,7 @@ def find_problems(ui, drawings=(), about=None):
         problems += _check_icons({obj.object_id: obj for obj in _get_widgets(ui)}, windows[0]["missing_icons"])
     for i, (scheme, windows) in enumerate(drawings):
         for window in windows:
-            measured.update(map(int, window["elements"]))
+            measured.update(int(name) for name, element in window["elements"].items() if not element["transparent"])
             found = list(_check_contrast(objects, window, scheme, pale))
             if i == 0:
                 found += _check_sizes(objects, window)

@@ -780,7 +780,7 @@ class AakaarAgentSession:
         if hidden := about.get("hidden"):
             texts.append(
                 f"{len(hidden)} {'text' if len(hidden) == 1 else 'texts'} can not be seen when the screen opens, such as on "
-                "another page or in a popover, so contrast and size were not checked there"
+                "another page, in a popover or only shown under the pointer, so their contrast was not checked"
             )
         return {"about_contrast": texts} if texts else {}
 

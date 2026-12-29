@@ -197,6 +197,17 @@ class _Code:
             if info.third_party and info.library_id in used
         )
 
+    def __get_types_to_register(self, application):
+        """
+        GTK only finds the elements of a library in a .ui file after Python used them. The libraries which come with an
+        application of their own do it when it starts.
+        """
+        types = {
+            self.__get_class(obj.type_id) for obj in self.objects
+            if obj.info.library_id and self.project.library_info[obj.info.library_id].third_party
+        }
+        return sorted(name for name in types if not name.startswith(f"{application}."))
+
     def get(self):
         functions = self.__get_functions()
         keep = [(obj, self.__get_element(obj)) for obj in self.__get_windows_to_keep()]
@@ -216,8 +227,12 @@ class _Code:
         lines += [f'gi.require_version("{name}", "{version}")' for name, version in libraries]
         dark = ["GObject"] if self.gtk4 and any(self.__has_dark_part(style) for style in styles) else []
         gdk = ["Gdk"] if styles or self.project.get_icon_folders() else []
-        names = sorted({"Gtk", *namespaces, *gdk, *(["Gio"] if menus else []), *dark})
+        types = self.__get_types_to_register(application)
+        names = sorted({"Gtk", *namespaces, *gdk, *(["Gio"] if menus else []), *dark, *(["GObject"] if types else [])})
         lines += [f"from gi.repository import {', '.join(names)}", "", "FOLDER = os.path.dirname(os.path.abspath(__file__))"]
+        if types:
+            lines += ["", "# So that GTK finds them in the .ui file"]
+            lines += [f"GObject.type_ensure({name})" for name in types]
         lines += ["", ""]
 
         if self.template:

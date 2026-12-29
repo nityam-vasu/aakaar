@@ -6,6 +6,8 @@
   the real ones. Nothing has to be downloaded or switched on
 - A project with an element of a library which Aakaar does not have shows a box for it, and not an error
 - Agents can add both, and are told that a picture shows a box
+- Fixed: the Python code to start with stopped with an error if a screen had an element of a library, such as the code editor
+- “Check this screen” does not call a text hard to read which is only shown under the pointer
 
 ## 0.7.1
 
