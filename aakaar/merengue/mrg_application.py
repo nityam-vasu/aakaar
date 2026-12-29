@@ -35,6 +35,7 @@ from .mrg_controller_registry import MrgControllerRegistry
 from .mrg_css_provider import MrgCssProvider
 from .mrg_links import MrgLinks
 from .mrg_placeholder import MrgPlaceholder
+from .mrg_stand_in import add_stand_ins
 from . import utils
 
 from merengue import getLogger
@@ -394,7 +395,13 @@ class MrgApplication(Gtk.Application, MrgCommand):
         if controller:
             controller.remove_placeholder(modifier)
 
-    def load_namespace(self, namespace, version, object_types):
+    def load_namespace(self, namespace, version, object_types, stand_ins=()):
+        """stand_ins are for a library which is not installed"""
+        if stand_ins:
+            for kind in add_stand_ins(stand_ins):
+                self.registry.registry.setdefault(kind.__gtype__, self.registry.registry[Gtk.Widget.__gtype__])
+            return
+
         try:
             if version:
                 gi.require_version(namespace, version)

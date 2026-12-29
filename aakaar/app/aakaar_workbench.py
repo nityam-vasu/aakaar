@@ -939,8 +939,7 @@ class AakaarWorkbench(Gtk.Box):
 
     def __find_element(self, key):
         element = next((element for element in get_elements() if element.key == key), None)
-        type_id = element.get_type_id(self.__project) if element else None
-        return element, self.__project.type_info[type_id] if type_id else None
+        return element, element.get_info(self.__project) if element else None
 
     def __drop_on_nothing(self, value):
         if part := self.__find_part(value.removeprefix(DRAG_PREFIX)):
@@ -1336,11 +1335,10 @@ class AakaarWorkbench(Gtk.Box):
 
         category = _("Add an element")
         for element in get_elements():
-            if type_id := element.get_type_id(self.__project):
-                info = self.__project.type_info[type_id]
+            if info := element.get_info(self.__project):
                 add(
                     _("Add {name}").format(name=element.name),
-                    f"{element.words} {type_id}",
+                    f"{element.words} {info.type_id}",
                     lambda info=info, element=element: self.__on_element_selected(None, info, element),
                     hidden=True,
                 )

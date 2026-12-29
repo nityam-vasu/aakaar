@@ -12,6 +12,7 @@ import pytest
 
 from aakaar import AakaarProject
 from aakaar.aakaar_links import add_link
+from aakaar.aakaar_dependencies import is_installed
 from aakaar.aakaar_starter_code import get_starter_code
 
 # Runs the program, uses the elements by name and says what happened
@@ -136,6 +137,24 @@ def test_libadwaita_dialog_and_styles(tmp_path):
         "assert found['window'].get_visible_dialog() is not None",
     ])
     assert "Adw.Application(" in code and "style.css" in code
+
+
+@pytest.mark.parametrize("target, library, type_id", [
+    ("gtk-4.0", "gtksourceview", "GtkSourceView"), ("gtk-4.0", "vte", "VteTerminal"),
+    ("gtk-4.0", "libshumate", "ShumateSimpleMap"), ("gtk+-3.0", "libhandy", "HdyAvatar"),
+])
+def test_elements_of_other_libraries(tmp_path, target, library, type_id):
+    """GTK does not find them in the file until Python used them"""
+    project, ui = new_project(tmp_path, target, library)
+    window = project.add_object(ui.ui_id, "GtkWindow", "window")
+    project.add_object(ui.ui_id, type_id, "thing", window.object_id)
+    info = project.library_info[library]
+    line = f"GObject.type_ensure({info.namespace}.{type_id.removeprefix(info.prefix)})\n"
+    if is_installed(info):
+        code, _output = run(project, [f"assert type(found['thing']).__gtype__.name == '{type_id}'"])
+    else:
+        code = get_starter_code(project, ui)
+    assert line in code and code.count("type_ensure") == 1
 
 
 def test_reusable_part(tmp_path):

@@ -408,6 +408,29 @@ def test_texts_which_are_pale_on_purpose(session):
     assert pale.startswith("2 texts have the style dimmed") and hidden.startswith("1 text can not be seen")
 
 
+@pytest.mark.parametrize("target", ["gtk4", "gtk3"])
+def test_texts_which_are_shown_under_the_pointer(tmp_path, target):
+    """What has an opacity of 0 has no contrast, and hides no real problem in the list"""
+    session = start(tmp_path, target)
+    session.call("object_add", {"type": "GtkWindow", "name": "win", "children": [{"type": "GtkBox", "name": "box", "children": [
+        {"type": "GtkLabel", "name": "words", "properties": {"label": "Details"}},
+        {"type": "GtkLabel", "name": "pale", "properties": {"label": "Ready"}},
+        {"type": "GtkLabel", "name": "same", "properties": {"label": "Lost"}},
+        {"type": "GtkBox", "name": "row", "children": [{"type": "GtkLabel", "name": "inside", "properties": {"label": "More"}}]},
+    ]}]})
+    css = session.project.add_css(str(tmp_path / "style.css"))
+    css.css = """window { background: #ffffff; } #words, #row { opacity: 0; } #words:hover { opacity: 1; }
+                 #pale { color: #aaaaaa; } #same { color: #ffffff; }"""
+    for name in ["words", "pale", "same", "row"]:
+        session.call("property_set", {"object": name, "property": "name", "value": name})
+    for name in ["box", "words", "pale", "same", "row", "inside"]:
+        session.call("property_set", {"object": name, "property": "visible", "value": True})
+    result = session.call("check_screen", {})
+    # A text in the color of its background is still one which nobody can read
+    assert {p["name"] for p in result["problems"] if "hard to read" in p["problem"]} == {"pale", "same"}, result
+    assert result["about_contrast"][-1].startswith("2 texts can not be seen")
+
+
 def test_check_says_what_it_did_not_do(session, monkeypatch):
     session.call("object_add", {"type": "GtkWindow", "name": "win", "children": [{"type": "GtkEntry", "name": "field"}]})
     assert "not_checked" not in session.call("check_screen", {})

@@ -59,6 +59,10 @@ class AakaarElement:
     def get_type_id(self, project):
         return next((t for t in self.types if t in project.type_info), None)
 
+    def get_info(self, project):
+        """What would be added, also if adding it switches its library on. None if the project can not have it"""
+        return next((info for info in map(project.find_type, self.types) if info), None)
+
     def get_problem(self, project):
         """Why it can not be added anywhere in the project"""
         return None
@@ -140,6 +144,11 @@ def get_elements():
             _("movie player media"), {"width-request": "240", "height-request": "160"}
         ),
         AakaarElement(
+            display, _("Map"), _("A map to move around in. Your app loads it, here it is a box"),
+            ["ShumateSimpleMap", "ShumateMap"],
+            _("location place world street shumate"), {"hexpand": "True", "vexpand": "True"}
+        ),
+        AakaarElement(
             display, _("Person"), _("A round picture of somebody, or the first letters of the name"),
             ["AdwAvatar", "HdyAvatar"],
             _("avatar user profile contact"), {"size": "48", "text": _("Ada Lovelace"), "show-initials": "True"}
@@ -193,6 +202,10 @@ def get_elements():
             controls, _("Code editor"), _("Several lines of code, with line numbers"), ["GtkSourceView"],
             _("source program text syntax gtksourceview"),
             {"height-request": "96", "monospace": "True", "show-line-numbers": "True"}
+        ),
+        AakaarElement(
+            controls, _("Terminal"), _("Runs commands. Your app fills it, here it is a box"), ["VteTerminal"],
+            _("console shell command line vte"), {"hexpand": "True", "vexpand": "True"}
         ),
         AakaarElement(
             controls, _("On / off switch"), _("Turns something on or off"), ["GtkSwitch"],
@@ -364,6 +377,10 @@ def get_type_name(type_id):
             GtkApplicationWindow=_("Window"),
             AdwApplicationWindow=_("Window"),
             AdwWindow=_("Window"),
+            ShumateMarker=_("Map marker"),
+            ShumateScale=_("Map scale"),
+            ShumateLicense=_("Map license"),
+            ShumateCompass=_("Map compass"),
             GtkFileChooserButton=_("File button"),
         )
 

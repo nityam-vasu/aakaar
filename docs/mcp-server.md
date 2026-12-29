@@ -226,7 +226,8 @@ such as `activatable-widget`, can name one of the same call.
 
 `type_info` has all there is to know about the properties of the type itself. Of the inherited ones it only has the names,
 `query` tells more about them. Types of a library the project does not use yet, such as `GtkSourceView`, are found with
-`query` in `type_list`, and `object_add` switches the library on. `for_screen_readers` lists the names of accessible properties, which `object_add` and
+`query` in `type_list`, and `object_add` switches the library on. A terminal (`VteTerminal`) and a map (`ShumateSimpleMap`)
+are a box with their name in pictures, the file has the real element. `for_screen_readers` lists the names of accessible properties, which `object_add` and
 `property_set` take like any other.
 
 `project_tree` has everything of a small project. With more than 150 elements it only lists the files, and what is at the

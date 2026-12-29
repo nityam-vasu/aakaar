@@ -809,6 +809,10 @@ def _add_copies(project, items, find, message):
     objects = []
 
     for item in items:
+        # From another project, or saved as a part
+        for node in item.node.getroottree().iter("object"):
+            project.switch_on_library_of(node.get("class"))
+
         info = project.type_info.get(item.type_id, None)
         place = find(item, info) if info else None
         if place is None:

@@ -33,6 +33,7 @@ from gi.repository import GLib, GObject, Gdk, Gtk, Pango
 
 from . import utils
 from .mrg_placeholder import MrgPlaceholder
+from .mrg_stand_in import add_stand_ins
 
 # Pictures are for looking at, more pixels do not say more
 MAX_SIZE = 1200
@@ -439,9 +440,30 @@ def _draw_gtk3(obj, size):
     return width, height, data.getvalue(), window, [0, 0, width, height]
 
 
+def _is_transparent(widget, window, known):
+    """
+    If nothing of it can be seen because it, or something around it, has an opacity of 0. That is how styles hide what
+    is only shown under the pointer. known is what was found for others in the same window.
+    """
+    parent = widget.get_parent()
+    if parent is None or widget is window:
+        return False
+    if widget not in known:
+        if GTK4:
+            # The one of the styles can not be asked for, but then nothing is drawn
+            snapshot = Gtk.Snapshot()
+            parent.snapshot_child(widget, snapshot)
+            is_transparent = snapshot.to_node() is None
+        else:
+            opacity = widget.get_style_context().get_property("opacity", widget.get_state_flags())
+            is_transparent = opacity * widget.get_opacity() == 0
+        known[widget] = is_transparent or _is_transparent(parent, window, known)
+    return known[widget]
+
+
 def _measure(builder, window, picture_area):
     """Where everything is in the picture of a window, and how large its text is"""
-    elements = {}
+    elements, known = {}, {}
     for obj in builder.get_objects():
         name = Gtk.Buildable.get_buildable_id(obj) if GTK4 and isinstance(obj, Gtk.Buildable) else None
         name = name or (Gtk.Buildable.get_name(obj) if not GTK4 and isinstance(obj, Gtk.Buildable) else None)
@@ -465,13 +487,13 @@ def _measure(builder, window, picture_area):
         color = obj.get_color() if GTK4 else obj.get_style_context().get_color(obj.get_state_flags())
         elements[name] = {
             "area": area, "size": size, "bold": int(font.get_weight()) >= 700, "sensitive": obj.is_sensitive(),
-            "color": color.to_string(),
+            "color": color.to_string(), "transparent": _is_transparent(obj, window, known),
         }
     return elements
 
 
-def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), icon_resources=(), scheme="light", measure=False,
-         size=(None, None)):
+def draw(xml, windows, dirname=None, css=(), libraries=(), stand_ins=(), icon_paths=(), icon_resources=(), scheme="light",
+         measure=False, size=(None, None)):
     """
     windows are the names in xml of what to draw. Returns a list of pictures, and the icons which are not there. size is
     a width and a height for the windows, None stands for their own.
@@ -481,6 +503,7 @@ def draw(xml, windows, dirname=None, css=(), libraries=(), icon_paths=(), icon_r
     # Nothing moves in a picture, and dialogs are open at once
     Gtk.Settings.get_default().props.gtk_enable_animations = False
     _load_libraries(libraries, scheme, {node.get("class") or "" for node in ElementTree.fromstring(xml).iter("object")})
+    add_stand_ins(stand_ins)
     if GTK4:
         xml = _hide_windows(xml)
     _add_styles(css, icon_paths, icon_resources)

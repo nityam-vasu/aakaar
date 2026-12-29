@@ -54,6 +54,11 @@ def get_dependencies_text(project):
     return "".join(f"{name} >= {version}\n" for name, version in get_dependencies(project).items())
 
 
+def is_installed(info):
+    """If Aakaar can draw the elements of a library. The canvas shows a box with their name otherwise"""
+    return info.version in Repository.get_default().enumerate_versions(info.namespace)
+
+
 def get_installed_version(info):
     """Version of a library which Aakaar draws with, None if it is not known. The library is not loaded for it"""
     try:

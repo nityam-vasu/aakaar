@@ -1621,11 +1621,23 @@ class AakaarProject(GObject.Object, Gio.ListModel):
 
         return obj
 
+    def find_type(self, type_id):
+        """Also in a library which is switched on by adding one of its elements"""
+        if info := self.type_info.get(type_id, None):
+            return info
+        libraries = [library for library in self.library_info.values() if library.is_on_demand]
+        return next((library.type_info[type_id] for library in libraries if type_id in library.type_info), None)
+
+    def switch_on_library_of(self, type_id):
+        """If there is one for it which is not on yet"""
+        if type_id not in self.type_info and (info := self.find_type(type_id)):
+            self.library_info[info.library_id].enabled = True
+
     def _check_can_add(self, obj_type, parent_type):
         if constants.EXTERNAL_TYPE in [obj_type, parent_type] or constants.CUSTOM_TYPE in [obj_type, parent_type]:
             return False
 
-        obj_info = self.type_info.get(obj_type, None)
+        obj_info = self.find_type(obj_type)
         parent_info = self.type_info.get(parent_type, None)
 
         if obj_info is None or parent_info is None:
@@ -1667,6 +1679,7 @@ class AakaarProject(GObject.Object, Gio.ListModel):
                 return None
 
         obj_name = name if name is not None else obj_type
+        self.switch_on_library_of(obj_type)
 
         # Half an object is worse than none
         self.db.execute("SAVEPOINT add_object;")

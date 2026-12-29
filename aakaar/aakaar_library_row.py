@@ -25,7 +25,7 @@
 #
 
 from gi.repository import GObject, Gtk, Adw
-from .aakaar_dependencies import get_installed_version
+from .aakaar_dependencies import get_installed_version, is_installed
 from .aakaar_library_info import AakaarLibraryInfo
 from aakaar import _, ngettext
 
@@ -51,6 +51,10 @@ class AakaarLibraryRow(Adw.PreferencesRow):
         if version := get_installed_version(self.info):
             self.description.props.label = f"<small>{version}</small>"
             self.description.props.tooltip_text = _("The version Aakaar draws it with")
+            self.description.add_css_class("dim-label")
+        elif not is_installed(self.info):
+            self.description.props.label = f"<small>{_('Drawn as a box')}</small>"
+            self.description.props.tooltip_text = _("Aakaar does not have this library. Your app shows the real elements")
             self.description.add_css_class("dim-label")
         self.__init_n_objects()
 
@@ -78,6 +82,8 @@ class AakaarLibraryRow(Adw.PreferencesRow):
                 "libadwaita": _("libadwaita, the modern GNOME look"),
                 "casilda": _("Casilda, windows inside yours"),
                 "gtksourceview": _("GtkSourceView, a code editor"),
+                "vte": _("VTE, a terminal"),
+                "libshumate": _("libshumate, maps"),
             }
             self.label.props.label = names.get(info.library_id, f"{info.library_id}-{info.version}")
             self.stack.set_visible_child(self.switch)

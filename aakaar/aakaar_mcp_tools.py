@@ -39,6 +39,7 @@ from .aakaar_blueprint import aakaar_blueprint_compile, aakaar_blueprint_decompi
 from .aakaar_checks import find_icon_folders, find_problems, get_missing_fonts, prepare_drawings
 from .aakaar_compare import get_changes
 from .aakaar_db import AakaarDB
+from .aakaar_dependencies import is_installed
 from .aakaar_links import add_link, get_actions, get_links, get_link_problem, get_targets, get_triggers, remove_link
 from .aakaar_links import resolve_target
 from .aakaar_notes import get_notes, remove_note
@@ -779,7 +780,7 @@ class AakaarAgentSession:
         if hidden := about.get("hidden"):
             texts.append(
                 f"{len(hidden)} {'text' if len(hidden) == 1 else 'texts'} can not be seen when the screen opens, such as on "
-                "another page or in a popover, so contrast and size were not checked there"
+                "another page, in a popover or only shown under the pointer, so their contrast was not checked"
             )
         return {"about_contrast": texts} if texts else {}
 
@@ -876,6 +877,12 @@ class AakaarAgentSession:
         retval = self._describe(obj)
         if libraries:
             retval["new_library"] = f"The application needs {', '.join(libraries)} now"
+            boxes = [name for name in libraries if not is_installed(self.project.library_info[name])]
+            if boxes:
+                retval["new_library"] += (
+                    f". Aakaar does not have {' and '.join(boxes)}, so the canvas and pictures show a box with the name of the "
+                    "element. The file has the real one, the code of the application has to load the library and fill it"
+                )
         if children:
             retval["children"] = self._tree(ui_obj, obj.object_id)
         return retval

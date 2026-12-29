@@ -62,6 +62,7 @@
     <file compressed="true" preprocess="xml-stripblanks">images/elements/scrolledwindow.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">images/elements/searchentry.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">images/elements/separator.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/shumatesimplemap.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">images/elements/sourceview.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">images/elements/spinbutton.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">images/elements/spinner.svg</file>
@@ -75,6 +76,7 @@
     <file compressed="true" preprocess="xml-stripblanks">images/elements/togglebutton.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">images/elements/toolbarview.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">images/elements/video.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks">images/elements/vteterminal.svg</file>
     <file compressed="true" preprocess="xml-stripblanks">images/elements/window.svg</file>
   </gresource>
 </gresources>
