@@ -1,142 +1,135 @@
 # Building Aakaar
 
-Most people only need the Flatpak, see the [README](../README.md#install). This page has the rest.
+Most people only need the Flatpak, see [Install and update](install.md). This page is for changing Aakaar, and for
+knowing how it works inside.
 
-The shortest way from the sources to an installed Flatpak needs `make`, `flatpak` and `flatpak-builder`:
+| You want to | Use |
+|---|---|
+| Change the code and see it right away | [Run from the sources](#run-from-the-sources) |
+| Build the app the way others get it | [Flatpak](#flatpak) |
+| Install it without Flatpak | [Meson](#manual-installation) |
+| Know how it works | [How it works](#how-it-works) and [Where is what](#where-is-what) |
+
+Every way starts with the sources:
 
 ```bash
 git clone https://github.com/nityam-vasu/aakaar.git
 cd aakaar
-make install
-flatpak run io.github.nityam_vasu.Aakaar
 ```
 
-## Running from Sources
-
-To run it without installing, use the `run-dev.py` script.
-It will automatically compile Aakaar under the `.local` directory and set up all environment 
-variables needed to run the app from the source directory.
-(Follow the manual installation to ensure you have everything needed)
+## Run from the sources
 
 ```bash
 ./run-dev.py
 ```
 
-> This is meant for **Aakaar development only**.
+The first start compiles what is written in C into the folder `.local`. After a change in Python, start it again.
 
-## Dependencies
+It needs these versions or newer. If your distribution has older ones, use the Flatpak:
 
-- **Python 3** - Aakaar is written in Python
-- **[Meson](http://mesonbuild.com)** build system
-- **[GTK](http://www.gtk.org)** 3 and 4
-- **python-gi** - Python GTK bindings
-- **python3-lxml** - Python libxml2 bindings
-- **[Casilda](https://gitlab.gnome.org/jpu/casilda)** - Compositor of the canvas
+| Package | Version |
+|---|---|
+| GTK 4 | 4.24 |
+| Libadwaita | 1.10 |
+| GtkSourceView | 5.21 |
+| [Casilda](https://gitlab.gnome.org/jpu/casilda) | 1.6 |
+| PyGObject | 3.58 |
+| libxml2 | 2.15 |
+
+Also Python 3 with `lxml`, [Meson](https://mesonbuild.com), Ninja, a C compiler, `pkg-config` and the tools of GObject
+introspection. GTK 3, libhandy, Libadapta and WebKitGTK are optional. `Dockerfile.test` has the names of the packages in
+Debian.
+
+## Tests
+
+They run in a container with a screen of its own, the same way as on GitHub:
+
+```bash
+docker build -f Dockerfile.test -t aakaar-test .
+docker run --rm --user "$(id -u):$(id -g)" -v /etc/passwd:/etc/passwd:ro -v "$PWD:/src" aakaar-test sh -c 'HOME=/tmp GSK_RENDERER=cairo dbus-run-session -- xvfb-run -a python3 -m pytest tests/test_links.py -q -p no:cacheprovider'
+```
+
+Write `tests` instead of `tests/test_links.py` for all of them.
 
 ## Flatpak
 
-How bundles are built, tested and published is described in [releasing.md](releasing.md).
-
-### Build Dependencies
-
-Use the following commands to install build dependencies:
-
-```bash
-flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user flathub org.gnome.Sdk//51 org.gnome.Platform//51
-```
-
-### Building Your Bundle
-
-Build your bundle with the following commands:
-
-```bash
-flatpak-builder --force-clean --repo=repo build io.github.nityam_vasu.Aakaar.json
-flatpak build-bundle repo aakaar.flatpak io.github.nityam_vasu.Aakaar
-flatpak install --user aakaar.flatpak
-```
-
-Or if you have `make` installed in your host:
+This needs `make`, `flatpak` and `flatpak-builder`. It gets everything else, builds the app and installs it:
 
 ```bash
 make install
-```
-
-This will create the Flatpak repository, then the bundle and install it.
-
-### Running
-
-```bash
 flatpak run --user io.github.nityam_vasu.Aakaar//master
 ```
 
-## Manual Installation
+Only what is committed in Git is in the build. [Builds and releases](releasing.md) tells how the published ones are made.
 
-This is a regular **Meson** package and can be installed the usual way.
+## Manual installation
 
 ```bash
-# Configure project in _build directory
-meson setup --wipe --prefix=~/.local _build . && ninja -C _build install
-
-# Build and install in ~/.local
+meson setup --prefix=~/.local _build .
 ninja -C _build install
 ```
 
-To run it from `.local/` you might need to setup a few environment variables
-depending on your distribution:
+Python has to find it there. On Debian and Ubuntu:
 
 ```bash
-export PYTHONPATH=~/.local/lib/python3/dist-packages/
-export LD_LIBRARY_PATH=~/.local/lib/x86_64-linux-gnu/
-export GI_TYPELIB_PATH=~/.local/lib/x86_64-linux-gnu/girepository-1.0/
-aakaar
+export PYTHONPATH=~/.local/lib/python3/dist-packages
+~/.local/bin/aakaar
 ```
 
-## Docker
-
-While Docker is not meant for UI applications, it is possible to build an image with **Aakaar** and run it.
-
-### Build the Image
-
-```bash
-docker build -t aakaar .
-```
-
-### Running on Linux
-
-**On Wayland:**
-```bash
-docker run \
-    -e XDG_RUNTIME_DIR=/tmp \
-    -e WAYLAND_DISPLAY=$WAYLAND_DISPLAY \
-    -v $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY:/tmp/$WAYLAND_DISPLAY  \
-    --user=$(id -u):$(id -g) \
-    aakaar
-```
-
-**On X Server:**
-```bash
-xhost +local:
-docker run -v /tmp/.X11-unix:/tmp/.X11-unix aakaar
-```
-
-> **Note:** There is no official support for Docker, please use Flatpak if possible.
+`No module named 'aakaar'` means that this path is another one on your system.
 
 ## How it works
 
-The project lives in a data model, everything else follows it.
+### The data model
 
-![Data model diagram](../aakaar/app/images/datamodel.svg)
+An open project is a database in memory (SQLite), and everything in the window works on it. An agent has the same kind of
+database in a program of its own, the two meet in the files of the project.
 
-The canvas is drawn by GTK itself in a separate process, called Merengue, inside a small Wayland compositor. This is
-how one application can show GTK 3 and GTK 4.
+![Three parts: what GTK has, your project, and the history for undo and redo](images/data-model.svg)
 
-![Merengue diagram](../aakaar/app/images/merengue.svg)
+- **What GTK has** comes from the catalogs, files which describe the elements of a library. That is how Aakaar knows which
+  properties a button has.
+- **Your project** has only what you set. Everything else stays the default of GTK, so the `.ui` files stay small.
+- **Undo** needs no code for each action: triggers of the database write down every change by themselves.
 
-## aakaar-catalog-gen
+Saving writes the screens as `.ui` files, which every GTK app can load. The `.aakaar` file lists them, and has what `.ui`
+files have no place for, such as links and notes.
 
-This tool is used to generate **Aakaar catalogs** from GIR files.
+### The canvas
 
-A catalog is a XML file with all the necessary data for Aakaar to produce UI files with widgets from a particular library,
-this includes the different GTypes, with their properties, signals and everything else except the actual
-object implementations.
+GTK itself draws your windows, so they look the way they will in your app. This happens in a second program, Merengue.
+That is how one application can show GTK 3 and GTK 4, and a design which makes GTK stop does not take your work with it.
+
+![Aakaar and Merengue talk with JSON messages, the picture comes back over Wayland](images/canvas.svg)
+
+### What happens when you change a text
+
+1. The editor writes the new value to `object_property`.
+2. A trigger adds a row to `history`, now you can undo it.
+3. The canvas sends `object_property_changed` to Merengue, and GTK shows it.
+
+## Where is what
+
+| Place | What is in it |
+|---|---|
+| `aakaar/db/` | The tables of the data model |
+| `aakaar/aakaar_db.py`, `aakaar_project.py` | The database and the project: open, change, save |
+| `aakaar/app/` | The windows and dialogs of the app |
+| `aakaar/aakaar_view.py` | The canvas, on the side of Aakaar |
+| `aakaar/merengue/` | The program which draws your windows |
+| `aakaar/aakaar_mcp_tools.py` | What agents can do, see [MCP server](mcp-server.md) |
+| `catalogs/` | The elements of each library |
+| `templates/` | The templates of the start page |
+| `docs/`, `website/` | The guides and the website |
+
+## Add a library
+
+`aakaar-catalog-gen` makes a catalog from the GIR file of a library. It creates the elements to look at them, so it has to
+run on a desktop. From the folder `catalogs`:
+
+```bash
+aakaar-catalog-gen --gtk-version 4 --dependencies gtk-4.0 --gir /usr/share/gir-1.0/Casilda-1.0.gir --external-catalogs glib/*-2.0.xml gdkpixbuf/gdkpixbuf-2.0.xml pango/pango-1.0.xml gtk/gdk-4.0.xml gtk/gsk-4.0.xml gtk/gtk-4.0.xml --output casilda-1.0.xml
+```
+
+If it stops at an element which can not be created alone, leave that one out with `--skip-types`. `catalogs/Makefile` has
+the commands for the libraries which are there already.

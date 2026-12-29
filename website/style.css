@@ -243,6 +243,10 @@ footer { border-top: 1px solid var(--border); padding: 2rem 0; text-align: cente
 
   .feature, .feature.flip { gap: 1rem; padding: 1.75rem 0; }
 
+  /* Diagrams stay large enough to read, to swipe */
+  .page p:has(> img[src$=".svg"]) { overflow-x: auto; margin: 0 -1rem; padding: 0 1rem 1rem; }
+  .page img[src$=".svg"] { max-width: none; width: 42rem; box-shadow: none; border: 1px solid var(--border); }
+
   /* One row for each group, to swipe */
   .elements { padding: 2rem 0 0; }
   .elements ul { display: flex; gap: .5rem; overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .5rem; scroll-padding: 0 1rem;

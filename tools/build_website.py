@@ -110,13 +110,26 @@ def link(target, source):
     return f"{GITHUB}/blob/main/{path}{mark}{anchor}"
 
 
-def body(source):
+def copy_picture(target, source, site):
+    """Pictures of the sources, GitHub would answer with a page about them instead of the picture"""
+    path = os.path.normpath(os.path.join(os.path.dirname(source), target))
+    if re.match(r"[a-z]+:", target) or path in PICTURES:
+        return link(target, source)
+    os.makedirs(os.path.join(site, "images"), exist_ok=True)
+    shutil.copy(os.path.join(ROOT, path), os.path.join(site, "images"))
+    return f"images/{os.path.basename(path)}"
+
+
+def body(source, site):
     with open(os.path.join(ROOT, source)) as fd:
         text = markdown.markdown(fd.read(), extensions=["tables", "fenced_code", "toc"])
 
+    def get_target(attribute, target):
+        return copy_picture(target, source, site) if attribute == "src" else link(target, source)
+
     text = re.sub(
         r'(href|src)="([^"]*)"',
-        lambda m: f'{m[1]}="{html.escape(link(html.unescape(m[2]), source))}"',
+        lambda m: f'{m[1]}="{html.escape(get_target(m[1], html.unescape(m[2])))}"',
         text,
     )
     return re.sub(
@@ -213,7 +226,7 @@ def main(site):
             for other, file, label in PAGES if label
         ]
         side.append(f'<a href="{GITHUB}/issues">Problems ↗</a>')
-        text = body(source).replace("<!-- cycle -->", cycle)
+        text = body(source, site).replace("<!-- cycle -->", cycle)
         heading = re.search(r"<h1[^>]*>(.*?)</h1>", text)
 
         with open(os.path.join(site, f"{name}.html"), "w") as fd:
